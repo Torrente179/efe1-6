@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motor de maquetación</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #262626; }
+  #designcraft_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #designcraft_loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #b8b8b8; font: 14px system-ui, sans-serif; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="designcraft_canvas"></canvas>
+<div id="designcraft_loading"></div>
+
+<!-- Motor: versión modificada de DesignCraft (MIT o Apache-2.0) con el puente de órdenes de Paca.
+     Habla con la página que lo aloja por postMessage:
+       entra  { paca: 'control', id, metodo, parametros }   → orden del protocolo de control
+       entra  { paca: 'fuente', id, bytes: ArrayBuffer }    → añade una tipografía TTF/OTF
+       sale   { paca: 'progreso', recibido, total }         → descarga del motor
+       sale   { paca: 'lista' } | { paca: 'fallo', detalle } | { paca: 'respuesta', id, respuesta }
+     Solo atiende a la página que lo aloja y solo si su origen está permitido (ver ORIGENES). -->
+<script type="module">
+import init, * as motor from './designcraft-web.js';
+
+const anfitrion = window.parent !== window ? window.parent : null;
+
+// motor.json lo escribe compilar.sh: el tamaño real del .wasm y, si el motor se aloja en un
+// dominio distinto al del sitio, los orígenes del sitio que pueden darle órdenes.
+let ajustes = {};
+try { ajustes = await (await fetch('./motor.json', { cache: 'no-cache' })).json(); } catch {}
+
+// Solo estas páginas pueden hablar con el motor: las de su mismo origen y las de motor.json.
+// Cualquier otra que lo incruste en un marco no recibe nada ni puede enviarle órdenes.
+const ORIGENES = [location.origin];
+for (const o of Array.isArray(ajustes.anfitriones) ? ajustes.anfitriones : []) {
+  try { const origen = new URL(o).origin; if (!ORIGENES.includes(origen)) ORIGENES.push(origen); } catch {}
+}
+
+// Un mensaje con un origen de destino que no coincide con el de la página anfitriona se descarta
+// en el navegador, así que solo llega al anfitrión si es uno de los permitidos.
+const avisar = (mensaje) => { if (anfitrion) for (const origen of ORIGENES) anfitrion.postMessage(mensaje, origen); };
+
+// Descarga del motor contando bytes, para que la página pueda enseñar el avance.
+async function descargar() {
+  const total = ajustes.bytes | 0;
+  const r = await fetch('./designcraft-web_bg.wasm');
+  if (!r.ok || !r.body || !total) return r;
+  let recibido = 0;
+  let ultimo = 0;
+  const lector = r.body.getReader();
+  const flujo = new ReadableStream({
+    async pull(control) {
+      const { done, value } = await lector.read();
+      if (done) { control.close(); avisar({ paca: 'progreso', recibido: total, total }); return; }
+      recibido += value.byteLength;
+      const ahora = performance.now();
+      if (ahora - ultimo > 80) { ultimo = ahora; avisar({ paca: 'progreso', recibido, total }); }
+      control.enqueue(value);
+    },
+    cancel(motivo) { return lector.cancel(motivo); }
+  });
+  return new Response(flujo, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+}
+
+try {
+  await init({ module_or_path: descargar() });
+} catch (e) {
+  avisar({ paca: 'fallo', detalle: String(e) });
+  throw e;
+}
+window.wasmBindings = motor;
+
+const espera = setInterval(() => {
+  if (motor.paca_lista && motor.paca_lista()) {
+    clearInterval(espera);
+    avisar({ paca: 'lista' });
+  }
+}, 100);
+
+// Sin página anfitriona (el motor abierto suelto) no se escucha a nadie
+if (anfitrion) window.addEventListener('message', (ev) => {
+  if (ev.source !== anfitrion || !ORIGENES.includes(ev.origin)) return;
+  const d = ev.data;
+  if (!d || typeof d !== 'object') return;
+  let respuesta;
+  if (d.paca === 'control') {
+    try {
+      respuesta = JSON.parse(motor.paca_control(String(d.metodo), JSON.stringify(d.parametros ?? {})));
+    } catch (e) {
+      respuesta = { ok: false, error: String(e) };
+    }
+  } else if (d.paca === 'fuente') {
+    try {
+      respuesta = { ok: true, result: { caras: motor.paca_fuente(new Uint8Array(d.bytes)) } };
+    } catch (e) {
+      respuesta = { ok: false, error: String(e) };
+    }
+  } else {
+    return;
+  }
+  anfitrion.postMessage({ paca: 'respuesta', id: d.id, respuesta }, ev.origin);
+});
+</script>
+</body>
+</html>

@@ -1,7 +1,9 @@
 #!/bin/sh
 # Compila el motor del modo avanzado: la versión web de DesignCraft con los cambios de Paca
-# (designcraft-web.patch), y la deja en public/motor-avanzado/, carpeta que no se sube al
-# repositorio porque pesa unos 95 MB.
+# (designcraft-web.patch), y la deja en public/motor-avanzado/. Esa carpeta se guarda en el
+# repositorio para que el sitio publicado la incluya: después de compilar hay que subirla.
+# GitHub rechaza archivos de más de 100 MiB y el .wasm reducido pesa unos 95 MB; el guion avisa
+# si el resultado se pasa.
 #
 # Requisitos: Rust estable con el destino wasm32-unknown-unknown, wasm-bindgen-cli 0.2.129 y,
 # para reducir el peso, wasm-opt (binaryen). Sin wasm-opt el motor funciona igual y pesa 149 MB.
@@ -52,4 +54,9 @@ printf '{ "bytes": %s, "revision": "%s", "anfitriones": [%s] }\n' "$(wc -c < "$S
 
 cp "$RAIZ/motor/modo-avanzado/index.html" "$SALIDA/index.html"
 cp "$RAIZ/motor/modo-avanzado/AVISO.txt" LICENSE-MIT LICENSE-APACHE NOTICE "$SALIDA/"
+
+# GitHub no admite archivos de más de 100 MiB
+if [ "$(wc -c < "$SALIDA/designcraft-web_bg.wasm" | tr -d ' ')" -gt 104857600 ]; then
+  echo "Aviso: el motor pesa más de 100 MiB y GitHub no lo va a aceptar. Hay que reducirlo con wasm-opt o alojarlo aparte (ver LEEME.md)."
+fi
 echo "Motor listo en $SALIDA"

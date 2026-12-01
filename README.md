@@ -42,11 +42,11 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 | `src/contenido/` | Plantillas, versículos, paletas, tipografías y formas, como archivos de datos. Para añadir contenido, mira su `LEEME.md`. |
 | `public/fuentes/` | Archivos de las tipografías (licencia OFL) para el modo avanzado y la imprenta. |
 | `motor/modo-avanzado/` | El motor del modo avanzado: parche sobre DesignCraft, página que lo aloja y guion para compilarlo. Mira su `LEEME.md`. |
+| `public/motor-avanzado/` | El motor ya compilado (unos 95 MB), tal como lo deja `motor/modo-avanzado/compilar.sh`. No se edita a mano. |
 | `motor/puente-designcraft/` | Primera prueba del motor de DesignCraft sin interfaz, con las mediciones; base para el PDF de imprenta. |
 
 ## Pendiente
 
 - Pedido y pago: funcionan en modo de prueba. Para vender faltan la pasarela, el almacén en Vercel, el correo, el precio y la política de datos (ver `src/servidor/LEEME.md`).
-- Publicar el motor del modo avanzado (pesa unos 95 MB y no va en el repositorio; ver `motor/modo-avanzado/LEEME.md`).
 - PDF de imprenta: se generan desde el panel con el diálogo de impresión de Chrome. Falta ajustarlos a lo que pida la imprenta y, si hace falta, generarlos sin intervención.
 - Los textos bíblicos son de Reina-Valera 1909 y hay que cotejarlos con la fuente antes de publicar.

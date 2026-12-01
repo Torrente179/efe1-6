@@ -22,23 +22,28 @@ sh motor/modo-avanzado/compilar.sh
 
 Hace falta Rust con el destino `wasm32-unknown-unknown`, `wasm-bindgen-cli` 0.2.129 y `wasm-opt`
 (binaryen). La primera compilación tarda varios minutos. El resultado pesa unos 95 MB (unos 23 MB
-al descargarse comprimido con Brotli) y no se guarda en el repositorio.
+al descargarse comprimido con Brotli) y queda en `public/motor-avanzado/`.
 
 ## Publicarlo
 
-El motor no viaja con el código, así que un despliegue hecho desde GitHub no lo incluye: en ese
-caso `/avanzado` muestra un aviso y el resto del sitio funciona igual. Hay dos maneras de publicarlo:
+El motor compilado se guarda en el repositorio, dentro de `public/motor-avanzado/`, y se publica
+con el resto del sitio en cada despliegue. Después de volver a compilarlo hay que subir esa
+carpeta como cualquier otro cambio.
 
-1. **Con el sitio.** Compilar el motor en este equipo y desplegar desde aquí el resultado ya
-   construido (`dist/` incluye `motor-avanzado/`).
-2. **Aparte.** Subir la carpeta `public/motor-avanzado/` a cualquier alojamiento de archivos
-   estáticos y poner su dirección en la variable `PUBLIC_MOTOR_AVANZADO` al construir el sitio.
-   La página y el motor se hablan por `postMessage`, así que pueden estar en dominios distintos.
-   En ese caso hay que compilar el motor diciéndole qué sitio puede darle órdenes
-   (`PACA_ANFITRIONES=https://tu-dominio sh motor/modo-avanzado/compilar.sh`, varios separados
-   por comas) y ese alojamiento tiene que permitir que el sitio lo muestre dentro de un marco.
+A tener en cuenta:
 
-Los límites de tamaño por archivo de cada alojamiento hay que comprobarlos antes de elegir.
+- GitHub rechaza archivos de más de 100 MiB. El `.wasm` reducido con `wasm-opt` ocupa unos
+  90 MiB; sin reducir pesa 149 MB y no se puede subir. `compilar.sh` avisa si el resultado se pasa.
+- Cada versión del motor que se sube añade unos 35 MB al historial del repositorio.
+- Si falta la carpeta, `/avanzado` muestra un aviso y el resto del sitio funciona igual.
+
+Si el motor crece por encima de ese límite, se puede alojar aparte: subir la carpeta
+`public/motor-avanzado/` a cualquier alojamiento de archivos estáticos y poner su dirección en la
+variable `PUBLIC_MOTOR_AVANZADO` al construir el sitio. La página y el motor se hablan por
+`postMessage`, así que pueden estar en dominios distintos. En ese caso hay que compilar el motor
+diciéndole qué sitio puede darle órdenes
+(`PACA_ANFITRIONES=https://tu-dominio sh motor/modo-avanzado/compilar.sh`, varios separados por
+comas) y ese alojamiento tiene que permitir que el sitio lo muestre dentro de un marco.
 
 ## Cómo llega la portada
 
