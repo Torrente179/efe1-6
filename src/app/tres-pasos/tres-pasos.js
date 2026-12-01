@@ -25,7 +25,18 @@ const [mPapel, mAnio, mEditor] = await Promise.all([
 ]);
 
 // ---------- Estado ----------
-const hash = new URLSearchParams(location.hash.slice(1));
+// El nombre, el versículo, los colores y las fechas se guardan en dos sitios: en la dirección de
+// la página, para recargar y compartir, y en este navegador. Si la dirección no trae nada, se
+// recupera lo guardado: así quien vuelve al sitio encuentra todo junto a la portada y las páginas
+// que dejó, que ya se guardaban aquí. Antes solo volvían la portada y las páginas, sobre el fondo
+// de inicio.
+const ALMACEN_ESTADO = 'paca-tres-pasos-estado-v1';
+let estadoGuardado = '';
+try { estadoGuardado = localStorage.getItem(ALMACEN_ESTADO) || ''; } catch {}
+const hash = new URLSearchParams(location.hash.length > 1 ? location.hash.slice(1) : estadoGuardado);
+// Un diseño que llega en la dirección (un enlace compartido) no pisa el guardado hasta que el
+// visitante cambia algo. 'pendiente' = todavía no se sabe si es el suyo o uno ajeno.
+let estadoAjeno = location.hash.length > 1 ? 'pendiente' : null;
 const motivoInicial = TODOS.find((m) => m.id === hash.get('m')) || MOTIVOS[0];
 const estado = {
   nombre: (hash.get('n') || '').slice(0, 24),
@@ -705,7 +716,18 @@ function aplicar(directo = false) {
     const q = new URLSearchParams({ n: estado.nombre, m: M.id, p: P.id, v: String(estado.variacion), l: estado.lamina ? '1' : '0' });
     if (estado.liso) q.set('c', String(estado.liso));
     for (const f of estado.fechas) q.append('f', `${f.fecha}~${f.texto}`);
-    history.replaceState(null, '', '#' + q.toString());
+    const texto = q.toString();
+    history.replaceState(null, '', '#' + texto);
+    if (estadoAjeno === 'pendiente') estadoAjeno = texto === estadoGuardado ? null : texto;
+    if (estadoAjeno === null || texto !== estadoAjeno) {
+      estadoAjeno = null;
+      estadoGuardado = texto;
+      try { localStorage.setItem(ALMACEN_ESTADO, texto); } catch {}
+    }
+  } else if (estadoAjeno === null && estadoGuardado) {
+    // De vuelta al diseño de inicio (por ejemplo, tras «Empezar de nuevo»): no queda nada que recordar
+    estadoGuardado = '';
+    try { localStorage.removeItem(ALMACEN_ESTADO); } catch {}
   }
   pintarLetras();
   ajustarNombre();
@@ -892,6 +914,7 @@ $('#reiniciar').addEventListener('click', () => {
   mostrarAcciones(false);
   anio?.ir(0, '2027-01-01', { animado: false });
   history.replaceState(null, '', location.pathname);
+  estadoAjeno = null;
   aplicar(true);
   irA(HOJA.nombre);
 });
