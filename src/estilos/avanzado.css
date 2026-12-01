@@ -1,0 +1,67 @@
+/* Modo avanzado: barra propia arriba y el motor de maquetación ocupando el resto */
+html, body { height: 100%; }
+body { overflow: hidden; }
+
+.av { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px minmax(0, 1fr); height: 100dvh; }
+
+.av-barra {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  padding: 0 clamp(12px, 2.4vw, 32px);
+  border-bottom: 1px solid var(--linea);
+  background: var(--papel);
+}
+
+.av-barra .marca {
+  font-size: 22px;
+  font-weight: 800;
+  font-stretch: 120%;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.av-titulo { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex: 1; }
+.av-titulo strong { font-size: 16px; font-weight: 700; font-stretch: 110%; letter-spacing: -0.01em; white-space: nowrap; }
+.av-titulo span { min-width: 0; overflow: hidden; font-size: 14px; color: var(--tinta-2); white-space: nowrap; text-overflow: ellipsis; }
+
+.av-boton { min-height: 40px; padding: 0 18px; font-size: 14px; white-space: nowrap; }
+
+/* Avance de la descarga del motor: una línea en el borde inferior de la barra */
+.av-avance {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--tinta);
+  transform: scaleX(var(--p, 0));
+  transform-origin: left center;
+  transition: transform 160ms linear;
+}
+.av-avance[hidden] { display: none; }
+
+.av-cuerpo { position: relative; min-height: 0; background: #262626; }
+#av-motor { display: block; width: 100%; height: 100%; border: 0; }
+#av-motor[hidden] { display: none; }
+
+.av-aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: clamp(24px, 6vw, 110px);
+  background: var(--papel);
+}
+
+.av-aviso[hidden] { display: none; }
+.av-aviso h1 { font-size: clamp(32px, 5vw, 72px); max-width: 16ch; }
+.av-aviso p { margin: 0; max-width: 56ch; color: var(--tinta-2); font-size: clamp(16px, 1.25vw, 19px); }
+
+@media (max-width: 700px) {
+  .av-titulo span { display: none; }
+  .av-boton { padding: 0 12px; }
+}

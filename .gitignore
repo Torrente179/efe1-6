@@ -5,3 +5,9 @@ dist/
 target/
 .DS_Store
 *.log
+
+# Motor del modo avanzado compilado (unos 95 MB): se genera con motor/modo-avanzado/compilar.sh
+public/motor-avanzado/
+
+# Copia de trabajo de DesignCraft para compilar el motor
+.motor-trabajo/

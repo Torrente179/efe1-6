@@ -113,11 +113,13 @@ if (mEditor?.inicialesPliego) for (const id of PLIEGOS) if (!Array.isArray(model
 // Fondo de la portada tal como lo entiende el editor (plantillas, deshacer)
 const fondoActual = () => ({ motivo: estado.motivo, paleta: estado.paleta, liso: estado.liso, lamina: estado.lamina });
 
-function pintarFondo(canvas, fondo = {}) {
+// `medida` ({ ancho, alto, dpr }) fija el tamaño lógico del dibujo: sirve para pintarlo a
+// resolución de imprenta con las mismas proporciones que tiene en pantalla.
+function pintarFondo(canvas, fondo = {}, medida = null) {
   const f = { ...fondoActual(), ...fondo };
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = canvas.clientWidth || canvas.width / dpr || 148;
-  const h = canvas.clientHeight || canvas.height / dpr || Math.round((w * 210) / 148);
+  const dpr = medida ? medida.dpr : Math.min(window.devicePixelRatio || 1, 2);
+  const w = medida ? medida.ancho : canvas.clientWidth || canvas.width / dpr || 148;
+  const h = medida ? medida.alto : canvas.clientHeight || canvas.height / dpr || Math.round((w * 210) / 148);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
   const L = new Lienzo(canvas);
@@ -1023,6 +1025,45 @@ function cuadro(ahora) {
   }
   requestAnimationFrame(cuadro);
 }
+
+// ---------- Modo avanzado ----------
+// Describe la portada tal como está (fondo a resolución de imprenta, formas, imágenes y textos
+// ya resueltos), la guarda y abre la página del motor de maquetación, que la reconstruye.
+$('#modo-avanzado')?.addEventListener('click', async (ev) => {
+  const boton = ev.currentTarget;
+  if (boton.disabled) return;
+  boton.disabled = true;
+  boton.textContent = 'Preparando…';
+  try {
+    const [{ describirPortada }, { guardarTraspaso }, { FONDO_PX, PAGINA }] = await Promise.all([
+      import('../avanzado/describir.js'),
+      import('../avanzado/traspaso.js'),
+      import('../avanzado/pagina.js')
+    ]);
+    // El fondo se pinta con el tamaño lógico que tiene en la mesa (más la sangre) y a 300 ppp,
+    // para que trazos y detalles guarden la proporción que el cliente ve en pantalla
+    const lienzo = document.createElement('canvas');
+    const visto = fondoEditor.querySelector('canvas')?.clientWidth || 420;
+    const ancho = (visto * (PAGINA.ancho + PAGINA.sangre * 2)) / PAGINA.ancho;
+    pintarFondo(lienzo, {}, { ancho, alto: (ancho * FONDO_PX.alto) / FONDO_PX.ancho, dpr: FONDO_PX.ancho / ancho });
+    const fondo = await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', 0.92));
+    const ctx = contexto();
+    const elementos = await describirPortada(modelo.portada || mEditor?.inicialesPortada() || [], { ...ctx, fondo: fondoActual() });
+    await guardarTraspaso({
+      version: 2,
+      nombre: nombreActivo(),
+      cita: ctx.cita,
+      codigo: $('#res-codigo')?.textContent || '',
+      fondo,
+      elementos,
+      volver: location.href,
+      fecha: Date.now()
+    });
+  } catch (e) {
+    console.warn('No se pudo preparar la portada para el modo avanzado', e);
+  }
+  location.href = '/avanzado';
+});
 
 // ---------- Sonido ----------
 $('#sonido').addEventListener('click', (ev) => {

@@ -26,11 +26,16 @@ El sitio es estático (Astro). Vercel lo detecta y publica `dist/` sin configura
 | `src/app/tres-pasos/papel-motor.js` | Hojas que se despegan, encuadernación y agenda que se hojea. |
 | `src/app/tres-pasos/editor.js` | Mesa de trabajo: plantillas, formas, textos, imágenes, capas y pliegos. |
 | `src/app/tres-pasos/tres-pasos.js` | Une todo lo anterior y guarda el estado del diseño. |
-| `motor/puente-designcraft/` | Puente en Rust con el motor de DesignCraft, para el modo avanzado y el PDF de imprenta. |
+| `src/pages/avanzado.astro` y `src/app/avanzado/` | Modo avanzado: lleva la portada de la mesa de trabajo a un editor de maquetación completo. |
+| `src/contenido/` | Plantillas, versículos, paletas, tipografías y formas, como archivos de datos. Para añadir contenido, mira su `LEEME.md`. |
+| `public/fuentes/` | Archivos de las tipografías (licencia OFL) para el modo avanzado y la imprenta. |
+| `motor/modo-avanzado/` | El motor del modo avanzado: parche sobre DesignCraft, página que lo aloja y guion para compilarlo. Mira su `LEEME.md`. |
+| `motor/puente-designcraft/` | Primera prueba del motor de DesignCraft sin interfaz, con las mediciones; base para el PDF de imprenta. |
 
 ## Pendiente
 
 - Pedido y pago.
-- Modo avanzado y PDF de imprenta sobre el motor de DesignCraft.
-- Plantillas, formas y versículos como archivos de contenido independientes (hoy están dentro de `editor.js`).
+- Publicar el motor del modo avanzado (pesa unos 95 MB y no va en el repositorio; ver `motor/modo-avanzado/LEEME.md`).
+- Camino de vuelta del modo avanzado: que la portada terminada allí sea la del pedido.
+- PDF de imprenta de la agenda completa.
 - Los textos bíblicos son de Reina-Valera 1909 y hay que cotejarlos con la fuente antes de publicar.

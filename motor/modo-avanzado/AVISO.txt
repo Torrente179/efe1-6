@@ -1,0 +1,15 @@
+Motor de maquetación del modo avanzado de Paca
+
+Este programa es una versión modificada de DesignCraft, del equipo ArtCraft y sus colaboradores
+(https://github.com/storytold/designcraft, revisión a6b58c81353749dfcfeaa5a50666af0053b87b1b).
+No es un producto de ArtCraft ni cuenta con su respaldo.
+
+Cambios respecto al original:
+- un puente para que la página que aloja el motor le envíe órdenes y tipografías;
+- se retiraron las marcas de ArtCraft y sus enlaces de comunidad, como pide su licencia de marca
+  para las versiones modificadas.
+
+Los cambios completos están en el repositorio del sitio, en motor/modo-avanzado/designcraft-web.patch.
+
+DesignCraft se distribuye bajo la licencia MIT o la Apache 2.0, a elegir. Los textos de ambas y los
+avisos de terceros acompañan a este archivo: LICENSE-MIT, LICENSE-APACHE y NOTICE.
