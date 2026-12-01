@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import '../estilos/base.css';
+import '../estilos/pedido.css';
+---
+
+<Base titulo="Paca · Pedidos" descripcion="Panel privado de pedidos." sinIndexar>
+  <header class="pd-barra">
+    <a class="marca" href="/">Paca</a>
+    <button type="button" class="mini-panel pd-enlace" id="pn-salir" hidden style="border:0;background:none;cursor:pointer;text-decoration:underline">Salir</button>
+  </header>
+  <main class="pn">
+    <h1 class="titular">Pedidos</h1>
+    <p class="pd-nota" id="pn-estado" role="status">Comprobando la sesión…</p>
+
+    <form class="pn-entrada" id="pn-entrada" hidden>
+      <div class="pd-campo">
+        <label for="pn-clave">Clave del panel</label>
+        <input id="pn-clave" name="clave" type="password" autocomplete="current-password" required />
+      </div>
+      <div class="pd-pie"><button type="submit" class="boton">Entrar</button></div>
+    </form>
+
+    <div class="pn-caja" id="pn-lista" hidden>
+      <table class="pn-tabla">
+        <thead>
+          <tr><th>Pedido</th><th>Fecha</th><th>Estado</th><th>Cliente</th><th>Entrega</th><th>Total</th><th>Portada</th></tr>
+        </thead>
+        <tbody id="pn-filas"></tbody>
+      </table>
+    </div>
+    <section class="pn-detalle" id="pn-detalle" hidden></section>
+  </main>
+
+  <script>
+    import '../app/pedido/panel.js';
+  </script>
+</Base>

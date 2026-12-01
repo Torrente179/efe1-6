@@ -1,0 +1,98 @@
+---
+import Base from '../../layouts/Base.astro';
+import departamentos from '../../contenido/departamentos.json';
+import '../../estilos/base.css';
+import '../../estilos/editor.css';
+import '../../estilos/pedido.css';
+---
+
+<Base titulo="Paca · Tu pedido" descripcion="Datos de entrega y pago de tu agenda." sinIndexar>
+  <header class="pd-barra">
+    <a class="marca" href="/">Paca</a>
+    <a class="pd-enlace" id="pd-volver" href="/">Volver a tu agenda</a>
+  </header>
+
+  <main class="pd" id="pd">
+    <section aria-labelledby="pd-titulo">
+      <h1 class="titular" id="pd-titulo">Tu pedido</h1>
+      <div class="pd-portada" id="pd-portada" role="img" aria-label="Portada de tu agenda"></div>
+      <dl class="pd-datos">
+        <div><dt>Agenda</dt><dd id="pd-agenda">Agenda 2027</dd></div>
+        <div><dt>Versículo</dt><dd id="pd-versiculo"></dd></div>
+        <div><dt>Fechas</dt><dd id="pd-fechas"></dd></div>
+        <div><dt>Diseño</dt><dd id="pd-codigo"></dd></div>
+        <div class="pd-total"><dt>Total</dt><dd id="pd-total"></dd></div>
+      </dl>
+    </section>
+
+    <section aria-label="Datos del pedido">
+      <div class="pd-aviso" id="pd-aviso" hidden></div>
+
+      <form class="pd-form" id="pd-form" novalidate hidden>
+        <fieldset class="pd-grupo">
+          <legend>Datos de contacto</legend>
+          <div class="pd-campo ancho">
+            <label for="f-nombre">Nombre y apellido</label>
+            <input id="f-nombre" name="nombre" autocomplete="name" maxlength="80" required />
+            <p class="pd-error" data-error="nombre"></p>
+          </div>
+          <div class="pd-campo">
+            <label for="f-correo">Correo</label>
+            <input id="f-correo" name="correo" type="email" autocomplete="email" inputmode="email" maxlength="120" required />
+            <p class="pd-error" data-error="correo"></p>
+          </div>
+          <div class="pd-campo">
+            <label for="f-celular">Celular</label>
+            <input id="f-celular" name="celular" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required />
+            <p class="pd-error" data-error="celular"></p>
+          </div>
+        </fieldset>
+
+        <fieldset class="pd-grupo">
+          <legend>Dirección de entrega</legend>
+          <div class="pd-campo">
+            <label for="f-departamento">Departamento</label>
+            <select id="f-departamento" name="departamento" autocomplete="address-level1" required>
+              <option value="">Elige uno</option>
+              {departamentos.map((d) => <option value={d}>{d}</option>)}
+            </select>
+            <p class="pd-error" data-error="departamento"></p>
+          </div>
+          <div class="pd-campo">
+            <label for="f-ciudad">Ciudad o municipio</label>
+            <input id="f-ciudad" name="ciudad" autocomplete="address-level2" maxlength="80" required />
+            <p class="pd-error" data-error="ciudad"></p>
+          </div>
+          <div class="pd-campo ancho">
+            <label for="f-direccion">Dirección</label>
+            <input id="f-direccion" name="direccion" autocomplete="address-line1" maxlength="160" required />
+            <p class="pd-error" data-error="direccion"></p>
+          </div>
+          <div class="pd-campo ancho">
+            <label for="f-detalle">Apartamento, torre o barrio <span>(opcional)</span></label>
+            <input id="f-detalle" name="detalle" autocomplete="address-line2" maxlength="120" />
+          </div>
+          <div class="pd-campo ancho">
+            <label for="f-notas">Indicaciones para la entrega <span>(opcional)</span></label>
+            <textarea id="f-notas" name="notas" maxlength="300"></textarea>
+          </div>
+        </fieldset>
+
+        <label class="pd-acepto">
+          <input type="checkbox" id="f-acepto" name="acepto" required />
+          <span id="pd-acepto-texto">Autorizo el uso de estos datos para gestionar y entregar este pedido.</span>
+          <p class="pd-error" data-error="consentimiento"></p>
+        </label>
+
+        <div class="pd-pie">
+          <button type="submit" class="boton" id="pd-enviar">Ir a pagar</button>
+          <p class="pd-estado" id="pd-estado" role="status"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    import '../../app/pedido/pedido.js';
+  </script>
+</Base>

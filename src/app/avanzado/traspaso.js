@@ -3,6 +3,7 @@
 //    aviso de que hay que seguir con la que ya se guardó;
 //  · portada avanzada: la portada terminada en el modo avanzado (imagen para el sitio,
 //    documento para seguir editándola y PDF para la imprenta).
+//  · pedido: el diseño tal como estaba al pulsar «Pedir esta agenda», para la página de pedido.
 // Va en IndexedDB y no en localStorage: lleva imágenes a resolución de imprenta, que no caben
 // en los 5 MB de localStorage.
 
@@ -10,6 +11,7 @@ const BD = 'paca';
 const ALMACEN = 'traspasos';
 const CLAVE_TRASPASO = 'avanzado';
 const CLAVE_PORTADA = 'portada-avanzada';
+const CLAVE_PEDIDO = 'pedido';
 
 function abrir() {
   return new Promise((resolver, rechazar) => {
@@ -57,3 +59,7 @@ export const leerTraspaso = () => leer(CLAVE_TRASPASO);
 export const guardarPortadaAvanzada = (portada) => escribir((a) => a.put(portada, CLAVE_PORTADA));
 export const leerPortadaAvanzada = () => leer(CLAVE_PORTADA);
 export const borrarPortadaAvanzada = () => escribir((a) => a.delete(CLAVE_PORTADA));
+
+export const guardarPedidoLocal = (pedido) => escribir((a) => a.put(pedido, CLAVE_PEDIDO));
+export const leerPedidoLocal = () => leer(CLAVE_PEDIDO);
+export const borrarPedidoLocal = () => escribir((a) => a.delete(CLAVE_PEDIDO));

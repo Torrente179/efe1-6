@@ -2,8 +2,10 @@
 interface Props {
   titulo: string;
   descripcion: string;
+  // Páginas que no deben salir en los buscadores (pedido, pago, panel)
+  sinIndexar?: boolean;
 }
-const { titulo, descripcion } = Astro.props;
+const { titulo, descripcion, sinIndexar = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -13,6 +15,7 @@ const { titulo, descripcion } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
+    {sinIndexar && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" href="data:," />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

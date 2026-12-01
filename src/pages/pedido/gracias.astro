@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../estilos/base.css';
+import '../../estilos/pedido.css';
+---
+
+<Base titulo="Paca · Pedido recibido" descripcion="Confirmación de tu pedido." sinIndexar>
+  <header class="pd-barra">
+    <a class="marca" href="/">Paca</a>
+  </header>
+  <main class="pd uno">
+    <section>
+      <h1 class="titular" id="gr-titulo">Tu pedido</h1>
+      <p class="pd-nota" id="gr-texto">Buscando tu pedido…</p>
+      <dl class="pd-datos" id="gr-datos" hidden>
+        <div><dt>Pedido</dt><dd id="gr-id"></dd></div>
+        <div><dt>Agenda</dt><dd id="gr-agenda"></dd></div>
+        <div><dt>Entrega en</dt><dd id="gr-ciudad"></dd></div>
+        <div class="pd-total"><dt>Total</dt><dd id="gr-total"></dd></div>
+      </dl>
+      <div class="pd-pie" style="margin-top: 26px">
+        <a class="boton" id="gr-pagar" href="/" hidden>Ir a pagar</a>
+        <a class="boton claro" href="/">Volver al inicio</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import '../../app/pedido/gracias.js';
+  </script>
+</Base>

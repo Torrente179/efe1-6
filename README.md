@@ -12,7 +12,16 @@ npm run build    # genera el sitio estático en dist/
 npm run preview  # sirve dist/ para comprobarlo
 ```
 
-El sitio es estático (Astro). Vercel lo detecta y publica `dist/` sin configuración adicional.
+Las páginas son estáticas (Astro). Las rutas `/api` se ejecutan en el servidor: en Vercel con su
+adaptador y en este equipo con el de Node.
+
+Para probar el pedido completo en este equipo, con pago simulado:
+
+```bash
+cp .env.example .env   # y pon una clave para el panel
+npm run build
+PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
+```
 
 ## Estructura
 
@@ -27,6 +36,8 @@ El sitio es estático (Astro). Vercel lo detecta y publica `dist/` sin configura
 | `src/app/tres-pasos/editor.js` | Mesa de trabajo: plantillas, formas, textos, imágenes, capas y pliegos. |
 | `src/app/tres-pasos/tres-pasos.js` | Une todo lo anterior y guarda el estado del diseño. |
 | `src/pages/avanzado.astro` y `src/app/avanzado/` | Modo avanzado: lleva la portada de la mesa de trabajo a un editor de maquetación completo. |
+| `src/pages/pedido/`, `src/pages/pago-prueba.astro`, `src/pages/panel.astro` | Pedido, pago simulado, confirmación y panel privado de pedidos. |
+| `src/servidor/` y `src/pages/api/` | Servidor de pedidos: validación, almacén, pago y correo. Mira `src/servidor/LEEME.md`. |
 | `src/contenido/` | Plantillas, versículos, paletas, tipografías y formas, como archivos de datos. Para añadir contenido, mira su `LEEME.md`. |
 | `public/fuentes/` | Archivos de las tipografías (licencia OFL) para el modo avanzado y la imprenta. |
 | `motor/modo-avanzado/` | El motor del modo avanzado: parche sobre DesignCraft, página que lo aloja y guion para compilarlo. Mira su `LEEME.md`. |
@@ -34,7 +45,7 @@ El sitio es estático (Astro). Vercel lo detecta y publica `dist/` sin configura
 
 ## Pendiente
 
-- Pedido y pago.
+- Pedido y pago: funcionan en modo de prueba. Para vender faltan la pasarela, el almacén en Vercel, el correo, el precio y la política de datos (ver `src/servidor/LEEME.md`).
 - Publicar el motor del modo avanzado (pesa unos 95 MB y no va en el repositorio; ver `motor/modo-avanzado/LEEME.md`).
 - PDF de imprenta de la agenda completa. La portada del modo avanzado ya guarda el suyo; falta el de las páginas y el de la portada hecha en la mesa.
 - Los textos bíblicos son de Reina-Valera 1909 y hay que cotejarlos con la fuente antes de publicar.

@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import '../estilos/base.css';
+import '../estilos/pedido.css';
+---
+
+<Base titulo="Paca · Pago de prueba" descripcion="Pago simulado para probar el pedido." sinIndexar>
+  <header class="pd-barra">
+    <a class="marca" href="/">Paca</a>
+  </header>
+  <main class="pd uno">
+    <section>
+      <h1 class="titular">Pago de prueba</h1>
+      <p class="pd-nota">Esta página ocupa el lugar de la pasarela de pago mientras se elige una. No se cobra nada.</p>
+      <dl class="pd-datos" id="pp-datos" hidden>
+        <div><dt>Pedido</dt><dd id="pp-id"></dd></div>
+        <div><dt>A nombre de</dt><dd id="pp-nombre"></dd></div>
+        <div class="pd-total"><dt>Total</dt><dd id="pp-total"></dd></div>
+      </dl>
+      <div class="pd-pie" id="pp-botones" style="margin-top: 24px" hidden>
+        <button type="button" class="boton" data-resultado="aprobado">Aprobar el pago</button>
+        <button type="button" class="boton claro" data-resultado="rechazado">Rechazar el pago</button>
+      </div>
+      <p class="pd-estado" id="pp-estado" role="status" style="margin-top: 16px"></p>
+    </section>
+  </main>
+
+  <script>
+    import '../app/pedido/pago-prueba.js';
+  </script>
+</Base>

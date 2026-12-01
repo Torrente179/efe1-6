@@ -11,3 +11,9 @@ public/motor-avanzado/
 
 # Copia de trabajo de DesignCraft para compilar el motor
 .motor-trabajo/
+
+# Pedidos de prueba guardados en este equipo y variables locales
+.datos/
+.env
+.env.*
+!.env.example

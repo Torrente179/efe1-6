@@ -9,6 +9,8 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/node": "^11.1.14",
+    "@astrojs/vercel": "^11.0.22",
     "astro": "^7.4.13"
   }
 }

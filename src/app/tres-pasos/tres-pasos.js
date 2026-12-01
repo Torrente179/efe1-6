@@ -4,7 +4,7 @@
 // Cada motor es opcional: si falta, la página sigue funcionando sin esa parte.
 import { MOTIVOS, TODOS, PALETAS, Lienzo, codigo, luminancia, limitar, lerp } from '../generativa/motivos.js';
 import { crearSonido } from './sonido.js';
-import { guardarTraspaso, leerPortadaAvanzada, borrarPortadaAvanzada } from '../avanzado/traspaso.js';
+import { guardarTraspaso, leerPortadaAvanzada, borrarPortadaAvanzada, guardarPedidoLocal } from '../avanzado/traspaso.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -896,9 +896,48 @@ $('#reiniciar').addEventListener('click', () => {
   irA(HOJA.nombre);
 });
 
-$('#ir-editor').addEventListener('click', (ev) => {
+// ---------- Pedido ----------
+// Congela el diseño tal como está (nombre, versículo, fechas, portada y páginas) y abre la
+// página de pedido, que lo enseña, pide los datos de entrega y lo envía.
+let abriendoPedido = false;
+$('#ir-editor').addEventListener('click', async (ev) => {
   ev.preventDefault();
-  $('#despues').textContent = 'El pedido y el pago son el siguiente paso del proyecto y todavía no están construidos. Este diseño (portada, versículo, fecha y páginas) es lo que se enviaría a la imprenta.';
+  if (abriendoPedido) return;
+  abriendoPedido = true;
+  const boton = ev.currentTarget;
+  boton.textContent = 'Preparando tu pedido…';
+  try {
+    const M = motivoDe(estado.motivo);
+    const ctx = contexto();
+    // La portada viaja dentro del pedido: la del modo avanzado con su imagen, su PDF y su
+    // documento; la de la mesa, descrita para imprenta. Si la del modo avanzado ya no está
+    // guardada, se pide con la de la mesa.
+    let portada = null;
+    if (avanzada) {
+      const guardada = await leerPortadaAvanzada().catch(() => null);
+      if (guardada && guardada.imagen instanceof Blob) {
+        portada = { origen: 'avanzado', imagen: guardada.imagen, pdf: guardada.pdf instanceof Blob ? guardada.pdf : null, documento: typeof guardada.documento === 'string' ? guardada.documento : null };
+      } else {
+        await cargarAvanzada();
+      }
+    }
+    if (!portada) portada = { origen: 'mesa', ...(await portadaParaImprenta()) };
+    await guardarPedidoLocal({
+      version: 1,
+      fecha: Date.now(),
+      volver: location.href,
+      codigo: $('#res-codigo')?.textContent || '',
+      nombre: nombreActivo(),
+      versiculo: M.cita ? { cita: M.cita, texto: M.texto } : null,
+      estado: { ...estado, fechas: estado.fechas.map((f) => ({ ...f })) },
+      modelo: JSON.parse(JSON.stringify(modelo)),
+      contexto: { paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, fondo: fondoActual() },
+      portada
+    });
+  } catch (e) {
+    console.warn('No se pudo preparar el pedido', e);
+  }
+  location.href = '/pedido';
 });
 
 // ---------- Libros: inclinación, arrastre y forma compartida ----------
@@ -1049,6 +1088,25 @@ imgTapa.hidden = true;
 imgTapa.draggable = false;
 tapa.append(imgTapa);
 
+// La portada de la mesa con todo resuelto para imprimirla: el fondo a 300 ppp con la sangre y
+// cada elemento descrito (medidas en puntos, colores, tipografías y formas como SVG)
+async function portadaParaImprenta() {
+  const [{ describirPortada }, { FONDO_PX, PAGINA }] = await Promise.all([
+    import('../avanzado/describir.js'),
+    import('../avanzado/pagina.js')
+  ]);
+  // El fondo se pinta con el tamaño lógico que tiene en la mesa (más la sangre), para que
+  // trazos y detalles guarden la proporción que el cliente ve en pantalla
+  const lienzo = document.createElement('canvas');
+  const visto = fondoEditor.querySelector('canvas')?.clientWidth || 420;
+  const ancho = (visto * (PAGINA.ancho + PAGINA.sangre * 2)) / PAGINA.ancho;
+  pintarFondo(lienzo, {}, { ancho, alto: (ancho * FONDO_PX.alto) / FONDO_PX.ancho, dpr: FONDO_PX.ancho / ancho });
+  const fondo = await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', 0.92));
+  const ctx = contexto();
+  const elementos = await describirPortada(modelo.portada || mEditor?.inicialesPortada() || [], { ...ctx, fondo: fondoActual() });
+  return { fondo, elementos };
+}
+
 let abriendoAvanzado = false;
 async function abrirModoAvanzado() {
   if (abriendoAvanzado) return;
@@ -1060,19 +1118,8 @@ async function abrirModoAvanzado() {
       // La portada ya se trabajó allí: se sigue con el documento guardado
       await guardarTraspaso({ version: 3, continuar: true, nombre: nombreActivo(), volver: location.href, fecha: Date.now() });
     } else {
-      const [{ describirPortada }, { FONDO_PX, PAGINA }] = await Promise.all([
-        import('../avanzado/describir.js'),
-        import('../avanzado/pagina.js')
-      ]);
-      // El fondo se pinta con el tamaño lógico que tiene en la mesa (más la sangre) y a 300 ppp,
-      // para que trazos y detalles guarden la proporción que el cliente ve en pantalla
-      const lienzo = document.createElement('canvas');
-      const visto = fondoEditor.querySelector('canvas')?.clientWidth || 420;
-      const ancho = (visto * (PAGINA.ancho + PAGINA.sangre * 2)) / PAGINA.ancho;
-      pintarFondo(lienzo, {}, { ancho, alto: (ancho * FONDO_PX.alto) / FONDO_PX.ancho, dpr: FONDO_PX.ancho / ancho });
-      const fondo = await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', 0.92));
+      const { fondo, elementos } = await portadaParaImprenta();
       const ctx = contexto();
-      const elementos = await describirPortada(modelo.portada || mEditor?.inicialesPortada() || [], { ...ctx, fondo: fondoActual() });
       await guardarTraspaso({
         version: 2,
         nombre: nombreActivo(),
@@ -1141,6 +1188,8 @@ window.addEventListener('pageshow', (ev) => {
   abriendoAvanzado = false;
   const boton = $('#modo-avanzado');
   if (boton) { boton.disabled = false; boton.textContent = 'Modo avanzado'; }
+  abriendoPedido = false;
+  $('#ir-editor').textContent = 'Pedir esta agenda';
   cargarAvanzada();
 });
 
