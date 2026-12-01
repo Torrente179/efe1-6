@@ -1,0 +1,74 @@
+/* Página de imprenta: cada hoja mide 154 × 216 mm (A5 más 3 mm de sangre por lado) y la zona
+   que queda tras el corte, 148 × 210 mm. Al imprimir, cada hoja es una página del PDF. */
+@page { size: 154mm 216mm; margin: 0; }
+
+body { margin: 0; background: #e6e2d8; }
+[hidden] { display: none !important; }
+
+.imp-barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding: 12px clamp(14px, 3vw, 40px);
+  border-bottom: 1px solid var(--linea);
+  background: var(--papel);
+}
+
+.imp-barra .marca { font-size: 20px; font-weight: 800; font-stretch: 120%; letter-spacing: -0.04em; text-decoration: none; }
+.imp-barra h1 { margin: 0; font-size: 17px; font-weight: 750; font-stretch: 110%; letter-spacing: -0.01em; }
+.imp-barra p { flex: 1; min-width: 220px; margin: 0; font-size: 14px; color: var(--tinta-2); }
+.imp-boton { min-height: 40px; padding: 0 16px; font-size: 14px; cursor: pointer; }
+.imp-boton:disabled { opacity: 0.4; pointer-events: none; }
+.imp-nota { margin: 0; padding: 12px clamp(14px, 3vw, 40px); font-size: 14px; color: var(--tinta-2); }
+.imp-nota a { color: var(--tinta); }
+
+/* En pantalla las hojas se ven a la mitad de su tamaño, con su número debajo */
+.imp-hojas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12mm 8mm; padding: 10mm; zoom: 0.5; }
+.imp-fig { margin: 0; }
+.imp-fig figcaption { margin-top: 3mm; font-size: 26px; color: var(--tinta-2); text-align: center; }
+
+.imp-hoja {
+  position: relative;
+  width: 154mm;
+  height: 216mm;
+  overflow: hidden;
+  background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.imp-corte { position: absolute; left: 3mm; top: 3mm; width: 148mm; height: 210mm; overflow: hidden; }
+/* Contención estricta: el pliego mide 296 mm y, sin ella, el navegador lo cuenta como contenido
+   que se sale de la página y al imprimir lo encoge todo a dos tercios */
+.imp-hoja, .imp-corte { contain: strict; overflow: clip; }
+/* En la portada los elementos pueden salir de la página hasta la sangre; la hoja los recorta ahí */
+.imp-corte.imp-con-sangre { contain: layout size; overflow: visible; }
+.imp-pliego { position: absolute; top: 0; width: 296mm; height: 210mm; }
+.imp-pliego.izq { left: 0; }
+.imp-pliego.der { left: -148mm; }
+.imp-fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.imp-corte > canvas { display: block; width: 100%; height: 100%; }
+
+/* Página de presentación: la misma que se ve al hojear la agenda, con las medidas en milímetros
+   (en la del sitio van en centésimas del ancho de la página, que aquí son 1,48 mm) */
+.imp-pertenece { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 4.44mm; padding: 17.76mm 16.28mm; color: var(--tinta); }
+.imp-pertenece .pp-de { font-size: 5.33mm; color: var(--tinta-2); }
+.imp-pertenece .pp-nombre { font-size: 16.28mm; font-weight: 850; font-stretch: 125%; line-height: 0.98; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.imp-pertenece .pp-linea { width: 100%; height: 0.74mm; background: var(--tinta); }
+.imp-pertenece .pp-verso { font-size: 5.62mm; line-height: 1.4; }
+.imp-pertenece .pp-ref { font-size: 4.44mm; color: var(--tinta-2); }
+.imp-pertenece .pp-pie { position: absolute; left: 16.28mm; right: 16.28mm; bottom: 13.32mm; display: flex; justify-content: space-between; font-size: 4.14mm; color: var(--tinta-2); }
+
+@media print {
+  body { background: #fff; }
+  .imp-barra, .imp-nota, .imp-fig figcaption { display: none !important; }
+  .imp-hojas { display: block; padding: 0; zoom: 1; }
+  /* Cada hoja empieza página y ocupa exactamente una, aunque el navegador redondee su tamaño */
+  .imp-fig { break-before: page; break-inside: avoid; height: 100vh; overflow: hidden; }
+  body[data-imprime="interior"] .imp-fig[data-parte="portada"],
+  body[data-imprime="portada"] .imp-fig[data-parte="interior"] { display: none; }
+}

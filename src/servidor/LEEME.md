@@ -47,8 +47,34 @@ Cada punto es una pieza que se cambia sin tocar el resto:
 - **Abuso**: no hay límite de pedidos por visitante ni comprobación de que sea una persona.
   El freno de intentos de clave del panel cuenta en la memoria de un solo proceso; en Vercel
   tiene que contar en el almacén compartido, por dirección del visitante y con un tope global.
-- **PDF de imprenta**: una portada hecha en la mesa y las páginas interiores viajan como datos, no
-  como PDF.
+- **PDF de imprenta sin intervención**: hoy los genera una persona desde el panel (ver abajo).
+
+## PDF de imprenta
+
+En el panel, cada pedido tiene el enlace «Preparar los PDF de imprenta». Abre `/panel/imprenta`,
+que compone la agenda completa a partir de `diseno.json` y la pinta a tamaño real: cada hoja mide
+154 × 216 mm (A5 con 3 mm de sangre por lado). Sus dos botones abren el diálogo de impresión del
+navegador para guardar el interior y la portada como PDF («Guardar como PDF», sin márgenes y con
+los gráficos de fondo activados). Usar Chrome.
+
+- **Interior**: qué páginas lleva lo decide `src/contenido/agenda.json` (hoy, semanal: presentación,
+  año, y por cada mes su pliego y sus semanas, más notas; 144 páginas). `src/app/imprenta/componer.js`
+  repite las plantillas del cliente una vez por mes y por semana, y el editor las rellena con esa
+  fecha: el mes, el número de semana, los días y las fechas que el cliente marcó.
+- **Portada**: la de la mesa de trabajo se pinta aquí, con el fondo hasta la sangre; los bloques de
+  color que tocan el borde se alargan 3 mm. La del modo avanzado ya trae su PDF en el pedido.
+- Los textos de muestra de las plantillas («Enero», «2027», «Enero 2027», «Semana 1 · del 4 al 10»)
+  se cambian por los de cada fecha. Un texto que el cliente reescribió se imprime tal cual.
+
+Límites conocidos:
+
+- El navegador redondea el tamaño de hoja a 154,2 × 215,9 mm y el PDF no lleva las cajas de corte y
+  de sangre; la zona de corte sí está en su sitio (a 3 mm de la esquina superior izquierda).
+- Colores en RGB. El texto es vectorial, con las letras incrustadas.
+- La página del año es una imagen a 300 ppp; el resto del interior es vectorial.
+- Está comprobado generando los PDF con Chrome sin ventana; el diálogo de impresión usa el mismo motor.
+- La estructura diaria (una página por día) no está hecha: las plantillas de día no se rellenan con fecha.
+- La agenda que se hojea en el sitio sigue enseñando una muestra, no las 144 páginas.
 
 ## Seguridad
 

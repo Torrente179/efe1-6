@@ -62,6 +62,13 @@ async function abrirPedido(id) {
   }
   if (!p.archivos.length) ul.append(el('li', 'Este pedido no tiene archivos.'));
   archivos.append(ul);
+  // Las páginas interiores y la portada de la mesa se convierten en PDF en la página de imprenta
+  if (p.archivos.some((a) => a.nombre === 'diseno.json')) {
+    const imprenta = el('p');
+    imprenta.style.marginTop = '12px';
+    imprenta.append(el('a', 'Preparar los PDF de imprenta', { href: `/panel/imprenta#${p.id}` }));
+    archivos.append(imprenta);
+  }
   detalle.replaceChildren(
     el('h2', `Pedido ${p.id}`),
     bloque('Estado', p.estado === 'pagado' ? `Pagado el ${fecha(p.pagado)}` : 'Pendiente de pago', `Creado el ${fecha(p.creado)}`, `Total: ${dinero(p.importe)}`, p.pago ? `Pago: ${p.pago.proveedor} · ${p.pago.referencia}` : ''),

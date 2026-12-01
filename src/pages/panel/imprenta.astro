@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../estilos/base.css';
+import '../../estilos/editor.css';
+import '../../estilos/imprenta.css';
+---
+
+<Base titulo="Paca · Imprenta" descripcion="Páginas de la agenda listas para imprenta." sinIndexar>
+  <header class="imp-barra">
+    <a class="marca" href="/panel">Paca</a>
+    <h1 id="imp-titulo">Imprenta</h1>
+    <p id="imp-estado" role="status">Leyendo el diseño…</p>
+    <button type="button" class="boton imp-boton" id="imp-interior" disabled>Guardar el interior en PDF</button>
+    <button type="button" class="boton claro imp-boton" id="imp-portada" disabled hidden>Guardar la portada en PDF</button>
+  </header>
+  <p class="imp-nota" id="imp-nota">
+    Cada botón abre el diálogo de impresión del navegador: elige «Guardar como PDF», sin márgenes y con los
+    gráficos de fondo activados. Las hojas miden 154 × 216 mm: A5 con 3 mm de sangre por lado.
+  </p>
+  <main class="imp-hojas" id="imp-hojas"></main>
+
+  <script>
+    import '../../app/imprenta/imprenta.js';
+  </script>
+</Base>

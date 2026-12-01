@@ -222,10 +222,52 @@ const VERSICULO_SEMANA = VERSICULOS[3] || VERSICULOS[0] || { ref: '', texto: '' 
 
 // ---------- Módulos de página ----------
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-const columnas = (desde, hasta, corto) => {
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+// Fechas: en el editor las páginas enseñan una muestra (enero de 2027, semana del 4 al 10). Al
+// componer la agenda para imprenta el contexto trae `fecha` = { anio, mes (0-11), lunes?: 'aaaa-mm-dd',
+// marcas?: [{ fecha, texto }], clave } y cada página se rellena con su mes o su semana de verdad.
+const aFecha = (iso) => { const [a, m, d] = String(iso).split('-').map(Number); return new Date(a, m - 1, d); };
+const aIso = (f) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
+const masDias = (f, n) => new Date(f.getFullYear(), f.getMonth(), f.getDate() + n);
+const marcaDe = (f, dia) => (f && Array.isArray(f.marcas) ? f.marcas.find((m) => m.fecha === aIso(dia)) : null) || null;
+
+// Número de semana según ISO 8601: la semana 1 es la del primer jueves del año
+export function semanaIso(lunes) {
+  const jueves = masDias(lunes, 3);
+  const cuatro = new Date(jueves.getFullYear(), 0, 4);
+  const primerLunes = masDias(cuatro, -((cuatro.getDay() + 6) % 7));
+  return 1 + Math.round((lunes - primerLunes) / 604800000);
+}
+
+function etiquetaSemana(f) {
+  const lunes = aFecha(f.lunes);
+  const domingo = masDias(lunes, 6);
+  const rango = lunes.getMonth() === domingo.getMonth()
+    ? `del ${lunes.getDate()} al ${domingo.getDate()}`
+    : `del ${lunes.getDate()} ${MESES_CORTOS[lunes.getMonth()]} al ${domingo.getDate()} ${MESES_CORTOS[domingo.getMonth()]}`;
+  return `Semana ${semanaIso(lunes)} · ${rango}`;
+}
+
+// Los textos de muestra de las páginas se cambian por los de la fecha; un texto que el cliente
+// reescribió se queda como lo dejó
+function textoFechado(texto, f) {
+  if (texto === 'Enero') return MESES[f.mes];
+  if (texto === '2027') return String(f.anio);
+  if (texto === 'Enero 2027') return `${MESES[f.mes]} ${f.anio}`;
+  if (f.lunes && texto === 'Semana 1 · del 4 al 10') return etiquetaSemana(f);
+  if (f.lunes && texto === 'Enero 2027 · semana 1') return `${MESES[f.mes]} ${f.anio} · semana ${semanaIso(aFecha(f.lunes))}`;
+  return texto;
+}
+
+const columnas = (desde, hasta, corto, f) => {
+  const lunes = f && f.lunes ? aFecha(f.lunes) : null;
   let h = '';
   for (let i = desde; i <= hasta; i++) {
-    h += `<div class="ed-col"><div class="ed-dia"><b>${4 + i}</b><span>${corto ? DIAS[i].slice(0, 3) : DIAS[i]}</span></div><div class="ed-reng"></div></div>`;
+    const dia = lunes ? masDias(lunes, i) : null;
+    const marca = dia ? marcaDe(f, dia) : null;
+    h += `<div class="ed-col"><div class="ed-dia"><b>${dia ? dia.getDate() : 4 + i}</b><span>${corto ? DIAS[i].slice(0, 3) : DIAS[i]}</span></div>${marca ? `<div class="ed-marca">${esc(marca.texto)}</div>` : ''}<div class="ed-reng"></div></div>`;
   }
   return `<div class="ed-cols">${h}</div>`;
 };
@@ -233,9 +275,9 @@ const titulo = (t) => `<div class="ed-mod-t">${t}</div>`;
 const filas = (hU, cabecera, cada) => Math.max(1, Math.floor((hU - cabecera) / cada));
 
 export const MODULOS = {
-  semana: { g: 'Semana', nombre: 'Semana', w: 0.44, h: 0.36, pintar: () => columnas(0, 6, true) },
-  'lun-mie': { g: 'Semana', nombre: 'Lunes a miércoles', w: 0.44, h: 0.39, pintar: () => columnas(0, 2) },
-  'jue-dom': { g: 'Semana', nombre: 'Jueves a domingo', w: 0.44, h: 0.39, pintar: () => columnas(3, 6) },
+  semana: { g: 'Semana', nombre: 'Semana', w: 0.44, h: 0.36, pintar: (hU, wU, f) => columnas(0, 6, true, f) },
+  'lun-mie': { g: 'Semana', nombre: 'Lunes a miércoles', w: 0.44, h: 0.39, pintar: (hU, wU, f) => columnas(0, 2, false, f) },
+  'jue-dom': { g: 'Semana', nombre: 'Jueves a domingo', w: 0.44, h: 0.39, pintar: (hU, wU, f) => columnas(3, 6, false, f) },
   habitos: {
     g: 'Semana', nombre: 'Hábitos', w: 0.44, h: 0.19,
     pintar: (hU) => titulo('Hábitos') + '<div class="ed-habitos"><div class="ed-hab-cab"><span></span>' + 'LMXJVSD'.split('').map((d) => `<b>${d}</b>`).join('') + '</div>'
@@ -243,13 +285,32 @@ export const MODULOS = {
   },
   'mes-rejilla': {
     g: 'Mes', nombre: 'Rejilla del mes', w: 0.44, h: 0.52,
-    pintar: () => {
-      let h = '<div class="ed-mes">' + DIAS.map((d) => `<b>${d.slice(0, 3)}</b>`).join('');
-      for (let i = 0; i < 35; i++) { const n = i - 3; h += `<i>${n >= 1 && n <= 31 ? n : ''}</i>`; }
+    pintar: (hU, wU, f) => {
+      const anio = f ? f.anio : 2027;
+      const mes = f ? f.mes : 0;
+      const hueco = (new Date(anio, mes, 1).getDay() + 6) % 7;
+      const dias = new Date(anio, mes + 1, 0).getDate();
+      const celdas = hueco + dias > 35 ? 42 : 35;
+      let h = `<div class="ed-mes"${celdas === 42 ? ' data-filas="6"' : ''}>` + DIAS.map((d) => `<b>${d.slice(0, 3)}</b>`).join('');
+      for (let i = 0; i < celdas; i++) {
+        const n = i - hueco + 1;
+        const vale = n >= 1 && n <= dias;
+        h += `<i${vale && marcaDe(f, new Date(anio, mes, n)) ? ' class="ed-marcado"' : ''}>${vale ? n : ''}</i>`;
+      }
       return h + '</div>';
     }
   },
-  'mes-fechas': { g: 'Mes', nombre: 'Fechas del mes', w: 0.21, h: 0.27, pintar: (hU) => titulo('Fechas del mes') + '<div class="ed-lista">' + '<i class="ed-fecha"></i>'.repeat(filas(hU, 2.8, 2.5)) + '</div>' },
+  'mes-fechas': {
+    g: 'Mes', nombre: 'Fechas del mes', w: 0.21, h: 0.27,
+    // Con fecha, las primeras filas llevan las fechas que el cliente marcó en ese mes
+    pintar: (hU, wU, f) => {
+      const total = filas(hU, 2.8, 2.5);
+      const prefijo = f ? `${f.anio}-${String(f.mes + 1).padStart(2, '0')}-` : '';
+      const marcas = f && Array.isArray(f.marcas) ? f.marcas.filter((m) => m.fecha.startsWith(prefijo)).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, total) : [];
+      const llenas = marcas.map((m) => `<i class="ed-fecha"><b>${Number(m.fecha.slice(8))}</b><span>${esc(m.texto)}</span></i>`).join('');
+      return titulo('Fechas del mes') + '<div class="ed-lista">' + llenas + '<i class="ed-fecha"></i>'.repeat(Math.max(0, total - marcas.length)) + '</div>';
+    }
+  },
   'mes-metas': { g: 'Mes', nombre: 'Metas del mes', w: 0.21, h: 0.27, pintar: (hU) => titulo('Metas del mes') + '<div class="ed-lista">' + '<i class="ed-casilla"></i>'.repeat(filas(hU, 2.8, 2.5)) + '</div>' },
   'dia-horario': {
     g: 'Día', nombre: 'Horario del día', w: 0.24, h: 0.55,
@@ -379,10 +440,10 @@ function normalizar(c) {
   const dada = c && c.paleta;
   const p = dada || (c && c.fondo && PALETAS[c.fondo.paleta]) || PALETA_BASE;
   const paleta = { fondo: p.fondo || PALETA_BASE.fondo, tonos: (p.tonos && p.tonos.length === 5 ? p.tonos : PALETA_BASE.tonos).slice(), acento: p.acento || PALETA_BASE.acento };
-  return { paleta, nombre: (c && c.nombre) || '', cita: (c && c.cita) || '', base: colorPlano(c && c.fondo, paleta) };
+  return { paleta, nombre: (c && c.nombre) || '', cita: (c && c.cita) || '', base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null };
 }
 
-const firmaCtx = (c) => c.paleta.fondo + c.paleta.tonos.join('') + c.paleta.acento + '|' + c.nombre + '|' + c.cita + '|' + (c.base || '');
+const firmaCtx = (c) => c.paleta.fondo + c.paleta.tonos.join('') + c.paleta.acento + '|' + c.nombre + '|' + c.cita + '|' + (c.base || '') + '|' + (c.fecha ? c.fecha.clave || JSON.stringify(c.fecha) : '');
 
 function luz(hex) {
   const h = String(hex).replace('#', '');
@@ -426,7 +487,8 @@ function textoDe(el, ctx) {
   if (el.ligado === 'nombre') return ctx.nombre || 'Tu nombre';
   if (el.ligado === 'cita') return ctx.cita ? `Agenda 2027 · ${ctx.cita}` : 'Agenda 2027';
   if (el.ligado === 'agenda') return `Agenda de ${ctx.nombre || 'tu nombre'}`;
-  return el.texto == null ? '' : String(el.texto);
+  const texto = el.texto == null ? '' : String(el.texto);
+  return ctx.fecha ? textoFechado(texto, ctx.fecha) : texto;
 }
 
 // Ancho de un texto en em, para encoger o estirar el nombre
@@ -509,7 +571,9 @@ function vestirTexto(t, el, ctx, enEdicion, lista) {
   const r = relleno(el, ctx, auto);
   const s = t.style;
   let tam = el.tam || 0.05;
-  if (el.ajustar && !enEdicion) {
+  // Un texto con fecha puede ser más largo que su muestra («Septiembre 2027»): se encoge para caber
+  const fechado = !!ctx.fecha && !el.ligado && textoDe(el, ctx) !== String(el.texto ?? '');
+  if ((el.ajustar || fechado) && !enEdicion) {
     const natural = anchoEm(textoDe(el, ctx), el) * tam;
     if (el.ajustar === 'llenar' && natural > 0) tam *= limitar(el.w / natural, el.ajMin || 0.3, el.ajMax || 2.2) * 0.985;
     else if (natural > el.w) tam *= Math.max(0.5, el.w / natural) * 0.985;
@@ -606,7 +670,7 @@ function contenido(n, el, ctx, u, lista) {
   } else if (el.tipo === 'modulo') {
     const m = MODULOS[el.modulo] || MODULOS['notas-renglones'];
     const escala = u || 1;
-    n.innerHTML = `<div class="ed-mod">${m.pintar(((el.h || m.h) * 100) / escala, ((el.w || m.w) * 100) / escala)}</div>`;
+    n.innerHTML = `<div class="ed-mod">${m.pintar(((el.h || m.h) * 100) / escala, ((el.w || m.w) * 100) / escala, ctx.fecha)}</div>`;
   }
   if (el.sombra > 0) filtros.push(`drop-shadow(${el.sombra * 35}cqw ${el.sombra * 100}cqw ${el.sombra * 130}cqw rgba(40, 28, 8, 0.4))`);
   n.style.filter = filtros.join(' ');

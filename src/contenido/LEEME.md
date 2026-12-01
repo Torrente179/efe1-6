@@ -11,6 +11,23 @@ falta tocar el código. Después, ejecuta `npm run build` (o `npm run dev` para 
 | `paletas.json` | Las paletas de color. |
 | `tipografias.json` | Las letras que se pueden elegir. |
 | `formas/formas.json` y `formas/<id>.svg` | La lista de formas y el dibujo de cada una. |
+| `agenda.json` | La estructura de la agenda impresa. |
+| `tienda.json`, `departamentos.json` | Datos del pedido: precio, país y departamentos. |
+
+## La agenda impresa
+
+`agenda.json` dice qué lleva por dentro la agenda que va a imprenta:
+
+```json
+{ "anio": 2027, "estructura": "semanal", "pliegosDeNotas": 4, "multiploDePaginas": 4 }
+```
+
+- `estructura`: `semanal` (presentación, año y, por cada mes, su pliego y sus semanas) o `mensual`
+  (sin semanas).
+- `pliegosDeNotas`: pliegos de notas al final.
+- `multiploDePaginas`: el total se completa hasta ese múltiplo con más notas.
+
+`tienda.json` lleva el país, la moneda, el precio de la agenda y la dirección de la política de datos.
 
 ## Si algo está mal escrito
 

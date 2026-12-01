@@ -37,6 +37,7 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 | `src/app/tres-pasos/tres-pasos.js` | Une todo lo anterior y guarda el estado del diseño. |
 | `src/pages/avanzado.astro` y `src/app/avanzado/` | Modo avanzado: lleva la portada de la mesa de trabajo a un editor de maquetación completo. |
 | `src/pages/pedido/`, `src/pages/pago-prueba.astro`, `src/pages/panel.astro` | Pedido, pago simulado, confirmación y panel privado de pedidos. |
+| `src/pages/panel/imprenta.astro` y `src/app/imprenta/` | Compone la agenda completa de un pedido, con sus fechas, y la deja lista para guardarla como PDF de imprenta. |
 | `src/servidor/` y `src/pages/api/` | Servidor de pedidos: validación, almacén, pago y correo. Mira `src/servidor/LEEME.md`. |
 | `src/contenido/` | Plantillas, versículos, paletas, tipografías y formas, como archivos de datos. Para añadir contenido, mira su `LEEME.md`. |
 | `public/fuentes/` | Archivos de las tipografías (licencia OFL) para el modo avanzado y la imprenta. |
@@ -47,5 +48,5 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 
 - Pedido y pago: funcionan en modo de prueba. Para vender faltan la pasarela, el almacén en Vercel, el correo, el precio y la política de datos (ver `src/servidor/LEEME.md`).
 - Publicar el motor del modo avanzado (pesa unos 95 MB y no va en el repositorio; ver `motor/modo-avanzado/LEEME.md`).
-- PDF de imprenta de la agenda completa. La portada del modo avanzado ya guarda el suyo; falta el de las páginas y el de la portada hecha en la mesa.
+- PDF de imprenta: se generan desde el panel con el diálogo de impresión de Chrome. Falta ajustarlos a lo que pida la imprenta y, si hace falta, generarlos sin intervención.
 - Los textos bíblicos son de Reina-Valera 1909 y hay que cotejarlos con la fuente antes de publicar.
