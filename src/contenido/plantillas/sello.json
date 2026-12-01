@@ -1,0 +1,14 @@
+{
+  "id": "sello",
+  "nombre": "Sello de olivo",
+  "orden": 60,
+  "fondo": { "motivo": "olivar", "paleta": "olivar", "liso": 0, "lamina": true },
+  "elementos": [
+    { "tipo": "forma", "forma": "circulo", "x": 0.5, "y": 0.5004, "w": 0.74, "h": 0.74, "rot": 0, "color": "fondo", "grupo": "sello" },
+    { "tipo": "forma", "forma": "aro", "x": 0.5, "y": 0.5004, "w": 0.66, "h": 0.66, "rot": 0, "color": "tono3", "grupo": "sello" },
+    { "tipo": "forma", "forma": "hoja", "x": 0.5, "y": 0.3524, "w": 0.13, "h": 0.0598, "rot": 0, "color": "tono3", "grupo": "sello" },
+    { "tipo": "texto", "x": 0.5, "y": 0.4475, "w": 0.5, "rot": 0, "texto": "2027", "estilo": "estrecha-negra", "tam": 0.19, "mayus": false, "alin": "centro", "color": "tono4", "grupo": "sello" },
+    { "tipo": "texto", "x": 0.5, "y": 0.5568, "w": 0.5, "rot": 0, "texto": "Tu nombre", "estilo": "ancha-negra", "tam": 0.05, "mayus": true, "alin": "centro", "color": "tono4", "ligado": "nombre", "ajustar": true, "grupo": "sello" },
+    { "tipo": "texto", "x": 0.5, "y": 0.6061, "w": 0.46, "rot": 0, "texto": "Agenda 2027", "estilo": "normal", "tam": 0.024, "mayus": false, "alin": "centro", "color": "tono3", "ligado": "cita", "ajustar": true, "grupo": "sello" }
+  ]
+}

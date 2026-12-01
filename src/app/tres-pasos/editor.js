@@ -11,6 +11,16 @@
 // Los colores se guardan como ficha ('tono0'…'tono4', 'fondo', 'acento', 'tinta',
 // 'papel', 'oro', 'auto') o como #hex, y se resuelven con la paleta activa al pintar.
 
+// Las plantillas, los versículos, las paletas, las tipografías y las formas están en
+// src/contenido/. Para añadir más, mira src/contenido/LEEME.md.
+import datosPaletas from '../../contenido/paletas.json';
+import datosTipografias from '../../contenido/tipografias.json';
+import datosVersiculos from '../../contenido/versiculos.json';
+import datosFormas from '../../contenido/formas/formas.json';
+
+const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
+const archivosForma = import.meta.glob('../../contenido/formas/*.svg', { query: '?raw', import: 'default', eager: true });
+
 const TINTA = '#151517';
 const PAPEL = '#fbf9f4';
 const ORO = 'linear-gradient(118deg, #a8771f 0%, #d2a03a 26%, #fff2be 50%, #dcae45 72%, #946618 100%)';
@@ -21,17 +31,45 @@ const NOMBRE_SUP = { portada: 'Portada', paginas: 'Semana', mes: 'Mes', dia: 'D�
 const prop = (s) => (s === 'portada' ? 148 / 210 : 296 / 210);
 const margen = (s) => (s === 'portada' ? 0.07 : 0.03);
 const anchoMM = (s) => (s === 'portada' ? 148 : 296);
-const HP = 210 / 148;
 const HPL = 210 / 296;
 
-export const PALETAS = {
-  alba: { fondo: '#f8ead8', tonos: ['#fbd3a6', '#f6a56b', '#ee6f4a', '#c8402e', '#3a2a4f'], acento: '#ffd166' },
-  mar: { fondo: '#eaf2f1', tonos: ['#bfe0e2', '#7fc1cc', '#3d94ad', '#1f6187', '#12305a'], acento: '#ff8a5b' },
-  olivar: { fondo: '#f1f0de', tonos: ['#d9de9e', '#afc06b', '#779a45', '#3f6b36', '#1e3f2b'], acento: '#f2b544' },
-  rosal: { fondo: '#fbeae7', tonos: ['#f9c6c4', '#f28fa0', '#e0557b', '#a82c63', '#4b1d4f'], acento: '#ffc857' },
-  arcilla: { fondo: '#f0eae0', tonos: ['#ddd0be', '#bfa98e', '#94775c', '#5e4636', '#2a211c'], acento: '#d9a441' },
-  noche: { fondo: '#101736', tonos: ['#1b2658', '#2b3c8c', '#4c63c9', '#8fa3f0', '#dce3ff'], acento: '#ffd98a' }
+// ---------- Lectura del contenido ----------
+// Cada entrada se revisa al cargar. La que está mal formada no se carga: se avisa en la
+// consola y el editor sigue con las demás.
+const hayTexto = (v) => typeof v === 'string' && v.trim() !== '';
+const hayNumero = (v) => typeof v === 'number' && Number.isFinite(v);
+const hayObjeto = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const esHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+const avisoContenido = (donde, motivo) => console.warn(`[contenido] ${donde}: ${motivo}. No se carga.`);
+const entradas = (datos, archivo) => {
+  if (Array.isArray(datos)) return datos;
+  avisoContenido(archivo, 'tiene que ser una lista');
+  return [];
 };
+const cual = (x, i) => (hayObjeto(x) && hayTexto(x.id) ? `«${x.id}»` : `n.º ${i + 1}`);
+const archivoDe = (ruta) => ruta.slice(ruta.lastIndexOf('/') + 1);
+// Orden de plantillas y formas: por `orden` y, si coincide o falta, por nombre
+const numOrden = (x) => (hayNumero(x.orden) ? x.orden : Infinity);
+const porOrden = (a, b) => (numOrden(a) - numOrden(b)) || String(a.nombre).localeCompare(String(b.nombre), 'es');
+
+// ---------- Paletas (src/contenido/paletas.json) ----------
+function falloPaleta(p) {
+  if (!hayObjeto(p)) return 'no es un objeto';
+  if (!hayTexto(p.id)) return 'le falta id';
+  if (!hayTexto(p.nombre)) return 'le falta nombre';
+  if (!esHex(p.fondo) || !esHex(p.acento)) return 'fondo y acento tienen que ser colores #rrggbb';
+  if (!Array.isArray(p.tonos) || p.tonos.length !== 5 || !p.tonos.every(esHex)) return 'tonos tiene que ser una lista de cinco colores #rrggbb';
+  return '';
+}
+
+export const PALETAS = {};
+entradas(datosPaletas, 'paletas.json').forEach((p, i) => {
+  const fallo = falloPaleta(p) || (Object.hasOwn(PALETAS, p.id) ? 'su id está repetido' : '');
+  if (fallo) { avisoContenido(`paletas.json, paleta ${cual(p, i)}`, fallo); return; }
+  PALETAS[p.id] = { fondo: p.fondo, tonos: p.tonos.slice(), acento: p.acento };
+});
+// Paleta a la que se recurre cuando falta la que se pide
+const PALETA_BASE = PALETAS.alba || Object.values(PALETAS)[0];
 
 const clonar = (x) => JSON.parse(JSON.stringify(x));
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -39,89 +77,59 @@ const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 let cuenta = 0;
 const uid = () => 'e' + Date.now().toString(36) + (cuenta++).toString(36) + Math.floor(Math.random() * 1296).toString(36);
 
-// ---------- Formas ----------
-const rayos = (cx, cy, r0, r1, angulos, grosor) => angulos.map((a, i) => {
-  const r = Array.isArray(r1) ? r1[i % r1.length] : r1;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  return `<line x1="${(cx + c * r0).toFixed(2)}" y1="${(cy + s * r0).toFixed(2)}" x2="${(cx + c * r).toFixed(2)}" y2="${(cy + s * r).toFixed(2)}" stroke="currentColor" stroke-width="${grosor}" stroke-linecap="round"/>`;
-}).join('');
+// ---------- Formas (src/contenido/formas/) ----------
+// formas.json lista las formas con su nombre, grupo y orden. Las que llevan dibujo lo tienen
+// en <id>.svg. Las «libres» (rectángulos, marcos y tramas) no llevan dibujo: se pintan con CSS.
 
-const hojaRama = (x, y, giro, largo = 22, medio = 6) =>
-  `<path transform="rotate(${giro} ${x} ${y})" d="M${x} ${y} q${largo / 2} ${-medio * 1.6} ${largo} 0 q${-largo / 2} ${medio * 1.6} ${-largo} 0z" fill="currentColor"/>`;
+// De un archivo .svg se usan el viewBox y lo que hay dentro de <svg>…</svg>
+function leerSvg(texto) {
+  const m = /<svg\b([^>]*)>([\s\S]*)<\/svg\s*>/i.exec(typeof texto === 'string' ? texto : '');
+  const caja = m && /\bviewBox\s*=\s*["']([^"']*)["']/i.exec(m[1]);
+  const n = caja ? caja[1].trim().split(/[\s,]+/).map(Number) : [];
+  if (n.length !== 4 || !n.every(Number.isFinite) || n[2] <= 0 || n[3] <= 0 || !m[2].trim()) return null;
+  return { vb: n.join(' '), ar: n[2] / n[3], c: m[2].trim() };
+}
 
-const F = 'fill="currentColor"';
-const T = (g) => `fill="none" stroke="currentColor" stroke-width="${g}" stroke-linecap="round" stroke-linejoin="round"`;
+function leerFormas(datos, archivos) {
+  const svg = {};
+  for (const [ruta, texto] of Object.entries(archivos)) svg[archivoDe(ruta).replace(/\.svg$/, '')] = texto;
+  const vistas = new Set();
+  const nombradas = new Set();
+  const buenas = [];
+  entradas(datos, 'formas/formas.json').forEach((f, i) => {
+    if (hayObjeto(f) && hayTexto(f.id)) nombradas.add(f.id);
+    let fallo = !hayObjeto(f) ? 'no es un objeto'
+      : !hayTexto(f.id) ? 'le falta id'
+        : !hayTexto(f.nombre) ? 'le falta nombre'
+          : !hayTexto(f.grupo) ? 'le falta grupo'
+            : vistas.has(f.id) ? 'su id está repetido' : '';
+    let forma = null;
+    if (!fallo) {
+      const { id, nombre, grupo, orden, ...resto } = f;
+      if (f.libre) {
+        if (hayNumero(f.w) && hayNumero(f.h)) forma = { g: grupo, nombre, ...resto };
+        else fallo = 'es libre y le faltan w o h';
+      } else if (!Object.hasOwn(svg, id)) {
+        fallo = `falta el archivo formas/${id}.svg`;
+      } else {
+        const dibujo = leerSvg(svg[id]);
+        if (dibujo) forma = { g: grupo, nombre, ...dibujo };
+        else fallo = `formas/${id}.svg no tiene un <svg> con viewBox y contenido`;
+      }
+    }
+    if (fallo) { avisoContenido(`formas/formas.json, forma ${cual(f, i)}`, fallo); return; }
+    vistas.add(f.id);
+    buenas.push({ id: f.id, nombre: f.nombre, orden: f.orden, forma });
+  });
+  for (const id of Object.keys(svg)) if (!nombradas.has(id)) avisoContenido(`formas/${id}.svg`, 'no tiene entrada en formas/formas.json');
+  return Object.fromEntries(buenas.sort(porOrden).map((x) => [x.id, x.forma]));
+}
 
-export const FORMAS = {
-  // Básicas
-  circulo: { g: 'Básicas', nombre: 'Círculo', vb: '0 0 100 100', ar: 1, c: `<circle cx="50" cy="50" r="50" ${F}/>` },
-  anillo: { g: 'Básicas', nombre: 'Anillo', vb: '0 0 100 100', ar: 1, c: `<circle cx="50" cy="50" r="42" ${T(15)}/>` },
-  aro: { g: 'Básicas', nombre: 'Aro fino', vb: '0 0 100 100', ar: 1, c: `<circle cx="50" cy="50" r="48.4" ${T(2.4)}/>` },
-  semicirculo: { g: 'Básicas', nombre: 'Medio círculo', vb: '0 0 100 50', ar: 2, c: `<path d="M0 50A50 50 0 0 1 100 50Z" ${F}/>` },
-  arco: { g: 'Básicas', nombre: 'Arco', vb: '0 0 100 54', ar: 100 / 54, c: '<path d="M9 54A41 41 0 0 1 91 54" fill="none" stroke="currentColor" stroke-width="17"/>' },
-  triangulo: { g: 'Básicas', nombre: 'Triángulo', vb: '0 0 100 87', ar: 100 / 87, c: `<path d="M50 0L100 87H0Z" ${F}/>` },
-  rombo: { g: 'Básicas', nombre: 'Rombo', vb: '0 0 80 100', ar: 0.8, c: `<path d="M40 0L80 50L40 100L0 50Z" ${F}/>` },
-  banda: { g: 'Básicas', nombre: 'Banda', libre: true, w: 0.7, h: 0.12, radio: 0 },
-  linea: { g: 'Básicas', nombre: 'Línea', libre: true, w: 0.5, h: 0.007, radio: 0 },
-  caja: { g: 'Básicas', nombre: 'Caja', libre: true, w: 0.42, h: 0.22, radio: 0.012 },
-  // Marcos
-  marco: { g: 'Marcos', nombre: 'Marco', libre: true, clase: 'marco', w: 0.86, h: 1.279, trazo: 0.005 },
-  'marco-doble': { g: 'Marcos', nombre: 'Marco doble', libre: true, clase: 'marco-doble', w: 0.86, h: 1.279, trazo: 0.005 },
-  'marco-arco': { g: 'Marcos', nombre: 'Marco en arco', libre: true, clase: 'marco-arco', w: 0.6, h: 0.86, trazo: 0.006 },
-  esquinas: { g: 'Marcos', nombre: 'Esquinas', libre: true, clase: 'esquinas', w: 0.86, h: 1.279, trazo: 0.006 },
-  // Tramas
-  rayas: { g: 'Tramas', nombre: 'Rayas', libre: true, clase: 'rayas', w: 0.5, h: 0.5, trazo: 0.016 },
-  cuadricula: { g: 'Tramas', nombre: 'Cuadrícula', libre: true, clase: 'cuadricula', w: 0.5, h: 0.5, trazo: 0.004 },
-  trama: { g: 'Tramas', nombre: 'Trama de puntos', libre: true, clase: 'trama', w: 0.5, h: 0.5, trazo: 0.009 },
-  puntos: {
-    g: 'Tramas', nombre: 'Puntos', vb: '0 0 100 100', ar: 1,
-    c: [0, 1, 2, 3].map((j) => [0, 1, 2, 3].map((i) => `<circle cx="${12.5 + i * 25}" cy="${12.5 + j * 25}" r="6" ${F}/>`).join('')).join('')
-  },
-  ola: {
-    g: 'Tramas', nombre: 'Olas', vb: '0 0 100 38', ar: 100 / 38,
-    c: [7, 19, 31].map((y) => `<path d="M-2 ${y}q8.5 -9 17 0t17 0t17 0t17 0t17 0t17 0" ${T(4.6)}/>`).join('')
-  },
-  // Botánico
-  hoja: { g: 'Botánico', nombre: 'Hoja', vb: '0 0 100 46', ar: 100 / 46, c: `<path d="M2 22Q50 -20 98 22Z" ${F}/><path d="M2 24Q50 66 98 24Z" ${F}/>` },
-  rama: {
-    g: 'Botánico', nombre: 'Rama', vb: '0 0 60 100', ar: 0.6,
-    c: `<path d="M30 98V16" ${T(2.6)}/>` + [0, 1, 2, 3].map((k) => hojaRama(30, 80 - k * 18, -38) + hojaRama(30, 80 - k * 18, -142)).join('') + hojaRama(30, 18, -90, 16, 5)
-  },
-  olivo: {
-    g: 'Botánico', nombre: 'Olivo', vb: '0 0 70 100', ar: 0.7,
-    c: `<path d="M22 98C30 70 44 44 52 6" ${T(2.4)}/>` + hojaRama(26, 84, -150, 20, 5) + hojaRama(30, 72, -18, 22, 5.4) + hojaRama(35, 58, -160, 20, 5) + hojaRama(40, 45, -24, 22, 5.4) + hojaRama(46, 30, -168, 18, 4.6) + hojaRama(51, 12, -76, 16, 4.4)
-      + `<circle cx="20" cy="64" r="4.6" ${F}/><circle cx="54" cy="56" r="4.6" ${F}/><circle cx="29" cy="40" r="4.2" ${F}/>`
-  },
-  espiga: {
-    g: 'Botánico', nombre: 'Espiga', vb: '0 0 40 100', ar: 0.4,
-    c: `<path d="M20 100V30" ${T(2.4)}/><ellipse cx="20" cy="9" rx="4.2" ry="8.6" ${F}/>`
-      + [0, 1, 2, 3].map((i) => `<ellipse cx="12.4" cy="${22 + i * 11.5}" rx="4.2" ry="8.4" transform="rotate(-26 12.4 ${22 + i * 11.5})" ${F}/><ellipse cx="27.6" cy="${22 + i * 11.5}" rx="4.2" ry="8.4" transform="rotate(26 27.6 ${22 + i * 11.5})" ${F}/>`).join('')
-  },
-  brote: { g: 'Botánico', nombre: 'Brote', vb: '0 0 64 70', ar: 64 / 70, c: `<path d="M32 70V34" ${T(2.8)}/>` + hojaRama(32, 36, -48, 30, 7.5) + hojaRama(32, 36, -132, 30, 7.5) },
-  // Celeste
-  sol: { g: 'Celeste', nombre: 'Sol', vb: '0 0 100 100', ar: 1, c: `<circle cx="50" cy="50" r="19" ${F}/>` + rayos(50, 50, 28, [46, 40], Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6), 5) },
-  'medio-sol': {
-    g: 'Celeste', nombre: 'Medio sol', vb: '0 0 100 52', ar: 100 / 52,
-    c: `<path d="M27 52A23 23 0 0 1 73 52Z" ${F}/>` + rayos(50, 52, 30, [47, 41], Array.from({ length: 8 }, (_, i) => Math.PI + ((i + 0.5) * Math.PI) / 8), 4.6)
-  },
-  estrella: { g: 'Celeste', nombre: 'Estrella', vb: '0 0 100 100', ar: 1, c: `<path d="M50 0Q50 50 100 50Q50 50 50 100Q50 50 0 50Q50 50 50 0Z" ${F}/>` },
-  luna: { g: 'Celeste', nombre: 'Luna', vb: '0 0 100 100', ar: 1, c: `<path d="M59.4 0.9A50 50 0 1 0 92.75 75.94A42 42 0 1 1 59.4 0.9Z" ${F}/>` },
-  constelacion: {
-    g: 'Celeste', nombre: 'Constelación', vb: '0 0 100 66', ar: 100 / 66,
-    c: `<path d="M8 50L30 30L52 42L70 12L93 24" ${T(1.5)}/>` + [[8, 50, 4], [30, 30, 5.5], [52, 42, 4], [70, 12, 6], [93, 24, 4.4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" ${F}/>`).join('')
-  },
-  // Símbolos
-  cruz: { g: 'Símbolos', nombre: 'Cruz', vb: '0 0 62 100', ar: 0.62, c: `<rect x="25" width="12" height="100" ${F}/><rect x="2" y="24" width="58" height="12" ${F}/>` },
-  lampara: {
-    g: 'Símbolos', nombre: 'Lámpara', vb: '0 0 104 74', ar: 104 / 74,
-    c: `<path d="M18 40H78L99 28L102 34L84 46C80 60 64 64 48 64C30 64 20 56 18 40Z" ${F}/><path d="M32 64H64L68 73H28Z" ${F}/>`
-      + `<circle cx="14" cy="45" r="8.5" ${T(5)}/><path d="M98 2C106 12 102 21 98 22C94 21 90 12 98 2Z" ${F}/>`
-  },
-  montes: { g: 'Símbolos', nombre: 'Montes', vb: '0 0 100 55', ar: 100 / 55, c: `<path d="M0 55L27 14L41 34L62 0L100 55Z" ${F}/>` },
-  pez: { g: 'Símbolos', nombre: 'Pez', vb: '0 0 100 46', ar: 100 / 46, c: `<path d="M3 23Q40 -12 78 23Q88 32 97 40" ${T(4.4)}/><path d="M3 23Q40 58 78 23Q88 14 97 6" ${T(4.4)}/>` }
-};
-const GRUPOS_FORMA = ['Básicas', 'Marcos', 'Tramas', 'Botánico', 'Celeste', 'Símbolos'];
+export const FORMAS = leerFormas(datosFormas, archivosForma);
+// Los grupos salen en el orden en que aparece su primera forma
+const GRUPOS_FORMA = [...new Set(Object.values(FORMAS).map((f) => f.g))];
+// Forma con la que se pinta un elemento que nombra una forma que ya no existe
+const FORMA_BASE = FORMAS.circulo && !FORMAS.circulo.libre ? 'circulo' : Object.keys(FORMAS).find((k) => !FORMAS[k].libre);
 
 const svgForma = (f) => {
   const [, , w, h] = f.vb.split(' ').map(Number);
@@ -144,20 +152,31 @@ export const ESTILOS = {
   contorno: { nombre: 'Contorno', peso: 850, ancho: 118, tr: -0.02, alto: 1.03, contorno: true }
 };
 
-// Familias que el cliente puede elegir. Se piden a Google Fonts solo cuando se usan.
-export const FAMILIAS = {
-  archivo: { nombre: 'Archivo', pila: PILA_ARCHIVO },
-  bricolage: { nombre: 'Bricolage Grotesque', google: 'Bricolage+Grotesque:opsz,wght@12..96,200..800', pila: '"Bricolage Grotesque", system-ui, sans-serif', pesos: { fino: 300, normal: 500, negro: 800 }, tr: -0.02, alto: 1.06 },
-  fraunces: { nombre: 'Fraunces', google: 'Fraunces:opsz,wght@9..144,100..900', pila: '"Fraunces", Georgia, serif', pesos: { fino: 300, normal: 500, negro: 800 }, tr: -0.015, alto: 1.1 },
-  playfair: { nombre: 'Playfair Display', google: 'Playfair+Display:wght@400..900', pila: '"Playfair Display", Georgia, serif', pesos: { normal: 400, negro: 800 }, tr: -0.01, alto: 1.12 },
-  dmserif: { nombre: 'DM Serif Display', google: 'DM+Serif+Display', pila: '"DM Serif Display", Georgia, serif', pesos: { normal: 400 }, tr: -0.005, alto: 1.1 },
-  bebas: { nombre: 'Bebas Neue', google: 'Bebas+Neue', pila: '"Bebas Neue", Impact, sans-serif', pesos: { normal: 400 }, tr: 0.01, alto: 0.98 },
-  nunito: { nombre: 'Nunito', google: 'Nunito:wght@200..1000', pila: '"Nunito", system-ui, sans-serif', pesos: { fino: 300, normal: 600, negro: 900 }, tr: -0.005, alto: 1.16 },
-  jetbrains: { nombre: 'JetBrains Mono', google: 'JetBrains+Mono:wght@100..800', pila: '"JetBrains Mono", ui-monospace, monospace', pesos: { fino: 300, normal: 500, negro: 800 }, tr: -0.03, alto: 1.18 },
-  caveat: { nombre: 'Caveat', google: 'Caveat:wght@400..700', pila: '"Caveat", cursive', pesos: { normal: 500, negro: 700 }, tr: 0, alto: 1.04 },
-  dancing: { nombre: 'Dancing Script', google: 'Dancing+Script:wght@400..700', pila: '"Dancing Script", cursive', pesos: { normal: 500, negro: 700 }, tr: 0, alto: 1.1 }
-};
+// Familias que el cliente puede elegir (src/contenido/tipografias.json).
+// Se piden a Google Fonts solo cuando se usan.
 const NOMBRE_PESO = { fino: 'Fino', normal: 'Normal', negro: 'Negro' };
+
+function falloFamilia(f) {
+  if (!hayObjeto(f)) return 'no es un objeto';
+  if (!hayTexto(f.id)) return 'le falta id';
+  if (!hayTexto(f.nombre)) return 'le falta nombre';
+  if (!hayTexto(f.pila)) return 'le falta pila';
+  if (f.id === 'archivo') return '';
+  if (f.google != null && !hayTexto(f.google)) return 'google tiene que ser un texto';
+  if (!hayObjeto(f.pesos) || !hayNumero(f.pesos.normal)) return 'le falta pesos.normal';
+  if (!Object.entries(f.pesos).every(([k, v]) => Object.hasOwn(NOMBRE_PESO, k) && hayNumero(v))) return 'pesos solo admite fino, normal y negro, cada uno con un número';
+  return '';
+}
+
+const familias = {};
+entradas(datosTipografias, 'tipografias.json').forEach((f, i) => {
+  const fallo = falloFamilia(f) || (Object.hasOwn(familias, f.id) ? 'su id está repetido' : '');
+  if (fallo) { avisoContenido(`tipografias.json, tipografía ${cual(f, i)}`, fallo); return; }
+  const { id, ...resto } = f;
+  familias[id] = resto;
+});
+// «archivo» es la letra del sitio y el editor cuenta con ella: si no está en el archivo, se repone
+export const FAMILIAS = familias.archivo ? familias : { archivo: { nombre: 'Archivo', pila: PILA_ARCHIVO }, ...familias };
 
 const fuentes = new Map();
 const alCargarFuente = new Set();
@@ -192,19 +211,14 @@ function tipografia(el) {
   return { id: el.familia, nombre: fam.nombre, pila: fam.pila, peso, ancho: 100, tr: fam.tr || 0, alto: fam.alto || 1.1, contorno: false };
 }
 
-// Solo estos textos (Reina-Valera 1909 con ortografía actual)
-export const VERSICULOS = [
-  ['Salmo 23:1', 'Jehová es mi pastor; nada me faltará.'],
-  ['Salmo 23:2', 'Junto a aguas de reposo me pastoreará.'],
-  ['Salmo 90:12', 'Enséñanos de tal modo a contar nuestros días, que traigamos al corazón sabiduría.'],
-  ['Salmo 118:24', 'Este es el día que hizo Jehová: nos gozaremos y alegraremos en él.'],
-  ['Salmo 119:105', 'Lámpara es a mis pies tu palabra, y lumbrera a mi camino.'],
-  ['Salmo 121:1', 'Alzaré mis ojos a los montes, de donde vendrá mi socorro.'],
-  ['Proverbios 3:6', 'Reconócelo en todos tus caminos, y él enderezará tus veredas.'],
-  ['Proverbios 16:3', 'Encomienda a Jehová tus obras, y tus pensamientos serán afirmados.'],
-  ['Lamentaciones 3:23', 'Nuevas son cada mañana; grande es tu fidelidad.'],
-  ['Filipenses 4:13', 'Todo lo puedo en Cristo que me fortalece.']
-].map(([ref, texto]) => ({ ref, texto }));
+// Versículos (src/contenido/versiculos.json). Solo estos textos (Reina-Valera 1909 con ortografía actual)
+export const VERSICULOS = entradas(datosVersiculos, 'versiculos.json').filter((v, i) => {
+  const fallo = !hayObjeto(v) ? 'no es un objeto' : !hayTexto(v.ref) ? 'le falta ref' : !hayTexto(v.texto) ? 'le falta texto' : '';
+  if (fallo) avisoContenido(`versiculos.json, versículo n.º ${i + 1}`, fallo);
+  return !fallo;
+}).map((v) => ({ ref: v.ref, texto: v.texto }));
+// El módulo «Versículo de la semana» enseña el cuarto de la lista
+const VERSICULO_SEMANA = VERSICULOS[3] || VERSICULOS[0] || { ref: '', texto: '' };
 
 // ---------- Módulos de página ----------
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -253,7 +267,7 @@ export const MODULOS = {
   },
   'versiculo-semana': {
     g: 'Notas', nombre: 'Versículo de la semana', w: 0.21, h: 0.19,
-    pintar: () => titulo('Versículo de la semana') + `<div class="ed-vers"><p>${VERSICULOS[3].texto}</p><span>${VERSICULOS[3].ref}</span></div>`
+    pintar: () => titulo('Versículo de la semana') + `<div class="ed-vers"><p>${VERSICULO_SEMANA.texto}</p><span>${VERSICULO_SEMANA.ref}</span></div>`
   }
 };
 const GRUPOS_MODULO = ['Semana', 'Mes', 'Día', 'Notas'];
@@ -322,82 +336,37 @@ export function inicialesPliego(id) {
   return inicialesPaginas();
 }
 
-// ---------- Plantillas de portada ----------
-const yp = (v) => +(v / HP).toFixed(4);
-const pf = (forma, x, yy, w, h, color, extra) => ({ tipo: 'forma', forma, x, y: yp(yy), w, h, rot: 0, color, ...extra });
-const pt = (texto, x, yy, w, estilo, tam, alin, color, extra) => ({ tipo: 'texto', x, y: yp(yy), w, rot: 0, texto, estilo, tam, mayus: false, alin, color, ...extra });
-const nombreP = (x, yy, w, estilo, tam, alin, color, extra) => pt('Tu nombre', x, yy, w, estilo, tam, alin, color, { ligado: 'nombre', ajustar: true, mayus: true, ...extra });
-const citaP = (x, yy, w, tam, alin, color, extra) => pt('Agenda 2027', x, yy, w, 'normal', tam, alin, color, { ligado: 'cita', ajustar: true, ...extra });
-const versP = (i, x, yy, w, tam, alin, color, extra) => ({ tipo: 'versiculo', x, y: yp(yy), w, rot: 0, texto: VERSICULOS[i].texto, ref: VERSICULOS[i].ref, estilo: 'normal', tam, mayus: false, alin, color, ...extra });
-const plantilla = (id, nombre, fondo, elementos) => ({ id, nombre, fondo, elementos: elementos.map((e, i) => ({ id: `${id}-${i}`, z: i, ...e })) });
+// ---------- Plantillas de portada (src/contenido/plantillas/) ----------
+// Un archivo .json por plantilla: { id, nombre, orden, fondo, elementos }.
+const TIPOS_ELEMENTO = ['forma', 'texto', 'versiculo', 'modulo', 'imagen'];
 
-export const PLANTILLAS = [
-  plantilla('titular', 'Titular', { motivo: 'liso', paleta: 'arcilla', liso: 0, lamina: true }, [
-    pf('banda', 0.5, 1.365, 1.02, 0.12, 'tono4'),
-    nombreP(0.5, 0.205, 0.86, 'ancha-negra', 0.12, 'izq', 'tono4', { ajustar: 'llenar', ajMax: 2.2, ajMin: 0.34 }),
-    pf('linea', 0.5, 0.39, 0.86, 0.006, 'tono4'),
-    citaP(0.5, 0.435, 0.86, 0.034, 'izq', 'tono4'),
-    pf('circulo', 0.905, 0.435, 0.05, 0.05, 'acento'),
-    pt('2027', 0.5, 1.13, 0.86, 'contorno', 0.3, 'centro', 'tono3', { ajustar: 'llenar' })
-  ]),
-  plantilla('amanecer', 'Amanecer', { motivo: 'liso', paleta: 'alba', liso: 0, lamina: true }, [
-    pf('circulo', 0.5, 0.8, 0.98, 0.98, 'tono0'),
-    pf('circulo', 0.5, 0.8, 0.72, 0.72, 'tono1'),
-    pf('circulo', 0.5, 0.8, 0.44, 0.44, 'oro'),
-    pf('banda', 0.5, 0.885, 1.02, 0.17, 'tono2'),
-    pf('banda', 0.5, 1.2, 1.02, 0.47, 'tono4'),
-    pf('linea', 0.5, 0.905, 0.34, 0.013, 'acento', { radio: 0.007 }),
-    pf('linea', 0.5, 0.94, 0.22, 0.013, 'acento', { radio: 0.007 }),
-    pt('2027', 0.5, 0.15, 0.6, 'ancha-fina', 0.08, 'centro', 'tono3'),
-    nombreP(0.5, 1.165, 0.84, 'ancha-negra', 0.078, 'centro', 'fondo'),
-    citaP(0.5, 1.265, 0.84, 0.03, 'centro', 'tono0')
-  ]),
-  plantilla('aguas', 'Aguas de reposo', { motivo: 'aguas', paleta: 'mar', liso: 0, lamina: true }, [
-    pf('caja', 0.5, 0.88, 0.78, 0.68, 'fondo', { radio: 0.016, grupo: 'ficha', sombra: 0.012 }),
-    versP(1, 0.5, 0.79, 0.64, 0.076, 'izq', 'tono4', { grupo: 'ficha' }),
-    pf('linea', 0.25, 1.035, 0.14, 0.006, 'tono3', { grupo: 'ficha' }),
-    nombreP(0.5, 1.095, 0.64, 'ancha-negra', 0.042, 'izq', 'tono4', { grupo: 'ficha' }),
-    pt('Agenda 2027', 0.5, 1.15, 0.64, 'normal', 0.028, 'izq', 'tono3', { grupo: 'ficha' })
-  ]),
-  plantilla('noche', 'Noche', { motivo: 'estrellas', paleta: 'noche', liso: 0, lamina: true }, [
-    pf('marco', 0.5, HP / 2, 0.88, HP - 0.12, 'tono4', { trazo: 0.004 }),
-    nombreP(0.5, 1.13, 0.72, 'ancha-fina', 0.06, 'centro', 'tono4'),
-    pf('linea', 0.5, 1.2, 0.1, 0.005, 'oro'),
-    citaP(0.5, 1.245, 0.7, 0.027, 'centro', 'tono3')
-  ]),
-  plantilla('bloques', 'Bloques', { motivo: 'liso', paleta: 'rosal', liso: 0, lamina: false }, [
-    pf('banda', 0.5, 0.31, 1.02, 0.63, 'tono0'),
-    pf('banda', 0.5, 0.83, 1.02, 0.43, 'tono2'),
-    pf('banda', 0.5, 1.23, 1.02, 0.4, 'tono4'),
-    pf('semicirculo', 0.3, 0.865, 0.7, 0.35, 'tono1'),
-    pf('circulo', 0.7, 0.6, 0.5, 0.5, 'acento'),
-    pf('anillo', 0.24, 0.28, 0.3, 0.3, 'fondo'),
-    pt('2027', 0.7, 0.14, 0.44, 'estrecha-negra', 0.17, 'der', 'tono3'),
-    nombreP(0.5, 1.19, 0.84, 'ancha-negra', 0.082, 'izq', 'fondo'),
-    citaP(0.5, 1.295, 0.84, 0.03, 'izq', 'tono1')
-  ]),
-  plantilla('sello', 'Sello de olivo', { motivo: 'olivar', paleta: 'olivar', liso: 0, lamina: true }, [
-    pf('circulo', 0.5, 0.71, 0.74, 0.74, 'fondo', { grupo: 'sello' }),
-    pf('aro', 0.5, 0.71, 0.66, 0.66, 'tono3', { grupo: 'sello' }),
-    pf('hoja', 0.5, 0.5, 0.13, 0.0598, 'tono3', { grupo: 'sello' }),
-    pt('2027', 0.5, 0.635, 0.5, 'estrecha-negra', 0.19, 'centro', 'tono4', { grupo: 'sello' }),
-    nombreP(0.5, 0.79, 0.5, 'ancha-negra', 0.05, 'centro', 'tono4', { grupo: 'sello' }),
-    citaP(0.5, 0.86, 0.46, 0.024, 'centro', 'tono3', { grupo: 'sello' })
-  ]),
-  plantilla('montes', 'Montes', { motivo: 'montes', paleta: 'rosal', liso: 0, lamina: true }, [
-    pf('banda', 0.11, HP / 2, 0.22, HP + 0.02, 'tono4'),
-    nombreP(0.11, HP / 2, 1.26, 'estrecha-negra', 0.15, 'centro', 'fondo', { rot: -90, ajustar: 'llenar', ajMax: 1.25, ajMin: 0.4 }),
-    pt('2027', 0.71, 0.085, 0.46, 'ancha-negra', 0.06, 'der', 'tono4'),
-    versP(5, 0.6, 1.21, 0.66, 0.04, 'izq', 'fondo')
-  ]),
-  plantilla('lampara', 'Lámpara', { motivo: 'liso', paleta: 'arcilla', liso: 5, lamina: true }, [
-    pf('marco', 0.5, HP / 2, 0.88, HP - 0.12, 'oro', { trazo: 0.004 }),
-    pf('lampara', 0.5, 0.47, 0.36, 0.36 / (104 / 74), 'oro'),
-    versP(4, 0.5, 0.8, 0.62, 0.036, 'centro', 'tono0'),
-    nombreP(0.5, 1.12, 0.7, 'ancha-fina', 0.055, 'centro', 'oro'),
-    citaP(0.5, 1.2, 0.7, 0.026, 'centro', 'tono1')
-  ])
-];
+function falloPlantilla(p) {
+  if (!hayObjeto(p)) return 'no es un objeto';
+  if (!hayTexto(p.id)) return 'le falta id';
+  if (!hayTexto(p.nombre)) return 'le falta nombre';
+  if (!hayObjeto(p.fondo)) return 'le falta fondo';
+  if (!Array.isArray(p.elementos)) return 'le falta elementos';
+  const malo = p.elementos.findIndex((e) => !hayObjeto(e) || !TIPOS_ELEMENTO.includes(e.tipo) || !hayNumero(e.x) || !hayNumero(e.y) || !hayNumero(e.w));
+  return malo < 0 ? '' : `el elemento n.º ${malo + 1} necesita tipo, x, y y w`;
+}
+
+function leerPlantillas(archivos) {
+  const vistas = new Set();
+  const buenas = [];
+  for (const [ruta, p] of Object.entries(archivos)) {
+    const fallo = falloPlantilla(p) || (vistas.has(p.id) ? `su id «${p.id}» ya lo usa otra plantilla` : '');
+    if (fallo) { avisoContenido(`plantillas/${archivoDe(ruta)}`, fallo); continue; }
+    vistas.add(p.id);
+    buenas.push(p);
+  }
+  // Cada elemento recibe su id y su capa (z) según el lugar que ocupa en la lista
+  return buenas.sort(porOrden).map((p) => ({
+    id: p.id, nombre: p.nombre, fondo: p.fondo,
+    elementos: p.elementos.map((e, i) => ({ id: `${p.id}-${i}`, z: i, ...e }))
+  }));
+}
+
+export const PLANTILLAS = leerPlantillas(archivosPlantilla);
 
 // ---------- Contexto y color ----------
 function colorPlano(fondo, P) {
@@ -408,8 +377,8 @@ function colorPlano(fondo, P) {
 
 function normalizar(c) {
   const dada = c && c.paleta;
-  const p = dada || (c && c.fondo && PALETAS[c.fondo.paleta]) || PALETAS.alba;
-  const paleta = { fondo: p.fondo || PALETAS.alba.fondo, tonos: (p.tonos && p.tonos.length === 5 ? p.tonos : PALETAS.alba.tonos).slice(), acento: p.acento || PALETAS.alba.acento };
+  const p = dada || (c && c.fondo && PALETAS[c.fondo.paleta]) || PALETA_BASE;
+  const paleta = { fondo: p.fondo || PALETA_BASE.fondo, tonos: (p.tonos && p.tonos.length === 5 ? p.tonos : PALETA_BASE.tonos).slice(), acento: p.acento || PALETA_BASE.acento };
   return { paleta, nombre: (c && c.nombre) || '', cita: (c && c.cita) || '', base: colorPlano(c && c.fondo, paleta) };
 }
 
@@ -597,7 +566,7 @@ function contenido(n, el, ctx, u, lista) {
       s.borderRadius = m === 'circulo' ? '50%' : m === 'arco' ? '999cqw 999cqw 0 0' : m === 'redondo' ? (el.radio || 0.03) * 100 + 'cqw' : (el.radio || 0) * 100 + 'cqw';
       if (borde) s.boxShadow = `0 0 0 ${borde.g}cqw ${borde.c}`;
     } else {
-      const f = FORMAS[el.forma] || FORMAS.circulo;
+      const f = FORMAS[el.forma] || FORMAS[FORMA_BASE] || { libre: true };
       const rl = relleno(el, ctx);
       if (f.libre && f.clase) {
         r.dataset.clase = f.clase;
@@ -610,7 +579,7 @@ function contenido(n, el, ctx, u, lista) {
         if (borde) s.boxShadow = `0 0 0 ${borde.g}cqw ${borde.c}`;
       } else {
         s.background = rl.css;
-        s.webkitMaskImage = s.maskImage = mascara(el.forma in FORMAS ? el.forma : 'circulo');
+        s.webkitMaskImage = s.maskImage = mascara(el.forma in FORMAS ? el.forma : FORMA_BASE);
         if (borde) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) filtros.push(`drop-shadow(${dx * borde.g}cqw ${dy * borde.g}cqw 0 ${borde.c})`);
       }
     }
@@ -690,7 +659,7 @@ export function pintarElementos(destino, elementos, contexto) {
 let motorFondo = null;
 export async function pintarFondoRespaldo(canvas, fondo) {
   const f = fondo || {};
-  const P = PALETAS[f.paleta] || PALETAS.arcilla;
+  const P = PALETAS[f.paleta] || PALETAS.arcilla || PALETA_BASE;
   const w = canvas.width || 296;
   const h = canvas.height || 420;
   const g = canvas.getContext('2d');

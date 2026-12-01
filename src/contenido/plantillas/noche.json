@@ -1,0 +1,12 @@
+{
+  "id": "noche",
+  "nombre": "Noche",
+  "orden": 40,
+  "fondo": { "motivo": "estrellas", "paleta": "noche", "liso": 0, "lamina": true },
+  "elementos": [
+    { "tipo": "forma", "forma": "marco", "x": 0.5, "y": 0.5, "w": 0.88, "h": 1.2989189189189188, "rot": 0, "color": "tono4", "trazo": 0.004 },
+    { "tipo": "texto", "x": 0.5, "y": 0.7964, "w": 0.72, "rot": 0, "texto": "Tu nombre", "estilo": "ancha-fina", "tam": 0.06, "mayus": true, "alin": "centro", "color": "tono4", "ligado": "nombre", "ajustar": true },
+    { "tipo": "forma", "forma": "linea", "x": 0.5, "y": 0.8457, "w": 0.1, "h": 0.005, "rot": 0, "color": "oro" },
+    { "tipo": "texto", "x": 0.5, "y": 0.8774, "w": 0.7, "rot": 0, "texto": "Agenda 2027", "estilo": "normal", "tam": 0.027, "mayus": false, "alin": "centro", "color": "tono3", "ligado": "cita", "ajustar": true }
+  ]
+}

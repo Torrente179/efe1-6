@@ -1,0 +1,13 @@
+{
+  "id": "lampara",
+  "nombre": "Lámpara",
+  "orden": 80,
+  "fondo": { "motivo": "liso", "paleta": "arcilla", "liso": 5, "lamina": true },
+  "elementos": [
+    { "tipo": "forma", "forma": "marco", "x": 0.5, "y": 0.5, "w": 0.88, "h": 1.2989189189189188, "rot": 0, "color": "oro", "trazo": 0.004 },
+    { "tipo": "forma", "forma": "lampara", "x": 0.5, "y": 0.3312, "w": 0.36, "h": 0.2561538461538461, "rot": 0, "color": "oro" },
+    { "tipo": "versiculo", "x": 0.5, "y": 0.5638, "w": 0.62, "rot": 0, "texto": "Lámpara es a mis pies tu palabra, y lumbrera a mi camino.", "ref": "Salmo 119:105", "estilo": "normal", "tam": 0.036, "mayus": false, "alin": "centro", "color": "tono0" },
+    { "tipo": "texto", "x": 0.5, "y": 0.7893, "w": 0.7, "rot": 0, "texto": "Tu nombre", "estilo": "ancha-fina", "tam": 0.055, "mayus": true, "alin": "centro", "color": "oro", "ligado": "nombre", "ajustar": true },
+    { "tipo": "texto", "x": 0.5, "y": 0.8457, "w": 0.7, "rot": 0, "texto": "Agenda 2027", "estilo": "normal", "tam": 0.026, "mayus": false, "alin": "centro", "color": "tono1", "ligado": "cita", "ajustar": true }
+  ]
+}

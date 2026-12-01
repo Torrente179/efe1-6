@@ -1,0 +1,127 @@
+# Contenido del editor
+
+En esta carpeta están las plantillas, los versículos, las paletas, las tipografías y las formas
+que ofrece la mesa de trabajo. Para añadir algo se añade o se edita un archivo de aquí; no hace
+falta tocar el código. Después, ejecuta `npm run build` (o `npm run dev` para verlo al momento).
+
+| Archivo | Qué contiene |
+|---|---|
+| `plantillas/<id>.json` | Una plantilla de portada por archivo. |
+| `versiculos.json` | La lista de versículos. |
+| `paletas.json` | Las paletas de color. |
+| `tipografias.json` | Las letras que se pueden elegir. |
+| `formas/formas.json` y `formas/<id>.svg` | La lista de formas y el dibujo de cada una. |
+
+## Si algo está mal escrito
+
+- Si a una entrada le falta un dato obligatorio (por ejemplo `id`, `nombre` o `elementos`), el
+  editor no la carga y sigue con las demás. En la consola del navegador aparece un aviso que
+  empieza por `[contenido]` y dice qué archivo es y qué le falta.
+- Un error de sintaxis JSON (una coma de más, unas comillas sin cerrar) detiene `npm run build`.
+  El error dice la línea y la columna, pero no el archivo: revisa el último que cambiaste.
+
+## Añadir una plantilla
+
+Crea un archivo en `plantillas/`. El nombre del archivo es libre; lo que cuenta es el `id` de
+dentro. Lo más rápido es copiar una plantilla parecida y cambiarla.
+
+```json
+{
+  "id": "sencilla",
+  "nombre": "Sencilla",
+  "orden": 90,
+  "fondo": { "motivo": "liso", "paleta": "mar", "liso": 0, "lamina": true },
+  "elementos": [
+    { "tipo": "forma", "forma": "circulo", "x": 0.5, "y": 0.35, "w": 0.4, "h": 0.4, "rot": 0, "color": "tono2" },
+    { "tipo": "texto", "texto": "Tu nombre", "ligado": "nombre", "ajustar": true, "x": 0.5, "y": 0.7, "w": 0.8, "rot": 0, "estilo": "ancha-negra", "tam": 0.08, "mayus": true, "alin": "centro", "color": "tono4" }
+  ]
+}
+```
+
+- `id`: único y sin espacios. `nombre`: el que se ve en la bandeja.
+- `orden`: las plantillas salen de menor a mayor. Si dos coinciden, o si falta, se ordenan por nombre (las que no tienen `orden` van al final).
+- `fondo`: `motivo` es `liso`, `alba`, `aguas`, `montes`, `olivar`, `estrellas` o `senda`; `paleta` es un `id` de `paletas.json`; `liso` (solo con el motivo `liso`) es 0 para el color de fondo de la paleta o de 1 a 5 para uno de sus tonos; `lamina` activa la lámina dorada.
+- `elementos`: se pintan en el orden de la lista, el primero debajo. Cada uno necesita `tipo` (`forma`, `texto` o `versiculo`), `x`, `y` y `w`.
+  - `x`, `y`: centro del elemento, de 0 a 1 (0 es el borde izquierdo o el de arriba; 1, el derecho o el de abajo).
+  - `w`, `h`, `tam`: fracción del ancho de la portada. La portada mide 148 × 210 mm, así que su alto completo es `h: 1.419`.
+  - `color`: `tono0` a `tono4` (los cinco tonos de la paleta), `fondo`, `acento`, `tinta`, `papel`, `oro` o un color `#rrggbb`.
+  - En una forma, `forma` es un `id` de `formas/formas.json`.
+  - En un texto, `estilo` es `ancha-negra`, `ancha-fina`, `normal`, `estrecha-negra`, `estrecha-fina` o `contorno`; `alin` es `izq`, `centro` o `der`. Con `"ligado": "nombre"` el texto muestra el nombre del cliente, y con `"ligado": "cita"`, la línea «Agenda 2027 · cita».
+  - Los elementos con el mismo `grupo` se mueven juntos.
+
+El resto de propiedades está descrito al principio de `src/app/tres-pasos/editor.js`, y las plantillas que ya hay sirven de ejemplo.
+
+## Añadir un versículo
+
+Añade una línea al final de la lista de `versiculos.json`, con la referencia y el texto copiado de la fuente:
+
+```json
+{ "ref": "Libro 0:0", "texto": "Texto del versículo." }
+```
+
+- Añádelos al final. El módulo «Versículo de la semana» muestra el cuarto de la lista; si cambias el orden, cambia ese versículo.
+- Las plantillas guardan su propio texto del versículo. Cambiarlo aquí no cambia las plantillas.
+
+## Añadir una paleta
+
+Añade un objeto a la lista de `paletas.json`:
+
+```json
+{
+  "id": "ejemplo",
+  "nombre": "Ejemplo",
+  "fondo": "#f2f2f2",
+  "tonos": ["#d9d9d9", "#b3b3b3", "#808080", "#4d4d4d", "#1a1a1a"],
+  "acento": "#c9993a"
+}
+```
+
+- Todos los colores van como `#rrggbb`, con seis cifras.
+- `tonos` lleva exactamente cinco colores. En las plantillas se llaman `tono0` a `tono4`, en ese orden.
+- La paleta aparece en la pestaña «Fondo» y se puede usar en una plantilla con su `id`.
+- Tiene que quedar al menos una paleta. `alba` y `arcilla` son las que el editor usa cuando falta la que se pide; si las quitas, usa la primera de la lista.
+
+## Añadir una tipografía
+
+Añade un objeto a la lista de `tipografias.json`. La letra tiene que estar en Google Fonts:
+
+```json
+{
+  "id": "lora",
+  "nombre": "Lora",
+  "google": "Lora:wght@400..700",
+  "pila": "\"Lora\", Georgia, serif",
+  "pesos": { "normal": 400, "negro": 700 }
+}
+```
+
+- `google`: lo que va después de `family=` en la dirección que da Google Fonts.
+- `pila`: el nombre de la letra entre comillas y, después, una letra de reserva.
+- `pesos`: `normal` es obligatorio; `fino` y `negro` son opcionales. No admite otros nombres.
+- `tr` (espacio entre letras, en em) y `alto` (interlineado) son opcionales.
+- `archivo` es la letra del sitio. No la quites.
+- Para que la letra llegue también al modo avanzado, guarda su archivo TTF en `public/fuentes/` y
+  añade `"motor": { "fuente": "lora.ttf", "ejes": { "wght": [400, 700] } }`. `ejes` solo va en las
+  letras variables y lleva el mínimo y el máximo de cada eje. Sin `motor`, en el modo avanzado ese
+  texto sale con la letra por defecto.
+
+## Añadir una forma
+
+1. Guarda el dibujo en `formas/<id>.svg`. Tiene que llevar `viewBox`. El editor pinta la forma de un solo color, así que solo cuenta la silueta; usa `fill="currentColor"` o `stroke="currentColor"` para que la miniatura de la bandeja se vea bien.
+
+   ```svg
+   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+   <path d="M50 2L93 26V74L50 98L7 74V26Z" fill="currentColor"/>
+   </svg>
+   ```
+
+2. Añade su entrada a `formas/formas.json`, con el mismo `id` que el nombre del archivo:
+
+   ```json
+   { "id": "hexagono", "nombre": "Hexágono", "grupo": "Básicas", "orden": 75 }
+   ```
+
+- `grupo`: uno de los que ya hay o uno nuevo. Un grupo nuevo sale con su propio título en la bandeja.
+- `orden`: igual que en las plantillas. Los grupos salen en el orden de su primera forma.
+- Las formas con `"libre": true` (banda, línea, caja, marcos y tramas) no tienen `.svg`: el editor las pinta con CSS. Para añadir una de ese tipo hay que tocar también `src/estilos/editor.css`.
+- `circulo` es la forma que se pinta cuando un diseño guardado nombra una que ya no existe.

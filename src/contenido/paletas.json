@@ -1,0 +1,44 @@
+[
+  {
+    "id": "alba",
+    "nombre": "Alba",
+    "fondo": "#f8ead8",
+    "tonos": ["#fbd3a6", "#f6a56b", "#ee6f4a", "#c8402e", "#3a2a4f"],
+    "acento": "#ffd166"
+  },
+  {
+    "id": "mar",
+    "nombre": "Mar",
+    "fondo": "#eaf2f1",
+    "tonos": ["#bfe0e2", "#7fc1cc", "#3d94ad", "#1f6187", "#12305a"],
+    "acento": "#ff8a5b"
+  },
+  {
+    "id": "olivar",
+    "nombre": "Olivar",
+    "fondo": "#f1f0de",
+    "tonos": ["#d9de9e", "#afc06b", "#779a45", "#3f6b36", "#1e3f2b"],
+    "acento": "#f2b544"
+  },
+  {
+    "id": "rosal",
+    "nombre": "Rosal",
+    "fondo": "#fbeae7",
+    "tonos": ["#f9c6c4", "#f28fa0", "#e0557b", "#a82c63", "#4b1d4f"],
+    "acento": "#ffc857"
+  },
+  {
+    "id": "arcilla",
+    "nombre": "Arcilla",
+    "fondo": "#f0eae0",
+    "tonos": ["#ddd0be", "#bfa98e", "#94775c", "#5e4636", "#2a211c"],
+    "acento": "#d9a441"
+  },
+  {
+    "id": "noche",
+    "nombre": "Noche",
+    "fondo": "#101736",
+    "tonos": ["#1b2658", "#2b3c8c", "#4c63c9", "#8fa3f0", "#dce3ff"],
+    "acento": "#ffd98a"
+  }
+]

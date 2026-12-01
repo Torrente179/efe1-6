@@ -3,6 +3,8 @@
 // salen de una semilla (nombre + versículo + variación). Al cambiar la semilla
 // los parámetros se interpolan, así que la portada se transforma sin saltos.
 
+import datosPaletas from '../../contenido/paletas.json';
+
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const limitar = (x, a, b) => Math.min(b, Math.max(a, x));
 const TAU = Math.PI * 2;
@@ -54,14 +56,25 @@ const paleta = (id, nombre, fondo, tonos, acento) => ({
   c: { fondo: rgb(fondo), tonos: tonos.map(rgb), acento: rgb(acento) }
 });
 
-export const PALETAS = [
-  paleta('alba', 'Alba', '#f8ead8', ['#fbd3a6', '#f6a56b', '#ee6f4a', '#c8402e', '#3a2a4f'], '#ffd166'),
-  paleta('mar', 'Mar', '#eaf2f1', ['#bfe0e2', '#7fc1cc', '#3d94ad', '#1f6187', '#12305a'], '#ff8a5b'),
-  paleta('olivar', 'Olivar', '#f1f0de', ['#d9de9e', '#afc06b', '#779a45', '#3f6b36', '#1e3f2b'], '#f2b544'),
-  paleta('rosal', 'Rosal', '#fbeae7', ['#f9c6c4', '#f28fa0', '#e0557b', '#a82c63', '#4b1d4f'], '#ffc857'),
-  paleta('arcilla', 'Arcilla', '#f0eae0', ['#ddd0be', '#bfa98e', '#94775c', '#5e4636', '#2a211c'], '#d9a441'),
-  paleta('noche', 'Noche', '#101736', ['#1b2658', '#2b3c8c', '#4c63c9', '#8fa3f0', '#dce3ff'], '#ffd98a')
-];
+// Las paletas están en src/contenido/paletas.json. La que está mal formada no se carga
+// y se avisa en la consola.
+const esHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+const hayTexto = (v) => typeof v === 'string' && v.trim() !== '';
+function falloPaleta(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return 'no es un objeto';
+  if (!hayTexto(p.id)) return 'le falta id';
+  if (!hayTexto(p.nombre)) return 'le falta nombre';
+  if (!esHex(p.fondo) || !esHex(p.acento)) return 'fondo y acento tienen que ser colores #rrggbb';
+  if (!Array.isArray(p.tonos) || p.tonos.length !== 5 || !p.tonos.every(esHex)) return 'tonos tiene que ser una lista de cinco colores #rrggbb';
+  return '';
+}
+
+export const PALETAS = [];
+(Array.isArray(datosPaletas) ? datosPaletas : []).forEach((p, i) => {
+  const fallo = falloPaleta(p) || (PALETAS.some((q) => q.id === p.id) ? 'su id está repetido' : '');
+  if (fallo) { console.warn(`[contenido] paletas.json, paleta ${p && hayTexto(p.id) ? `«${p.id}»` : `n.º ${i + 1}`}: ${fallo}. No se carga.`); return; }
+  PALETAS.push(paleta(p.id, p.nombre, p.fondo, p.tonos.slice(), p.acento));
+});
 
 function contexto(ctx, P, lam, fase) {
   const claroPrimero = luminancia(P.fondo) >= luminancia(P.tonos[4]);

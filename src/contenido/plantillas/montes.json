@@ -1,0 +1,12 @@
+{
+  "id": "montes",
+  "nombre": "Montes",
+  "orden": 70,
+  "fondo": { "motivo": "montes", "paleta": "rosal", "liso": 0, "lamina": true },
+  "elementos": [
+    { "tipo": "forma", "forma": "banda", "x": 0.11, "y": 0.5, "w": 0.22, "h": 1.4389189189189189, "rot": 0, "color": "tono4" },
+    { "tipo": "texto", "x": 0.11, "y": 0.5, "w": 1.26, "rot": -90, "texto": "Tu nombre", "estilo": "estrecha-negra", "tam": 0.15, "mayus": true, "alin": "centro", "color": "fondo", "ligado": "nombre", "ajustar": "llenar", "ajMax": 1.25, "ajMin": 0.4 },
+    { "tipo": "texto", "x": 0.71, "y": 0.0599, "w": 0.46, "rot": 0, "texto": "2027", "estilo": "ancha-negra", "tam": 0.06, "mayus": false, "alin": "der", "color": "tono4" },
+    { "tipo": "versiculo", "x": 0.6, "y": 0.8528, "w": 0.66, "rot": 0, "texto": "Alzaré mis ojos a los montes, de donde vendrá mi socorro.", "ref": "Salmo 121:1", "estilo": "normal", "tam": 0.04, "mayus": false, "alin": "izq", "color": "fondo" }
+  ]
+}
