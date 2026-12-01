@@ -15,7 +15,8 @@ import '../estilos/avanzado.css';
         <strong>Modo avanzado</strong>
         <span id="av-estado" role="status">Cargando el motor de maquetación…</span>
       </div>
-      <a class="boton av-boton" id="av-volver" href="/">Volver a la mesa de trabajo</a>
+      <a class="boton claro av-boton" id="av-volver" href="/"><span>Volver</span><span class="av-largo">a la mesa de trabajo</span></a>
+      <button type="button" class="boton av-boton" id="av-usar" disabled>Usar esta portada</button>
       <div class="av-avance" id="av-avance" aria-hidden="true"></div>
     </header>
     <div class="av-cuerpo">
@@ -27,6 +28,16 @@ import '../estilos/avanzado.css';
       </div>
     </div>
   </div>
+
+  <dialog class="av-dialogo" id="av-salida" aria-labelledby="av-salida-titulo">
+    <h2 id="av-salida-titulo">Hay cambios que no has pasado a tu agenda</h2>
+    <p>Si vuelves ahora a la mesa de trabajo, lo que cambiaste aquí se pierde.</p>
+    <div class="av-dialogo-botones">
+      <button type="button" class="boton av-boton" data-salida="usar">Usar esta portada</button>
+      <button type="button" class="boton claro av-boton" data-salida="salir">Salir sin usarla</button>
+      <button type="button" class="boton claro av-boton" data-salida="seguir">Seguir editando</button>
+    </div>
+  </dialog>
 
   <script>
     import '../app/avanzado/avanzado.js';

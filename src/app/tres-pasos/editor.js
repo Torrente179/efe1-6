@@ -879,6 +879,22 @@ export function crearEditor(op) {
   const fichaAyuda = q('.ed-ficha-ayuda');
   const menu = q('.ed-menu');
 
+  // Portada externa: una imagen terminada fuera del editor (en el modo avanzado) ocupa el lugar
+  // de la portada. Mientras está puesta, la superficie Portada no tiene herramientas: se ve la
+  // imagen y, en la bandeja, una nota con las acciones que da la página.
+  let externa = null;
+  const imgExterna = document.createElement('img');
+  imgExterna.className = 'ed-externa-img';
+  imgExterna.alt = '';
+  imgExterna.hidden = true;
+  imgExterna.draggable = false;
+  superficieEl.append(imgExterna);
+  const notaExterna = document.createElement('div');
+  notaExterna.className = 'ed-externa-nota';
+  notaExterna.hidden = true;
+  q('.ed-bandeja').append(notaExterna);
+  const bloqueada = () => !!externa && S.sup === 'portada';
+
   // Fondo de la portada: el que entrega la página o un canvas propio
   let lienzoPropio = null;
   if (op.portada && op.portada.fondo) fondoEl.append(op.portada.fondo);
@@ -2054,10 +2070,10 @@ export function crearEditor(op) {
   oir(archivo, 'change', () => { subir([...archivo.files]); archivo.value = ''; });
 
   // Soltar archivos de imagen sobre la mesa
-  oir(mesa, 'dragover', (ev) => { if (ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) { ev.preventDefault(); superficieEl.classList.add('ed-diana'); } });
+  oir(mesa, 'dragover', (ev) => { if (!bloqueada() && ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) { ev.preventDefault(); superficieEl.classList.add('ed-diana'); } });
   oir(mesa, 'dragleave', () => superficieEl.classList.remove('ed-diana'));
   oir(mesa, 'drop', (ev) => {
-    if (!ev.dataTransfer || !ev.dataTransfer.files.length) return;
+    if (bloqueada() || !ev.dataTransfer || !ev.dataTransfer.files.length) return;
     ev.preventDefault();
     superficieEl.classList.remove('ed-diana');
     const r = superficieEl.getBoundingClientRect();
@@ -2146,6 +2162,7 @@ export function crearEditor(op) {
     if (ev.target.closest('.ed-zoom')) return;
     const medio = ev.button === 1;
     if ((S.espacio && ev.button === 0) || medio) { ev.preventDefault(); iniciarPan(ev); return; }
+    if (bloqueada()) return;
     if (ev.target.closest('.ed-el') || ev.target.closest('.ed-marco') || ev.button > 0) return;
     cerrarMenu();
     terminarEdicion();
@@ -2178,6 +2195,7 @@ export function crearEditor(op) {
 
   // ----- teclado -----
   oir(raiz, 'keydown', (ev) => {
+    if (bloqueada()) return;
     if (S.editando) {
       if (ev.key === 'Escape') { ev.preventDefault(); terminarEdicion(); enfocar(); }
       ev.stopPropagation();
@@ -2412,6 +2430,35 @@ export function crearEditor(op) {
     pintarBandeja();
   }
 
+  // ----- portada externa -----
+  function pintarExterna() {
+    raiz.classList.toggle('ed-externa', !!externa);
+    imgExterna.hidden = !externa;
+    notaExterna.hidden = !externa;
+    if (!externa) { imgExterna.removeAttribute('src'); notaExterna.replaceChildren(); return; }
+    if (imgExterna.getAttribute('src') !== externa.imagen) imgExterna.src = externa.imagen;
+    imgExterna.alt = externa.titulo || 'Portada';
+    const titulo = document.createElement('h4');
+    titulo.textContent = externa.titulo || '';
+    const texto = document.createElement('p');
+    texto.textContent = externa.texto || '';
+    const fila = document.createElement('div');
+    fila.className = 'ed-externa-acciones';
+    for (const a of externa.acciones || []) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.externa = a.id;
+      b.textContent = a.texto;
+      if (a.principal) b.className = 'ed-externa-principal';
+      fila.append(b);
+    }
+    notaExterna.replaceChildren(titulo, texto, fila);
+  }
+  oir(notaExterna, 'click', (ev) => {
+    const b = ev.target.closest('[data-externa]');
+    if (b && externa && typeof externa.alElegir === 'function') externa.alElegir(b.dataset.externa);
+  });
+
   // ----- arranque -----
   raiz.dataset.superficie = 'portada';
   const ro = new ResizeObserver(() => medir());
@@ -2450,6 +2497,22 @@ export function crearEditor(op) {
       if (!S.saltando && S.hist[S.hi] && JSON.stringify(leerFondo()) !== S.hist[S.hi].f) confirmar(true);
     },
     superficie: cambiarSuperficie,
+    /**
+     * Pone una portada hecha fuera del editor, o la quita con null:
+     * { imagen: url, titulo, texto, acciones: [{ id, texto, principal }], alElegir(id) }.
+     * Los elementos de la portada del editor se conservan debajo, sin tocar.
+     */
+    portadaExterna(datos) {
+      externa = datos && typeof datos.imagen === 'string' ? datos : null;
+      if (externa) {
+        terminarEdicion();
+        S.sel = [];
+        S.pop = null;
+        if (S.ajustes) accion('ajustes');
+      }
+      pintarExterna();
+      render();
+    },
     aplicarPlantilla,
     deshacer: () => saltar(S.hi - 1),
     rehacer: () => saltar(S.hi + 1),

@@ -685,6 +685,11 @@ h1 {
 /* La tapa que se entrega a la encuadernación */
 .tapa { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--papel-2); }
 
+/* Portada terminada en el modo avanzado: su imagen ocupa el sitio del dibujo y de los elementos */
+.tapa-avanzada { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
+.tapa-avanzada[hidden] { display: none; }
+.tapa.con-avanzada .capas { display: none; }
+
 /* Sin motor de encuadernación: la tapa se muestra plana */
 .mesa.simple { display: grid; place-items: center; }
 .mesa.simple .tapa {

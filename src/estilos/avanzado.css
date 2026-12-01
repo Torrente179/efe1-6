@@ -26,7 +26,25 @@ body { overflow: hidden; }
 .av-titulo strong { font-size: 16px; font-weight: 700; font-stretch: 110%; letter-spacing: -0.01em; white-space: nowrap; }
 .av-titulo span { min-width: 0; overflow: hidden; font-size: 14px; color: var(--tinta-2); white-space: nowrap; text-overflow: ellipsis; }
 
-.av-boton { min-height: 40px; padding: 0 18px; font-size: 14px; white-space: nowrap; }
+.av-boton { flex: none; min-height: 40px; padding: 0 18px; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.av-boton:disabled { opacity: 0.38; pointer-events: none; }
+#av-volver { gap: 0.28em; }
+.av-barra .av-boton + .av-boton { margin-left: -8px; }
+
+/* Aviso al salir con cambios sin usar */
+.av-dialogo {
+  width: min(460px, calc(100vw - 32px));
+  padding: 26px 26px 22px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.55);
+}
+.av-dialogo::backdrop { background: rgba(21, 21, 23, 0.5); }
+.av-dialogo h2 { margin: 0; font-size: 22px; font-weight: 750; font-stretch: 110%; letter-spacing: -0.02em; line-height: 1.12; }
+.av-dialogo p { margin: 10px 0 0; color: var(--tinta-2); font-size: 15px; line-height: 1.45; }
+.av-dialogo-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 
 /* Avance de la descarga del motor: una línea en el borde inferior de la barra */
 .av-avance {
@@ -61,7 +79,12 @@ body { overflow: hidden; }
 .av-aviso h1 { font-size: clamp(32px, 5vw, 72px); max-width: 16ch; }
 .av-aviso p { margin: 0; max-width: 56ch; color: var(--tinta-2); font-size: clamp(16px, 1.25vw, 19px); }
 
+@media (max-width: 900px) {
+  .av-largo { display: none; }
+}
+
 @media (max-width: 700px) {
   .av-titulo span { display: none; }
-  .av-boton { padding: 0 12px; }
+  .av-barra .av-boton { padding: 0 12px; }
+  .av-barra .marca { display: none; }
 }

@@ -4,6 +4,7 @@
 // Cada motor es opcional: si falta, la página sigue funcionando sin esa parte.
 import { MOTIVOS, TODOS, PALETAS, Lienzo, codigo, luminancia, limitar, lerp } from '../generativa/motivos.js';
 import { crearSonido } from './sonido.js';
+import { guardarTraspaso, leerPortadaAvanzada, borrarPortadaAvanzada } from '../avanzado/traspaso.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -46,6 +47,8 @@ let activa = 0;
 let progreso = 0;
 let alcanzada = 0;
 let iniciado = false;
+// Portada terminada en el modo avanzado ({ url } de su imagen) cuando es la que lleva la agenda
+let avanzada = null;
 
 const hojas = $$('.hoja');
 const entrada = $('#nombre');
@@ -710,9 +713,10 @@ function aplicar(directo = false) {
 
 function pintarEdicion() {
   const el = $('#res-edicion');
-  if (!modelo.portada) { el.textContent = 'Plantilla inicial'; return; }
+  if (!modelo.portada) { el.textContent = avanzada ? 'Portada del modo avanzado' : 'Plantilla inicial'; return; }
   const n = modelo.portada.length;
   const mods = modelo.paginas.filter((e) => e.tipo === 'modulo').length;
+  if (avanzada) { el.textContent = `Portada del modo avanzado · ${mods} ${mods === 1 ? 'módulo' : 'módulos'} en la semana`; return; }
   el.textContent = `${n} ${n === 1 ? 'elemento' : 'elementos'} en la portada · ${mods} ${mods === 1 ? 'módulo' : 'módulos'} en la semana`;
 }
 
@@ -878,6 +882,13 @@ $('#reiniciar').addEventListener('click', () => {
     if (mEditor.inicialesPliego) for (const id of PLIEGOS) { modelo[id] = mEditor.inicialesPliego(id); editor.fijar(id, modelo[id]); }
     guardarModelo();
   }
+  // Empezar de nuevo también deja atrás la portada del modo avanzado
+  if (avanzada) {
+    borrarPortadaAvanzada().catch(() => {});
+    URL.revokeObjectURL(avanzada.url);
+    avanzada = null;
+    pintarAvanzada();
+  }
   mostrarAcciones(false);
   anio?.ir(0, '2027-01-01', { animado: false });
   history.replaceState(null, '', location.pathname);
@@ -1027,42 +1038,110 @@ function cuadro(ahora) {
 }
 
 // ---------- Modo avanzado ----------
-// Describe la portada tal como está (fondo a resolución de imprenta, formas, imágenes y textos
-// ya resueltos), la guarda y abre la página del motor de maquetación, que la reconstruye.
-$('#modo-avanzado')?.addEventListener('click', async (ev) => {
-  const boton = ev.currentTarget;
-  if (boton.disabled) return;
-  boton.disabled = true;
-  boton.textContent = 'Preparando…';
+// Ida: describe la portada tal como está (fondo a resolución de imprenta, formas, imágenes y
+// textos ya resueltos), la guarda y abre la página del motor de maquetación, que la reconstruye.
+// Vuelta: si allí se eligió «Usar esta portada», esa imagen es la portada de la mesa de trabajo
+// y de la agenda encuadernada hasta que el cliente vuelva a la portada de la mesa.
+const imgTapa = document.createElement('img');
+imgTapa.className = 'tapa-avanzada';
+imgTapa.alt = 'Portada de tu agenda, hecha en el modo avanzado';
+imgTapa.hidden = true;
+imgTapa.draggable = false;
+tapa.append(imgTapa);
+
+let abriendoAvanzado = false;
+async function abrirModoAvanzado() {
+  if (abriendoAvanzado) return;
+  abriendoAvanzado = true;
+  const boton = $('#modo-avanzado');
+  if (boton) { boton.disabled = true; boton.textContent = 'Preparando…'; }
   try {
-    const [{ describirPortada }, { guardarTraspaso }, { FONDO_PX, PAGINA }] = await Promise.all([
-      import('../avanzado/describir.js'),
-      import('../avanzado/traspaso.js'),
-      import('../avanzado/pagina.js')
-    ]);
-    // El fondo se pinta con el tamaño lógico que tiene en la mesa (más la sangre) y a 300 ppp,
-    // para que trazos y detalles guarden la proporción que el cliente ve en pantalla
-    const lienzo = document.createElement('canvas');
-    const visto = fondoEditor.querySelector('canvas')?.clientWidth || 420;
-    const ancho = (visto * (PAGINA.ancho + PAGINA.sangre * 2)) / PAGINA.ancho;
-    pintarFondo(lienzo, {}, { ancho, alto: (ancho * FONDO_PX.alto) / FONDO_PX.ancho, dpr: FONDO_PX.ancho / ancho });
-    const fondo = await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', 0.92));
-    const ctx = contexto();
-    const elementos = await describirPortada(modelo.portada || mEditor?.inicialesPortada() || [], { ...ctx, fondo: fondoActual() });
-    await guardarTraspaso({
-      version: 2,
-      nombre: nombreActivo(),
-      cita: ctx.cita,
-      codigo: $('#res-codigo')?.textContent || '',
-      fondo,
-      elementos,
-      volver: location.href,
-      fecha: Date.now()
-    });
+    if (avanzada) {
+      // La portada ya se trabajó allí: se sigue con el documento guardado
+      await guardarTraspaso({ version: 3, continuar: true, nombre: nombreActivo(), volver: location.href, fecha: Date.now() });
+    } else {
+      const [{ describirPortada }, { FONDO_PX, PAGINA }] = await Promise.all([
+        import('../avanzado/describir.js'),
+        import('../avanzado/pagina.js')
+      ]);
+      // El fondo se pinta con el tamaño lógico que tiene en la mesa (más la sangre) y a 300 ppp,
+      // para que trazos y detalles guarden la proporción que el cliente ve en pantalla
+      const lienzo = document.createElement('canvas');
+      const visto = fondoEditor.querySelector('canvas')?.clientWidth || 420;
+      const ancho = (visto * (PAGINA.ancho + PAGINA.sangre * 2)) / PAGINA.ancho;
+      pintarFondo(lienzo, {}, { ancho, alto: (ancho * FONDO_PX.alto) / FONDO_PX.ancho, dpr: FONDO_PX.ancho / ancho });
+      const fondo = await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', 0.92));
+      const ctx = contexto();
+      const elementos = await describirPortada(modelo.portada || mEditor?.inicialesPortada() || [], { ...ctx, fondo: fondoActual() });
+      await guardarTraspaso({
+        version: 2,
+        nombre: nombreActivo(),
+        cita: ctx.cita,
+        codigo: $('#res-codigo')?.textContent || '',
+        fondo,
+        elementos,
+        volver: location.href,
+        fecha: Date.now()
+      });
+    }
   } catch (e) {
     console.warn('No se pudo preparar la portada para el modo avanzado', e);
   }
   location.href = '/avanzado';
+}
+$('#modo-avanzado')?.addEventListener('click', abrirModoAvanzado);
+
+// Nota que el editor enseña en lugar de las herramientas de la portada
+function notaAvanzada(confirmando) {
+  return {
+    imagen: avanzada.url,
+    titulo: confirmando ? '¿Quitar la portada del modo avanzado?' : 'Portada del modo avanzado',
+    texto: confirmando
+      ? 'Tu agenda volverá a usar la portada de la mesa de trabajo. La del modo avanzado se borra y no se puede recuperar.'
+      : 'Esta portada la terminaste en el modo avanzado y es la que lleva tu agenda. Para cambiarla, sigue allí. Las páginas se editan aquí, en Páginas.',
+    acciones: confirmando
+      ? [{ id: 'conservar', texto: 'Conservarla', principal: true }, { id: 'borrar', texto: 'Quitarla' }]
+      : [{ id: 'seguir', texto: 'Seguir en el modo avanzado', principal: true }, { id: 'quitar', texto: 'Volver a la portada de la mesa' }],
+    alElegir: alElegirAvanzada
+  };
+}
+
+function pintarAvanzada(confirmando = false) {
+  imgTapa.hidden = !avanzada;
+  tapa.classList.toggle('con-avanzada', !!avanzada);
+  if (avanzada) imgTapa.src = avanzada.url; else imgTapa.removeAttribute('src');
+  editor?.portadaExterna?.(avanzada ? notaAvanzada(confirmando) : null);
+  pintarEdicion();
+}
+
+async function alElegirAvanzada(id) {
+  if (!avanzada) return;
+  if (id === 'seguir') abrirModoAvanzado();
+  else if (id === 'quitar') pintarAvanzada(true);
+  else if (id === 'conservar') pintarAvanzada(false);
+  else if (id === 'borrar') {
+    try { await borrarPortadaAvanzada(); } catch (e) { console.warn('No se pudo borrar la portada del modo avanzado', e); }
+    URL.revokeObjectURL(avanzada.url);
+    avanzada = null;
+    pintarAvanzada();
+  }
+}
+
+async function cargarAvanzada() {
+  let guardada = null;
+  try { guardada = await leerPortadaAvanzada(); } catch {}
+  if (avanzada) URL.revokeObjectURL(avanzada.url);
+  avanzada = guardada && guardada.imagen instanceof Blob ? { url: URL.createObjectURL(guardada.imagen) } : null;
+  pintarAvanzada();
+}
+
+// Al volver con el botón Atrás el navegador puede devolver la página tal como quedó
+window.addEventListener('pageshow', (ev) => {
+  if (!ev.persisted) return;
+  abriendoAvanzado = false;
+  const boton = $('#modo-avanzado');
+  if (boton) { boton.disabled = false; boton.textContent = 'Modo avanzado'; }
+  cargarAvanzada();
 });
 
 // ---------- Sonido ----------
@@ -1083,6 +1162,17 @@ window.addEventListener('resize', ajustarNombre);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarNombre);
 requestAnimationFrame(cuadro);
 if (demo.activo) demo.reloj = setTimeout(ticDemo, 800);
+
+// Al volver del modo avanzado se llega directamente a la mesa de trabajo
+let llegada = null;
+try { llegada = sessionStorage.getItem('paca-llegada'); sessionStorage.removeItem('paca-llegada'); } catch {}
+if (llegada === 'mesa') {
+  pararDemo();
+  alcanzada = HOJA.mesa;
+  if (pila) pila.irA(HOJA.mesa, { animado: false });
+  else hojas[HOJA.mesa].scrollIntoView();
+}
+cargarAvanzada();
 
 // Ganchos para revisar estados con capturas
 window.__demo = {

@@ -1,11 +1,13 @@
 // Modo avanzado: aloja el motor de maquetación (DesignCraft compilado a WebAssembly, con
 // nuestro puente de órdenes) y reconstruye en él la portada que el cliente hizo en la mesa de
 // trabajo: fondo, formas, imágenes y textos llegan como objetos editables sobre un A5 con sangre.
+// «Usar esta portada» hace el camino de vuelta: guarda la imagen, el documento y el PDF de la
+// portada terminada para que la mesa de trabajo y el pedido usen esa.
 // El motor vive en una página aparte dentro de un <iframe>; se habla con él por postMessage,
 // así funciona igual si mañana se aloja en otro dominio.
 
 import { ANCHO_PT, ALTO_PT, SANGRE_PT, MARGEN_PT } from './pagina.js';
-import { leerTraspaso } from './traspaso.js';
+import { leerTraspaso, leerPortadaAvanzada, guardarPortadaAvanzada } from './traspaso.js';
 import datosTipografias from '../../contenido/tipografias.json';
 
 const carpeta = (v, porDefecto) => String(v || porDefecto).replace(/\/?$/, '/');
@@ -30,6 +32,8 @@ const avance = document.getElementById('av-avance');
 const aviso = document.getElementById('av-aviso');
 const avisoTexto = document.getElementById('av-aviso-texto');
 const volver = document.getElementById('av-volver');
+const usar = document.getElementById('av-usar');
+const dialogo = document.getElementById('av-salida');
 
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
 const decir = (texto) => { estado.textContent = texto; };
@@ -303,6 +307,11 @@ async function montarDocumento(diseno) {
       console.warn(`No se pudo traer un elemento (${e.tipo})`, err);
     }
   }
+  await prepararVista();
+  return { titulo: nombre ? `Portada de ${nombre}` : 'Tu portada', puestos, fallidos, fondo: hayFondo };
+}
+
+async function prepararVista() {
   try { await ejecutar('edit.deselectAll'); } catch {}
   try {
     // Sin los bordes de ayuda de cada marco, la portada se ve como es; siguen en Ver › Bordes de marco
@@ -310,8 +319,106 @@ async function montarDocumento(diseno) {
     if (vista && vista.ui && vista.ui.frameEdges) await ejecutar('view.frameEdges');
   } catch {}
   try { await ejecutar('view.fitPage'); } catch {}
-  return { titulo: nombre ? `Portada de ${nombre}` : 'Tu portada', puestos, fallidos, fondo: hayFondo };
 }
+
+// ---------- Seguir con la portada que ya se usó ----------
+async function abrirGuardada(guardada) {
+  try { await ejecutar('app.language', { lang: 'es' }); } catch {}
+  await Promise.all((Array.isArray(guardada.familias) ? guardada.familias : []).map(cargarTipografia));
+  await ejecutar('file.openBytes', { name: 'portada.designcraft', base64: guardada.documento });
+  await prepararVista();
+  return { titulo: guardada.nombre ? `Portada de ${guardada.nombre}` : 'Tu portada', continua: true };
+}
+
+// ---------- Camino de vuelta: usar esta portada ----------
+let nombreCliente = '';
+let firmaBase = null;   // el documento tal como llegó o como se usó por última vez
+
+function blobDeBase64(base64, tipo) {
+  const binario = atob(base64);
+  const bytes = new Uint8Array(binario.length);
+  for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+  return new Blob([bytes], { type: tipo });
+}
+
+function huella(texto) {
+  let h = 2166136261;
+  for (let i = 0; i < texto.length; i++) { h ^= texto.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36) + ':' + texto.length;
+}
+
+const firmaActual = async () => huella((await ejecutar('file.serialize')).base64);
+
+function irALaMesa() {
+  try { sessionStorage.setItem('paca-llegada', 'mesa'); } catch {}
+  location.href = volver.href;
+}
+
+async function usarPortada() {
+  if (usar.disabled) return;
+  usar.disabled = true;
+  decir('Guardando tu portada…');
+  try {
+    // La agenda es A5: una portada de otra medida no encaja ni en pantalla ni en la imprenta
+    const doc0 = (await control('document.inspect')).result;
+    const medida = doc0 && doc0.settings;
+    if (!medida) throw new Error('No hay ningún documento abierto.');
+    if (Math.abs(medida.pageWidth - ANCHO_PT) > 0.6 || Math.abs(medida.pageHeight - ALTO_PT) > 0.6) {
+      throw new Error('La portada tiene que medir 148 × 210 mm (A5). Cámbialo en Archivo › Ajustar documento.');
+    }
+    const imagen = await control('ui.render', { page: 0, scale: 3, bleed: false });
+    if (!imagen || !imagen.ok) throw new Error('No se pudo pintar la portada.');
+    const documento = await ejecutar('file.serialize');
+    // PDF de la primera página con la sangre, para la imprenta
+    let pdf = null;
+    try {
+      const r = await ejecutar('file.exportPdf', { pages: '1', bleed: true });
+      if (r && r.base64) pdf = blobDeBase64(r.base64, 'application/pdf');
+    } catch (e) {
+      console.warn('No se pudo generar el PDF de la portada', e);
+    }
+    let familias = [];
+    try { familias = [...new Set((await ejecutar('font.list')).map((f) => f.family))].filter((f) => TIPOGRAFIAS[f]); } catch {}
+    await guardarPortadaAvanzada({
+      version: 1,
+      imagen: blobDeBase64(imagen.result.pngBase64, 'image/png'),
+      documento: documento.base64,
+      pdf,
+      familias,
+      nombre: nombreCliente,
+      fecha: Date.now()
+    });
+    firmaBase = huella(documento.base64);
+    irALaMesa();
+  } catch (e) {
+    console.warn('No se pudo usar la portada', e);
+    decir(/^La portada tiene|^No hay/.test(e.message) ? e.message : 'No se pudo guardar la portada. Inténtalo de nuevo.');
+    usar.disabled = false;
+  }
+}
+
+usar.addEventListener('click', usarPortada);
+
+// Al volver sin usar la portada: si el documento cambió, se pregunta antes de perderlo
+volver.addEventListener('click', async (ev) => {
+  if (!firmaBase) return;
+  ev.preventDefault();
+  let cambiada = false;
+  try {
+    const actual = await Promise.race([firmaActual(), new Promise((r) => setTimeout(() => r(firmaBase), 2500))]);
+    cambiada = actual !== firmaBase;
+  } catch {}
+  if (cambiada && typeof dialogo.showModal === 'function') dialogo.showModal();
+  else irALaMesa();
+});
+
+dialogo.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-salida]');
+  if (!b) return;
+  dialogo.close();
+  if (b.dataset.salida === 'usar') usarPortada();
+  else if (b.dataset.salida === 'salir') irALaMesa();
+});
 
 let iniciado = false;
 let alTerminar;
@@ -324,17 +431,33 @@ async function alEstarLista() {
   decir('Preparando tu portada…');
   let resumen = null;
   try {
-    const diseno = await leerTraspaso();
-    if (diseno && diseno.volver) volver.href = diseno.volver;
-    resumen = await montarDocumento(diseno);
-    const partes = [resumen.titulo, 'A5 con 3 mm de sangre'];
-    if (resumen.puestos) partes.push(`${resumen.puestos} ${resumen.puestos === 1 ? 'objeto editable' : 'objetos editables'}`);
-    if (resumen.fondo) partes.push('fondo en su capa, bloqueada');
-    if (resumen.fallidos) partes.push(`${resumen.fallidos} sin traer`);
-    decir(partes.join(' · '));
+    const [diseno, guardada] = await Promise.all([leerTraspaso(), leerPortadaAvanzada()]);
+    if (diseno && typeof diseno.volver === 'string') {
+      // Solo se vuelve a una página de este mismo sitio
+      try { const u = new URL(diseno.volver, location.href); if (u.origin === location.origin) volver.href = u.href; } catch {}
+    }
+    nombreCliente = (diseno && diseno.nombre) || (guardada && guardada.nombre) || '';
+    // Se sigue con la portada guardada si la mesa lo pide o si es más reciente que lo que
+    // envió la mesa; si no, se reconstruye la portada de la mesa
+    const hayGuardada = !!guardada && typeof guardada.documento === 'string';
+    const seguir = hayGuardada && (!diseno || diseno.continuar || (guardada.fecha || 0) > (diseno.fecha || 0));
+    if (seguir) {
+      resumen = await abrirGuardada(guardada);
+      decir(`${resumen.titulo} · sigues donde la dejaste`);
+    } else {
+      resumen = await montarDocumento(diseno && !diseno.continuar ? diseno : null);
+      const partes = [resumen.titulo, 'A5 con 3 mm de sangre'];
+      if (resumen.puestos) partes.push(`${resumen.puestos} ${resumen.puestos === 1 ? 'objeto editable' : 'objetos editables'}`);
+      if (resumen.fondo) partes.push('fondo en su capa, bloqueada');
+      if (resumen.fallidos) partes.push(`${resumen.fallidos} sin traer`);
+      decir(partes.join(' · '));
+    }
+    try { firmaBase = await firmaActual(); } catch {}
+    usar.disabled = false;
   } catch (e) {
     console.warn('No se pudo montar el documento del cliente', e);
     decir('El editor está listo. No se pudo traer tu portada: empieza con Archivo › Nuevo.');
+    usar.disabled = false;
   }
   alTerminar(resumen);
 }
@@ -356,4 +479,4 @@ if (await disponible()) {
 }
 
 // Ganchos para pruebas
-window.__avanzado = { control, ejecutar, terminado };
+window.__avanzado = { control, ejecutar, terminado, usarPortada, firmaActual };

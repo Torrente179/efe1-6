@@ -1,10 +1,15 @@
-// Lleva el diseño de la mesa de trabajo a la página del modo avanzado.
-// Va en IndexedDB y no en localStorage: la portada lleva el fondo a resolución de imprenta
-// y las imágenes que subió el cliente, que no caben en los 5 MB de localStorage.
+// Lo que viaja entre la mesa de trabajo y el modo avanzado, en los dos sentidos:
+//  · traspaso: la portada de la mesa descrita para reconstruirla en el modo avanzado, o el
+//    aviso de que hay que seguir con la que ya se guardó;
+//  · portada avanzada: la portada terminada en el modo avanzado (imagen para el sitio,
+//    documento para seguir editándola y PDF para la imprenta).
+// Va en IndexedDB y no en localStorage: lleva imágenes a resolución de imprenta, que no caben
+// en los 5 MB de localStorage.
 
 const BD = 'paca';
 const ALMACEN = 'traspasos';
-const CLAVE = 'avanzado';
+const CLAVE_TRASPASO = 'avanzado';
+const CLAVE_PORTADA = 'portada-avanzada';
 
 function abrir() {
   return new Promise((resolver, rechazar) => {
@@ -16,12 +21,13 @@ function abrir() {
   });
 }
 
-export async function guardarTraspaso(diseno) {
+// Escribe con `hacer(almacén)` y espera a que la transacción termine
+async function escribir(hacer) {
   const bd = await abrir();
   try {
     await new Promise((resolver, rechazar) => {
       const tx = bd.transaction(ALMACEN, 'readwrite');
-      tx.objectStore(ALMACEN).put(diseno, CLAVE);
+      hacer(tx.objectStore(ALMACEN));
       tx.oncomplete = resolver;
       tx.onerror = tx.onabort = () => rechazar(tx.error);
     });
@@ -30,12 +36,13 @@ export async function guardarTraspaso(diseno) {
   }
 }
 
-export async function leerTraspaso() {
+// Devuelve null si no hay nada o si el navegador no deja usar IndexedDB
+async function leer(clave) {
   let bd;
   try { bd = await abrir(); } catch { return null; }
   try {
     return await new Promise((resolver) => {
-      const p = bd.transaction(ALMACEN, 'readonly').objectStore(ALMACEN).get(CLAVE);
+      const p = bd.transaction(ALMACEN, 'readonly').objectStore(ALMACEN).get(clave);
       p.onsuccess = () => resolver(p.result || null);
       p.onerror = () => resolver(null);
     });
@@ -43,3 +50,10 @@ export async function leerTraspaso() {
     bd.close();
   }
 }
+
+export const guardarTraspaso = (diseno) => escribir((a) => a.put(diseno, CLAVE_TRASPASO));
+export const leerTraspaso = () => leer(CLAVE_TRASPASO);
+
+export const guardarPortadaAvanzada = (portada) => escribir((a) => a.put(portada, CLAVE_PORTADA));
+export const leerPortadaAvanzada = () => leer(CLAVE_PORTADA);
+export const borrarPortadaAvanzada = () => escribir((a) => a.delete(CLAVE_PORTADA));

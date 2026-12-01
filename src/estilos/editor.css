@@ -553,6 +553,53 @@
 .ed-fondo > * { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .ed-raiz[data-superficie="paginas"] .ed-fondo { display: none; }
 
+/* Portada externa: la imagen que llega del modo avanzado tapa la portada del editor */
+.ed-externa-img {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.ed-raiz[data-superficie="paginas"] .ed-externa-img { display: none; }
+.ed-raiz.ed-externa[data-superficie="portada"] .ed-sobre,
+.ed-raiz.ed-externa[data-superficie="portada"] .ed-contextual,
+.ed-raiz.ed-externa[data-superficie="portada"] .ed-pestanas,
+.ed-raiz.ed-externa[data-superficie="portada"] .ed-panel { display: none !important; }
+.ed-raiz.ed-externa[data-superficie="portada"] .ed-ayuda,
+.ed-raiz.ed-externa[data-superficie="portada"] .ed-historial { visibility: hidden; }
+
+.ed-externa-nota { display: none; }
+.ed-raiz.ed-externa[data-superficie="portada"] .ed-externa-nota {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px;
+}
+.ed-externa-nota h4 { font-size: 17px; font-weight: 750; font-stretch: 110%; letter-spacing: -0.01em; line-height: 1.15; }
+.ed-externa-nota p { margin: 0; font-size: 14px; line-height: 1.42; color: var(--tinta-2, #55544f); }
+.ed-externa-acciones { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.ed-externa-acciones button {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--linea, rgba(21, 21, 23, 0.16));
+  border-radius: 999px;
+  background: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.ed-externa-acciones button:hover { border-color: var(--tinta, #151517); }
+.ed-externa-acciones .ed-externa-principal { border-color: var(--tinta, #151517); background: var(--tinta, #151517); color: var(--papel, #fbf9f4); }
+.ed-externa-acciones .ed-externa-principal:hover { background: #000; }
+.ed-estrecho.ed-externa[data-superficie="portada"] .ed-externa-nota { padding: 12px 12px 14px; gap: 6px; }
+.ed-estrecho .ed-externa-acciones { flex-direction: row; flex-wrap: wrap; }
+.ed-estrecho .ed-externa-acciones button { flex: 1 1 auto; }
+
 .ed-pliegue {
   display: none;
   position: absolute;

@@ -36,6 +36,5 @@ El sitio es estático (Astro). Vercel lo detecta y publica `dist/` sin configura
 
 - Pedido y pago.
 - Publicar el motor del modo avanzado (pesa unos 95 MB y no va en el repositorio; ver `motor/modo-avanzado/LEEME.md`).
-- Camino de vuelta del modo avanzado: que la portada terminada allí sea la del pedido.
-- PDF de imprenta de la agenda completa.
+- PDF de imprenta de la agenda completa. La portada del modo avanzado ya guarda el suyo; falta el de las páginas y el de la portada hecha en la mesa.
 - Los textos bíblicos son de Reina-Valera 1909 y hay que cotejarlos con la fuente antes de publicar.

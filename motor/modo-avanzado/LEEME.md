@@ -53,6 +53,21 @@ Los límites de tamaño por archivo de cada alojamiento hay que comprobarlos ant
 Lo que no llega igual: la lámina dorada pasa a un color oro plano; los degradados de dos colores
 solo llegan en formas de una sola pieza (en textos y en formas compuestas llega el primer color).
 
+## El camino de vuelta
+
+1. «Usar esta portada» guarda en IndexedDB (`traspaso.js`, clave `portada-avanzada`) tres cosas:
+   una imagen PNG de la página para el sitio, el documento del motor para seguir editándolo y un
+   PDF de la primera página con la sangre para la imprenta. Solo acepta un documento A5.
+2. Vuelve a la mesa de trabajo. Mientras esa portada exista, la mesa y la agenda encuadernada
+   muestran su imagen, y las herramientas de portada de la mesa se cambian por una nota.
+3. «Seguir en el modo avanzado» reabre el documento guardado. «Volver a la portada de la mesa»
+   lo borra, después de confirmarlo. «Empezar de nuevo» también lo borra.
+
+A tener en cuenta: los tres primeros pasos (nombre, versículo y fechas) siguen mostrando la portada
+de la mesa, y cambiar allí el nombre o el versículo no cambia la portada del modo avanzado. Si el
+cliente sale del modo avanzado con cambios sin usar, se le pregunta; si cierra la pestaña, se
+pierden. El PDF va sin marcas de corte: habrá que ajustarlo a lo que pida la imprenta.
+
 ## Mensajes entre la página y el motor
 
 | Dirección | Mensaje |
