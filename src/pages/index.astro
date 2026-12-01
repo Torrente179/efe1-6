@@ -144,5 +144,8 @@ import '../estilos/tres-pasos.css';
 
   <script>
     import '../app/tres-pasos/tres-pasos.js';
+
+    // Medidor de fluidez para pruebas en dispositivos reales: añade ?medir a la dirección
+    if (new URLSearchParams(location.search).has('medir')) import('../app/medidor.js');
   </script>
 </Base>

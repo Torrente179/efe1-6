@@ -1234,7 +1234,12 @@ export function crearEditor(op) {
       let dx = x - x0;
       let dy = y - y0;
       if (!movido && Math.hypot(dx, dy) < 3) return;
-      if (!movido) { movido = true; raiz.classList.add('ed-moviendo'); barra.hidden = true; cerrarMenu(); }
+      if (!movido) {
+        movido = true; raiz.classList.add('ed-moviendo'); barra.hidden = true; cerrarMenu();
+        // Mientras se arrastra, cada elemento va en su propia capa y solo cambia su desplazamiento:
+        // así el navegador no repinta el resto de la superficie en cada cuadro
+        for (const i of ini) { const n = nodos.get(i.e.id); if (n) n.style.willChange = 'translate'; }
+      }
       let gx = null;
       let gy = null;
       if (!(e.ctrlKey || e.metaKey)) {
@@ -1247,11 +1252,16 @@ export function crearEditor(op) {
       for (const i of ini) {
         i.e.x = limitar(i.x + dx / S.W, -0.2, 1.2);
         i.e.y = limitar(i.y + dy / S.H, -0.2, 1.2);
+        const n = nodos.get(i.e.id);
+        if (n) n.style.translate = `${((i.e.x - i.x) * S.W).toFixed(2)}px ${((i.e.y - i.y) * S.H).toFixed(2)}px`;
       }
-      recolocar(els);
+      pintarMarco();
+      sincronizarAjustes();
     }, () => {
       guias(null, null);
       raiz.classList.remove('ed-moviendo');
+      for (const i of ini) { const n = nodos.get(i.e.id); if (n) { n.style.translate = ''; n.style.willChange = ''; } }
+      recolocar(els);
       if (movido && !muerto) confirmar();
       pintarBarra();
     });

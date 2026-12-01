@@ -322,6 +322,7 @@ if (mEditor) {
     alCambiar(superficie, elementos) {
       modelo[superficie] = elementos;
       guardarModelo();
+      paginasAlDia = false;
       pintarEdicion();
       if (superficie === 'portada') pintarCapas();
     },
@@ -472,8 +473,7 @@ function alActivar() {
   if (activa === HOJA.agenda && enc) {
     enc.reiniciar?.();
     if (enc.estado?.().abierta) enc.cerrar?.();
-    prepararPaginas();
-    Promise.resolve(enc.reproducir?.()).then(() => { if (activa === HOJA.agenda) sonido.listo(); });
+    Promise.resolve(enc.reproducir?.()).then(() => { if (activa === HOJA.agenda) { sonido.listo(); prepararPaginas(); } });
   }
 }
 
@@ -518,6 +518,9 @@ if (mPapel?.crearPila) {
 // ---------- Páginas interiores de la agenda que se hojea ----------
 let paginasListas = [];
 let tandaPaginas = 0;
+let paginasAlDia = false;
+// Cede el turno al navegador para no bloquear un cuadro con trabajo pesado
+const ocioso = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 300 }) : setTimeout(r, 30)));
 
 function nuevaPagina(clase) {
   const d = document.createElement('div');
@@ -543,6 +546,7 @@ function mitadDePliego(superficie, lado, ctx) {
 
 async function prepararPaginas() {
   if (!enc?.abrir) return;
+  if (paginasAlDia && paginasListas.length) return;
   const tanda = ++tandaPaginas;
   const P = paletaDe(estado.paleta);
   const M = motivoDe(estado.motivo);
@@ -574,24 +578,27 @@ async function prepararPaginas() {
   if (mAnio?.instantanea) {
     const comun = { ancho: 592, nombre, marcas: marcasPara(P), fiestas: true, fondo: '#ffffff' };
     try {
-      fotos = await Promise.all([
-        mAnio.instantanea({ ...comun, nivel: 0 }),
-        mAnio.instantanea({ ...comun, nivel: 1, fecha: f0 }),
-        mAnio.instantanea({ ...comun, nivel: 3, fecha: f0 })
-      ]);
+      fotos = [];
+      for (const vista of [{ nivel: 0 }, { nivel: 1, fecha: f0 }, { nivel: 3, fecha: f0 }]) {
+        await ocioso();
+        fotos.push(await mAnio.instantanea({ ...comun, ...vista }));
+      }
     } catch (e) { console.warn('No se pudieron preparar las páginas del año', e); }
   }
   if (tanda !== tandaPaginas) return;
   if (fotos[0]) lista.push(paginaConLienzo(fotos[0]));
   if (fotos[1]) lista.push(paginaConLienzo(fotos[1]));
   if (mEditor) {
+    await ocioso();
     if (modelo.mes) lista.push(mitadDePliego('mes', 'izq', ctx), mitadDePliego('mes', 'der', ctx));
     lista.push(mitadDePliego('paginas', 'izq', ctx), mitadDePliego('paginas', 'der', ctx));
   }
   if (fotos[2]) lista.push(paginaConLienzo(fotos[2]));
   if (mEditor && modelo.notas) lista.push(mitadDePliego('notas', 'der', ctx));
   if (lista.length % 2) lista.push(nuevaPagina('pag-blanca'));
+  if (tanda !== tandaPaginas) return;
   paginasListas = lista;
+  paginasAlDia = true;
   enc.refrescarPaginas?.();
 }
 
@@ -628,6 +635,7 @@ const seVe = (i) => (pila ? Math.abs(progreso - i) < 1.02 : visibles.has(i));
 
 // ---------- Aplicar el estado a todo ----------
 function aplicar(directo = false) {
+  paginasAlDia = false;
   const M = motivoDe(estado.motivo);
   const P = paletaDe(estado.paleta);
   const nombre = nombreActivo();
