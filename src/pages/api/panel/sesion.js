@@ -5,7 +5,9 @@ import { json, fallo, leerJson, mismoOrigen } from '../../../servidor/respuestas
 
 export const prerender = false;
 
-// Freno a los intentos de adivinar la clave: pocos fallos por ventana y una pausa en cada uno
+// Freno a los intentos de adivinar la clave: pocos fallos por ventana y una pausa en cada uno.
+// La cuenta vive en la memoria de este proceso. En Vercel cada función tiene la suya, así que
+// para vender hay que llevarla al almacén compartido (ver src/servidor/LEEME.md).
 const fallos = [];
 const VENTANA = 10 * 60 * 1000;
 const MAXIMO = 8;
@@ -18,15 +20,20 @@ export async function GET({ cookies }) {
 export async function POST({ request, cookies, url }) {
   if (!panelActivo()) return fallo(503, 'no-disponible', 'El panel no está configurado.');
   if (!mismoOrigen(request, url)) return fallo(403, 'origen', 'Petición no admitida.');
+  const cuerpo = await leerJson(request, 2048);
+  // Desde aquí hasta apuntar el intento no hay ninguna espera: si llegan muchas peticiones a la
+  // vez, cada una ve los intentos de las anteriores y no pueden pasar el tope todas juntas
   const ahora = Date.now();
   while (fallos.length && ahora - fallos[0] > VENTANA) fallos.shift();
   if (fallos.length >= MAXIMO) return fallo(429, 'espera', 'Demasiados intentos. Espera unos minutos.');
-  const cuerpo = await leerJson(request, 2048);
+  fallos.push(ahora);
   if (!claveCorrecta(cuerpo?.clave)) {
-    fallos.push(ahora);
     await pausa(700);
     return fallo(401, 'clave', 'La clave no es correcta.');
   }
+  // Con la clave correcta, el intento apuntado se devuelve
+  const reservado = fallos.indexOf(ahora);
+  if (reservado >= 0) fallos.splice(reservado, 1);
   const sesion = await nuevaSesion();
   cookies.set(GALLETA, sesion.valor, { httpOnly: true, secure: url.protocol === 'https:', sameSite: 'strict', path: '/', maxAge: sesion.segundos });
   return json({ dentro: true });

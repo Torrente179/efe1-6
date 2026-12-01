@@ -45,6 +45,8 @@ Cada punto es una pieza que se cambia sin tocar el resto:
 - **Datos personales**: el formulario pide autorización para usar los datos en el pedido. Falta el
   texto de la política de tratamiento de datos; su dirección va en `politicaDatos` de `tienda.json`.
 - **Abuso**: no hay límite de pedidos por visitante ni comprobación de que sea una persona.
+  El freno de intentos de clave del panel cuenta en la memoria de un solo proceso; en Vercel
+  tiene que contar en el almacén compartido, por dirección del visitante y con un tope global.
 - **PDF de imprenta**: una portada hecha en la mesa y las páginas interiores viajan como datos, no
   como PDF.
 
