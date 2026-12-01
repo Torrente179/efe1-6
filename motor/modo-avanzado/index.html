@@ -20,18 +20,32 @@
        entra  { paca: 'control', id, metodo, parametros }   → orden del protocolo de control
        entra  { paca: 'fuente', id, bytes: ArrayBuffer }    → añade una tipografía TTF/OTF
        sale   { paca: 'progreso', recibido, total }         → descarga del motor
-       sale   { paca: 'lista' } | { paca: 'fallo', detalle } | { paca: 'respuesta', id, respuesta } -->
+       sale   { paca: 'lista' } | { paca: 'fallo', detalle } | { paca: 'respuesta', id, respuesta }
+     Solo atiende a la página que lo aloja y solo si su origen está permitido (ver ORIGENES). -->
 <script type="module">
 import init, * as motor from './designcraft-web.js';
 
 const anfitrion = window.parent !== window ? window.parent : null;
-const avisar = (mensaje) => { if (anfitrion) anfitrion.postMessage(mensaje, '*'); };
+
+// motor.json lo escribe compilar.sh: el tamaño real del .wasm y, si el motor se aloja en un
+// dominio distinto al del sitio, los orígenes del sitio que pueden darle órdenes.
+let ajustes = {};
+try { ajustes = await (await fetch('./motor.json', { cache: 'no-cache' })).json(); } catch {}
+
+// Solo estas páginas pueden hablar con el motor: las de su mismo origen y las de motor.json.
+// Cualquier otra que lo incruste en un marco no recibe nada ni puede enviarle órdenes.
+const ORIGENES = [location.origin];
+for (const o of Array.isArray(ajustes.anfitriones) ? ajustes.anfitriones : []) {
+  try { const origen = new URL(o).origin; if (!ORIGENES.includes(origen)) ORIGENES.push(origen); } catch {}
+}
+
+// Un mensaje con un origen de destino que no coincide con el de la página anfitriona se descarta
+// en el navegador, así que solo llega al anfitrión si es uno de los permitidos.
+const avisar = (mensaje) => { if (anfitrion) for (const origen of ORIGENES) anfitrion.postMessage(mensaje, origen); };
 
 // Descarga del motor contando bytes, para que la página pueda enseñar el avance.
-// motor.json lo escribe compilar.sh con el tamaño real del .wasm.
 async function descargar() {
-  let total = 0;
-  try { total = (await (await fetch('./motor.json', { cache: 'no-cache' })).json()).bytes | 0; } catch {}
+  const total = ajustes.bytes | 0;
   const r = await fetch('./designcraft-web_bg.wasm');
   if (!r.ok || !r.body || !total) return r;
   let recibido = 0;
@@ -66,8 +80,9 @@ const espera = setInterval(() => {
   }
 }, 100);
 
-window.addEventListener('message', (ev) => {
-  if (ev.source !== anfitrion) return;
+// Sin página anfitriona (el motor abierto suelto) no se escucha a nadie
+if (anfitrion) window.addEventListener('message', (ev) => {
+  if (ev.source !== anfitrion || !ORIGENES.includes(ev.origin)) return;
   const d = ev.data;
   if (!d || typeof d !== 'object') return;
   let respuesta;
@@ -86,7 +101,7 @@ window.addEventListener('message', (ev) => {
   } else {
     return;
   }
-  anfitrion.postMessage({ paca: 'respuesta', id: d.id, respuesta }, '*');
+  anfitrion.postMessage({ paca: 'respuesta', id: d.id, respuesta }, ev.origin);
 });
 </script>
 </body>

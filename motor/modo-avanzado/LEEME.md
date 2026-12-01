@@ -34,6 +34,9 @@ caso `/avanzado` muestra un aviso y el resto del sitio funciona igual. Hay dos m
 2. **Aparte.** Subir la carpeta `public/motor-avanzado/` a cualquier alojamiento de archivos
    estáticos y poner su dirección en la variable `PUBLIC_MOTOR_AVANZADO` al construir el sitio.
    La página y el motor se hablan por `postMessage`, así que pueden estar en dominios distintos.
+   En ese caso hay que compilar el motor diciéndole qué sitio puede darle órdenes
+   (`PACA_ANFITRIONES=https://tu-dominio sh motor/modo-avanzado/compilar.sh`, varios separados
+   por comas) y ese alojamiento tiene que permitir que el sitio lo muestre dentro de un marco.
 
 Los límites de tamaño por archivo de cada alojamiento hay que comprobarlos antes de elegir.
 
@@ -58,6 +61,14 @@ solo llegan en formas de una sola pieza (en textos y en formas compuestas llega 
 | página → motor | `{ paca: 'fuente', id, bytes }`: añade una tipografía TTF u OTF. |
 | motor → página | `{ paca: 'progreso', recibido, total }` mientras se descarga. |
 | motor → página | `{ paca: 'lista' }`, `{ paca: 'fallo', detalle }` y `{ paca: 'respuesta', id, respuesta }`. |
+
+## Seguridad
+
+- El motor solo atiende a la página que lo aloja, y solo si su origen es el suyo propio o uno de
+  los `anfitriones` de `motor.json`. Abierto suelto o incrustado por otro sitio, no obedece a nadie.
+- La página solo envía la portada al origen del motor y solo acepta respuestas que vengan de él.
+- `vercel.json` añade la cabecera `Content-Security-Policy: frame-ancestors 'self'`: ningún otro
+  sitio puede mostrar estas páginas dentro de un marco.
 
 ## Licencia y marcas
 

@@ -40,8 +40,15 @@ else
 fi
 rm -rf "$PASO"
 
-# Tamaño real del motor: la página lo usa para enseñar el avance de la descarga
-printf '{ "bytes": %s, "revision": "%s" }\n' "$(wc -c < "$SALIDA/designcraft-web_bg.wasm" | tr -d ' ')" "$REVISION" > "$SALIDA/motor.json"
+# motor.json: el tamaño real del motor (la página lo usa para enseñar el avance de la descarga)
+# y los sitios que pueden darle órdenes. El motor siempre atiende a las páginas de su mismo
+# origen; si se aloja en otro dominio, hay que nombrar aquí el del sitio:
+#   PACA_ANFITRIONES=https://tu-dominio sh motor/modo-avanzado/compilar.sh
+ANFITRIONES=""
+for origen in $(printf '%s' "${PACA_ANFITRIONES:-}" | tr ',' ' '); do
+  ANFITRIONES="$ANFITRIONES${ANFITRIONES:+, }\"$origen\""
+done
+printf '{ "bytes": %s, "revision": "%s", "anfitriones": [%s] }\n' "$(wc -c < "$SALIDA/designcraft-web_bg.wasm" | tr -d ' ')" "$REVISION" "$ANFITRIONES" > "$SALIDA/motor.json"
 
 cp "$RAIZ/motor/modo-avanzado/index.html" "$SALIDA/index.html"
 cp "$RAIZ/motor/modo-avanzado/AVISO.txt" LICENSE-MIT LICENSE-APACHE NOTICE "$SALIDA/"

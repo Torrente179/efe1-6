@@ -11,6 +11,8 @@ import datosTipografias from '../../contenido/tipografias.json';
 const carpeta = (v, porDefecto) => String(v || porDefecto).replace(/\/?$/, '/');
 const BASE = carpeta(import.meta.env.PUBLIC_MOTOR_AVANZADO, '/motor-avanzado/');
 const FUENTES = carpeta(import.meta.env.PUBLIC_FUENTES, '/fuentes/');
+// Origen del motor: la portada solo se envía ahí y solo se atienden mensajes que vengan de ahí
+const ORIGEN_MOTOR = new URL(BASE, location.href).origin;
 
 // Tipografías de la mesa de trabajo (src/contenido/tipografias.json): familia tal como la nombra
 // CSS → archivo de la letra en /fuentes/, ejes variables (mín., máx.) e instancias con nombre
@@ -49,7 +51,7 @@ function pedir(mensaje, transferir, que) {
     const id = ++sec;
     const reloj = setTimeout(() => { espera.delete(id); rechazar(new Error(`El motor no respondió a «${que}»`)); }, 60000);
     espera.set(id, { resolver, reloj });
-    marco.contentWindow.postMessage({ ...mensaje, id }, '*', transferir || []);
+    marco.contentWindow.postMessage({ ...mensaje, id }, ORIGEN_MOTOR, transferir || []);
   });
 }
 
@@ -62,7 +64,7 @@ async function ejecutar(orden, parametros = {}) {
 }
 
 window.addEventListener('message', (ev) => {
-  if (ev.source !== marco.contentWindow) return;
+  if (ev.source !== marco.contentWindow || ev.origin !== ORIGEN_MOTOR) return;
   const d = ev.data;
   if (!d || typeof d !== 'object') return;
   if (d.paca === 'lista') alEstarLista();
