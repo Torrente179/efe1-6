@@ -1,0 +1,426 @@
+/* papel-motor.css · estilos propios del motor de hojas y de la encuadernación.
+   Todo lleva el prefijo pm-. No da estilo a tipografía ni al contenido de las hojas. */
+
+/* ================= Pila de hojas ================= */
+
+html.pm-activo { scrollbar-width: none; overscroll-behavior-y: none; }
+html.pm-activo::-webkit-scrollbar { display: none; }
+
+/* bloquear('ambos'): la página no se desplaza con rueda, dedo ni teclas (irA sigue funcionando) */
+html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
+
+/* position, inset y z-index los pone el motor en línea */
+.pm-hoja { overflow: hidden; }
+:where(.pm-hoja) { background: var(--papel, #fbf9f4); }
+
+/* Da el alto de scroll: un tramo por hoja alcanzable */
+.pm-tramos {
+  position: relative;
+  width: 1px;
+  height: calc(var(--pm-n, 1) * 100vh);
+  height: calc(var(--pm-n, 1) * 100lvh);
+  pointer-events: none;
+}
+
+.pm-vara {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 100vh;
+  height: 100lvh;
+  visibility: hidden;
+}
+
+.pm-solapa {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pm-esquina {
+  --pm-esq: 150px;
+  --pm-esq-atras: 112px;
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: var(--pm-esq);
+  height: var(--pm-esq);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  /* Solo el triángulo de la esquina recibe el puntero; el foco de teclado lo dibuja el motor */
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pm-esquina:active { cursor: grabbing; }
+.pm-esquina[hidden] { display: none; }
+
+.pm-esquina-atras {
+  right: auto;
+  bottom: auto;
+  left: 0;
+  top: 0;
+  width: var(--pm-esq-atras);
+  height: var(--pm-esq-atras);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.pm-sonda {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (max-width: 820px) {
+  .pm-esquina { --pm-esq: 112px; --pm-esq-atras: 84px; }
+}
+
+/* ================= Encuadernación ================= */
+
+.pm-enc {
+  --pm-color: #2747f0;
+  --pm-bw: 200px;
+  --pm-bh: 284px;
+  --pm-g: 16px;
+  --pm-m: 3px;
+  --pm-ct: var(--pm-m);
+  --pm-ci: var(--pm-m);
+  --pm-pw: 193px;
+  --pm-ph: 274px;
+  --pm-mv: 5px;
+  --pm-pad: 60px;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: var(--pm-persp, 1600px);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pm-enc *, .pm-enc *::before, .pm-enc *::after { box-sizing: border-box; }
+
+.pm-camara {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(var(--pm-fx, 0px), var(--pm-fy, 0px), 0) scale3d(var(--pm-s, 1), var(--pm-s, 1), var(--pm-s, 1)) rotateX(var(--pm-rx, 54deg)) rotateY(var(--pm-ry, 0deg)) rotateZ(var(--pm-rz, -24deg));
+}
+
+.pm-vaiven {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.pm-enc[data-presentada] .pm-vaiven { animation: pm-vaiven 6.5s ease-in-out infinite alternate; }
+
+@keyframes pm-vaiven {
+  from { transform: rotateY(-1.8deg) rotateX(0.7deg); }
+  to { transform: rotateY(1.8deg) rotateX(-0.7deg); }
+}
+
+.pm-libro {
+  position: absolute;
+  left: calc(var(--pm-bw) * -1);
+  top: calc(var(--pm-bh) / -2);
+  width: calc(var(--pm-bw) * 2);
+  height: var(--pm-bh);
+  transform-style: preserve-3d;
+  transform: translateX(var(--pm-tx, 0px));
+}
+
+/* Sombra de contacto sobre la mesa */
+.pm-sombra {
+  position: absolute;
+  inset: 1.5% -1% -3.5% -1%;
+  border-radius: calc(var(--pm-bw) * 0.07);
+  background: rgba(60, 44, 14, 0.36);
+  filter: blur(calc(var(--pm-bw) * 0.085));
+  opacity: var(--pm-so, 0);
+  transform-origin: 100% 50%;
+  transform: translate3d(calc(var(--pm-bw) * 0.045), calc(var(--pm-bw) * 0.075), -2px) scaleX(var(--pm-sx, 1));
+}
+
+.pm-tabla {
+  position: absolute;
+  top: 0;
+  width: var(--pm-bw);
+  height: var(--pm-bh);
+  transform-style: preserve-3d;
+  opacity: var(--pm-op, 1);
+}
+
+.pm-tabla.pm-der {
+  left: var(--pm-bw);
+  border-radius: var(--pm-rl, 2px) var(--pm-rr, 10px) var(--pm-rr, 10px) var(--pm-rl, 2px);
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0) 9%), var(--pm-color);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.pm-tabla.pm-izq {
+  left: 0;
+  transform-origin: 100% 50%;
+  transform: translateZ(calc(var(--pm-g) / 2)) rotateY(var(--pm-giro, 0deg)) translateZ(calc(var(--pm-g) / -2));
+}
+
+.pm-cara {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.pm-reverso { transform: rotateY(180deg); }
+
+/* Luz según el ángulo de cada cara */
+.pm-cara::after,
+.pm-mitad.pm-der::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #5b4a2c;
+  opacity: var(--pm-som, 0);
+  pointer-events: none;
+}
+
+/* Interior de la tapa */
+.pm-tabla.pm-izq > .pm-frente {
+  border-radius: var(--pm-rr, 10px) var(--pm-rl, 2px) var(--pm-rl, 2px) var(--pm-rr, 10px);
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0) 9%), var(--pm-color);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+/* Exterior de la tapa: aquí va el elemento que entrega la página */
+.pm-tapa {
+  overflow: hidden;
+  border-radius: var(--pm-rl, 2px) var(--pm-rr, 10px) var(--pm-rr, 10px) var(--pm-rl, 2px);
+  background: var(--pm-color);
+}
+
+.pm-brillo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.04) 3.2%, rgba(255, 255, 255, 0.14) 4.6%, rgba(255, 255, 255, 0) 8%),
+    linear-gradient(104deg, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.17) 50%, rgba(255, 255, 255, 0) 68%) var(--pm-bx, 50%) 0 / 260% 100% no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07);
+}
+
+.pm-pliego {
+  position: absolute;
+  inset: var(--pm-ct) var(--pm-ci);
+  transform-style: preserve-3d;
+  transform: translate3d(var(--pm-dx, 0px), var(--pm-dy, 0px), var(--pm-dz, 0px)) rotateZ(var(--pm-vuelta, 0deg));
+  opacity: var(--pm-op, 1);
+}
+
+.pm-mitad {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+}
+
+.pm-mitad.pm-der {
+  left: 50%;
+  background: #fff;
+  border-radius: 0 calc(var(--pm-rr, 10px) * 0.5) calc(var(--pm-rr, 10px) * 0.5) 0;
+  box-shadow: inset 0 0 0 1px rgba(21, 21, 23, 0.07);
+  transform: translateZ(var(--pm-z));
+}
+
+.pm-mitad.pm-izq {
+  left: 0;
+  transform-origin: 100% 50%;
+  transform: translateZ(calc(var(--pm-g) / 2)) rotateY(var(--pm-giro, 0deg)) translateZ(calc(var(--pm-z) - var(--pm-g) / 2));
+}
+
+.pm-mitad .pm-cara {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(21, 21, 23, 0.07);
+}
+
+.pm-mitad .pm-frente { border-radius: calc(var(--pm-rr, 10px) * 0.5) 0 0 calc(var(--pm-rr, 10px) * 0.5); }
+.pm-mitad .pm-reverso { border-radius: 0 calc(var(--pm-rr, 10px) * 0.5) calc(var(--pm-rr, 10px) * 0.5) 0; }
+
+/* Renglones de la página de arriba */
+.pm-trazada {
+  background:
+    linear-gradient(#151517, #151517) 14% 15% / 72% 1.5px no-repeat,
+    repeating-linear-gradient(to bottom, transparent 0 calc(var(--pm-bh) * 0.043 - 1px), rgba(21, 21, 23, 0.11) calc(var(--pm-bh) * 0.043 - 1px) calc(var(--pm-bh) * 0.043)) 14% 62% / 72% 64% no-repeat,
+    #fff !important;
+}
+
+/* Bloque de páginas: capas paralelas a las tapas que dan grosor a la agenda cerrada */
+.pm-capa {
+  position: absolute;
+  left: var(--pm-bw);
+  top: var(--pm-ct);
+  width: calc(var(--pm-bw) - var(--pm-ci));
+  height: calc(var(--pm-bh) - 2 * var(--pm-ct));
+  border-radius: 0 calc(var(--pm-rr, 10px) * 0.6) calc(var(--pm-rr, 10px) * 0.6) 0;
+  background: #fffdf8;
+  box-shadow: inset 0 0 0 1px rgba(90, 74, 44, 0.16);
+  opacity: var(--pm-cantos, 0);
+  transform: translateZ(var(--pm-zc, 1px));
+}
+
+.pm-capa:nth-of-type(odd) { background: #ebe5d7; }
+
+/* ================= Agenda abierta: páginas y paso de página ================= */
+
+.pm-enc:focus { outline: none; }
+.pm-enc[data-foco] { outline: 2px solid currentColor; outline-offset: -3px; border-radius: 10px; }
+.pm-enc[data-abrible][data-presentada] .pm-tapa { cursor: pointer; }
+
+/* Al abrirse, el bloque de la agenda cerrada deja paso a las páginas */
+.pm-enc[data-hojeo] .pm-pliego,
+.pm-enc[data-abierta] .pm-capa { visibility: hidden; }
+
+/* Hueco de la primera página en el interior de la tapa (mientras se abre o se cierra) */
+.pm-guarda {
+  position: absolute;
+  left: calc(var(--pm-bw) - var(--pm-pw));
+  top: var(--pm-mv);
+  width: var(--pm-pw);
+  height: var(--pm-ph);
+}
+
+.pm-guarda > .pm-pagina { left: 0; top: 0; border-radius: var(--pm-rl, 2px) 0 0 var(--pm-rl, 2px); }
+
+/* Capa plana sobre el libro, con el lomo en su centro */
+.pm-vuelo {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateZ(var(--pm-zv, 0px));
+}
+
+.pm-enc[data-hojeo] .pm-vuelo { visibility: visible; }
+
+/* Portador de cada página: la página entregada va dentro, tal cual */
+.pm-pagina {
+  position: absolute;
+  left: var(--pm-bw);
+  top: var(--pm-mv);
+  width: var(--pm-pw);
+  height: var(--pm-ph);
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--pm-papel, #fffdf8);
+  visibility: hidden;
+  /* La página entregada puede medir en cqw respecto a su propio ancho, también en su relleno */
+  container-type: inline-size;
+}
+
+.pm-pagina[data-papel^="der"] { border-radius: 0 var(--pm-rl, 2px) var(--pm-rl, 2px) 0; }
+.pm-pagina[data-papel^="izq"] { border-radius: var(--pm-rl, 2px) 0 0 var(--pm-rl, 2px); }
+
+/* Canto del bloque de páginas visto desde arriba: asoma por fuera y por abajo */
+.pm-bloque {
+  position: absolute;
+  top: var(--pm-mv);
+  height: calc(var(--pm-ph) + var(--pm-db));
+  z-index: 1;
+  opacity: var(--pm-canal, 0);
+  box-shadow: 0 1px 4px rgba(60, 44, 14, 0.3);
+}
+
+.pm-bloque.pm-der {
+  --pm-db: calc(var(--pm-dr, 2px) * 0.45);
+  left: var(--pm-bw);
+  width: calc(var(--pm-pw) + var(--pm-dr, 2px));
+  border-radius: 0 3px 3px 0;
+  background:
+    repeating-linear-gradient(to right, #fffdf8 0 1.1px, #cbc2ae 1.1px 2px) right top / var(--pm-dr, 2px) 100% no-repeat,
+    repeating-linear-gradient(to bottom, #fffdf8 0 1.1px, #cbc2ae 1.1px 2px) left bottom / 100% var(--pm-db) no-repeat,
+    #f1ecdf;
+}
+
+.pm-bloque.pm-izq {
+  --pm-db: calc(var(--pm-dl, 0px) * 0.45);
+  left: calc(var(--pm-bw) - var(--pm-pw) - var(--pm-dl, 0px));
+  width: calc(var(--pm-pw) + var(--pm-dl, 0px));
+  border-radius: 3px 0 0 3px;
+  background:
+    repeating-linear-gradient(to right, #fffdf8 0 1.1px, #cbc2ae 1.1px 2px) left top / var(--pm-dl, 0px) 100% no-repeat,
+    repeating-linear-gradient(to bottom, #fffdf8 0 1.1px, #cbc2ae 1.1px 2px) left bottom / 100% var(--pm-db) no-repeat,
+    #f1ecdf;
+}
+
+/* Sombra del lomo sobre las dos páginas */
+.pm-canal {
+  position: absolute;
+  left: calc(var(--pm-bw) - var(--pm-pw) * 0.12);
+  width: calc(var(--pm-pw) * 0.24);
+  top: var(--pm-mv);
+  height: var(--pm-ph);
+  z-index: 4;
+  pointer-events: none;
+  opacity: var(--pm-canal, 0);
+  background: linear-gradient(to right,
+    rgba(46, 34, 10, 0) 0%,
+    rgba(46, 34, 10, 0.04) 24%,
+    rgba(46, 34, 10, 0.13) 42%,
+    rgba(30, 22, 6, 0.26) 49.4%,
+    rgba(30, 22, 6, 0.3) 50%,
+    rgba(46, 34, 10, 0.16) 52.5%,
+    rgba(46, 34, 10, 0.07) 64%,
+    rgba(46, 34, 10, 0) 100%);
+}
+
+/* Luces y sombras de la hoja que se pasa */
+.pm-luz {
+  position: absolute;
+  left: calc(var(--pm-pad) * -1);
+  top: calc(var(--pm-pad) * -1);
+  width: calc(100% + 2 * var(--pm-pad));
+  height: calc(100% + 2 * var(--pm-pad));
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Márgenes de agarre: borde y esquinas de cada página */
+.pm-borde {
+  position: absolute;
+  top: var(--pm-mv);
+  height: var(--pm-ph);
+  width: calc(var(--pm-pw) * 0.24 + var(--pm-bw) * 0.034);
+  z-index: 7;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pm-borde:active { cursor: grabbing; }
+.pm-borde.pm-der { right: 0; }
+.pm-borde.pm-izq { left: 0; }
+.pm-borde[hidden] { display: none; }
+.pm-enc[data-abierta] .pm-borde { pointer-events: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-enc[data-presentada] .pm-vaiven { animation: none; }
+}

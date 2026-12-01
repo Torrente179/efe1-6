@@ -1,0 +1,16 @@
+[package]
+name = "paca-puente"
+description = "Puente entre el sitio y el motor de DesignCraft: sesión, órdenes en JSON, dibujo de página y PDF"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+designcraft-engine = { workspace = true }
+designcraft-render = { workspace = true }
+designcraft-pdf = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = "0.2"

@@ -1,0 +1,125 @@
+/* Base del sitio: colores, tipografía, barra y botones */
+
+:root {
+  --papel: #fbf9f4;
+  --papel-2: #f4f0e7;
+  --papel-3: #e9e3d6;
+  --tinta: #151517;
+  --tinta-2: #55544f;
+  --tinta-3: #8f8d86;
+  --linea: rgba(21, 21, 23, 0.12);
+  --cobalto: #2747f0;
+  --bermellon: #f04a2a;
+  --sol: #ffbe1a;
+  --hoja: #1f8a5b;
+  --rosa: #f58fb0;
+  --fuente: "Archivo", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --suave: cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+
+:focus-visible { outline: 2px solid var(--cobalto); outline-offset: 3px; }
+
+/* Titulares: Archivo ancha y pesada */
+.titular {
+  margin: 0;
+  font-weight: 800;
+  font-stretch: 115%;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  text-wrap: balance;
+}
+
+/* Barra superior común */
+.barra {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: 56px;
+  padding: 0 clamp(16px, 3vw, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.barra > * { pointer-events: auto; }
+
+.barra .marca {
+  font-size: 22px;
+  font-weight: 800;
+  font-stretch: 120%;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+}
+
+.barra nav { display: flex; align-items: center; gap: 8px; }
+
+.barra nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 500;
+  background: rgba(251, 249, 244, 0.94);
+  border: 1px solid var(--linea);
+}
+
+.barra nav a:hover { background: #fff; }
+
+/* Botón principal */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 220ms var(--suave), background-color 220ms ease;
+}
+
+.boton:hover { transform: translateY(-2px); background: #000; }
+.boton:active { transform: translateY(0) scale(0.98); }
+
+.boton.claro {
+  background: transparent;
+  color: var(--tinta);
+  box-shadow: inset 0 0 0 1.5px var(--tinta);
+}
+
+.boton.claro:hover { background: var(--tinta); color: var(--papel); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
