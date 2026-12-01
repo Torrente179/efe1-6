@@ -6,6 +6,7 @@ import { crearPedido, leerPedido, actualizarPedido, guardarArchivo } from './alm
 import { nuevoId, nuevaFicha, iguales, resumen } from './seguridad.js';
 import { enviarCorreo } from './correo.js';
 import { correoPedidos } from './entorno.js';
+import { sanearDiseno } from '../comun/sanear-diseno.js';
 
 const MB = 1024 * 1024;
 const empieza = (bytes, firma) => firma.every((v, i) => bytes[i] === v);
@@ -105,6 +106,8 @@ export async function recibirArchivo(pedido, nombre, bytes) {
   if (pedido.estado !== 'pendiente') return { error: 'pedido-cerrado' };
   if (!bytes || bytes.byteLength === 0 || bytes.byteLength > regla.max) return { error: 'tamano' };
   if (!regla.valido(bytes)) return { error: 'contenido' };
+  // El diseño se guarda ya limpio: lo que no sea un dato que el editor sabe pintar no entra
+  if (nombre === 'diseno.json') bytes = new TextEncoder().encode(JSON.stringify(sanearDiseno(JSON.parse(new TextDecoder().decode(bytes)))));
   await guardarArchivo(pedido.id, nombre, bytes);
   await actualizarPedido(pedido.id, (p) => {
     p.archivos = p.archivos.filter((a) => a.nombre !== nombre).concat({ nombre, tipo: regla.tipo, bytes: bytes.byteLength });

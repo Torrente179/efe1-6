@@ -439,8 +439,13 @@ function colorPlano(fondo, P) {
 function normalizar(c) {
   const dada = c && c.paleta;
   const p = dada || (c && c.fondo && PALETAS[c.fondo.paleta]) || PALETA_BASE;
-  const paleta = { fondo: p.fondo || PALETA_BASE.fondo, tonos: (p.tonos && p.tonos.length === 5 ? p.tonos : PALETA_BASE.tonos).slice(), acento: p.acento || PALETA_BASE.acento };
-  return { paleta, nombre: (c && c.nombre) || '', cita: (c && c.cita) || '', base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null };
+  // Los colores acaban dentro de los estilos: solo valen escritos como #rrggbb
+  const paleta = {
+    fondo: esHex(p.fondo) ? p.fondo : PALETA_BASE.fondo,
+    tonos: (Array.isArray(p.tonos) && p.tonos.length === 5 && p.tonos.every(esHex) ? p.tonos : PALETA_BASE.tonos).slice(),
+    acento: esHex(p.acento) ? p.acento : PALETA_BASE.acento
+  };
+  return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null };
 }
 
 const firmaCtx = (c) => c.paleta.fondo + c.paleta.tonos.join('') + c.paleta.acento + '|' + c.nombre + '|' + c.cita + '|' + (c.base || '') + '|' + (c.fecha ? c.fecha.clave || JSON.stringify(c.fecha) : '');
@@ -542,7 +547,8 @@ function claveImg(src) {
 }
 const empaquetar = (x) => JSON.stringify(x, (c, v) => (c === 'src' && typeof v === 'string' && v.startsWith('data:') ? '@' + claveImg(v) : v));
 const desempaquetar = (t) => JSON.parse(t, (c, v) => (c === 'src' && typeof v === 'string' && v[0] === '@' ? almacenImg.get(v.slice(1)) || '' : v));
-const srcValido = (s) => typeof s === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,/.test(s);
+// La imagen entera tiene que ser una dirección data: en base64; nada más puede ir dentro de url("…")
+const srcValido = (s) => typeof s === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
 
 // ---------- Pintado de elementos (compartido por el editor y por pintarElementos) ----------
 function nodoNuevo(el) {

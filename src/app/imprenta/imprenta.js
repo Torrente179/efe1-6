@@ -7,9 +7,10 @@
 // número de pedido, del diseño que este navegador preparó al pulsar «Pedir esta agenda».
 
 import { leerPedidoLocal } from '../avanzado/traspaso.js';
-import { pintarElementos, FORMAS } from '../tres-pasos/editor.js';
+import { pintarElementos, FORMAS, PALETAS } from '../tres-pasos/editor.js';
 import { instantanea } from '../anio/motor.js';
 import { componerAgenda } from './componer.js';
+import { sanearDiseno } from '../../comun/sanear-diseno.js';
 
 const $ = (s) => document.querySelector(s);
 const estado = $('#imp-estado');
@@ -59,6 +60,16 @@ function sangrarPortada(corte, elementos) {
 
 const ocioso = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 200 }) : setTimeout(r, 16)));
 
+// Limpia el diseño y, si su paleta no era válida, le pone la de su fondo o la primera del sitio
+function prepararDiseno(crudo) {
+  const diseno = sanearDiseno(crudo);
+  if (!diseno.contexto.paleta) {
+    const deSuFondo = diseno.contexto.fondo && PALETAS[diseno.contexto.fondo.paleta];
+    diseno.contexto.paleta = deSuFondo || Object.values(PALETAS)[0];
+  }
+  return diseno;
+}
+
 async function leerDiseno() {
   const id = location.hash.slice(1);
   if (/^PA-[A-Z0-9]{8}$/.test(id)) {
@@ -69,13 +80,14 @@ async function leerDiseno() {
     const tiene = (nombre) => pedido.archivos.some((a) => a.nombre === nombre);
     if (!tiene('diseno.json')) throw new Error('El pedido no tiene el archivo del diseño.');
     const archivo = (nombre) => fetch(`/api/panel/pedidos/${id}/archivos/${nombre}`);
-    const diseno = await (await archivo('diseno.json')).json();
+    // El diseño lo escribió el navegador de un cliente: se limpia antes de pintarlo
+    const diseno = prepararDiseno(await (await archivo('diseno.json')).json());
     const fondo = tiene('portada-fondo.jpg') ? await (await archivo('portada-fondo.jpg')).blob() : null;
     return { titulo: `Pedido ${id}`, diseno, fondo, portadaLista: tiene('portada.pdf') };
   }
   const local = await leerPedidoLocal().catch(() => null);
   if (!local || !local.modelo) throw new Error('No hay ningún diseño preparado. Abre un pedido desde el panel.');
-  return { titulo: 'Diseño de este navegador', diseno: local, fondo: local.portada && local.portada.fondo instanceof Blob ? local.portada.fondo : null, portadaLista: !!(local.portada && local.portada.pdf) };
+  return { titulo: 'Diseño de este navegador', diseno: prepararDiseno(local), fondo: local.portada && local.portada.fondo instanceof Blob ? local.portada.fondo : null, portadaLista: !!(local.portada && local.portada.pdf) };
 }
 
 function nuevaHoja(parte, rotulo) {

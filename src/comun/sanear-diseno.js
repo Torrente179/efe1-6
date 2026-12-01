@@ -1,0 +1,130 @@
+// Limpia un diseño que viene de fuera antes de guardarlo o de pintarlo.
+//
+// El diseño de un pedido lo escribe el navegador del cliente, así que para el panel es un dato
+// que no es de fiar: quien lo manipule no debe poder colar nada en los estilos de las páginas
+// (por ejemplo, la dirección de una imagen externa). Aquí se queda solo lo que el editor sabe
+// pintar, con cada valor comprobado: números dentro de un rango, nombres cortos sin signos,
+// colores escritos como #rrggbb o por su nombre, e imágenes incrustadas completas.
+// Lo usan el servidor, al recibir diseno.json, y la página de imprenta, al leerlo.
+
+const NOMBRE = /^[A-Za-z0-9_-]{1,48}$/;
+const HEX = /^#[0-9a-f]{6}$/i;
+const COLOR = /^(?:tinta|auto|papel|fondo|acento|oro|tono[0-4]|#[0-9a-f]{3}|#[0-9a-f]{6})$/i;
+const IMAGEN = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const SUPERFICIES = ['portada', 'paginas', 'mes', 'dia', 'notas'];
+const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo'];
+const MAX_ELEMENTOS = 600;
+const MAX_IMAGEN = 14 * 1024 * 1024;
+
+const numero = (v, min, max) => {
+  if (v == null || v === '' || typeof v === 'boolean') return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : undefined;
+};
+const nombre = (v) => (typeof v === 'string' && NOMBRE.test(v) ? v : undefined);
+const texto = (v, max) => (v == null ? undefined : String(v).slice(0, max));
+const color = (v) => (typeof v === 'string' && COLOR.test(v) ? v : undefined);
+const hex = (v) => (typeof v === 'string' && HEX.test(v) ? v : undefined);
+const logico = (v) => (typeof v === 'boolean' ? v : undefined);
+
+// [propiedad, mínimo, máximo]
+const NUMEROS = [
+  ['x', -3, 4], ['y', -3, 4], ['w', 0, 6], ['h', 0, 9], ['rot', -3600, 3600], ['z', 0, 100000], ['tam', 0, 3],
+  ['radio', 0, 3], ['trazo', 0, 1], ['opacidad', 0, 1], ['sombra', 0, 1], ['interlinea', 0, 6], ['espaciado', -1, 3],
+  ['ang', -3600, 3600], ['ajMin', 0, 20], ['ajMax', 0, 20]
+];
+const NOMBRES = ['id', 'forma', 'estilo', 'familia', 'peso', 'modulo', 'alin', 'mascara', 'grupo', 'ligado'];
+const LOGICOS = ['mayus', 'vx', 'vy', 'oculto', 'bloqueado'];
+
+function elemento(e) {
+  if (!e || typeof e !== 'object' || !TIPOS.includes(e.tipo)) return null;
+  const s = { tipo: e.tipo };
+  const pon = (k, v) => { if (v !== undefined) s[k] = v; };
+  for (const [k, min, max] of NUMEROS) pon(k, numero(e[k], min, max));
+  for (const k of NOMBRES) pon(k, nombre(e[k]));
+  for (const k of LOGICOS) pon(k, logico(e[k]));
+  pon('texto', texto(e.texto, 4000));
+  pon('ref', texto(e.ref, 160));
+  pon('color', color(e.color));
+  pon('color2', color(e.color2));
+  if (e.ajustar === true || e.ajustar === 'llenar') s.ajustar = e.ajustar;
+  if (e.borde && typeof e.borde === 'object') {
+    const g = numero(e.borde.g, 0, 1);
+    if (g !== undefined) s.borde = { g, color: color(e.borde.color) || 'tinta' };
+  }
+  if (e.tipo === 'imagen') {
+    if (typeof e.src !== 'string' || e.src.length > MAX_IMAGEN || !IMAGEN.test(e.src)) return null;
+    s.src = e.src;
+  }
+  return s;
+}
+
+function paleta(p) {
+  if (!p || typeof p !== 'object' || !Array.isArray(p.tonos) || p.tonos.length !== 5) return undefined;
+  const limpia = { fondo: hex(p.fondo), tonos: p.tonos.map(hex), acento: hex(p.acento) };
+  return limpia.fondo && limpia.acento && limpia.tonos.every(Boolean) ? limpia : undefined;
+}
+
+function fondo(f) {
+  if (!f || typeof f !== 'object') return undefined;
+  const s = {};
+  if (nombre(f.motivo)) s.motivo = f.motivo;
+  if (nombre(f.paleta)) s.paleta = f.paleta;
+  const liso = numero(f.liso, 0, 5);
+  if (liso !== undefined) s.liso = Math.round(liso);
+  if (typeof f.lamina === 'boolean') s.lamina = f.lamina;
+  return s;
+}
+
+const fechas = (lista) => (Array.isArray(lista) ? lista : [])
+  .filter((f) => f && typeof f.fecha === 'string' && FECHA.test(f.fecha))
+  .slice(0, 400)
+  .map((f) => ({ fecha: f.fecha, texto: texto(f.texto, 80) || '' }));
+
+// Datos sin estilos (la descripción de la portada para rehacerla en el motor): se conservan
+// con topes de tamaño y de profundidad, y sin claves raras
+function datos(v, nivel = 0) {
+  if (v == null || typeof v === 'boolean') return v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  if (typeof v === 'string') return v.length > MAX_IMAGEN ? '' : v;
+  if (nivel > 5) return null;
+  if (Array.isArray(v)) return v.slice(0, MAX_ELEMENTOS).map((x) => datos(x, nivel + 1));
+  if (typeof v === 'object') {
+    const s = {};
+    for (const k of Object.keys(v).slice(0, 60)) if (/^[A-Za-z_][A-Za-z0-9_]{0,31}$/.test(k)) s[k] = datos(v[k], nivel + 1);
+    return s;
+  }
+  return null;
+}
+
+export function sanearDiseno(diseno) {
+  const d = diseno && typeof diseno === 'object' ? diseno : {};
+  const modelo = {};
+  for (const s of SUPERFICIES) {
+    if (d.modelo && Array.isArray(d.modelo[s])) modelo[s] = d.modelo[s].slice(0, MAX_ELEMENTOS).map(elemento).filter(Boolean);
+  }
+  const c = d.contexto && typeof d.contexto === 'object' ? d.contexto : {};
+  const e = d.estado && typeof d.estado === 'object' ? d.estado : {};
+  const v = d.versiculo && typeof d.versiculo === 'object' ? d.versiculo : null;
+  const p = d.portada && typeof d.portada === 'object' ? d.portada : {};
+  return {
+    version: numero(d.version, 0, 1000) || 1,
+    fecha: numero(d.fecha, 0, 1e14) || 0,
+    codigo: texto(d.codigo, 24) || '',
+    nombre: texto(d.nombre, 60) || '',
+    versiculo: v ? { cita: texto(v.cita, 80) || '', texto: texto(v.texto, 400) || '' } : null,
+    estado: {
+      nombre: texto(e.nombre, 60) || '',
+      motivo: nombre(e.motivo) || '',
+      paleta: nombre(e.paleta) || '',
+      variacion: Math.round(numero(e.variacion, 0, 1e9) || 0),
+      lamina: e.lamina !== false,
+      liso: Math.round(numero(e.liso, 0, 5) || 0),
+      fechas: fechas(e.fechas)
+    },
+    modelo,
+    contexto: { paleta: paleta(c.paleta), nombre: texto(c.nombre, 60) || '', cita: texto(c.cita, 120) || '', fondo: fondo(c.fondo) },
+    portada: { origen: p.origen === 'avanzado' ? 'avanzado' : 'mesa', elementos: Array.isArray(p.elementos) ? datos(p.elementos) : null }
+  };
+}

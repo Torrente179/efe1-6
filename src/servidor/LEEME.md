@@ -85,3 +85,10 @@ Límites conocidos:
 - El panel usa una galleta firmada que los guiones de la página no pueden leer, caduca a las 12
   horas y limita los intentos de clave. Las descargas salen siempre como archivo adjunto.
 - Las rutas que cambian algo rechazan peticiones que vengan de otro sitio.
+- El diseño de un pedido lo escribe el navegador del cliente, así que no es de fiar. Se limpia
+  al recibirlo (`src/comun/sanear-diseno.js`): solo quedan los datos que el editor sabe pintar, con
+  números en rango, colores escritos como `#rrggbb` e imágenes incrustadas completas. La página de
+  imprenta lo limpia otra vez al leerlo, y el editor valida colores e imágenes al pintar.
+- Las páginas del panel llevan una política de contenido que solo deja cargar archivos del propio
+  sitio, imágenes incrustadas y las letras de Google Fonts: aunque algo se colara en un diseño, no
+  podría pedir nada a otro sitio.
