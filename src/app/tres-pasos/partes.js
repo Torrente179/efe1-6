@@ -215,13 +215,13 @@ export function crearPartes(e) {
     const a = admite();
     const interruptor = (clave, nombre, vale) => `<div class="ed-mat-detalle${vale ? '' : ' ed-mat-no'}"><span>${nombre}</span>${vale
       ? `<button type="button" class="ed-mat-int" data-fis="${clave}" data-v="${m[clave] ? '0' : '1'}" role="switch" aria-checked="${!!m[clave]}" aria-label="${nombre}"></button>`
-      : '<em>No va con esta encuadernación</em>'}</div>`;
+      : '<em>No lleva</em>'}</div>`;
     panel.innerHTML = `
       <section class="ed-mat-sec" data-seccion="encuadernacion"><h4>Encuadernación</h4><div class="ed-mat-encs">${enc}</div></section>
       <section class="ed-mat-sec" data-seccion="acabado"><h4>Acabado de la tapa</h4>${acabados}${estampados}</section>
       <section class="ed-mat-sec" data-seccion="papel"><h4>Papel <small>144 páginas</small></h4><div class="ed-mat-papeles">${papeles}</div></section>
       <section class="ed-mat-sec" data-seccion="detalles"><h4>Detalles</h4>
-        ${interruptor('cinta', 'Cinta separadora', a.cinta)}${interruptor('elastico', 'Cierre elástico', a.elastico)}
+        <div class="ed-mat-par">${interruptor('cinta', 'Cinta', a.cinta)}${interruptor('elastico', 'Elástico', a.elastico)}</div>
         <div class="ed-mat-detalle"><span>Tono</span><span class="ed-mat-tonos">${tonos(C.detalles.tonosDetalle, m.tonoDetalle, 'tonoDetalle')}</span></div>
       </section>`;
     pintarMinis();

@@ -1390,3 +1390,19 @@
 
 /* Aviso de resolución de una imagen en la barra contextual */
 .ed-aviso-ppp { flex: none; display: inline-flex; align-items: center; height: 28px; margin: 0 2px; padding: 0 10px; border-radius: 14px; background: #fff3d6; color: #6b4a00; font-size: 12px; font-weight: 600; white-space: nowrap; }
+
+/* Bandeja de materiales más compacta: en una pantalla de 900 px de alto cabe casi entera */
+.ed-mat-panel { padding: 14px 20px 16px; }
+.ed-mat-sec { padding: 6px 10px 7px; }
+.ed-mat-sec + .ed-mat-sec { margin-top: 2px; }
+.ed-mat-sec h4 { margin-bottom: 7px; }
+.ed-mat-enc { padding: 8px 2px 6px !important; }
+.ed-mat-mini { width: 38px; height: 54px; margin-bottom: 8px; }
+.ed-mat-fila { min-height: 44px; padding: 2px 26px 2px 6px !important; }
+.ed-mat-disco { width: 36px; height: 36px; }
+.ed-mat-sub { padding: 6px 0 4px 49px; }
+.ed-mat-papel i { height: 34px; margin-bottom: 6px; }
+.ed-mat-par { display: flex; gap: 18px; }
+.ed-mat-par .ed-mat-detalle { flex: 1; border-top: 0; min-height: 34px; }
+.ed-mat-detalle { min-height: 34px; }
+.ed-estrecho .ed-mat-fila { min-height: 46px; }
