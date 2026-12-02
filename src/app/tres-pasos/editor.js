@@ -17,6 +17,9 @@ import datosPaletas from '../../contenido/paletas.json';
 import datosTipografias from '../../contenido/tipografias.json';
 import datosVersiculos from '../../contenido/versiculos.json';
 import datosFormas from '../../contenido/formas/formas.json';
+import { crearPartes } from './partes.js';
+import { materia } from './materia.js';
+import { disenoLlevaOro } from '../../comun/materiales.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
 const archivosForma = import.meta.glob('../../contenido/formas/*.svg', { query: '?raw', import: 'default', eager: true });
@@ -445,10 +448,18 @@ function normalizar(c) {
     tonos: (Array.isArray(p.tonos) && p.tonos.length === 5 && p.tonos.every(esHex) ? p.tonos : PALETA_BASE.tonos).slice(),
     acento: esHex(p.acento) ? p.acento : PALETA_BASE.acento
   };
-  return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null };
+  return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null, estampa: estampaValida(c && c.estampa) };
 }
 
-const firmaCtx = (c) => c.paleta.fondo + c.paleta.tonos.join('') + c.paleta.acento + '|' + c.nombre + '|' + c.cita + '|' + (c.base || '') + '|' + (c.fecha ? c.fecha.clave || JSON.stringify(c.fecha) : '');
+// Estampado de una tapa de tela o cuero: { plano, degradado? }. Acaba dentro de los estilos,
+// así que solo vale un #rrggbb y, si trae degradado, uno escrito con colores y porcentajes.
+function estampaValida(e) {
+  if (!e || !esHex(e.plano)) return null;
+  const degradado = typeof e.degradado === 'string' && /^linear-gradient\(\d{1,3}deg(, #[0-9a-f]{6} \d{1,3}%)+\)$/i.test(e.degradado) ? e.degradado : null;
+  return { plano: e.plano, degradado };
+}
+
+const firmaCtx = (c) => c.paleta.fondo + c.paleta.tonos.join('') + c.paleta.acento + '|' + c.nombre + '|' + c.cita + '|' + (c.base || '') + '|' + (c.fecha ? c.fecha.clave || JSON.stringify(c.fecha) : '') + '|' + (c.estampa ? c.estampa.plano + (c.estampa.degradado ? 'd' : '') : '');
 
 function luz(hex) {
   const h = String(hex).replace('#', '');
@@ -470,6 +481,7 @@ function autoDe(el, lista, ctx) {
 
 // Devuelve { plano, degradado? } para una ficha de color
 function color(v, ctx, auto) {
+  if (ctx.estampa) return { plano: ctx.estampa.plano, degradado: ctx.estampa.degradado || undefined };
   const p = ctx.paleta;
   if (!v || v === 'tinta') return { plano: TINTA };
   if (v === 'auto') return { plano: auto || (luz(ctx.base || p.fondo) > 0.5 ? TINTA : '#f4f1ea') };
@@ -638,7 +650,11 @@ function contenido(n, el, ctx, u, lista) {
     } else {
       const f = FORMAS[el.forma] || FORMAS[FORMA_BASE] || { libre: true };
       const rl = relleno(el, ctx);
-      if (f.libre && f.clase) {
+      // En tapa estampada todo va en un solo color: la placa de un grupo taparía su propio texto, así que no se pinta
+      const placaMuda = !!ctx.estampa && !!el.grupo && Array.isArray(lista) && lista.some((e) => e.grupo === el.grupo && (e.tipo === 'texto' || e.tipo === 'versiculo'));
+      if (placaMuda) {
+        s.background = 'transparent';
+      } else if (f.libre && f.clase) {
         r.dataset.clase = f.clase;
         s.setProperty('--c', rl.plano);
         s.setProperty('--t', (el.trazo || f.trazo || 0.005) * 100 + 'cqw');
@@ -861,7 +877,7 @@ export function crearEditor(op) {
   const ctxVivo = () => {
     const c = { ...(leerCtx() || {}) };
     if (S.propio && !op.fondoActual) c.paleta = PALETAS[S.fondoPropio.paleta] || c.paleta;
-    return normalizar({ ...c, fondo: c.fondo || leerFondo() });
+    return normalizar({ ...c, fondo: c.fondo || leerFondo(), estampa: S.sup === 'portada' ? materia.estampa() : null });
   };
   let ctx = ctxVivo();
 
@@ -948,6 +964,29 @@ export function crearEditor(op) {
   const panelAj = q('.ed-ajustes');
   const fichaAyuda = q('.ed-ficha-ayuda');
   const menu = q('.ed-menu');
+
+  // La parte física: piezas tocables, bandeja de materiales y medidas (partes.js)
+  let anotaMateria = 0;
+  const fis = crearPartes({
+    raiz, escenario, mesa, cajaSup, superficieEl, barraSup: q('.ed-barra-sup'),
+    superficie: () => S.sup,
+    paleta: () => ctx.paleta,
+    nombre: () => ctx.nombre,
+    fondoLienzo: () => fondoEl.querySelector('canvas'),
+    estrecho: () => S.estrecho,
+    llevaOro: () => disenoLlevaOro({ materiales: materia.materiales(), portada: S.datos.portada, contexto: { fondo: leerFondo() } }),
+    abrirPestana: (id) => { if (pestanas().some((p) => p.id === id)) { S.pestana[clavePestana()] = id; pintarBandeja(); } },
+    alSeleccionar: () => { terminarEdicion(); if (S.sel.length) seleccionar([]); },
+    alMedir: () => medir(),
+    alCambiar: () => {
+      ctx = ctxVivo();
+      render();
+      medir();
+      if (S.saltando) return;
+      clearTimeout(anotaMateria);
+      anotaMateria = setTimeout(() => { if (S.vivo) confirmar(true); }, 450);
+    }
+  });
 
   // Portada externa: una imagen terminada fuera del editor (en el modo avanzado) ocupa el lugar
   // de la portada. Mientras está puesta, la superficie Portada no tiene herramientas: se ve la
@@ -1041,7 +1080,7 @@ export function crearEditor(op) {
   function foto() {
     const s = {};
     for (const k of SUPERFICIES) s[k] = empaquetar(S.datos[k]);
-    return { s, d: SUPERFICIES.map((k) => s[k]).join('\u0001'), f: JSON.stringify(leerFondo()) };
+    return { s, d: SUPERFICIES.map((k) => s[k]).join('\u0001'), f: JSON.stringify(leerFondo()), m: JSON.stringify(materia.leer()) };
   }
 
   function avisar(previo) {
@@ -1055,13 +1094,14 @@ export function crearEditor(op) {
     numerar();
     const f = foto();
     const act = S.hist[S.hi];
-    if (act && act.d === f.d && act.f === f.f) return false;
+    if (act && act.d === f.d && act.f === f.f && act.m === f.m) return false;
     S.hist.length = S.hi + 1;
     S.hist.push(f);
     if (S.hist.length > 80) S.hist.shift();
     S.hi = S.hist.length - 1;
     pintarHistorial();
     pintarTira();
+    fis.pintarPrecio();
     if (!silencio) avisar(act ? act.s : null);
     return true;
   }
@@ -1077,11 +1117,13 @@ export function crearEditor(op) {
       const f = JSON.parse(e.f);
       if (op.alAplicarFondo) { S.saltando = true; try { op.alAplicarFondo(f); } finally { S.saltando = false; } } else { S.fondoPropio = f; S.propio = true; pintarPropio(); }
     }
+    if (e.m && e.m !== antes.m) { S.saltando = true; try { materia.reponer(JSON.parse(e.m), 'historial'); } finally { S.saltando = false; } }
     ctx = ctxVivo();
     S.sel = S.sel.filter((id) => porId(id));
     render();
     pintarHistorial();
     pintarTira();
+    fis.pintarPrecio();
     avisar(antes.s);
   }
 
@@ -1118,10 +1160,13 @@ export function crearEditor(op) {
     if (estrecho !== S.estrecho) {
       S.estrecho = estrecho;
       raiz.classList.toggle('ed-estrecho', estrecho);
+      fis.ubicar(estrecho);
+      if (panel.childElementCount) pintarBandeja();
     }
     const m = estrecho ? 12 : 30;
-    const aw = mesa.clientWidth - m * 2;
-    const ah = mesa.clientHeight - m * 2 - (estrecho ? 0 : 8);
+    const hueco = fis.reservas();
+    const aw = mesa.clientWidth - m * 2 - hueco.lados * 2;
+    const ah = mesa.clientHeight - m * 2 - (estrecho ? 0 : 8) - hueco.abajo;
     if (aw <= 0 || ah <= 0) return;
     const p = prop(S.sup);
     S.base = Math.max(40, Math.min(aw, ah * p));
@@ -1134,9 +1179,11 @@ export function crearEditor(op) {
     cajaSup.style.width = S.W + 'px';
     cajaSup.style.height = S.H + 'px';
     cajaSup.style.translate = `${S.pan[0]}px ${S.pan[1]}px`;
+    cajaSup.style.marginBottom = hueco.abajo + 'px';
     q('.ed-zoom-n').textContent = Math.round(S.zoom * 100) + ' %';
     pintarMarco();
     colocarBarra();
+    fis.medir(S.W, S.H);
   }
 
   function zoomEn(k, cx, cy) {
@@ -1192,6 +1239,7 @@ export function crearEditor(op) {
   // ----- selección -----
   function seleccionar(ids) {
     S.sel = ids.filter((id) => porId(id));
+    if (S.sel.length) fis.deseleccionar();
     S.pop = null;
     superficieEl.classList.toggle('ed-con-sel', S.sel.length > 0);
     pintarMarco();
@@ -2155,6 +2203,8 @@ export function crearEditor(op) {
 
   // ----- punteros sobre la superficie -----
   let toque = { id: null, t: 0 };
+  let clicLimpio = false;
+  let huboLazo = false;
 
   oir(capaEl, 'pointermove', (ev) => {
     if (ev.pointerType !== 'mouse' || ev.buttons) return;
@@ -2235,6 +2285,8 @@ export function crearEditor(op) {
     if (bloqueada()) return;
     if (ev.target.closest('.ed-el') || ev.target.closest('.ed-marco') || ev.button > 0) return;
     cerrarMenu();
+    clicLimpio = !S.sel.length && !S.editando;
+    huboLazo = false;
     terminarEdicion();
     if (!ev.shiftKey && !(ev.pointerType === 'touch' && toques.size > 1)) seleccionar([]);
     if (ev.pointerType !== 'mouse') return;
@@ -2246,6 +2298,7 @@ export function crearEditor(op) {
       const [x, y] = punto(e);
       if (!activo && Math.hypot(x - x0, y - y0) < 5) return;
       activo = true;
+      huboLazo = true;
       const r = { x0: Math.min(x0, x), x1: Math.max(x0, x), y0: Math.min(y0, y), y1: Math.max(y0, y) };
       lazo.hidden = false;
       Object.assign(lazo.style, { left: r.x0 + 'px', top: r.y0 + 'px', width: r.x1 - r.x0 + 'px', height: r.y1 - r.y0 + 'px' });
@@ -2255,6 +2308,15 @@ export function crearEditor(op) {
       S.sel = [...ids];
       pintarMarco();
     }, () => { lazo.hidden = true; if (activo) seleccionar(S.sel); });
+  });
+
+  // Un clic limpio sobre la tapa vacía elige la tapa; en cualquier otro hueco se suelta la parte elegida
+  oir(mesa, 'click', (ev) => {
+    if (bloqueada() || S.editando || S.espacio) return;
+    if (ev.target.closest('.ed-el, .ed-marco, .ed-zoom, .ed-partes-lista, .ed-fis-alto')) return;
+    if (huboLazo) { huboLazo = false; return; }
+    const enTapa = S.sup === 'portada' && superficieEl.contains(ev.target);
+    if (enTapa && clicLimpio && fis.seleccion() !== 'tapa') fis.seleccionar('tapa'); else fis.deseleccionar();
   });
 
   oir(mesa, 'wheel', (ev) => {
@@ -2302,6 +2364,7 @@ export function crearEditor(op) {
     else if (mod && k === '-') zoomEn(0.8);
     else if ((k === 'Delete' || k === 'Backspace') && hay) borrar();
     else if (k === 'Escape' && hay) seleccionar([]);
+    else if (k === 'Escape' && fis.seleccion()) fis.deseleccionar();
     else if (k === 'Enter' && S.sel.length === 1 && porId(S.sel[0]).tipo === 'texto') editar(S.sel[0]);
     else if (k.startsWith('Arrow') && hay) {
       const d = ev.shiftKey ? 0.02 : 0.004;
@@ -2328,9 +2391,10 @@ export function crearEditor(op) {
   const clavePestana = () => (S.sup === 'portada' ? 'portada' : 'pliego');
   function pestanas() {
     const extra = (op.pestanas || []).map((p) => ({ id: 'x-' + p.id, titulo: p.titulo, contenido: p.contenido }));
+    const fisico = S.estrecho ? [{ id: 'x-materia', titulo: 'Materiales', contenido: fis.nodoPanel }] : [];
     return S.sup === 'portada'
-      ? [{ id: 'plantillas', titulo: 'Plantillas' }, { id: 'formas', titulo: 'Formas' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'imagenes', titulo: 'Imágenes' }, ...extra]
-      : [{ id: 'modulos', titulo: 'Módulos' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'formas', titulo: 'Formas' }, { id: 'imagenes', titulo: 'Imágenes' }];
+      ? [{ id: 'plantillas', titulo: 'Plantillas' }, { id: 'formas', titulo: 'Formas' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'imagenes', titulo: 'Imágenes' }, ...extra, ...fisico]
+      : [{ id: 'modulos', titulo: 'Módulos' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'formas', titulo: 'Formas' }, { id: 'imagenes', titulo: 'Imágenes' }, ...fisico];
   }
 
   const miniForma = (k, f) => (f.libre
@@ -2494,6 +2558,8 @@ export function crearEditor(op) {
     cajaSup.classList.remove('ed-cambia');
     void cajaSup.offsetWidth;
     cajaSup.classList.add('ed-cambia');
+    ctx = ctxVivo();
+    fis.refrescar();
     pintarTira();
     medir();
     render();
@@ -2561,6 +2627,7 @@ export function crearEditor(op) {
       ctx = ctxVivo();
       for (const n of nodos.values()) if (n.dataset.id !== S.editando) n._firma = null;
       render();
+      fis.refrescar();
       pintarTira();
       const p = S.pestana[clavePestana()];
       if (p === 'texto') pintarBandeja(); else if (p === 'plantillas' && S.sup === 'portada') pintarMinisPlantilla();
@@ -2596,8 +2663,12 @@ export function crearEditor(op) {
       for (const k of SUPERFICIES) e[k] = clonar(S.datos[k]);
       return e;
     },
+    /** La parte física de la mesa: seleccionar('lomo'), deseleccionar(), seleccion(), medidas. */
+    partes: fis,
     destruir() {
       S.vivo = false;
+      clearTimeout(anotaMateria);
+      fis.destruir();
       ro.disconnect();
       alCargarFuente.delete(alFuente);
       limpiezas.forEach((f) => f());
