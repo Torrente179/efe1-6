@@ -1387,3 +1387,6 @@
 .ed-barra-sup { flex-wrap: wrap; row-gap: 8px; }
 .ed-retoque-nota { order: 10; flex: 1 0 100%; }
 .ed-barra-sup .ed-historial { margin-left: auto; }
+
+/* Aviso de resolución de una imagen en la barra contextual */
+.ed-aviso-ppp { flex: none; display: inline-flex; align-items: center; height: 28px; margin: 0 2px; padding: 0 10px; border-radius: 14px; background: #fff3d6; color: #6b4a00; font-size: 12px; font-weight: 600; white-space: nowrap; }

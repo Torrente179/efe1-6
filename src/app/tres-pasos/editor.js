@@ -1668,7 +1668,7 @@ export function crearEditor(op) {
       const im = S.imagenes[+clave];
       if (!im) return null;
       const w = pg ? 0.18 : 0.56;
-      return { ...base, tipo: 'imagen', src: im.src, ...(im.assetId ? { assetId: im.assetId } : {}), w, h: w / (im.ar || 1), mascara: 'rect' };
+      return { ...base, tipo: 'imagen', src: im.src, ...(im.assetId ? { assetId: im.assetId } : {}), ...(im.px ? { px: im.px } : {}), w, h: w / (im.ar || 1), mascara: 'rect' };
     }
     return null;
   }
@@ -1690,11 +1690,11 @@ export function crearEditor(op) {
     return el;
   }
 
-  function anadirImagen(src, ar, donde, assetId) {
+  function anadirImagen(src, ar, donde, assetId, px) {
     if (!srcValido(src)) return null;
     let i = S.imagenes.findIndex((m) => m.src === src);
-    if (i < 0) { S.imagenes.unshift({ src, ar: ar || 1, assetId: assetId || null }); i = 0; if (S.imagenes.length > 12) S.imagenes.length = 12; }
-    else if (assetId && !S.imagenes[i].assetId) S.imagenes[i].assetId = assetId;
+    if (i < 0) { S.imagenes.unshift({ src, ar: ar || 1, assetId: assetId || null, px: px || null }); i = 0; if (S.imagenes.length > 12) S.imagenes.length = 12; }
+    else if (assetId && !S.imagenes[i].assetId) { S.imagenes[i].assetId = assetId; S.imagenes[i].px = px || null; }
     const el = anadir('imagen', String(i), donde);
     if (S.pestana[S.sup === 'portada' ? 'portada' : 'pliego'] === 'imagenes') pintarBandeja();
     return el;
@@ -1707,7 +1707,7 @@ export function crearEditor(op) {
         // La copia ligera va en el diseño y se ve en pantalla; la maestra, a resolución de imprenta,
         // se guarda aparte en este navegador y viaja con el pedido por su assetId.
         const [r, maestra] = await Promise.all([reducirImagen(a), procesarImagenUsuario(a).catch(() => null)]);
-        anadirImagen(r.src, r.ar, donde, maestra ? maestra.assetId : null);
+        anadirImagen(r.src, r.ar, donde, maestra ? maestra.assetId : null, maestra ? [maestra.anchoPx, maestra.altoPx] : null);
       } catch { /* archivo ilegible: se ignora */ }
     }
   }
@@ -1925,6 +1925,14 @@ export function crearEditor(op) {
     return '';
   }
 
+  // Puntos por pulgada con que saldría impresa una imagen a su tamaño actual (0 si no se sabe)
+  function pppDe(el) {
+    if (!Array.isArray(el.px) || !(el.px[0] > 0) || !(el.px[1] > 0)) return 0;
+    const mm = anchoMM(S.sup);
+    const anchoVisto = Math.max(el.w * mm, (el.h || el.w) * mm * (el.px[0] / el.px[1]));
+    return Math.round(el.px[0] / (anchoVisto / 25.4));
+  }
+
   function pintarBarra() {
     const els = seleccion();
     if (!els.length || !S.W) { barra.hidden = true; barra.innerHTML = ''; return; }
@@ -1948,6 +1956,8 @@ export function crearEditor(op) {
         p.push(bt('menor', 'Letra más pequeña', icono('menos')), bt('mayor', 'Letra más grande', icono('mas')));
       }
       if (imagen) p.push(bt('mascara', 'Forma de la imagen', icono('mascara')));
+      const ppp = imagen && els.length === 1 ? pppDe(els[0]) : 0;
+      if (ppp && ppp < 200) p.push(`<span class="ed-aviso-ppp" title="Impresa a este tamaño se verá borrosa. Hazla más pequeña o sube una foto más grande.">Poca resolución: ${ppp} ppp</span>`);
       p.push('<i class="ed-sep"></i>');
       p.push(bt('duplicar', 'Duplicar', icono('duplicar')));
       if (unGrupo) p.push(bt('agrupar', 'Agrupar', icono('agrupar')));
