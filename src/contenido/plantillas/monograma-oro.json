@@ -2,14 +2,14 @@
   "id": "monograma-oro",
   "nombre": "Clásica con oro",
   "orden": 45,
-  "fondo": { "motivo": "liso", "paleta": "tinta", "liso": 0, "lamina": true },
+  "fondo": {"motivo": "liso", "paleta": "tinta", "liso": 0, "lamina": true},
   "elementos": [
-    { "tipo": "forma", "forma": "marco-doble", "x": 0.5, "y": 0.5, "w": 0.84, "h": 1.24, "rot": 0, "color": "oro", "trazo": 0.0045 },
-    { "tipo": "forma", "forma": "estrella", "x": 0.5, "y": 0.22, "w": 0.085, "h": 0.085, "rot": 0, "color": "oro" },
-    { "tipo": "texto", "x": 0.5, "y": 0.34, "w": 0.66, "rot": 0, "texto": "AGENDA PERSONAL", "estilo": "normal", "tam": 0.024, "mayus": true, "alin": "centro", "color": "tono3", "espaciado": 0.16 },
-    { "tipo": "texto", "x": 0.5, "y": 0.48, "w": 0.68, "rot": 0, "texto": "Tu nombre", "familia": "playfair", "peso": "negro", "tam": 0.076, "mayus": false, "alin": "centro", "color": "tono4", "ligado": "nombre", "ajustar": true },
-    { "tipo": "forma", "forma": "linea", "x": 0.5, "y": 0.57, "w": 0.18, "h": 0.005, "rot": 0, "color": "oro" },
-    { "tipo": "texto", "x": 0.5, "y": 0.65, "w": 0.48, "rot": 0, "texto": "2027", "familia": "playfair", "peso": "normal", "tam": 0.072, "mayus": false, "alin": "centro", "color": "oro" },
-    { "tipo": "texto", "x": 0.5, "y": 0.83, "w": 0.68, "rot": 0, "texto": "Agenda 2027", "estilo": "normal", "tam": 0.024, "mayus": false, "alin": "centro", "color": "tono3", "ligado": "cita", "ajustar": true }
+    {"tipo": "forma", "forma": "marco-doble", "x": 0.5, "y": 0.5, "w": 0.84, "h": 1.24, "rot": 0, "color": "oro", "trazo": 0.0045},
+    {"tipo": "forma", "forma": "estrella", "x": 0.5, "y": 0.22, "w": 0.085, "h": 0.085, "rot": 0, "color": "oro"},
+    {"tipo": "texto", "x": 0.5, "y": 0.34, "w": 0.66, "rot": 0, "texto": "AGENDA PERSONAL", "estilo": "normal", "tam": 0.024, "mayus": true, "alin": "centro", "color": "tono3", "espaciado": 0.16},
+    {"tipo": "texto", "x": 0.5, "y": 0.48, "w": 0.68, "rot": 0, "texto": "Tu nombre", "tam": 0.076, "mayus": false, "alin": "centro", "color": "tono4", "ligado": "nombre", "ajustar": true, "estilo": "ancha-negra"},
+    {"tipo": "forma", "forma": "linea", "x": 0.5, "y": 0.57, "w": 0.18, "h": 0.005, "rot": 0, "color": "oro"},
+    {"tipo": "texto", "x": 0.5, "y": 0.65, "w": 0.48, "rot": 0, "texto": "2027", "tam": 0.072, "mayus": false, "alin": "centro", "color": "oro", "estilo": "normal"},
+    {"tipo": "texto", "x": 0.5, "y": 0.83, "w": 0.68, "rot": 0, "texto": "Agenda 2027", "estilo": "normal", "tam": 0.024, "mayus": false, "alin": "centro", "color": "tono3", "ligado": "cita", "ajustar": true}
   ]
 }

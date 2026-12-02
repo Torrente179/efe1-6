@@ -18,6 +18,7 @@ import datosTipografias from '../../contenido/tipografias.json';
 import datosVersiculos from '../../contenido/versiculos.json';
 import datosFormas from '../../contenido/formas/formas.json';
 import { crearPartes } from './partes.js';
+import { procesarImagenUsuario } from './imagenes.js';
 import { materia } from './materia.js';
 import { disenoLlevaOro } from '../../comun/materiales.js';
 
@@ -1598,7 +1599,7 @@ export function crearEditor(op) {
       const im = S.imagenes[+clave];
       if (!im) return null;
       const w = pg ? 0.18 : 0.56;
-      return { ...base, tipo: 'imagen', src: im.src, w, h: w / (im.ar || 1), mascara: 'rect' };
+      return { ...base, tipo: 'imagen', src: im.src, ...(im.assetId ? { assetId: im.assetId } : {}), w, h: w / (im.ar || 1), mascara: 'rect' };
     }
     return null;
   }
@@ -1620,10 +1621,11 @@ export function crearEditor(op) {
     return el;
   }
 
-  function anadirImagen(src, ar, donde) {
+  function anadirImagen(src, ar, donde, assetId) {
     if (!srcValido(src)) return null;
     let i = S.imagenes.findIndex((m) => m.src === src);
-    if (i < 0) { S.imagenes.unshift({ src, ar: ar || 1 }); i = 0; if (S.imagenes.length > 12) S.imagenes.length = 12; }
+    if (i < 0) { S.imagenes.unshift({ src, ar: ar || 1, assetId: assetId || null }); i = 0; if (S.imagenes.length > 12) S.imagenes.length = 12; }
+    else if (assetId && !S.imagenes[i].assetId) S.imagenes[i].assetId = assetId;
     const el = anadir('imagen', String(i), donde);
     if (S.pestana[S.sup === 'portada' ? 'portada' : 'pliego'] === 'imagenes') pintarBandeja();
     return el;
@@ -1633,8 +1635,10 @@ export function crearEditor(op) {
     for (const a of archivos) {
       if (!/^image\//.test(a.type)) continue;
       try {
-        const r = await reducirImagen(a);
-        anadirImagen(r.src, r.ar, donde);
+        // La copia ligera va en el diseño y se ve en pantalla; la maestra, a resolución de imprenta,
+        // se guarda aparte en este navegador y viaja con el pedido por su assetId.
+        const [r, maestra] = await Promise.all([reducirImagen(a), procesarImagenUsuario(a).catch(() => null)]);
+        anadirImagen(r.src, r.ar, donde, maestra ? maestra.assetId : null);
       } catch { /* archivo ilegible: se ignora */ }
     }
   }
@@ -1828,7 +1832,9 @@ export function crearEditor(op) {
     const els = seleccion();
     if (nombre === 'color') {
       const actual = (els.find((e) => e.tipo === 'forma') || els.find(conColor) || {}).color;
-      return `<div class="ed-colores">${muestras('data-color', actual)}</div>`;
+      const libre = esHex(actual) ? actual : color(actual, { ...ctx, estampa: null }).plano;
+      return `<div class="ed-colores">${muestras('data-color', actual)}</div>`
+        + `<label class="ed-color-libre"><input type="color" data-color-libre value="${esHex(libre) ? libre : '#151517'}" aria-label="Otro color"><span>Otro color</span></label>`;
     }
     if (nombre === 'letra') {
       const e0 = els.find(esTexto) || {};
@@ -2199,7 +2205,23 @@ export function crearEditor(op) {
   });
 
   // Evita que un clic en la barra quite el foco del texto que se está escribiendo
-  oir(barra, 'pointerdown', (ev) => { if (S.editando) ev.preventDefault(); });
+  oir(barra, 'pointerdown', (ev) => { if (S.editando && !ev.target.closest('[data-color-libre]')) ev.preventDefault(); });
+
+  // Color libre: mientras se mueve el selector se repinta solo lo elegido; al soltar se confirma
+  oir(barra, 'input', (ev) => {
+    const c = ev.target.closest('[data-color-libre]');
+    if (!c || !esHex(c.value)) return;
+    const mixta = seleccion().some((e) => e.tipo === 'forma') && seleccion().some(esTexto);
+    for (const e of seleccion()) {
+      if (e.bloqueado || !(mixta ? e.tipo === 'forma' : conColor(e))) continue;
+      e.color = c.value;
+      const n = nodos.get(e.id);
+      if (n) contenido(n, e, ctx, 0, lista());
+    }
+    const gota = barra.querySelector('.ed-gota');
+    if (gota) gota.style.background = c.value;
+  });
+  oir(barra, 'change', (ev) => { if (ev.target.closest('[data-color-libre]')) { render(); confirmar(); } });
 
   // ----- punteros sobre la superficie -----
   let toque = { id: null, t: 0 };
