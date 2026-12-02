@@ -943,7 +943,7 @@ export function crearEditor(op) {
           <button type="button" data-modo="paginas" aria-pressed="false">Páginas</button>
         </div>
         <label class="ed-retoque" hidden><select aria-label="Qué páginas cambias"></select></label>
-        <span class="ed-ayuda">Arrastra desde la bandeja. Doble clic en un texto para escribir.</span>
+        <span class="ed-ayuda">Doble clic en un texto para escribir.</span>
         <span class="ed-retoque-nota" hidden></span>
         <div class="ed-historial">
           <button type="button" class="ed-bt" data-accion="deshacer" aria-label="Deshacer" title="Deshacer">${icono('deshacer')}</button>

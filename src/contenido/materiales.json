@@ -102,8 +102,8 @@
     },
     {
       "id": "tela",
-      "nombre": "Tela editorial · Bookcloth",
-      "nombreCorto": "Tela editorial",
+      "nombre": "Tela de encuadernar",
+      "nombreCorto": "Tela",
       "grupo": "estampado",
       "descripcion": "Tejido de encuadernación teñido en masa con texto y formas estampados.",
       "admiteFoto": false,
@@ -165,7 +165,7 @@
     },
     {
       "id": "marfil",
-      "nombre": "Marfil editorial 100 g/m²",
+      "nombre": "Marfil 100 g/m²",
       "nombreCorto": "Marfil 100 g",
       "gramaje": 100,
       "descripcion": "Tono crema clásico de lectura descansada y escritura suave.",
