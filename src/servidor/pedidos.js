@@ -52,6 +52,8 @@ const SUPERFICIES = ['portada', 'paginas', 'mes', 'dia', 'notas'];
 const MAX_ACTIVOS = 200;
 export const MAX_ARCHIVOS_PEDIDO = 260;
 export const MAX_BYTES_PEDIDO = 1536 * MB;
+// Veces que un mismo pedido puede recibir su diseno.json
+export const MAX_VECES_DISENO = 24;
 // Archivos que valen como arte de imprenta de una portada hecha en el modo avanzado
 const ARTES_DE_PORTADA = ['portada.pdf', 'avanzado-portada.pdf', 'portada.png', 'avanzado-portada.png'];
 
@@ -376,6 +378,8 @@ export async function recibirArchivo(pedido, nombre, bytes) {
     if (!archivoEsperado(pedido, nombre)) return { error: 'archivo-no-esperado' };
   }
   if (!cabeEnElPedido(pedido, nombre, bytes.byteLength)) return { error: 'demasiados' };
+  // El diseño se puede corregir y volver a enviar, pero no sin fin: cada envío cambia qué archivos se esperan
+  if (nombre === 'diseno.json' && (Number(pedido.vecesDiseno) || 0) >= MAX_VECES_DISENO) return { error: 'demasiados' };
 
   let disenoSaneado = null;
   // diseno.json siempre pasa por sanearDiseno en el servidor: lo que se guarda es lo saneado
@@ -396,7 +400,7 @@ export async function recibirArchivo(pedido, nombre, bytes) {
     cerrado = p.estado !== 'pendiente' || !!p.cerrado;
     if (cerrado) return;
     p.archivos = apuntar(p.archivos, [{ nombre, tipo: regla.tipo, ...fijado }]);
-    if (disenoSaneado) aplicarDiseno(p, disenoSaneado, avanzada);
+    if (disenoSaneado) { aplicarDiseno(p, disenoSaneado, avanzada); p.vecesDiseno = (Number(p.vecesDiseno) || 0) + 1; }
   });
   if (cerrado) return { error: 'pedido-cerrado' };
   return { ok: true, bytes: bytes.byteLength };
@@ -421,10 +425,10 @@ function revisarSubida(pedido, item) {
   return { nombre, regla, bytes, sha256 };
 }
 
-export function pedirSubida(pedido, items) {
+export async function pedirSubida(pedido, items) {
   if (pedido.estado !== 'pendiente' || pedido.cerrado) return { error: 'pedido-cerrado' };
   if (!pedido.esperados) return { error: 'falta-diseno' };
-  const urls = [];
+  const pedidas = [];
   const vistos = new Set();
   let peso = 0;
   for (const item of items) {
@@ -434,9 +438,29 @@ export function pedirSubida(pedido, items) {
     vistos.add(r.nombre);
     peso += r.bytes;
     if (!cabeEnElPedido(pedido, r.nombre, peso)) return { error: 'demasiados', nombre: r.nombre };
-    const subida = urlSubidaDirecta(pedido.id, r.nombre, { tipo: r.regla.tipo, bytes: r.bytes, sha256: r.sha256 });
-    urls.push({ nombre: r.nombre, tipo: r.regla.tipo, bytes: r.bytes, metodo: 'PUT', ...subida });
+    pedidas.push(r);
   }
+  // Cada URL que se entrega cuenta contra los topes del pedido, se confirme o no la subida: así la
+  // zona de entrada no puede llenarse pidiendo URL sin confirmar o cambiando de diseño para
+  // estrenar nombres. Se apunta el mayor tamaño pedido para cada nombre en toda la vida del pedido.
+  let fallo = null;
+  await actualizarPedido(pedido.id, (p) => {
+    if (p.estado !== 'pendiente' || p.cerrado) { fallo = { error: 'pedido-cerrado' }; return; }
+    const emitidas = { ...(p.emitidas || {}) };
+    for (const r of pedidas) emitidas[r.nombre] = Math.max(Number(emitidas[r.nombre]) || 0, r.bytes);
+    const nombres = Object.keys(emitidas);
+    const total = nombres.reduce((n, k) => n + emitidas[k], 0);
+    if (nombres.length > MAX_ARCHIVOS_PEDIDO || total > MAX_BYTES_PEDIDO) {
+      fallo = { error: 'demasiados', nombre: pedidas.length ? pedidas[pedidas.length - 1].nombre : '' };
+      return;
+    }
+    p.emitidas = emitidas;
+  });
+  if (fallo) return fallo;
+  const urls = pedidas.map((r) => {
+    const subida = urlSubidaDirecta(pedido.id, r.nombre, { tipo: r.regla.tipo, bytes: r.bytes, sha256: r.sha256 });
+    return { nombre: r.nombre, tipo: r.regla.tipo, bytes: r.bytes, metodo: 'PUT', ...subida };
+  });
   return { urls };
 }
 

@@ -32,7 +32,7 @@ import {
   r2ListarObjetos,
   etagLimpio
 } from './r2.js';
-import { CABECERAS_SUBIDA } from './cors-r2.js';
+import { CABECERAS_SUBIDA, origenesCors } from './cors-r2.js';
 
 // Vida de una URL prefirmada. La de subida solo tiene que servir para EMPEZAR el envío: el
 // navegador la pide justo antes de usarla. La de descarga la abre el panel al momento.
@@ -324,9 +324,13 @@ export function subidaDirectaDisponible() {
 
 // ¿Acepta el bucket subidas del navegador desde este origen? Lo decide el CORS del bucket
 // (cors-r2.js). true | false, o null si no se pudo preguntar. La respuesta se recuerda un rato.
+// El origen sale de la cabecera Host, que escribe quien llama: solo se pregunta al bucket por los
+// orígenes propios (los de desarrollo y los de PACA_ORIGENES_SITIO) y la memoria tiene tope.
 const corsVisto = new Map();
 export async function subidaDirectaLista(origen) {
   if (!usarR2() || typeof origen !== 'string' || !origen) return null;
+  if (!origenesCors().includes(origen)) return null;
+  if (corsVisto.size > 32) corsVisto.clear();
   const visto = corsVisto.get(origen);
   if (visto && Date.now() - visto.cuando < (visto.valor ? 600000 : 30000)) return visto.valor;
   let valor = null;

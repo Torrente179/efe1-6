@@ -52,7 +52,7 @@ export async function POST({ params, request, url }) {
     return json({ ok: true, confirmados: r.confirmados });
   }
 
-  const r = pedirSubida(pedido, cuerpo.archivos);
+  const r = await pedirSubida(pedido, cuerpo.archivos);
   if (r.error) return falloDe(FALLOS, r, { nombre: r.nombre || '' });
   return json({ directa: true, urls: r.urls });
 }
