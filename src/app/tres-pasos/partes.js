@@ -364,7 +364,16 @@ export function crearPartes(e) {
     if (clave === 'abrir-fondo') { if (e.abrirPestana) e.abrirPestana('x-fondo'); return undefined; }
     if (clave === 'contra') return materia.fijar({ contra: valor }, 'mesa');
     if (clave === 'cinta' || clave === 'elastico') return materia.fijar({ materiales: { [clave]: valor === '1' } }, 'mesa');
-    const claves = ['encuadernacion', 'acabado', 'tonoCubierta', 'estampado', 'papel', 'anillo', 'tonoDetalle'];
+    if (clave === 'encuadernacion') {
+      // Al volver de una encuadernación sin cinta o sin elástico, esas piezas regresan
+      const antes = admite();
+      const nueva = C.encuadernaciones.find((x) => x.id === valor);
+      const vuelve = {};
+      if (nueva && nueva.admiteCinta !== false && !antes.cinta) vuelve.cinta = true;
+      if (nueva && nueva.admiteElastico !== false && !antes.elastico) vuelve.elastico = true;
+      return materia.fijar({ materiales: { encuadernacion: valor, ...vuelve } }, 'mesa');
+    }
+    const claves = ['acabado', 'tonoCubierta', 'estampado', 'papel', 'anillo', 'tonoDetalle'];
     if (claves.includes(clave)) return materia.fijar({ materiales: { [clave]: valor } }, 'mesa');
     return undefined;
   }
