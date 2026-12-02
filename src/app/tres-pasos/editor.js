@@ -780,10 +780,14 @@ async function reducirImagen(archivo) {
     let lado = 1400;
     let salida = '';
     for (let intento = 0; intento < 7; intento++) {
-      const k = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+      // Un SVG sin medidas propias no dice su tamaño: se dibuja en un cuadrado. Siempre se guarda como
+      // imagen de píxeles, nunca como SVG: así nada de lo que traiga dentro llega al diseño.
+      const anchoNat = img.naturalWidth || 1200;
+      const altoNat = img.naturalHeight || 1200;
+      const k = Math.min(/svg/.test(archivo.type) ? Infinity : 1, lado / Math.max(anchoNat, altoNat));
       const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(img.naturalWidth * k));
-      c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.width = Math.max(1, Math.round(anchoNat * k));
+      c.height = Math.max(1, Math.round(altoNat * k));
       const g = c.getContext('2d');
       g.drawImage(img, 0, 0, c.width, c.height);
       let transparente = false;
@@ -804,7 +808,7 @@ async function reducirImagen(archivo) {
       if (salida.length <= 470000) break;
       lado = Math.round(lado * 0.75);
     }
-    return { src: salida, ar: img.naturalWidth / img.naturalHeight };
+    return { src: salida, ar: (img.naturalWidth || 1) / (img.naturalHeight || 1) };
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -851,6 +855,39 @@ const NOMBRES_COLOR = { tono0: 'Tono 1', tono1: 'Tono 2', tono2: 'Tono 3', tono3
 const PROPS_ESTILO = ['color', 'color2', 'ang', 'borde', 'sombra', 'opacidad'];
 const PROPS_ESTILO_TEXTO = ['estilo', 'familia', 'peso', 'mayus', 'alin', 'interlinea', 'espaciado'];
 
+// ---------- Retoques por página ----------
+// Un retoque es lo que el cliente añade a UNA página concreta (un mes o una semana) encima de la
+// plantilla que se repite todo el año. Claves: 'm0'…'m11' para los meses, 's2027-01-04' (el lunes)
+// para las semanas. Son las mismas que usa la imprenta al componer la agenda.
+const ANIO_AGENDA = 2027;
+const CLAVE_RETOQUE = /^(m([0-9]|1[01])|s\d{4}-\d{2}-\d{2})$/;
+function lunesDelAnio(anio) {
+  const uno = new Date(anio, 0, 1);
+  let lunes = new Date(anio, 0, 1 - ((uno.getDay() + 6) % 7));
+  const fin = new Date(anio, 11, 31);
+  const salida = [];
+  while (lunes <= fin) { salida.push(lunes); lunes = masDias(lunes, 7); }
+  return salida;
+}
+function fechaDeRetoque(clave) {
+  if (!CLAVE_RETOQUE.test(clave || '')) return null;
+  if (clave[0] === 'm') return { anio: ANIO_AGENDA, mes: Number(clave.slice(1)), marcas: [], clave };
+  const lunes = aFecha(clave.slice(1));
+  return { anio: ANIO_AGENDA, mes: lunes.getFullYear() < ANIO_AGENDA ? 0 : lunes.getMonth(), lunes: clave.slice(1), marcas: [], clave };
+}
+function nombreRetoque(clave) {
+  if (clave[0] === 'm') return MESES[Number(clave.slice(1))].toLowerCase();
+  const lunes = aFecha(clave.slice(1));
+  const domingo = masDias(lunes, 6);
+  return `${lunes.getDate()}${lunes.getMonth() === domingo.getMonth() ? '' : ' de ' + MESES[lunes.getMonth()].toLowerCase()} al ${domingo.getDate()} de ${MESES[domingo.getMonth()].toLowerCase()}`;
+}
+function retoquesValidos(dato) {
+  const salida = {};
+  if (!hayObjeto(dato)) return salida;
+  for (const [k, v] of Object.entries(dato)) if (CLAVE_RETOQUE.test(k) && Array.isArray(v) && v.length) salida[k] = clonar(v);
+  return salida;
+}
+
 // ---------- Editor ----------
 export function crearEditor(op) {
   const contenedor = op.contenedor;
@@ -868,7 +905,10 @@ export function crearEditor(op) {
     pestana: { portada: 'plantillas', pliego: 'modulos' },
     estrecho: false, portapapeles: null, estilo: null, vivo: true, ajustes: false, pop: null,
     fondoPropio: { motivo: 'liso', paleta: 'arcilla', liso: 0, lamina: true },
-    imagenes: [], espacio: false, pellizco: null, saltando: false, giroGrupo: 0
+    imagenes: [], espacio: false, pellizco: null, saltando: false, giroGrupo: 0,
+    // Retoque abierto (clave) o null; retoques por clave; páginas donde se oculta la plantilla
+    retoque: null, retoques: retoquesValidos(op.retoques),
+    baseOculta: Object.fromEntries(Object.keys(hayObjeto(op.baseOculta) ? op.baseOculta : {}).filter((k) => CLAVE_RETOQUE.test(k)).map((k) => [k, true]))
   };
   for (const p of ['mes', 'dia', 'notas']) S.datos[p] = clonar((op.pliegos && op.pliegos[p] && op.pliegos[p].elementos) || inicialesPliego(p));
 
@@ -878,7 +918,7 @@ export function crearEditor(op) {
   const ctxVivo = () => {
     const c = { ...(leerCtx() || {}) };
     if (S.propio && !op.fondoActual) c.paleta = PALETAS[S.fondoPropio.paleta] || c.paleta;
-    return normalizar({ ...c, fondo: c.fondo || leerFondo(), estampa: S.sup === 'portada' ? materia.estampa() : null });
+    return normalizar({ ...c, fondo: c.fondo || leerFondo(), estampa: S.sup === 'portada' ? materia.estampa() : null, fecha: S.retoque ? fechaDeRetoque(S.retoque) : c.fecha });
   };
   let ctx = ctxVivo();
 
@@ -894,7 +934,7 @@ export function crearEditor(op) {
     <aside class="ed-bandeja" aria-label="Bandeja de elementos">
       <div class="ed-pestanas" role="tablist"></div>
       <div class="ed-panel"></div>
-      <input class="ed-archivo" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+      <input class="ed-archivo" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" multiple hidden>
     </aside>
     <div class="ed-escenario">
       <div class="ed-barra-sup">
@@ -902,7 +942,9 @@ export function crearEditor(op) {
           <button type="button" data-modo="portada" aria-pressed="true">Portada</button>
           <button type="button" data-modo="paginas" aria-pressed="false">Páginas</button>
         </div>
+        <label class="ed-retoque" hidden><select aria-label="Qué páginas cambias"></select></label>
         <span class="ed-ayuda">Arrastra desde la bandeja. Doble clic en un texto para escribir.</span>
+        <span class="ed-retoque-nota" hidden></span>
         <div class="ed-historial">
           <button type="button" class="ed-bt" data-accion="deshacer" aria-label="Deshacer" title="Deshacer">${icono('deshacer')}</button>
           <button type="button" class="ed-bt" data-accion="rehacer" aria-label="Rehacer" title="Rehacer">${icono('rehacer')}</button>
@@ -965,6 +1007,13 @@ export function crearEditor(op) {
   const panelAj = q('.ed-ajustes');
   const fichaAyuda = q('.ed-ficha-ayuda');
   const menu = q('.ed-menu');
+  const capaBase = document.createElement('div');
+  capaBase.className = 'ed-base-retoque';
+  capaBase.hidden = true;
+  superficieEl.insertBefore(capaBase, capaEl);
+  const retoqueEl = q('.ed-retoque');
+  const retoqueSel = q('.ed-retoque select');
+  const retoqueNota = q('.ed-retoque-nota');
 
   // La parte física: piezas tocables, bandeja de materiales y medidas (partes.js)
   let anotaMateria = 0;
@@ -1020,13 +1069,18 @@ export function crearEditor(op) {
   };
 
   // ----- utilidades de estado -----
-  const lista = () => S.datos[S.sup];
+  // Con un retoque abierto se trabaja sobre su lista; la plantilla queda debajo, sin tocar
+  const lista = () => (S.retoque ? (S.retoques[S.retoque] || (S.retoques[S.retoque] = [])) : S.datos[S.sup]);
+  const retoquesLimpios = () => Object.fromEntries(Object.entries(S.retoques).filter(([, v]) => v.length));
   const porId = (id) => lista().find((e) => e.id === id);
   const seleccion = () => S.sel.map(porId).filter(Boolean);
   const conColor = (el) => el.tipo !== 'modulo' && el.tipo !== 'imagen';
   const esTexto = (el) => el.tipo === 'texto' || el.tipo === 'versiculo';
   const esLibre = (el) => el.tipo === 'imagen' || el.tipo === 'modulo' || (el.tipo === 'forma' && FORMAS[el.forma] && FORMAS[el.forma].libre);
-  const numerar = () => { for (const s of SUPERFICIES) S.datos[s].forEach((e, i) => { e.z = i; }); };
+  const numerar = () => {
+    for (const s of SUPERFICIES) S.datos[s].forEach((e, i) => { e.z = i; });
+    for (const v of Object.values(S.retoques)) v.forEach((e, i) => { e.z = i; });
+  };
   const enfocar = () => raiz.focus({ preventScroll: true });
 
   function nombreDe(el) {
@@ -1081,13 +1135,17 @@ export function crearEditor(op) {
   function foto() {
     const s = {};
     for (const k of SUPERFICIES) s[k] = empaquetar(S.datos[k]);
-    return { s, d: SUPERFICIES.map((k) => s[k]).join('\u0001'), f: JSON.stringify(leerFondo()), m: JSON.stringify(materia.leer()) };
+    return { s, d: SUPERFICIES.map((k) => s[k]).join('\u0001'), f: JSON.stringify(leerFondo()), m: JSON.stringify(materia.leer()), r: empaquetar([retoquesLimpios(), S.baseOculta]) };
   }
 
-  function avisar(previo) {
+  function avisar(previo, previoRetoques) {
     if (!op.alCambiar) return;
     for (const k of SUPERFICIES) {
       if (!previo || previo[k] !== empaquetar(S.datos[k])) op.alCambiar(k, clonar(S.datos[k]));
+    }
+    if (previoRetoques !== undefined && previoRetoques !== empaquetar([retoquesLimpios(), S.baseOculta])) {
+      op.alCambiar('retoques', clonar(retoquesLimpios()));
+      op.alCambiar('baseOculta', clonar(S.baseOculta));
     }
   }
 
@@ -1095,7 +1153,7 @@ export function crearEditor(op) {
     numerar();
     const f = foto();
     const act = S.hist[S.hi];
-    if (act && act.d === f.d && act.f === f.f && act.m === f.m) return false;
+    if (act && act.d === f.d && act.f === f.f && act.m === f.m && act.r === f.r) return false;
     S.hist.length = S.hi + 1;
     S.hist.push(f);
     if (S.hist.length > 80) S.hist.shift();
@@ -1103,7 +1161,7 @@ export function crearEditor(op) {
     pintarHistorial();
     pintarTira();
     fis.pintarPrecio();
-    if (!silencio) avisar(act ? act.s : null);
+    if (!silencio) avisar(act ? act.s : null, act ? act.r : '');
     return true;
   }
 
@@ -1114,6 +1172,13 @@ export function crearEditor(op) {
     S.hi = i;
     const e = S.hist[i];
     for (const k of SUPERFICIES) S.datos[k] = desempaquetar(e.s[k]);
+    if (e.r && e.r !== antes.r) {
+      const [retoques, ocultas] = desempaquetar(e.r);
+      S.retoques = retoquesValidos(retoques);
+      S.baseOculta = hayObjeto(ocultas) ? ocultas : {};
+      for (const n of nodos.values()) n.remove();
+      nodos.clear();
+    }
     if (e.f !== 'null' && e.f !== antes.f) {
       const f = JSON.parse(e.f);
       if (op.alAplicarFondo) { S.saltando = true; try { op.alAplicarFondo(f); } finally { S.saltando = false; } } else { S.fondoPropio = f; S.propio = true; pintarPropio(); }
@@ -1125,7 +1190,8 @@ export function crearEditor(op) {
     pintarHistorial();
     pintarTira();
     fis.pintarPrecio();
-    avisar(antes.s);
+    pintarRetoque();
+    avisar(antes.s, antes.r);
   }
 
   function pintarHistorial() {
@@ -1135,6 +1201,9 @@ export function crearEditor(op) {
 
   // ----- pintado -----
   function render() {
+    const conBase = !!S.retoque && !S.baseOculta[S.retoque];
+    capaBase.hidden = !conBase;
+    if (conBase) pintarElementos(capaBase, S.datos[S.sup], ctx);
     const vistos = new Set();
     lista().forEach((el, i) => {
       let n = nodos.get(el.id);
@@ -2129,6 +2198,12 @@ export function crearEditor(op) {
         break;
       }
       case 'borrar': borrar(); break;
+      case 'retoque-base':
+        if (S.retoque) { if (S.baseOculta[S.retoque]) delete S.baseOculta[S.retoque]; else S.baseOculta[S.retoque] = true; render(); pintarRetoque(); confirmar(); }
+        break;
+      case 'retoque-quitar':
+        if (S.retoque) { delete S.retoques[S.retoque]; delete S.baseOculta[S.retoque]; cambiarRetoque(null); confirmar(); }
+        break;
       case 'copiar-estilo': {
         const e = seleccion()[0];
         if (e) { S.estilo = { texto: esTexto(e) }; for (const k of [...PROPS_ESTILO, ...(esTexto(e) ? PROPS_ESTILO_TEXTO : [])]) S.estilo[k] = e[k] === undefined ? null : clonar(e[k]); }
@@ -2560,13 +2635,15 @@ export function crearEditor(op) {
     }
     for (const b of tira.children) {
       b.setAttribute('aria-pressed', String(b.dataset.pliego === S.sup));
-      pintarElementos(b.firstElementChild, S.datos[b.dataset.pliego], ctx);
+      pintarElementos(b.firstElementChild, S.datos[b.dataset.pliego], ctx.fecha ? { ...ctx, fecha: null } : ctx);
     }
   }
 
   function cambiarSuperficie(s) {
     if (!SUPERFICIES.includes(s) || s === S.sup) return;
     terminarEdicion();
+    if (S.retoque && S.retoques[S.retoque] && !S.retoques[S.retoque].length) delete S.retoques[S.retoque];
+    S.retoque = null;
     S.sup = s;
     if (s !== 'portada') S.pliego = s;
     S.sel = [];
@@ -2586,7 +2663,49 @@ export function crearEditor(op) {
     medir();
     render();
     pintarBandeja();
+    pintarRetoque();
   }
+
+  // ----- retoques por página -----
+  const admiteRetoque = () => S.sup === 'mes' || S.sup === 'paginas';
+  function pintarRetoque() {
+    retoqueEl.hidden = !admiteRetoque();
+    q('.ed-ayuda').hidden = admiteRetoque();
+    retoqueNota.hidden = !S.retoque;
+    if (!admiteRetoque()) return;
+    const marca = (k) => (S.retoques[k] && S.retoques[k].length ? ' •' : '');
+    let h;
+    if (S.sup === 'mes') {
+      h = '<option value="">Todos los meses</option>' + MESES.map((m, i) => `<option value="m${i}">Solo ${m.toLowerCase()}${marca('m' + i)}</option>`).join('');
+    } else {
+      const grupos = MESES.map(() => []);
+      for (const lunes of lunesDelAnio(ANIO_AGENDA)) grupos[lunes.getFullYear() < ANIO_AGENDA ? 0 : lunes.getMonth()].push('s' + aIso(lunes));
+      h = '<option value="">Todas las semanas</option>' + grupos.map((g, i) => `<optgroup label="${MESES[i]}">${g.map((k) => `<option value="${k}">Solo ${nombreRetoque(k)}${marca(k)}</option>`).join('')}</optgroup>`).join('');
+    }
+    retoqueSel.innerHTML = h;
+    retoqueSel.value = S.retoque || '';
+    if (S.retoque) {
+      const oculta = !!S.baseOculta[S.retoque];
+      retoqueNota.innerHTML = `<span>Lo que añadas sale solo en ${S.sup === 'mes' ? esc(nombreRetoque(S.retoque)) : 'esa semana'}.</span>`
+        + `<button type="button" data-accion="retoque-base" aria-pressed="${oculta}">${oculta ? 'Mostrar la plantilla' : 'Ocultar la plantilla'}</button>`
+        + '<button type="button" data-accion="retoque-quitar">Quitar el retoque</button>';
+    }
+  }
+  function cambiarRetoque(clave) {
+    const nueva = CLAVE_RETOQUE.test(clave || '') && admiteRetoque() && (clave[0] === 'm') === (S.sup === 'mes') ? clave : null;
+    if (nueva === S.retoque) { pintarRetoque(); return; }
+    terminarEdicion();
+    if (S.retoque && S.retoques[S.retoque] && !S.retoques[S.retoque].length) delete S.retoques[S.retoque];
+    S.retoque = nueva;
+    S.sel = [];
+    S.pop = null;
+    for (const n of nodos.values()) n.remove();
+    nodos.clear();
+    ctx = ctxVivo();
+    render();
+    pintarRetoque();
+  }
+  oir(retoqueSel, 'change', () => { cambiarRetoque(retoqueSel.value); enfocar(); });
 
   // ----- portada externa -----
   function pintarExterna() {
@@ -2681,10 +2800,12 @@ export function crearEditor(op) {
     zoom(z) { S.zoom = limitar(z || 1, 0.5, 6); if (S.zoom === 1) S.pan = [0, 0]; medir(); },
     ajustes(abierto) { if (!!abierto !== S.ajustes) accion('ajustes'); },
     estado: () => {
-      const e = { superficie: S.sup, seleccion: S.sel.slice(), ancho: S.W, alto: S.H, zoom: S.zoom, fondo: leerFondo() };
+      const e = { superficie: S.sup, seleccion: S.sel.slice(), ancho: S.W, alto: S.H, zoom: S.zoom, fondo: leerFondo(), retoque: S.retoque, retoques: clonar(retoquesLimpios()), baseOculta: { ...S.baseOculta } };
       for (const k of SUPERFICIES) e[k] = clonar(S.datos[k]);
       return e;
     },
+    /** Abre el retoque de una página ('m0'…'m11' en Mes, 's2027-01-04' en Semana) o lo cierra con null. */
+    retoque: cambiarRetoque,
     /** La parte física de la mesa: seleccionar('lomo'), deseleccionar(), seleccion(), medidas. */
     partes: fis,
     destruir() {

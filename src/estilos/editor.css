@@ -1370,3 +1370,20 @@
 .ed-color-libre input::-webkit-color-swatch-wrapper { padding: 0; }
 .ed-color-libre input::-webkit-color-swatch { border: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16); }
 .ed-color-libre input::-moz-color-swatch { border: 0; border-radius: 50%; }
+
+/* Retoques por página: la plantilla queda debajo, sin tocar, y se elige la página en la barra */
+.ed-base-retoque { position: absolute; inset: 0; pointer-events: none; }
+.ed-retoque { flex: none; display: inline-flex; }
+.ed-retoque select { height: 34px; max-width: 220px; padding: 0 30px 0 14px; border: 0; border-radius: 17px; font: inherit; font-size: 13px; font-weight: 600; color: var(--tinta, #151517); cursor: pointer; -webkit-appearance: none; appearance: none;
+  background: rgba(255, 255, 255, 0.75) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23151517' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.500 6 7.500 9 4.500'/%3E%3C/svg%3E") no-repeat right 11px center / 12px 12px;
+  box-shadow: inset 0 0 0 1px rgba(21, 21, 23, 0.07); }
+.ed-retoque select:focus-visible { outline: 2px solid var(--cobalto, #2747f0); outline-offset: 2px; }
+.ed-retoque-nota { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--tinta-2, #55544f); }
+.ed-retoque-nota span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-retoque-nota button { flex: none; height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: rgba(255, 255, 255, 0.75); box-shadow: inset 0 0 0 1px rgba(21, 21, 23, 0.07); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.ed-retoque-nota button[aria-pressed="true"] { background: var(--tinta, #151517); color: #fff; box-shadow: none; }
+.ed-estrecho .ed-retoque select { max-width: 150px; }
+.ed-estrecho .ed-retoque-nota span { display: none; }
+.ed-barra-sup { flex-wrap: wrap; row-gap: 8px; }
+.ed-retoque-nota { order: 10; flex: 1 0 100%; }
+.ed-barra-sup .ed-historial { margin-left: auto; }
