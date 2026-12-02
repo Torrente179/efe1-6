@@ -4,7 +4,14 @@
 // Cada motor es opcional: si falta, la página sigue funcionando sin esa parte.
 import { MOTIVOS, TODOS, PALETAS, Lienzo, codigo, luminancia, limitar, lerp } from '../generativa/motivos.js';
 import { crearSonido } from './sonido.js';
-import { guardarTraspaso, leerPortadaAvanzada, borrarPortadaAvanzada, guardarPedidoLocal } from '../avanzado/traspaso.js';
+import {
+  guardarTraspaso, leerPortadaAvanzada, borrarPortadaAvanzada, guardarPedidoLocal,
+  leerTodosArtesAvanzados, borrarArteAvanzado, SECCIONES_AVANZADO
+} from '../avanzado/traspaso.js';
+import { materia, mezclarHex } from './materia.js';
+import { disenoLlevaOro, elementosDePliego } from '../../comun/materiales.js';
+import { componerAgenda } from '../imprenta/componer.js';
+import ajustesAgenda from '../../contenido/agenda.json';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -96,16 +103,22 @@ const fechaCorta = (f) => { const { m, d } = partesFecha(f); return `${d} ${MESE
 
 // Lo que se ve en una vista: en el paso 2, mientras se mira un versículo de la
 // lista, el libro enseña ese versículo y su paleta antes de elegirlo.
+// Con una vista (V) el contexto es el de una portada: si la tapa es de tela o cuero lleva además
+// `estampa`, y todo el diseño se pinta en ese único color. Sin vista es el de las páginas
+// interiores y el del editor, que no se estampan.
 function contexto(V) {
   const mirando = V && V.tipo === 'versiculo' && previa;
   const M = motivoDe(mirando ? previa : estado.motivo);
   const P = mirando && !paletaElegida ? paletaDe(M.paleta) : paletaDe(estado.paleta);
-  return {
+  const ctx = {
     P,
     paleta: { fondo: P.hex.fondo, tonos: [...P.hex.tonos], acento: P.hex.acento },
     nombre: nombreActivo() || 'Tu nombre',
-    cita: M.cita || ''
+    cita: M.cita || '',
+    fondo: { motivo: M.id, paleta: P.id, liso: estado.liso, lamina: estado.lamina }
   };
+  if (V) ctx.estampa = materia.estampa();
+  return ctx;
 }
 
 // ---------- Modelo del editor (portada y páginas) ----------
@@ -123,6 +136,11 @@ const modelo = mEditor
   ? (leerModelo() || { portada: mEditor.inicialesPortada(), paginas: mEditor.inicialesPaginas() })
   : { portada: null, paginas: null };
 if (mEditor?.inicialesPliego) for (const id of PLIEGOS) if (!Array.isArray(modelo[id])) modelo[id] = mEditor.inicialesPliego(id);
+// Retoques por página (lo que se añade a un mes o a una semana concretos) y páginas donde la
+// plantilla común se oculta. Los escribe el editor y viajan con el modelo.
+const esObjeto = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+if (!esObjeto(modelo.retoques)) modelo.retoques = {};
+if (!esObjeto(modelo.baseOculta)) modelo.baseOculta = {};
 
 // Fondo de la portada tal como lo entiende el editor (plantillas, deshacer)
 const fondoActual = () => ({ motivo: estado.motivo, paleta: estado.paleta, liso: estado.liso, lamina: estado.lamina });
@@ -163,21 +181,30 @@ function nuevaVista(tipo, hoja, canvas, capas, extra = {}) {
   return V;
 }
 
+// Las piezas físicas (texto del lomo, anillos, cinta y elástico) están siempre en el libro;
+// los estilos enseñan las que tocan según los datos que pone `vestirLibro`.
+const PARES_ANILLO = '<i class="par"></i>'.repeat(14);
 function crearLibro(atril, tipo, hoja) {
   atril.innerHTML = `
     <div class="halo" aria-hidden="true"></div>
     <div class="libro">
-      <div class="contra"></div><div class="lomo"></div><div class="canto"></div><div class="canto-pie"></div><div class="canto-cima"></div>
+      <div class="contra"></div><div class="lomo"><span class="lomo-texto"></span></div>
+      <div class="anillos-espina" aria-hidden="true">${PARES_ANILLO}</div>
+      <div class="canto"></div><div class="canto-pie"></div><div class="canto-cima"></div>
+      <i class="cinta" aria-hidden="true"></i>
       <div class="cara portada" data-cursor="Arrastra">
         <canvas role="img" aria-label="Portada generada con tu nombre y el versículo"></canvas>
         <div class="capas"></div>
         <div class="brillo"></div>
       </div>
+      <div class="anillos-tapa" aria-hidden="true">${PARES_ANILLO}</div>
+      <i class="elastico" aria-hidden="true"></i>
     </div>
     <div class="suelo" aria-hidden="true"></div>
     <div class="bajo">${tipo === 'versiculo' ? '<p class="cita"></p>' : '<span class="pista">Arrastra sobre la portada para cambiarla</span>'}</div>`;
   const V = nuevaVista(tipo, hoja, $('canvas', atril), $('.capas', atril), {
-    libro: $('.libro', atril), cara: $('.cara', atril), halo: $('.halo', atril), cita: $('.cita', atril)
+    libro: $('.libro', atril), cara: $('.cara', atril), halo: $('.halo', atril), cita: $('.cita', atril),
+    lomoTexto: $('.lomo-texto', atril)
   });
   conArrastre(V.cara, V.lienzo);
   return V;
@@ -185,6 +212,17 @@ function crearLibro(atril, tipo, hoja) {
 
 const libroNombre = crearLibro($('[data-libro="nombre"]'), 'nombre', HOJA.nombre);
 const libroVers = crearLibro($('[data-libro="versiculo"]'), 'versiculo', HOJA.versiculo);
+// El radio de las esquinas depende del ancho del libro en pantalla: se apunta cuando cambia
+if ('ResizeObserver' in window) {
+  const vigiaLibros = new ResizeObserver((entradas) => {
+    for (const en of entradas) {
+      const V = vistas.find((v) => v.libro === en.target);
+      if (V && Math.abs((V.ancho || 0) - en.contentRect.width) > 0.5) { V.ancho = en.contentRect.width; pintarMateria(); }
+    }
+  });
+  vigiaLibros.observe(libroNombre.libro);
+  vigiaLibros.observe(libroVers.libro);
+}
 
 // El nombre se pinta con el dibujo de la portada, en los tonos profundos de la paleta
 // para que se lea sobre el papel
@@ -330,6 +368,8 @@ if (mEditor) {
     portada: { fondo: fondoEditor, elementos: modelo.portada },
     paginas: { elementos: modelo.paginas },
     pliegos: Object.fromEntries(PLIEGOS.filter((id) => modelo[id]).map((id) => [id, { elementos: modelo[id] }])),
+    retoques: modelo.retoques,
+    baseOculta: modelo.baseOculta,
     pintarFondo,
     alAplicarFondo,
     fondoActual,
@@ -338,9 +378,8 @@ if (mEditor) {
     alCambiar(superficie, elementos) {
       modelo[superficie] = elementos;
       guardarModelo();
-      paginasAlDia = false;
       pintarEdicion();
-      if (superficie === 'portada') pintarCapas();
+      if (superficie === 'portada') { pintarCapas(); pintarMateria(); }
     },
     alEditarLigado(claveLigada, texto) {
       if (claveLigada !== 'nombre') return;
@@ -426,6 +465,17 @@ function repintarMarcas() {
   for (const m of marcasPara(P)) anio.marcar(m.fecha, m.texto, m.color);
 }
 
+// El año se vuelve a dibujar entero con cada cambio de nombre o de colores. Mientras su hoja no
+// está cerca de verse, el cambio se apunta y se aplica al llegar.
+let anioAtrasado = false;
+function ponerAnioAlDia() {
+  if (!anio) return;
+  if (!seVe(HOJA.fecha)) { anioAtrasado = true; return; }
+  anioAtrasado = false;
+  anio.fijarNombre(estado.nombre);
+  if (estado.fechas.length && paletaMarcas !== paletaDe(estado.paleta).id) repintarMarcas();
+}
+
 ficha.addEventListener('submit', async (ev) => {
   ev.preventDefault();
   if (!fichaDia || !anio) return;
@@ -475,6 +525,7 @@ $('#volver-anio').addEventListener('click', () => {
 let pila = null;
 let enc = null;
 const visibles = new Set([0]);
+const reversosPuestos = [];
 
 function alActivar() {
   alcanzada = Math.max(alcanzada, activa);
@@ -487,10 +538,14 @@ function alActivar() {
   bloquear();
   if (activa !== HOJA.fecha) cerrarFicha();
   if (activa === HOJA.agenda && enc) {
+    // Al llegar, el libro ya lleva los materiales, el lomo y el precio de ahora
+    pintarMateria();
     enc.reiniciar?.();
     if (enc.estado?.().abierta) enc.cerrar?.();
-    Promise.resolve(enc.reproducir?.()).then(() => { if (activa === HOJA.agenda) { sonido.listo(); prepararPaginas(); } });
+    Promise.resolve(enc.reproducir?.()).then(() => { if (activa === HOJA.agenda) { sonido.listo(); precalentar(); } });
   }
+  if (activa === HOJA.nombre) reanudarDemo();
+  despertar();
 }
 
 function bloquear() {
@@ -505,9 +560,10 @@ function irA(n) {
 const siguiente = () => irA(activa + 1);
 
 if (mPapel?.crearPila) {
+  reversosPuestos.push(...reversosDe(paletaDe(estado.paleta)));
   pila = mPapel.crearPila({
     hojas,
-    reversos: reversosDe(paletaDe(estado.paleta)),
+    reversos: reversosPuestos,
     rotulos: [
       { numero: '2', texto: 'Versículo' },
       { numero: '3', texto: 'Fecha' },
@@ -517,7 +573,9 @@ if (mPapel?.crearPila) {
   });
   pila.alCambiar((e) => {
     progreso = e.progreso;
+    if (anioAtrasado) ponerAnioAlDia();
     if (e.activa !== activa) { activa = e.activa; alActivar(); }
+    despertar();
   });
 } else {
   document.documentElement.classList.add('sin-pila');
@@ -527,119 +585,298 @@ if (mPapel?.crearPila) {
       if (en.isIntersecting) visibles.add(i); else visibles.delete(i);
       if (en.intersectionRatio > 0.55 && i !== activa) { activa = i; progreso = i; alActivar(); }
     }
+    if (anioAtrasado) ponerAnioAlDia();
+    despertar();
   }, { threshold: [0, 0.55] });
   hojas.forEach((h) => vigia.observe(h));
 }
 
 // ---------- Páginas interiores de la agenda que se hojea ----------
-let paginasListas = [];
-let tandaPaginas = 0;
-let paginasAlDia = false;
+// Son las páginas reales, en el orden y con las fechas con que se imprimen (componerAgenda, el
+// mismo que usa la imprenta): presentación, año, cada mes con sus semanas y las notas. Al motor
+// se le entregan todas, pero vacías. Cada una sabe pintarse y vaciarse, y el motor solo mantiene
+// pintadas las de los pliegos cercanos al que se ve: abrir la agenda no espera a pintar 144
+// páginas ni las guarda todas en memoria.
+const MESES_CORTOS = MESES.map((m) => m[0].toUpperCase() + m.slice(1, 3));
+let paginasListas = [];   // lo que recibe el motor: guarda, páginas y guarda
+let secciones = [];       // [{ texto, titulo, pliego }]: a dónde salta cada botón
+let totalPaginas = 0;
+let firmaEstructura = '';
+let selloFechas = '';
+let fotoAnio = { firma: '', promesa: null };
+const salto = $('#hojeo-salto');
 // Cede el turno al navegador para no bloquear un cuadro con trabajo pesado
 const ocioso = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 300 }) : setTimeout(r, 30)));
 
-function nuevaPagina(clase) {
+// La agenda tal como se imprime. El total de páginas se completa hasta el múltiplo que pide la
+// encuadernación elegida (cuadernillos de 16 en las cosidas, hojas sueltas en la de argolla),
+// igual que hace la imprenta.
+function componer() {
+  return componerAgenda({ modelo, estado }, { ...ajustesAgenda, multiploDePaginas: materia.geometria().multiploPaginas });
+}
+
+// Cuántas páginas lleva, sin componerla entera cada vez que se pregunta
+let cuentaPaginas = { clave: '', total: 0 };
+function totalDePaginas() {
+  const clave = materia.geometria().multiploPaginas + '|' + ['mes', 'paginas', 'notas'].map((sup) => (Array.isArray(modelo[sup]) ? 1 : 0)).join('');
+  if (cuentaPaginas.clave !== clave) cuentaPaginas = { clave, total: componer().resumen.total };
+  return cuentaPaginas.total;
+}
+
+// Una página vacía que sabe pintarse (_pintar) y soltar lo que pintó (_vaciar)
+function cascaron(clase, pintar, vaciar) {
   const d = document.createElement('div');
   d.className = 'pag ' + clase;
+  d._pintada = false;
+  if (pintar) d._pintar = () => pintar(d);
+  if (vaciar) d._vaciar = () => vaciar(d);
   return d;
 }
 
-function paginaConLienzo(canvas) {
-  const d = nuevaPagina('pag-foto');
-  canvas.removeAttribute('style');
-  d.append(canvas);
-  return d;
-}
-
-function mitadDePliego(superficie, lado, ctx) {
-  const d = nuevaPagina('pag-mitad');
-  const dentro = document.createElement('div');
-  dentro.className = 'pag-pliego ' + lado;
-  d.append(dentro);
-  mEditor.pintarElementos(dentro, modelo[superficie], ctx);
-  return d;
-}
-
-async function prepararPaginas() {
-  if (!enc?.abrir) return;
-  if (paginasAlDia && paginasListas.length) return;
-  const tanda = ++tandaPaginas;
+// Guarda: el dibujo de la portada sobre un tono de la paleta
+function pintarGuarda(d) {
   const P = paletaDe(estado.paleta);
+  d.style.background = P.hex.tonos[1];
+  const firma = `${clave()}|${P.id}|${estado.liso}`;
+  if (d._firma === firma && d.firstElementChild) return;
+  d._firma = firma;
+  let lienzo = d.firstElementChild;
+  if (!lienzo) { lienzo = document.createElement('canvas'); d.append(lienzo); }
+  // Con medida fija el dibujo no depende de dónde esté la página ni obliga a medirla
+  pintarFondo(lienzo, { lamina: false }, { ancho: 296, alto: 420, dpr: 2 });
+}
+function vaciarGuarda(d) { d.replaceChildren(); d._firma = ''; }
+
+function pintarPresentacion(d) {
   const M = motivoDe(estado.motivo);
-  const ctx = contexto();
+  if (!d.firstElementChild) {
+    d.innerHTML = '<span class="pp-de">Esta agenda es de</span><span class="pp-nombre"></span><span class="pp-linea"></span><span class="pp-verso"></span><span class="pp-ref"></span><span class="pp-pie"><span>Agenda 2027</span><span class="pp-codigo"></span></span>';
+  }
+  $('.pp-nombre', d).textContent = nombreActivo() || 'Tu nombre';
+  $('.pp-verso', d).textContent = M.texto ? `«${M.texto}»` : '';
+  $('.pp-ref', d).textContent = M.cita ? `${M.cita} · Reina-Valera 1909` : '';
+  $('.pp-codigo', d).textContent = $('#res-codigo').textContent;
+}
+
+// El año es una imagen fija del motor del año, con las fechas marcadas. Se dibuja una vez y se
+// guarda mientras no cambien el nombre ni las fechas.
+function fotoDelAnio() {
   const nombre = nombreActivo();
-  const f0 = estado.fechas[0]?.fecha || '2027-01-01';
-  const lista = [];
-
-  // Guarda: el dibujo de la portada sobre un tono de la paleta
-  const guarda = nuevaPagina('pag-guarda');
-  guarda.style.background = luminancia(P.c.fondo) > 0.5 ? P.hex.tonos[1] : P.hex.tonos[1];
-  const cg = document.createElement('canvas');
-  cg.width = 592; cg.height = 840;
-  guarda.append(cg);
-  pintarFondo(cg, { lamina: false });
-  lista.push(guarda);
-
-  // Página de presentación
-  const pres = nuevaPagina('pag-pertenece');
-  pres.innerHTML = '<span class="pp-de">Esta agenda es de</span><span class="pp-nombre"></span><span class="pp-linea"></span><span class="pp-verso"></span><span class="pp-ref"></span><span class="pp-pie"><span>Agenda 2027</span><span class="pp-codigo"></span></span>';
-  $('.pp-nombre', pres).textContent = nombre || 'Tu nombre';
-  $('.pp-verso', pres).textContent = M.texto ? `«${M.texto}»` : '';
-  $('.pp-ref', pres).textContent = M.cita ? `${M.cita} · Reina-Valera 1909` : '';
-  $('.pp-codigo', pres).textContent = $('#res-codigo').textContent;
-  lista.push(pres);
-
-  // Año, mes y día: imágenes fijas del motor del año, con las fechas marcadas
-  let fotos = [null, null, null];
-  if (mAnio?.instantanea) {
-    const comun = { ancho: 592, nombre, marcas: marcasPara(P), fiestas: true, fondo: '#ffffff' };
-    try {
-      fotos = [];
-      for (const vista of [{ nivel: 0 }, { nivel: 1, fecha: f0 }, { nivel: 3, fecha: f0 }]) {
-        await ocioso();
-        fotos.push(await mAnio.instantanea({ ...comun, ...vista }));
-      }
-    } catch (e) { console.warn('No se pudieron preparar las páginas del año', e); }
+  const marcas = marcasPara(paletaDe(estado.paleta));
+  const firma = nombre + '|' + JSON.stringify(marcas);
+  if (fotoAnio.firma !== firma) {
+    fotoAnio = {
+      firma,
+      promesa: mAnio.instantanea({ nivel: 0, ancho: 592, nombre, marcas, fiestas: true, fondo: '#ffffff' })
+        .then((lienzo) => { lienzo.removeAttribute('style'); return lienzo; })
+        .catch((e) => { console.warn('No se pudo preparar la página del año', e); return null; })
+    };
   }
-  if (tanda !== tandaPaginas) return;
-  if (fotos[0]) lista.push(paginaConLienzo(fotos[0]));
-  if (fotos[1]) lista.push(paginaConLienzo(fotos[1]));
-  if (mEditor) {
-    await ocioso();
-    if (modelo.mes) lista.push(mitadDePliego('mes', 'izq', ctx), mitadDePliego('mes', 'der', ctx));
-    lista.push(mitadDePliego('paginas', 'izq', ctx), mitadDePliego('paginas', 'der', ctx));
+  return fotoAnio;
+}
+function pintarAnio(d) {
+  if (!mAnio?.instantanea) return;
+  const foto = fotoDelAnio();
+  foto.promesa.then((lienzo) => {
+    if (lienzo && d._pintada && foto === fotoAnio && lienzo.parentNode !== d) d.replaceChildren(lienzo);
+  });
+}
+function vaciarAnio(d) { d.replaceChildren(); }
+
+// Artes de sección hechos en el modo avanzado: una imagen transparente a pliego entero para la
+// semana, el mes, el día, las notas o un mes concreto ('m0'…'m11'). Se leen de este navegador,
+// como hacen la mesa y la imprenta, y van debajo o encima del calendario del cliente.
+const artesSeccion = new Map();   // sección → { url, conSangre, sangreMm, posicion }
+async function cargarArtesSeccion() {
+  let todos = {};
+  try { todos = await leerTodosArtesAvanzados(); } catch { /* sin almacén: no hay artes */ }
+  for (const a of artesSeccion.values()) URL.revokeObjectURL(a.url);
+  artesSeccion.clear();
+  for (const [seccion, r] of Object.entries(todos || {})) {
+    const imagen = r && (r.imagen || r.png);
+    if (seccion === 'portada' || !(imagen instanceof Blob)) continue;
+    artesSeccion.set(seccion, {
+      url: URL.createObjectURL(imagen),
+      conSangre: r.conSangre !== false,
+      sangreMm: Number(r.sangreMm) > 0 ? Number(r.sangreMm) : 3,
+      posicion: r.posicion === 'encima' ? 'encima' : 'debajo'
+    });
   }
-  if (fotos[2]) lista.push(paginaConLienzo(fotos[2]));
-  if (mEditor && modelo.notas) lista.push(mitadDePliego('notas', 'der', ctx));
-  if (lista.length % 2) lista.push(nuevaPagina('pag-blanca'));
-  if (tanda !== tandaPaginas) return;
-  paginasListas = lista;
-  paginasAlDia = true;
-  enc.refrescarPaginas?.();
+  for (const d of paginasListas) if (d._pintada && d._pintar) d._pintar();
+}
+
+// El arte de un mes concreto manda sobre el de todos los meses
+function ponerArteSeccion(dentro, pagina) {
+  const clavePagina = pagina.fecha?.clave;
+  const arte = artesSeccion.get(clavePagina && artesSeccion.has(clavePagina) ? clavePagina : pagina.superficie);
+  let img = dentro.querySelector(':scope > .pag-arte-avanzado');
+  if (!arte) { img?.remove(); return; }
+  if (!img) {
+    img = new Image();
+    img.className = 'pag-arte-avanzado';
+    img.alt = '';
+    img.draggable = false;
+    dentro.prepend(img);
+  }
+  if (img.getAttribute('src') !== arte.url) img.src = arte.url;
+  img.dataset.posicion = arte.posicion;
+  // La imagen trae la sangre: se saca hacia fuera para que el corte caiga en el borde de la página
+  const sx = arte.conSangre ? (arte.sangreMm / 296) * 100 : 0;
+  const sy = arte.conSangre ? (arte.sangreMm / 210) * 100 : 0;
+  Object.assign(img.style, { left: -sx + '%', top: -sy + '%', width: 100 + sx * 2 + '%', height: 100 + sy * 2 + '%' });
+}
+
+// Media plantilla (mes, semana o notas) con su fecha y, si lo tiene, el retoque de esa página
+function pintarMitad(d) {
+  const pagina = d._pagina;
+  if (!mEditor || !pagina) return;
+  let dentro = d.firstElementChild;
+  if (!dentro) {
+    dentro = document.createElement('div');
+    dentro.className = 'pag-pliego ' + pagina.lado;
+    d.append(dentro);
+  }
+  ponerArteSeccion(dentro, pagina);
+  // Las fechas marcadas no cuentan en la firma con la que el editor decide si repinta
+  if (d._sello !== selloFechas) {
+    d._sello = selloFechas;
+    const capa = $('.ed-capa', dentro);
+    if (capa) capa._firma = null;
+  }
+  mEditor.pintarElementos(dentro, elementosDePliego(modelo, pagina.superficie, pagina.fecha?.clave), { ...contexto(), fecha: pagina.fecha });
+}
+// La capa del editor se queda, vacía: el editor recuerda cada capa que pinta, y así al hojear
+// no se le acumulan capas sueltas
+function vaciarMitad(d) {
+  const capa = $('.ed-capa', d);
+  if (capa) { capa.replaceChildren(); capa._firma = null; capa._args = null; }
+  $('.pag-arte-avanzado', d)?.remove();
+}
+
+// A qué pliego salta cada botón. La página i de la agenda va en la posición i + 1 de la lista
+// (la 0 es la guarda), y cada pliego enseña dos posiciones.
+function seccionesDe(paginas) {
+  const pliegoDe = (i) => Math.floor((i + 1) / 2);
+  const lista = [{ texto: 'Presentación', titulo: 'Ir a la presentación', pliego: 0 }];
+  for (let m = 0; m < 12; m++) {
+    let i = paginas.findIndex((p) => p.tipo === 'pliego' && p.superficie === 'mes' && p.fecha?.mes === m);
+    if (i < 0) i = paginas.findIndex((p) => p.tipo === 'pliego' && p.superficie === 'paginas' && p.fecha?.mes === m);
+    if (i >= 0) lista.push({ texto: MESES_CORTOS[m], titulo: `Ir a ${MESES[m]}`, pliego: pliegoDe(i) });
+  }
+  const notas = paginas.findIndex((p) => p.tipo === 'pliego' && p.superficie === 'notas');
+  if (notas >= 0) lista.push({ texto: 'Notas', titulo: 'Ir a las notas', pliego: pliegoDe(notas) });
+  return lista;
+}
+
+function pintarSalto() {
+  saltoMarcado = -1;
+  salto.replaceChildren(...secciones.map((sec, k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = sec.texto;
+    b.title = sec.titulo;
+    b.setAttribute('aria-label', sec.titulo);
+    b.dataset.salto = String(k);
+    return b;
+  }));
+}
+
+// Marca la sección del pliego que se ve y la deja a la vista en la barra
+let saltoMarcado = -1;
+let centradoPedido = false;
+function marcarSalto(pliego) {
+  let actual = 0;
+  secciones.forEach((sec, k) => { if (sec.pliego <= pliego) actual = k; });
+  if (actual === saltoMarcado && salto.children[actual]?.hasAttribute('aria-current')) return;
+  saltoMarcado = actual;
+  [...salto.children].forEach((b, k) => { if (k === actual) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  // Centrar el botón obliga a medir la barra. Se deja para el siguiente cuadro, cuando el
+  // navegador ya tiene las medidas hechas: medir aquí mismo le haría recalcular la hoja entera
+  // justo al abrir la agenda.
+  if (centradoPedido) return;
+  centradoPedido = true;
+  requestAnimationFrame(() => {
+    centradoPedido = false;
+    const b = salto.children[saltoMarcado];
+    if (!b || salto.hidden || salto.scrollWidth <= salto.clientWidth) return;
+    const caja = salto.getBoundingClientRect();
+    const r = b.getBoundingClientRect();
+    salto.scrollLeft += r.left - caja.left - (caja.width - r.width) / 2;
+  });
+}
+
+function textoPosicion(pliego) {
+  const vale = (n) => (n >= 1 && n <= totalPaginas ? n : 0);
+  const izq = vale(2 * pliego);
+  const der = vale(2 * pliego + 1);
+  if (izq && der) return `Páginas ${izq} y ${der} de ${totalPaginas}`;
+  return izq || der ? `Página ${izq || der} de ${totalPaginas}` : '';
+}
+
+// Compone la agenda con el diseño de ahora y devuelve la lista para el motor. Si la estructura
+// no cambió se conservan las mismas páginas, y lo que ya estaba pintado se pone al día.
+function prepararPaginas() {
+  if (!enc?.abrir) return paginasListas;
+  const { paginas } = componer();
+  const firma = paginas.map((p) => `${p.tipo[0]}${p.superficie || ''}${p.lado || ''}${p.fecha?.clave || ''}`).join(' ');
+  if (firma !== firmaEstructura) {
+    firmaEstructura = firma;
+    totalPaginas = paginas.length;
+    paginasListas = [
+      cascaron('pag-guarda', pintarGuarda, vaciarGuarda),
+      ...paginas.map((p) => (p.tipo === 'presentacion' ? cascaron('pag-pertenece', pintarPresentacion)
+        : p.tipo === 'anio' ? cascaron('pag-anio', pintarAnio, vaciarAnio)
+          : p.tipo === 'pliego' ? cascaron('pag-mitad', pintarMitad, vaciarMitad)
+            : cascaron('pag-blanca'))),
+      cascaron('pag-guarda', pintarGuarda, vaciarGuarda)
+    ];
+    secciones = seccionesDe(paginas);
+    pintarSalto();
+  }
+  paginas.forEach((p, i) => { paginasListas[i + 1]._pagina = p; });
+  selloFechas = JSON.stringify(estado.fechas);
+  for (const d of paginasListas) if (d._pintada && d._pintar) d._pintar();
+  return paginasListas;
+}
+
+// Con la agenda ya armada y la página quieta, deja lista la imagen del año (es lo único que
+// tarda en dibujarse) para que abrir no espere por ella
+async function precalentar() {
+  if (!enc?.abrir || !mAnio?.instantanea) return;
+  await ocioso();
+  if (activa === HOJA.agenda) fotoDelAnio();
 }
 
 if (mPapel?.crearEncuadernacion) {
   enc = mPapel.crearEncuadernacion({
     contenedor: $('#encuadernacion'), tapa, color: masOscuro(paletaDe(estado.paleta)),
-    paginas: () => paginasListas,
-    // Al tocar la tapa se preparan primero las páginas y luego se abre
-    alTocarTapa: async () => { await prepararPaginas(); enc.abrir(); }
+    // El motor pide las páginas al abrir: siempre salen con el diseño de ese momento
+    paginas: prepararPaginas,
+    ventana: 3
   });
   if (enc.abrir) {
     const cajaFinal = $('#h-agenda .hoja-int');
     $('#hojear').hidden = false;
-    $('#hojear').addEventListener('click', async () => { await prepararPaginas(); enc.abrir(); });
+    $('#hojear').addEventListener('click', () => enc.abrir());
     $('#hojeo-cerrar').addEventListener('click', () => enc.cerrar());
     $('#hojeo-ant').addEventListener('click', () => enc.pasar(-1));
     $('#hojeo-sig').addEventListener('click', () => enc.pasar(1));
+    salto.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-salto]');
+      const sec = b && secciones[Number(b.dataset.salto)];
+      if (!sec) return;
+      marcarSalto(sec.pliego);
+      enc.irAPliego(sec.pliego);
+    });
     enc.alHojear?.(({ abierta, pliego, total }) => {
       cajaFinal.classList.toggle('hojeando', !!abierta);
       $('#hojeo').hidden = !abierta;
-      $('#hojeo-pos').textContent = abierta ? `Pliego ${pliego + 1} de ${total}` : '';
+      salto.hidden = !abierta || secciones.length < 2;
+      $('#hojeo-pos').textContent = abierta ? textoPosicion(pliego) : '';
       $('#hojeo-ant').disabled = pliego <= 0;
       $('#hojeo-sig').disabled = pliego >= total - 1;
       $('#encuadernacion').dataset.cursor = abierta ? 'Arrastra la página' : 'Abre la agenda';
-      if (abierta) sonido.hoja(0.8);
+      if (abierta) { marcarSalto(pliego); sonido.hoja(0.8); }
     });
   }
 } else {
@@ -647,11 +884,182 @@ if (mPapel?.crearEncuadernacion) {
   $('#encuadernacion').append(tapa);
 }
 
+// `seVe` incluye las hojas vecinas, que están a punto de verse; `aLaVista`, solo las que se ven ya
 const seVe = (i) => (pila ? Math.abs(progreso - i) < 1.02 : visibles.has(i));
+const aLaVista = (i) => (pila ? Math.abs(progreso - i) < 0.999 : visibles.has(i));
+// ¿Hay a la vista una portada que siga al puntero? (los libros de los pasos 1 y 2 y la agenda cerrada)
+const portadaALaVista = () => aLaVista(HOJA.nombre) || aLaVista(HOJA.versiculo) || (aLaVista(HOJA.agenda) && !enc?.estado?.().abierta);
+
+// ---------- Parte física: materiales, lomo y contratapa ----------
+// Los materiales se eligen en la mesa de trabajo y viven en materia.js. Aquí solo se reflejan:
+// en los libros de los pasos 1 y 2, en la agenda encuadernada, en el precio y en el resumen.
+const esHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+const lumHex = (hex) => luminancia([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+const pesos = (n) => '$' + Math.round(n).toLocaleString('es-CO');
+const html = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Ceja de la tapa sobre el bloque de hojas, en píxeles de pantalla: la pasta flexible va al ras
+const CEJA = { libro: 3.5, argolla: 2, flexible: 0 };
+
+// Color de una ficha de la paleta: 'tono0'…'tono4', 'fondo' o 'acento'
+function fichaHex(ficha, P) {
+  if (ficha === 'fondo') return P.hex.fondo;
+  if (ficha === 'acento') return P.hex.acento;
+  const m = /^tono([0-4])$/.exec(ficha || '');
+  return P.hex.tonos[m ? Number(m[1]) : 4];
+}
+
+// ¿Lleva lámina dorada la portada? Lo decide la misma función que usa el pedido para el precio
+function llevaOro() {
+  return disenoLlevaOro({
+    materiales: materia.materiales(), modelo, estado,
+    contexto: { fondo: fondoActual() },
+    portada: avanzada ? { origen: 'avanzado' } : null
+  });
+}
+
+// Lo que un libro enseña de la parte física, con los colores de una paleta. Sigue las reglas de
+// la mesa de trabajo (partes.js): el lomo y la contratapa van del color elegido para la
+// contratapa o, en tela y cuero, del color del material; la cinta y el elástico comparten tono.
+function fisicoDe(P) {
+  const info = materia.info();
+  const estampa = materia.estampa();
+  const geo = materia.geometria(totalPaginas || 144);
+  const contra = estampa ? estampa.base : fichaHex(materia.contra(), P);
+  const tonoDetalle = info.tonoDetalleObj && info.tonoDetalleObj.hex;
+  return {
+    info, estampa, geo, contra,
+    mat: info.materiales,
+    detalle: esHex(tonoDetalle) ? tonoDetalle : estampa ? mezclarHex(estampa.base, '#000000', 0.3) : P.hex.tonos[4],
+    tintaLomo: lumHex(contra) > 0.5 ? '#151517' : '#f4f1ea',
+    lomo: geo.tieneLomo ? (materia.lomo() || `${nombreActivo() || 'Tu nombre'} · 2027`) : ''
+  };
+}
+
+// Libro de los pasos 1 y 2: datos y variables que leen los estilos de .libro
+function vestirLibro(V, F, lamina) {
+  const libro = V.libro;
+  const enc = F.mat.encuadernacion;
+  libro.dataset.enc = enc;
+  libro.dataset.anillo = F.mat.anillo;
+  libro.dataset.acabado = F.mat.acabado;
+  libro.toggleAttribute('data-estampada', !!F.estampa);
+  if (F.estampa) libro.dataset.estampado = F.estampa.tipo; else delete libro.dataset.estampado;
+  libro.toggleAttribute('data-lamina', lamina);
+  libro.toggleAttribute('data-cinta', !!F.mat.cinta);
+  libro.toggleAttribute('data-elastico', !!F.mat.elastico);
+  const st = libro.style;
+  st.setProperty('--lomo', F.contra);
+  if (F.estampa) st.setProperty('--cubierta', F.estampa.base); else st.removeProperty('--cubierta');
+  st.setProperty('--lomo-tinta', F.tintaLomo);
+  st.setProperty('--detalle', F.detalle);
+  st.setProperty('--papel-canto', F.info.papelObj.cantoHex);
+  st.setProperty('--papel-int', F.info.papelObj.hexPantalla);
+  // El grosor sigue al taco de hojas (11,9 mm con el papel de 115 g, que es la medida de partida)
+  st.setProperty('--grosor', (F.geo.tacoMm / 11.9).toFixed(3));
+  st.setProperty('--ceja', (CEJA[enc] ?? 3.5) + 'px');
+  const radio = ((F.geo.radioMm / 148) * (V.ancho || 440)).toFixed(1) + 'px';
+  st.setProperty('--radio-tapa', radio);
+  // En argolla las tapas van sueltas y redondeadas por los cuatro lados
+  st.setProperty('--radio-lomo', enc === 'libro' ? '4px' : enc === 'argolla' ? radio : '2px');
+  V.lomoTexto.textContent = F.lomo;
+}
+
+// Agenda encuadernada: lo mismo, por la API del motor
+function vestirEncuadernacion(F, lamina) {
+  tapa.dataset.enc = F.mat.encuadernacion;
+  tapa.dataset.acabado = F.mat.acabado;
+  if (F.estampa) tapa.style.setProperty('--pm-cubierta', F.estampa.base); else tapa.style.removeProperty('--pm-cubierta');
+  enc?.actualizar?.({
+    color: F.contra,
+    colorCubierta: F.estampa ? F.estampa.base : null,
+    encuadernacion: F.mat.encuadernacion,
+    anillo: F.mat.anillo,
+    acabado: F.mat.acabado,
+    esEstampada: !!F.estampa,
+    estampado: F.mat.estampado,
+    lamina,
+    tieneLomo: F.geo.tieneLomo,
+    lomoTexto: F.lomo,
+    tintaLomo: F.tintaLomo,
+    cinta: !!F.mat.cinta,
+    elastico: !!F.mat.elastico,
+    colorDetalle: F.detalle,
+    papelHex: F.info.papelObj.hexPantalla,
+    cantoHex: F.info.papelObj.cantoHex,
+    fibra: !!F.info.papelObj.fibra,
+    tacoMm: F.geo.tacoMm,
+    cejaMm: F.geo.cejaMm,
+    radioMm: F.geo.radioMm
+  });
+}
+
+// Precio, resumen y bandeja del último paso
+function pintarPrecio(F, lamina) {
+  let importe;
+  try { importe = materia.importe(lamina); } catch (e) { console.warn('No se pudo calcular el precio', e); return; }
+  $('#precio-valor').textContent = `${pesos(importe.total)} ${importe.moneda}`;
+  $('#precio-detalle').textContent = importe.envioIncluido ? 'Envío incluido' : 'Envío aparte';
+
+  const mat = F.mat;
+  $('#res-material').textContent = F.info.resumenCorto;
+
+  // Bandeja: lo elegido y lo que suma cada cosa. Se cambia en la mesa de trabajo, no aquí.
+  const dato = (texto, color) => `<span class="bm-dato">${color ? `<i class="bm-punto" style="background:${color}"></i>` : ''}${html(texto)}</span>`;
+  const enc = F.info.encuadernacionObj;
+  const datos = [
+    dato(enc.nombreCorto || enc.nombre, mat.encuadernacion === 'argolla' && esHex(F.info.anilloObj.hex) ? F.info.anilloObj.hex : ''),
+    dato(F.estampa && F.info.tonoCubiertaObj
+      ? `${F.info.acabadoObj.nombreCorto || F.info.acabadoObj.nombre} ${F.info.tonoCubiertaObj.nombre.toLowerCase()}`
+      : (F.info.acabadoObj.nombreCorto || F.info.acabadoObj.nombre), F.estampa ? F.estampa.base : ''),
+    F.estampa ? dato(F.info.estampadoObj.nombre, F.estampa.plano) : '',
+    dato(F.info.papelObj.nombreCorto || F.info.papelObj.nombre, F.info.papelObj.hexPantalla),
+    mat.cinta ? dato('Cinta', F.detalle) : '',
+    mat.elastico ? dato('Elástico', F.detalle) : '',
+    F.lomo ? dato(`Lomo: ${F.lomo}`) : ''
+  ].join('');
+  const cuenta = [`${enc.nombreCorto || enc.nombre} ${pesos(importe.base)}`, ...importe.suplementos.map((x) => `${x.nombre.split(' · ')[0]} + ${pesos(x.valor)}`)].join(' · ');
+  const medidas = `${F.geo.anchoMm} × ${F.geo.altoMm} mm · ${F.geo.totalPaginas} páginas`;
+  const firma = datos + cuenta + medidas;
+  const bandeja = $('#bandeja-material');
+  if (bandeja.dataset.firma === firma) return;
+  bandeja.dataset.firma = firma;
+  bandeja.innerHTML = `
+    <div class="bm-cab"><span class="bm-titulo">Material y encuadernación</span><span class="bm-medidas">${html(medidas)}</span></div>
+    <div class="bm-fila">${datos}</div>
+    <div class="bm-pie"><span class="bm-cuenta">${html(cuenta)}</span><button type="button" class="mini" data-ir="${HOJA.mesa}">Cambiar materiales</button></div>`;
+}
+
+// Pone al día todo lo que depende de los materiales, del lomo y del color de la contratapa.
+// Se llama con cada cambio de estado; si nada de lo físico cambió, no toca nada.
+let firmaMateria = '';
+function pintarMateria() {
+  const P = paletaDe(estado.paleta);
+  const lamina = llevaOro();
+  const libros = vistas.filter((V) => V.libro);
+  totalPaginas = totalDePaginas();
+  const firma = JSON.stringify([materia.leer(), lamina, P.id, nombreActivo(), totalPaginas, libros.map((V) => [V.pal ? V.pal.id : '', Math.round(V.ancho || 0)])]);
+  if (firma === firmaMateria) return;
+  firmaMateria = firma;
+  const F = fisicoDe(P);
+  for (const V of libros) vestirLibro(V, V.pal && V.pal !== P ? fisicoDe(V.pal) : F, lamina);
+  vestirEncuadernacion(F, lamina);
+  pintarPrecio(F, lamina);
+  // En tela y cuero el dibujo de las tapas queda oculto bajo el material: el bucle no lo pinta
+  for (const V of [...libros, vistaTapa]) V.sinArte = !!F.estampa;
+}
+
+// La mesa cambia un material: se repintan las portadas (en tela y cuero el diseño va estampado)
+// y lo físico. Las páginas de la agenda se ponen al día al abrirla; si ya está abierta, ahora
+// (la encuadernación decide cuántas páginas lleva).
+materia.alCambiar(() => {
+  pintarCapas();
+  pintarMateria();
+  if (enc?.estado?.().abierta) enc.refrescarPaginas?.();
+  despertar();
+});
 
 // ---------- Aplicar el estado a todo ----------
 function aplicar(directo = false) {
-  paginasAlDia = false;
   const M = motivoDe(estado.motivo);
   const P = paletaDe(estado.paleta);
   const nombre = nombreActivo();
@@ -663,7 +1071,7 @@ function aplicar(directo = false) {
     V.lienzo.fijar({ motivo: mirando.id, paleta: pal.id, clave: clave(mirando.id), lamina: estado.lamina && !V.sinLamina }, directoArte || !seVe(V.hoja));
     V.lienzo.liso = estado.liso;
     if (V.libro) {
-      V.libro.style.setProperty('--lomo', masOscuro(pal));
+      V.pal = pal;
       V.halo.style.setProperty('--halo', haloDe(pal));
     }
     if (V.telon) {
@@ -704,12 +1112,9 @@ function aplicar(directo = false) {
   pintarEdicion();
 
   // Motores
-  if (pila) reversosDe(P).forEach((c, k) => pila.fijarReverso(k, c));
-  enc?.actualizar?.({ color: masOscuro(P) });
-  if (anio) {
-    anio.fijarNombre(estado.nombre);
-    if (estado.fechas.length && paletaMarcas !== P.id) repintarMarcas();
-  }
+  if (pila) reversosDe(P).forEach((c, k) => { if (reversosPuestos[k] !== c) { reversosPuestos[k] = c; pila.fijarReverso(k, c); } });
+  pintarMateria();
+  ponerAnioAlDia();
   editor?.refrescar();
 
   if (estado.nombre || estado.variacion || paletaElegida || M !== MOTIVOS[0] || nf) {
@@ -731,6 +1136,7 @@ function aplicar(directo = false) {
   }
   pintarLetras();
   ajustarNombre();
+  despertar();
 }
 
 function pintarEdicion() {
@@ -809,7 +1215,7 @@ function recortarNombre(L, ahora) {
     m.fillText(sp.textContent, -ancho / 2, 0);
     m.restore();
   }
-  if (caja.classList.contains('demo') && Math.floor(ahora / 500) % 2 === 0) {
+  if (caja.classList.contains('demo') && !demo.dormida && Math.floor(ahora / 500) % 2 === 0) {
     m.fillRect(fin + tam * 0.07, base - tam * 0.74, Math.max(3, tam * 0.06), tam * 0.8);
   }
   ctx.save();
@@ -830,17 +1236,24 @@ function ajustarNombre() {
   caja.style.setProperty('--tam', tamNombre + 'px');
 }
 
-const demo = { activo: !estado.nombre && !reducido, i: 0, n: 0, fase: 'escribe', reloj: 0 };
+// La demostración escribe nombres de muestra mientras el visitante no ha escrito el suyo.
+// Descansa, con un nombre completo a la vista, cuando su hoja no se ve o cuando hace un rato que
+// nadie mueve nada, y sigue en cuanto vuelve la actividad: sin nadie delante, la página no
+// consume nada.
+const DESCANSO_DEMO = 25000;
+const demo = { activo: !estado.nombre && !reducido, i: 0, n: 0, fase: 'escribe', reloj: 0, dormida: false };
+let ultimaActividad = performance.now();
 
 function ticDemo() {
   if (!demo.activo) return;
-  if (activa !== HOJA.nombre) { demo.reloj = setTimeout(ticDemo, 600); return; }
+  if (activa !== HOJA.nombre || document.hidden) { demo.dormida = true; return; }
   const palabra = MUESTRAS[demo.i];
   let espera = 120;
   if (demo.fase === 'escribe') {
     demo.n += 1;
     if (demo.n >= palabra.length) { demo.fase = 'pausa'; espera = 2600; } else espera = 90 + Math.random() * 80;
   } else if (demo.fase === 'pausa') {
+    if (performance.now() - ultimaActividad > DESCANSO_DEMO) { demo.dormida = true; despertar(); return; }
     demo.fase = 'borra';
     espera = 60;
   } else {
@@ -857,11 +1270,27 @@ function ticDemo() {
 function pararDemo() {
   if (!demo.activo) return;
   demo.activo = false;
+  demo.dormida = false;
   clearTimeout(demo.reloj);
   fantasma = '';
   caja.classList.remove('demo');
   aplicar();
 }
+
+function reanudarDemo() {
+  if (!demo.activo || !demo.dormida || activa !== HOJA.nombre || document.hidden) return;
+  demo.dormida = false;
+  clearTimeout(demo.reloj);
+  demo.reloj = setTimeout(ticDemo, 400);
+  despertar();
+}
+
+function actividad() {
+  ultimaActividad = performance.now();
+  if (demo.dormida) reanudarDemo();
+}
+for (const tipo of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart']) window.addEventListener(tipo, actividad, { passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { actividad(); despertar(); } });
 
 entrada.addEventListener('focus', pararDemo);
 entrada.addEventListener('input', () => {
@@ -902,8 +1331,14 @@ $('#reiniciar').addEventListener('click', () => {
     editor.fijar('portada', modelo.portada);
     editor.fijar('paginas', modelo.paginas);
     if (mEditor.inicialesPliego) for (const id of PLIEGOS) { modelo[id] = mEditor.inicialesPliego(id); editor.fijar(id, modelo[id]); }
+    // Los retoques por página son del diseño anterior: el editor los quita y avisa por alCambiar
+    editor.vaciarRetoques?.();
+    delete modelo.retoques;
+    delete modelo.baseOculta;
     guardarModelo();
   }
+  // Vuelven también los materiales de partida, el lomo automático y el color de la contratapa
+  materia.reponer({ materiales: { papel: 'marfil' } }, 'reinicio');
   // Empezar de nuevo también deja atrás la portada del modo avanzado
   if (avanzada) {
     borrarPortadaAvanzada().catch(() => {});
@@ -911,6 +1346,10 @@ $('#reiniciar').addEventListener('click', () => {
     avanzada = null;
     pintarAvanzada();
   }
+  // Y los artes de sección hechos allí: el pedido y la imprenta toman todos los que haya
+  // guardados, así que un diseño nuevo se llevaría los del anterior
+  Promise.all(SECCIONES_AVANZADO.map((seccion) => borrarArteAvanzado(seccion).catch(() => {})))
+    .then(() => { cargarArtesSeccion(); editor?.recargarArtes?.(); });
   mostrarAcciones(false);
   anio?.ir(0, '2027-01-01', { animado: false });
   history.replaceState(null, '', location.pathname);
@@ -922,6 +1361,32 @@ $('#reiniciar').addEventListener('click', () => {
 // ---------- Pedido ----------
 // Congela el diseño tal como está (nombre, versículo, fechas, portada y páginas) y abre la
 // página de pedido, que lo enseña, pide los datos de entrega y lo envía.
+
+// Artes de sección del modo avanzado que lleva la agenda (la portada va aparte, en `portada`).
+// Aquí solo se declaran, con los mismos campos que escribe la página de pedido: los archivos se
+// quedan en este navegador y esa página los recoge de ahí al enviar.
+async function artesAvanzadosDeclarados() {
+  const guardados = await leerTodosArtesAvanzados().catch(() => ({}));
+  const artes = {};
+  for (const [seccion, arte] of Object.entries(guardados || {})) {
+    if (seccion === 'portada' || !arte || typeof arte !== 'object') continue;
+    if (!(arte.png instanceof Blob) && !(arte.imagen instanceof Blob)) continue;
+    artes[seccion] = {
+      activo: true,
+      seccion,
+      fecha: arte.fecha,
+      anchoMm: arte.anchoMm,
+      altoMm: arte.altoMm,
+      sangreMm: arte.sangreMm,
+      posicion: arte.posicion,
+      tienePng: true,
+      tienePdf: arte.pdf instanceof Blob,
+      tieneDesigncraft: typeof arte.documento === 'string' && !!arte.documento
+    };
+  }
+  return artes;
+}
+
 let abriendoPedido = false;
 $('#ir-editor').addEventListener('click', async (ev) => {
   ev.preventDefault();
@@ -945,6 +1410,7 @@ $('#ir-editor').addEventListener('click', async (ev) => {
       }
     }
     if (!portada) portada = { origen: 'mesa', ...(await portadaParaImprenta()) };
+    const artesAvanzados = await artesAvanzadosDeclarados();
     await guardarPedidoLocal({
       version: 1,
       fecha: Date.now(),
@@ -955,6 +1421,10 @@ $('#ir-editor').addEventListener('click', async (ev) => {
       estado: { ...estado, fechas: estado.fechas.map((f) => ({ ...f })) },
       modelo: JSON.parse(JSON.stringify(modelo)),
       contexto: { paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, fondo: fondoActual() },
+      // Materiales, texto del lomo y color de la contratapa. Los retoques por página
+      // (modelo.retoques y modelo.baseOculta) van dentro del modelo.
+      ...materia.paraPedido(),
+      ...(Object.keys(artesAvanzados).length ? { artesAvanzados } : {}),
       portada
     });
   } catch (e) {
@@ -975,6 +1445,10 @@ window.addEventListener('pointermove', (ev) => {
   objRy = lerp(-30, -8, ev.clientX / window.innerWidth);
   objRx = lerp(-8, -1, ev.clientY / window.innerHeight);
   if (fino) { cursor.x = ev.clientX; cursor.y = ev.clientY; imanes(ev); }
+  // Los libros y sus dibujos siguen al puntero: el bucle solo hace falta con una portada a la vista.
+  // En las demás hojas basta con mover el rótulo del cursor, si se está enseñando.
+  if (portadaALaVista()) despertar();
+  else if (fino && rotulo.classList.contains('visible')) pedirCuadro();
 });
 
 function punteroEn(lienzo, el, ev) {
@@ -987,18 +1461,19 @@ function conArrastre(el, lienzo) {
   el.addEventListener('pointerdown', (ev) => {
     arrastre = { x: ev.clientX, y: ev.clientY, u: forma.u, v: forma.v, el };
     try { el.setPointerCapture(ev.pointerId); } catch {}
+    despertar();
   });
   el.addEventListener('pointermove', (ev) => {
-    if (ev.pointerType !== 'touch' || arrastre) punteroEn(lienzo, el, ev);
+    if (ev.pointerType !== 'touch' || arrastre) { punteroEn(lienzo, el, ev); despertar(); }
     if (!arrastre || arrastre.el !== el) return;
     const r = el.getBoundingClientRect();
     forma.u = limitar(arrastre.u + ((ev.clientX - arrastre.x) / r.width) * 1.7, -1, 1);
     if (ev.pointerType !== 'touch') forma.v = limitar(arrastre.v + ((ev.clientY - arrastre.y) / r.height) * 1.7, -1, 1);
   });
-  const soltar = () => { if (arrastre && arrastre.el === el) arrastre = null; };
+  const soltar = () => { if (arrastre && arrastre.el === el) arrastre = null; despertar(); };
   el.addEventListener('pointerup', soltar);
   el.addEventListener('pointercancel', soltar);
-  el.addEventListener('pointerleave', () => { if (!arrastre) { lienzo.px = null; lienzo.py = null; } });
+  el.addEventListener('pointerleave', () => { if (!arrastre) { lienzo.px = null; lienzo.py = null; despertar(); } });
 }
 
 // ---------- Rótulo que sigue al cursor y botones con imán ----------
@@ -1009,7 +1484,7 @@ if (fino) {
   document.addEventListener('pointerover', (ev) => {
     const el = ev.target.closest?.('[data-cursor]');
     const texto = el && !arrastre ? el.dataset.cursor : '';
-    if (texto) { rotulo.textContent = texto; rotulo.classList.add('visible'); } else rotulo.classList.remove('visible');
+    if (texto) { rotulo.textContent = texto; rotulo.classList.add('visible'); pedirCuadro(); } else rotulo.classList.remove('visible');
   });
   document.addEventListener('pointerdown', () => rotulo.classList.remove('visible'));
 }
@@ -1048,55 +1523,89 @@ function velarTelon(L) {
 }
 
 // ---------- Bucle ----------
+// Solo corre mientras hay algo que mover. `despertar` lo pone en marcha un rato (lo que tardan
+// en asentarse los dibujos y los libros) y lo llaman los cambios de estado, el paso de hoja, el
+// puntero cuando hay una portada a la vista, el arrastre y los cambios de tamaño. Sin nada de
+// eso no se pide ningún cuadro: la página quieta no gasta.
 let previo = performance.now();
 let tiempo = 0;
 let cuadros = 0;
+let rafCuadro = 0;
+let vivoHasta = 0;
+
+function pedirCuadro() {
+  if (!rafCuadro) rafCuadro = requestAnimationFrame(cuadro);
+}
+
+function despertar(ms = 1400) {
+  const hasta = performance.now() + ms;
+  if (hasta > vivoHasta) vivoHasta = hasta;
+  pedirCuadro();
+}
 
 function cuadro(ahora) {
+  rafCuadro = 0;
+  // Tras un descanso, el primer cuadro cuenta como uno normal: nada da un salto
+  if (ahora - previo > 200) previo = ahora - 16;
   const dt = Math.min((ahora - previo) / 1000, 0.05);
   previo = ahora;
-  tiempo += dt;
-  empuje *= Math.exp(-dt * 7);
-  const k = 1 - Math.exp(-dt * 4);
-  const flota = reducido ? 0 : 1;
 
   hojas.forEach((h, i) => {
     const e = i === 0 ? 1 : limitar(progreso - (i - 1), 0, 1);
     if (h._entra !== e) { h._entra = e; h.style.setProperty('--entra', e.toFixed(3)); }
   });
 
-  cuadros += 1;
-  for (const V of vistas) {
-    if (!seVe(V.hoja)) continue;
-    // El telón es un fondo tenue: basta con repintarlo unas doce veces por segundo
-    if (V.telon && cuadros % 5 !== 0 && !V.lienzo.ant && V.lienzo.w) continue;
-    V.lienzo.uObj = forma.u;
-    V.lienzo.vObj = forma.v;
-    if (V.libro) {
-      V.ry += (objRy + Math.sin(tiempo * 0.6 + V.hoja) * 2.2 * flota - V.ry) * k;
-      V.rx += (objRx + Math.cos(tiempo * 0.5 + V.hoja) * 1.2 * flota - V.rx) * k;
-      V.libro.style.setProperty('--ry', V.ry.toFixed(2) + 'deg');
-      V.libro.style.setProperty('--rx', V.rx.toFixed(2) + 'deg');
-      V.libro.style.setProperty('--esc', (1 + empuje * 0.022).toFixed(4));
-      V.libro.style.setProperty('--bt', ((V.ry + 19) * 2.2).toFixed(1) + '%');
-      V.lienzo.incl = V.ry / 20;
+  const demoViva = demo.activo && !demo.dormida && activa === HOJA.nombre;
+  const vivo = ahora < vivoHasta || !!arrastre || empuje > 0.002 || demoViva;
+  if (vivo) {
+    tiempo += dt;
+    empuje *= Math.exp(-dt * 7);
+    const k = 1 - Math.exp(-dt * 4);
+    const flota = reducido ? 0 : 1;
+    // En el último cuadro antes de descansar se pinta todo, también los telones
+    const ultimo = !(ahora + 34 < vivoHasta || arrastre || empuje > 0.002 || demoViva);
+
+    cuadros += 1;
+    for (const V of vistas) {
+      if (!seVe(V.hoja)) continue;
+      // El telón es un fondo tenue: basta con repintarlo unas doce veces por segundo
+      if (V.telon && !ultimo && cuadros % 5 !== 0 && !V.lienzo.ant && V.lienzo.w) continue;
+      V.lienzo.uObj = forma.u;
+      V.lienzo.vObj = forma.v;
+      if (V.libro) {
+        V.ry += (objRy + Math.sin(tiempo * 0.6 + V.hoja) * 2.2 * flota - V.ry) * k;
+        V.rx += (objRx + Math.cos(tiempo * 0.5 + V.hoja) * 1.2 * flota - V.rx) * k;
+        V.libro.style.setProperty('--ry', V.ry.toFixed(2) + 'deg');
+        V.libro.style.setProperty('--rx', V.rx.toFixed(2) + 'deg');
+        V.libro.style.setProperty('--esc', (1 + empuje * 0.022).toFixed(4));
+        V.libro.style.setProperty('--bt', ((V.ry + 19) * 2.2).toFixed(1) + '%');
+        // La lámina del texto del lomo desliza su reflejo con el giro del libro
+        V.libro.style.setProperty('--oro-pos', limitar(50 + (V.ry + 20) * 2.4, 0, 100).toFixed(1) + '%');
+        V.lienzo.incl = V.ry / 20;
+      }
+      V.lienzo.medir();
+      V.lienzo.paso(reducido ? 0.016 : V.telon ? dt * 5 : dt);
+      if (reducido) V.lienzo.t = 0;
+      if (!V.sinArte) V.lienzo.pintar();
+      if (V === vistaNombre) recortarNombre(V.lienzo, ahora);
+      if (V.telon) velarTelon(V.lienzo);
     }
-    V.lienzo.medir();
-    V.lienzo.paso(reducido ? 0.016 : V.telon ? dt * 5 : dt);
-    if (reducido) V.lienzo.t = 0;
-    V.lienzo.pintar();
-    if (V === vistaNombre) recortarNombre(V.lienzo, ahora);
-    if (V.telon) velarTelon(V.lienzo, V.telon === true ? dt * 5 : dt);
   }
 
+  // El rótulo sigue al cursor con un poco de retraso; escondido, no hace falta moverlo
+  let rotuloVivo = false;
   if (fino) {
-    const kc = 1 - Math.exp(-dt * 14);
-    cursor.rx += (cursor.x - cursor.rx) * kc;
-    cursor.ry += (cursor.y - cursor.ry) * kc;
+    if (rotulo.classList.contains('visible')) {
+      const kc = 1 - Math.exp(-dt * 14);
+      cursor.rx += (cursor.x - cursor.rx) * kc;
+      cursor.ry += (cursor.y - cursor.ry) * kc;
+      rotuloVivo = Math.abs(cursor.x - cursor.rx) > 0.3 || Math.abs(cursor.y - cursor.ry) > 0.3;
+    }
+    if (!rotuloVivo) { cursor.rx = cursor.x; cursor.ry = cursor.y; }
     rotulo.style.setProperty('--x', (cursor.rx + 16).toFixed(1) + 'px');
     rotulo.style.setProperty('--y', (cursor.ry + 18).toFixed(1) + 'px');
   }
-  requestAnimationFrame(cuadro);
+  if (vivo || rotuloVivo) pedirCuadro();
 }
 
 // ---------- Modo avanzado ----------
@@ -1130,6 +1639,15 @@ async function portadaParaImprenta() {
   return { fondo, elementos };
 }
 
+// Sección del modo avanzado que corresponde a lo que el cliente tiene abierto en la mesa: la
+// portada, un pliego de páginas (semana, mes, día o notas) o un mes concreto si está retocándolo
+function seccionDeLaMesa() {
+  const e = editor?.estado?.();
+  if (!e || e.superficie === 'portada') return 'portada';
+  if (/^m([0-9]|1[01])$/.test(e.retoque || '')) return e.retoque;
+  return ['paginas', 'mes', 'dia', 'notas'].includes(e.superficie) ? e.superficie : 'portada';
+}
+
 let abriendoAvanzado = false;
 async function abrirModoAvanzado() {
   if (abriendoAvanzado) return;
@@ -1137,22 +1655,26 @@ async function abrirModoAvanzado() {
   const boton = $('#modo-avanzado');
   if (boton) { boton.disabled = true; boton.textContent = 'Preparando…'; }
   try {
+    const ctx = contexto();
+    // Lo que el modo avanzado necesita para cualquier sección: el diseño de las páginas (con sus
+    // retoques) para dibujar el calendario de guía, los colores, el nombre y las fechas marcadas
+    const comun = {
+      seccion: seccionDeLaMesa(),
+      nombre: nombreActivo(),
+      cita: ctx.cita,
+      codigo: $('#res-codigo')?.textContent || '',
+      modelo: JSON.parse(JSON.stringify(modelo)),
+      contexto: { paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, fondo: fondoActual() },
+      fechas: estado.fechas.map((f) => ({ ...f })),
+      volver: location.href,
+      fecha: Date.now()
+    };
     if (avanzada) {
       // La portada ya se trabajó allí: se sigue con el documento guardado
-      await guardarTraspaso({ version: 3, continuar: true, nombre: nombreActivo(), volver: location.href, fecha: Date.now() });
+      await guardarTraspaso({ version: 3, continuar: true, ...comun });
     } else {
       const { fondo, elementos } = await portadaParaImprenta();
-      const ctx = contexto();
-      await guardarTraspaso({
-        version: 2,
-        nombre: nombreActivo(),
-        cita: ctx.cita,
-        codigo: $('#res-codigo')?.textContent || '',
-        fondo,
-        elementos,
-        volver: location.href,
-        fecha: Date.now()
-      });
+      await guardarTraspaso({ version: 2, ...comun, fondo, elementos });
     }
   } catch (e) {
     console.warn('No se pudo preparar la portada para el modo avanzado', e);
@@ -1182,6 +1704,7 @@ function pintarAvanzada(confirmando = false) {
   if (avanzada) imgTapa.src = avanzada.url; else imgTapa.removeAttribute('src');
   editor?.portadaExterna?.(avanzada ? notaAvanzada(confirmando) : null);
   pintarEdicion();
+  pintarMateria();
 }
 
 async function alElegirAvanzada(id) {
@@ -1214,6 +1737,9 @@ window.addEventListener('pageshow', (ev) => {
   abriendoPedido = false;
   $('#ir-editor').textContent = 'Pedir esta agenda';
   cargarAvanzada();
+  // Los artes de sección pueden haber cambiado en el modo avanzado
+  cargarArtesSeccion();
+  editor?.recargarArtes?.();
 });
 
 // ---------- Sonido ----------
@@ -1230,9 +1756,14 @@ aplicar(true);
 alActivar();
 iniciado = true;
 mostrarAcciones(false);
-window.addEventListener('resize', ajustarNombre);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarNombre);
-requestAnimationFrame(cuadro);
+window.addEventListener('resize', () => { ajustarNombre(); despertar(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ajustarNombre(); despertar(); });
+// Un lienzo que cambia de tamaño (la ventana, el zoom de la mesa, la agenda al abrirse) se repinta
+if ('ResizeObserver' in window) {
+  const vigiaLienzos = new ResizeObserver(() => despertar(400));
+  for (const V of vistas) vigiaLienzos.observe(V.lienzo.canvas);
+}
+despertar();
 if (demo.activo) demo.reloj = setTimeout(ticDemo, 800);
 
 // Al volver del modo avanzado se llega directamente a la mesa de trabajo
@@ -1245,11 +1776,16 @@ if (llegada === 'mesa') {
   else hojas[HOJA.mesa].scrollIntoView();
 }
 cargarAvanzada();
+cargarArtesSeccion();
 
 // Ganchos para revisar estados con capturas
 window.__demo = {
-  estado, vistas, modelo,
+  estado, vistas, modelo, materia,
   get pila() { return pila; }, get anio() { return anio; }, get editor() { return editor; }, get enc() { return enc; },
+  // Páginas que recibe el motor, secciones del salto y si el bucle de la página está despierto
+  get paginas() { return paginasListas; }, get secciones() { return secciones; }, get despierto() { return !!rafCuadro; },
+  get demostracion() { return { ...demo }; },
+  llevaOro, despertar, cargarArtesSeccion,
   motores: { papel: !!mPapel, anio: !!mAnio, editor: !!mEditor },
   fijar(cambios = {}) {
     pararDemo();

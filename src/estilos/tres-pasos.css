@@ -366,7 +366,8 @@ h1 {
 }
 
 .libro {
-  --g: 34px;
+  /* --grosor lo pone la página según el papel elegido (1 = taco de 11,9 mm) */
+  --g: calc(34px * var(--grosor, 1));
   --ceja: 3.5px;
   --radio-tapa: 13px;
   --radio-lomo: 4px;
@@ -971,28 +972,22 @@ h1 {
   margin-right: 3px;
 }
 
-.bm-ficha {
+/* Cada cosa elegida, con su color si lo tiene. No son botones: se cambia en la mesa de trabajo. */
+.bm-dato {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 30px;
+  min-height: 28px;
   padding: 0 10px;
   border: 1px solid var(--linea);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.65);
   font-size: 12.5px;
   font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--suave);
-}
-
-.bm-ficha:hover { border-color: var(--tinta); }
-.bm-ficha:active { transform: scale(0.97); }
-
-.bm-ficha[aria-pressed="true"] {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: var(--papel);
 }
 
 .bm-punto {
@@ -1003,45 +998,23 @@ h1 {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
 }
 
-.bm-ficha[aria-pressed="true"] .bm-punto {
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
-}
-
-.bm-tono {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
-  transition: transform 160ms var(--suave), box-shadow 160ms ease;
-}
-
-.bm-tono:hover { transform: scale(1.1); }
-.bm-tono[aria-pressed="true"] {
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2), 0 0 0 2px var(--papel), 0 0 0 4px var(--tinta);
-}
-
-.bm-lomo-caja {
-  display: inline-flex;
+.bm-pie {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  flex: 1 1 150px;
-  max-width: 230px;
+  justify-content: space-between;
+  gap: 6px 12px;
 }
 
-.bm-lomo-input {
-  width: 100%;
-  min-height: 29px;
-  padding: 0 10px;
-  border: 1px solid var(--linea);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
-  font-size: 12.5px;
-  outline: none;
+.bm-cuenta {
+  flex: 1 1 200px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
 }
 
-.bm-lomo-input:focus { border-color: var(--cobalto); background: #fff; }
+.bandeja-material .mini { min-height: 34px; padding: 0 14px; font-size: 13px; }
 
 .resumen { margin: clamp(8px, 1.6vh, 16px) 0 0; border-top: 1.5px solid var(--tinta); }
 
@@ -1152,15 +1125,20 @@ h1 {
   background: var(--pm-papel, var(--papel-int, #faf8f2));
   box-shadow: 0 0 0 calc(var(--u) * 0.8) var(--pm-papel, var(--papel-int, #faf8f2));
 }
+/* Arte de sección del modo avanzado: a pliego entero, debajo del calendario (la capa del editor
+   va en z-index 1) o encima. Su sitio exacto, con la sangre por fuera, lo pone tres-pasos.js. */
 .pag-arte-avanzado {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-width: none;
   pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
+.pag-arte-avanzado[data-posicion="encima"] { z-index: 2; }
 
 .pag-pertenece { display: grid; align-content: center; justify-items: start; gap: 3cqw; padding: 12cqw 11cqw; }
 .pag-pertenece .pp-de { font-size: 3.6cqw; color: var(--tinta-2); }
@@ -1171,7 +1149,9 @@ h1 {
 .pag-pertenece .pp-pie { position: absolute; left: 11cqw; right: 11cqw; bottom: 9cqw; display: flex; justify-content: space-between; font-size: 2.8cqw; color: var(--tinta-2); }
 
 /* La tapa que se entrega a la encuadernación */
-.tapa { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--papel-2); }
+.tapa { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: var(--pm-cubierta, var(--papel-2)); }
+/* Tela y cuero: no hay arte impreso, se ve el material */
+.tapa[data-acabado="tela"] > canvas, .tapa[data-acabado="cuero"] > canvas { visibility: hidden; }
 
 /* Portada terminada en el modo avanzado: su imagen ocupa el sitio del dibujo y de los elementos */
 .tapa-avanzada { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -1267,7 +1247,7 @@ h1 {
   #h-nombre .campo { order: 3; }
   #h-nombre .atril { order: 4; }
   #h-nombre .avance { order: 5; }
-  #h-nombre .libro { --g: 22px; width: min(60vw, calc(36svh * 0.705)); }
+  #h-nombre .libro { --g: calc(22px * var(--grosor, 1)); width: min(60vw, calc(36svh * 0.705)); }
 
   /* Paso 2 */
   #h-versiculo .paso-t { order: 1; }
@@ -1276,7 +1256,7 @@ h1 {
   #h-versiculo .lista { order: 3; }
   #h-versiculo .ajustes { order: 4; }
   #h-versiculo .avance { order: 5; }
-  #h-versiculo .libro { --g: 16px; width: min(40vw, calc(23svh * 0.705)); }
+  #h-versiculo .libro { --g: calc(16px * var(--grosor, 1)); width: min(40vw, calc(23svh * 0.705)); }
   #h-versiculo .suelo { height: 16px; }
   #h-versiculo .cita { font-size: 13px; }
   #h-versiculo .cita span { display: none; }
@@ -1312,9 +1292,29 @@ h1 {
 
   /* Resultado */
   #h-agenda .final-cab { order: 1; }
-  #h-agenda .titular { font-size: clamp(32px, 10vw, 52px); }
+  /* El titular deja sitio al precio en la misma línea: lo que se gana en alto es para la agenda */
+  #h-agenda .titular { font-size: clamp(28px, 8vw, 52px); }
   #h-agenda .mesa { order: 2; flex: 1 1 0; min-height: 190px; max-height: 34svh; }
-  #h-agenda .bandeja-material { order: 3; }
+  /* Material: una sola fila que se desliza con el dedo. Las medidas y la cuenta se quedan para
+     las pantallas anchas, y la fila «Material» del resumen sobra porque dice lo mismo. */
+  #h-agenda .bandeja-material {
+    order: 3;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 6px;
+    border-radius: 999px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  #h-agenda .bandeja-material::-webkit-scrollbar { display: none; }
+  #h-agenda .bm-cab, #h-agenda .bm-cuenta { display: none; }
+  #h-agenda .bm-fila { flex: none; flex-wrap: nowrap; }
+  #h-agenda .bm-pie, #h-agenda .bm-dato { flex: none; }
+  #h-agenda .bandeja-material .mini { min-height: 38px; }
+  #h-agenda .resumen > .fila-material { display: none; }
   #h-agenda .resumen { order: 4; }
   #h-agenda .avance { order: 5; }
   #h-agenda .despues { display: none; }
@@ -1323,10 +1323,13 @@ h1 {
   #h-agenda .hojeando .titular { font-size: 22px; }
   #h-agenda .hojeando .mini, #h-agenda .hojeando .boton { min-height: 38px; padding: 0 12px; font-size: 13.5px; }
   #h-agenda .hojeando .col-texto { gap: 6px 10px; }
-  .final.hojeando .hojeo { order: 2; }
-  .final.hojeando .avance { order: 3; margin-left: 0; }
-  .final.hojeando .hojeo-salto { order: 4; }
-  .final.hojeando .mesa { order: 5; max-height: none; }
+  /* Con #h-agenda delante: las reglas de arriba llevan el identificador y, sin él, ganaban a
+     estas (la barra de meses quedaba debajo de la agenda y la agenda no podía crecer) */
+  #h-agenda .hojeando .hojeo { order: 2; }
+  #h-agenda .hojeando .avance { order: 3; margin-left: 0; }
+  #h-agenda .hojeando .bandeja-material { display: none; }
+  #h-agenda .hojeando .hojeo-salto { order: 4; }
+  #h-agenda .hojeando .mesa { order: 5; max-height: none; }
   #hojeo-pos { min-width: 0; }
   .resumen > div { grid-template-columns: 6.5em minmax(0, 1fr); padding: 6px 0; }
   .resumen dt { font-size: 13px; }

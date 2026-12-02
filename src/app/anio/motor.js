@@ -395,6 +395,7 @@ export function crearAnio(opciones = {}) {
   function fijarFoco(nuevo) {
     foco = { m: nuevo.m, fila: nuevo.fila, col: nuevo.col };
     if (L) regs = regiones();
+    pedir();
   }
 
   function moverDias(delta) {
@@ -1171,13 +1172,15 @@ export function crearAnio(opciones = {}) {
     raton.x = e.offsetX;
     raton.y = e.offsetY;
     raton.dentro = true;
+    pedir();
   }
-  function alSalir() { raton.dentro = false; }
+  function alSalir() { raton.dentro = false; pedir(); }
 
   let toque = null;
   function alBajar(e) {
     teclado = false;
     if (e.pointerType !== 'mouse') toque = { x: e.clientX, y: e.clientY };
+    pedir();
   }
   function alSubir(e) {
     if (!toque || e.pointerType === 'mouse') return;
@@ -1230,9 +1233,11 @@ export function crearAnio(opciones = {}) {
       e.preventDefault();
       teclado = true;
       moverDias(pasos[e.key]);
+      pedir();
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       teclado = true;
+      pedir();
       const d = celdaFoco();
       if (oyente) oyente({ fecha: d.clave, nivel: n, preciso: true, rect: api.rectDia(d.clave), teclado: true });
       else if (n < 3) api.ir(n + 1);
@@ -1248,6 +1253,9 @@ export function crearAnio(opciones = {}) {
     lienzo.addEventListener('pointerup', alSubir);
     lienzo.addEventListener('click', alClic);
     lienzo.addEventListener('keydown', alTecla);
+    // El anillo de foco del teclado depende de quién tiene el foco
+    lienzo.addEventListener('focus', pedir);
+    lienzo.addEventListener('blur', pedir);
   }
 
   /* ---------- Bucle ---------- */
@@ -1257,9 +1265,18 @@ export function crearAnio(opciones = {}) {
     for (const fn of lista) fn(Object.assign(api.estado(), interrumpido ? { interrumpido: true } : null));
   }
 
+  // El bucle solo corre mientras algo se mueve: un viaje de la cámara, la entrada, un pulso o
+  // un valor que todavía no llegó a su sitio. Quieto, no pide más cuadros; lo despierta `pedir`
+  // (puntero, teclado, cambio de tamaño, tipografías y cualquier llamada de la API).
+  function pedir() {
+    if (!cuadroId && vivo && !estatico) cuadroId = requestAnimationFrame(cuadro);
+  }
+
   function cuadro(ahora) {
+    cuadroId = 0;
     if (!vivo) return;
-    cuadroId = requestAnimationFrame(cuadro);
+    // Tras un descanso, el primer cuadro cuenta como uno normal
+    if (ahora - previo > 200) previo = ahora - 16;
     const dt = Math.min((ahora - previo) / 1000, 0.05);
     previo = ahora;
     if (!L || !cam) return;
@@ -1287,32 +1304,43 @@ export function crearAnio(opciones = {}) {
     if (asentada) cam = T;
     if (llegada && !viaje && pendientes.length) resolver(false);
 
+    // Cada valor amortiguado se acerca a su destino y, a un paso de él, se queda exactamente en él:
+    // así se sabe cuándo ya no queda nada por mover
+    let moviendo = !asentada;
+    const acercar = (valor, destino, k) => {
+      const v = lerp(valor, destino, k);
+      if (Math.abs(destino - v) < 0.004) return destino;
+      moviendo = true;
+      return v;
+    };
     const kf = 1 - Math.exp(-dt * 12);
-    raton.fuerza = lerp(raton.fuerza, raton.dentro ? 1 : 0, kf);
-    if (raton.fuerza < 0.004 && !raton.dentro) raton.fuerza = 0;
+    raton.fuerza = acercar(raton.fuerza, raton.dentro ? 1 : 0, kf);
     const sobreCelda = raton.dentro ? celdaEn(raton.x, raton.y) : null;
     let sumaHov = 0, sumaPres = 0;
     const ocultar = suave(V.b, 0, 0.5);
     for (let i = 0; i < 12; i++) {
-      hovMes[i] = lerp(hovMes[i], sobreCelda && sobreCelda.m === i ? 1 : 0, kf);
-      if (hovMes[i] < 0.004) hovMes[i] = 0;
+      hovMes[i] = acercar(hovMes[i], sobreCelda && sobreCelda.m === i ? 1 : 0, kf);
       sumaHov += hovMes[i] * (i + 1);
-      presencia[i] = lerp(presencia[i], i === foco.m ? 1 : 1 - ocultar, reducido.matches ? 1 : kf);
+      presencia[i] = acercar(presencia[i], i === foco.m ? 1 : 1 - ocultar, reducido.matches ? 1 : kf);
       sumaPres += presencia[i] * (i + 1);
     }
 
-    resalteF = reducido.matches ? resalteObj : lerp(resalteF, resalteObj, kf);
-    if (resalteObj === 0 && resalteF < 0.01) { resalteF = 0; resalte = null; }
-    if (resalteObj === 1 && resalteF > 0.995) resalteF = 1;
+    resalteF = reducido.matches ? resalteObj : acercar(resalteF, resalteObj, kf);
+    if (resalteObj === 0 && resalteF === 0) resalte = null;
 
     const firma = resalte + ':' + resalteF.toFixed(3) + '|' + sumaPres.toFixed(3) + '|' + [cam.x, cam.y, cam.w, cam.h].map((v) => v.toFixed(3)).join(',') + '|' +
       raton.x + ',' + raton.y + '|' + raton.fuerza.toFixed(3) + '|' + sumaHov.toFixed(3) + '|' + version + '|' +
       foco.m + ',' + foco.fila + ',' + foco.col + '|' + teclado + '|' + (document.activeElement === lienzo) + '|' + W + 'x' + H;
+    let dibujado = false;
     if (firma !== firmaPrevia || !introHecha || pulsos.length) {
       firmaPrevia = firma;
       dibujar();
+      dibujado = true;
     }
     pintarMiga();
+    // Tras dibujar se pide un cuadro más: el dibujo fija valores (qué meses se ocultan) que el
+    // siguiente cuadro todavía tiene que leer
+    if (dibujado || moviendo || viaje || pendientes.length || !introHecha || pulsos.length) pedir();
   }
 
   /* ---------- Tamaño y fuentes ---------- */
@@ -1322,6 +1350,7 @@ export function crearAnio(opciones = {}) {
     cam = regionEn(pAct);
     firmaPrevia = '';
     migaPintada = '';
+    pedir();
   }
 
   const observador = estatico ? null : new ResizeObserver(() => {
@@ -1330,6 +1359,7 @@ export function crearAnio(opciones = {}) {
     if (contenedor.clientWidth === W && contenedor.clientHeight === H && L) return;
     ajustar();
     if (primera && L && !introHecha) inicio = performance.now();
+    pedir();
   });
   if (observador) observador.observe(contenedor);
 
@@ -1350,6 +1380,7 @@ export function crearAnio(opciones = {}) {
       if (fecha) { const u = ubicar(fecha); if (u) fijarFoco(u); }
       introHecha = true;
       if (viaje || pendientes.length) { viaje = null; resolver(true); }
+      pedir();
       if (!animado || reducido.matches || !L || !cam) {
         pAct = nivel;
         if (L) cam = regionEn(pAct);
@@ -1369,6 +1400,7 @@ export function crearAnio(opciones = {}) {
       pAct = limitar(Number(valor) || 0, 0, 3);
       if (!amortiguar && L) cam = regionEn(pAct);
       firmaPrevia = '';
+      pedir();
       return api;
     },
     marcar(fecha, texto, color) {
@@ -1378,6 +1410,7 @@ export function crearAnio(opciones = {}) {
       cacheTexto.clear();
       if (!reducido.matches) pulsos.push({ clave: fecha, t0: performance.now() });
       guardar();
+      pedir();
       return true;
     },
     quitar(fecha) {
@@ -1385,11 +1418,16 @@ export function crearAnio(opciones = {}) {
       delete marcas[fecha];
       version++;
       guardar();
+      pedir();
       return true;
     },
     fijarNombre(nuevo) {
-      nombre = String(nuevo == null ? '' : nuevo).trim().slice(0, 40);
+      const limpio = String(nuevo == null ? '' : nuevo).trim().slice(0, 40);
+      // El mismo nombre no cambia nada: no hace falta volver a dibujar el año
+      if (limpio === nombre) return api;
+      nombre = limpio;
       version++;
+      pedir();
       return api;
     },
     // fn({ fecha, nivel, preciso, rect }). Con oyente, el motor no baja de nivel por su cuenta.
@@ -1417,6 +1455,7 @@ export function crearAnio(opciones = {}) {
     resaltar(fecha) {
       if (fecha && ubicar(fecha)) { resalte = fecha; resalteObj = 1; }
       else resalteObj = 0;
+      pedir();
       return api;
     },
     // Uso interno de instantanea(): coloca la cámara en un nivel y dibuja una sola vez
@@ -1435,6 +1474,7 @@ export function crearAnio(opciones = {}) {
       if (reducido.matches) return api;
       inicio = performance.now();
       introHecha = false;
+      pedir();
       return api;
     },
     destruir() {
@@ -1449,6 +1489,8 @@ export function crearAnio(opciones = {}) {
       lienzo.removeEventListener('pointerup', alSubir);
       lienzo.removeEventListener('click', alClic);
       lienzo.removeEventListener('keydown', alTecla);
+      lienzo.removeEventListener('focus', pedir);
+      lienzo.removeEventListener('blur', pedir);
       viaje = null;
       resolver(true);
       oyente = null;
@@ -1462,7 +1504,7 @@ export function crearAnio(opciones = {}) {
 
   if (estatico) return api;
   ajustar();
-  cuadroId = requestAnimationFrame(cuadro);
+  pedir();
   return api;
 }
 

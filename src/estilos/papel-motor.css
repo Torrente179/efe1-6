@@ -155,6 +155,8 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 }
 
 .pm-enc[data-presentada] .pm-vaiven { animation: pm-vaiven 6.5s ease-in-out infinite alternate; }
+/* El vaivén se detiene donde esté cuando hace unos segundos que nadie mueve nada (lo decide el motor) */
+.pm-enc[data-presentada]:not([data-viva]) .pm-vaiven { animation-play-state: paused; }
 
 @keyframes pm-vaiven {
   from { transform: rotateY(-1.8deg) rotateX(0.7deg); }
@@ -299,10 +301,12 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.07), inset 0 0 22px rgba(0, 0, 0, 0.22);
 }
 
-/* Lomo macizo 3D y texto del lomo (libro cosido y pasta flexible) */
+/* Lomo macizo 3D y texto del lomo (libro cosido y pasta flexible).
+   Va un píxel por fuera del pliegue: si su plano tocara el borde de las hojas, el navegador las
+   partiría por él y dejaría rayas claras sobre el lomo. */
 .pm-lomo {
   position: absolute;
-  left: var(--pm-bw);
+  left: calc(var(--pm-bw) - 1px);
   top: 0;
   width: var(--pm-g);
   height: var(--pm-bh);
@@ -430,9 +434,10 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
   transform: translateZ(-2px) rotateY(-90deg);
 }
 
+/* La tapa cerrada está girada sobre el lomo: su borde derecho es el que queda junto a él */
 .pm-anillos-tapa {
   position: absolute;
-  left: 0;
+  right: 0;
   top: 5.5%;
   bottom: 5.5%;
   width: max(14px, 7.2%);
@@ -547,6 +552,12 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 }
 
 .pm-capa:nth-of-type(odd) { background: var(--pm-canto, #ebe5d7); }
+
+/* Junto al lomo las capas llevan el color de la cubierta: el lomo va un píxel por fuera del
+   pliegue (ver .pm-lomo) y por esa rendija, sin esto, se vería una línea de papel. */
+.pm-enc:not([data-enc="argolla"]) .pm-capa {
+  box-shadow: inset 4px 0 0 var(--pm-cubierta, var(--pm-color)), inset 0 0 0 1px rgba(90, 74, 44, 0.16);
+}
 
 /* ================= Agenda abierta: páginas y paso de página ================= */
 

@@ -53,6 +53,15 @@
                                    contratapa. Se piden al abrir y con refrescarPaginas().
                                    Se mueven, no se copian, y al cerrar vuelven a su sitio.
                                    También puede devolver una promesa de esa lista.
+                                   Pintado perezoso: una página puede llevar las funciones
+                                   _pintar() y _vaciar(). El motor llama a _pintar() cuando la
+                                   página entra en la ventana de pliegos cercanos al que se ve
+                                   y a _vaciar() cuando sale de ella o se cierra la agenda, y
+                                   lleva la cuenta en la propiedad _pintada. Sin esas funciones
+                                   la página se deja como llega.
+     ventana        number         pliegos que se mantienen pintados a cada lado del actual
+                                   (por defecto 3).
+     alVentana      (datos) => void  se llama al mover la ventana: { pliego, destino, total }.
      abrirAlTocar   boolean        un toque en la tapa cerrada llama a abrir() (true).
      alTocarTapa    () => void     si se da, el toque en la tapa cerrada (o Intro con el foco
                                    en la agenda) llama a esta función en vez de a abrir().
@@ -60,7 +69,14 @@
    devuelve
      reproducir()                  Promise; se resuelve al terminar o si se interrumpe.
      fijar(t)                      0 … 1
-     actualizar({ color })
+     actualizar(cambios)           parte física, en vivo. Solo cambia lo que se nombra:
+                                   color (contratapa, lomo e interior de la tapa),
+                                   colorCubierta (tela o cuero: cubre también la tapa; null lo quita),
+                                   encuadernacion 'libro' | 'argolla' | 'flexible', anillo, acabado,
+                                   esEstampada, estampado, lamina, tieneLomo, lomoTexto, tintaLomo,
+                                   cinta, elastico, colorDetalle, papelHex, cantoHex, fibra,
+                                   tacoMm, cejaMm, radioMm y girar (grados de un vistazo al lomo).
+     ladear(grados, ms)            gira la agenda cerrada un momento para enseñar el lomo.
      reiniciar()
      abrir()                       Promise<boolean>. La tapa gira sobre el lomo y queda el
                                    primer pliego. alHojear avisa al empezar, para que la
@@ -76,6 +92,9 @@
 
    La raíz (.pm-enc) lleva data-hojeo desde que empieza a abrirse hasta que termina de
    cerrarse, y data-abierta mientras se puede hojear; cerrada y terminada, data-presentada.
+   Reposo: el motor no pide cuadros si nada se mueve. El vaivén de la agenda terminada es una
+   animación CSS que solo corre con data-viva, que el motor pone al moverse el puntero o cambiar
+   algo y quita a los pocos segundos.
    Abierta, la raíz (.pm-enc) lleva data-abierta, admite foco y tiene data-teclas-propias:
    flechas izquierda y derecha (o Re Pág y Av Pág) pasan página, Inicio y Fin van a los
    extremos y Escape cierra. Cerrada y con foco, Intro o espacio la abren.
@@ -1234,6 +1253,7 @@ export function crearEncuadernacion(opciones = {}) {
   let anim = null, raf = 0, vivo = true, presentada = false;
   let objX = 0, objY = 0, incX = 0, incY = 0;   // inclinación que sigue al puntero (−1…1)
   let impulsoGiro = 0, impulsoObj = 0, relojImpulso = 0;
+  let relojViva = 0;
   let ultimo = 0;
   const fis = {
     encuadernacion: 'libro',
@@ -1338,6 +1358,15 @@ export function crearEncuadernacion(opciones = {}) {
     }
   }
 
+  // El vaivén de la agenda terminada (animación CSS) corre unos segundos después de la última
+  // actividad y luego se detiene donde esté: en reposo no se mueve nada
+  function avivar(ms = 9000) {
+    if (!vivo || quieto.matches) return;
+    if (!escena.hasAttribute('data-viva')) escena.setAttribute('data-viva', '');
+    clearTimeout(relojViva);
+    relojViva = setTimeout(() => { escena.removeAttribute('data-viva'); }, ms);
+  }
+
   function poner() {
     const entra = suave(tramo(t, 0, 0.08));
     tablaDer.style.setProperty('--pm-op', entra.toFixed(3));
@@ -1406,6 +1435,7 @@ export function crearEncuadernacion(opciones = {}) {
     if (ahoraPresentada !== presentada) {
       presentada = ahoraPresentada;
       escena.toggleAttribute('data-presentada', presentada);
+      if (presentada) avivar();
     }
   }
 
@@ -1457,31 +1487,63 @@ export function crearEncuadernacion(opciones = {}) {
     pliego = limitar(pliego, 0, Math.max(0, total - 1));
   }
 
-  // Hidrata solo los pliegos dentro de la ventana perezosa (±VENTANA alrededor del actual y destino)
+  // Pintado perezoso: solo se mantienen pintados los pliegos de la ventana (±VENTANA alrededor
+  // de `centro`, más los vecinos de `extra`). Los dos pliegos que se van a ver (`centro` y
+  // `extra`) se pintan en el acto; el resto de la ventana espera a un rato libre, del más
+  // cercano al más lejano, para no cargar el cuadro en que se abre la agenda o se pasa la hoja.
+  let colaPintar = [], relojCola = 0;
+
+  function pintarPagina(el) {
+    if (el._pintada || typeof el._pintar !== 'function') return;
+    el._pintada = true;
+    try { el._pintar(); } catch (err) { console.error(err); }
+  }
+
+  function atenderCola(plazo) {
+    relojCola = 0;
+    let hechas = 0;
+    // Al menos una por turno; más si al navegador le sobra tiempo en este cuadro
+    while (colaPintar.length && (hechas === 0 || (plazo && typeof plazo.timeRemaining === 'function' && plazo.timeRemaining() > 6))) {
+      const el = colaPintar.shift();
+      if (pags.includes(el)) { pintarPagina(el); hechas++; }
+    }
+    programarCola();
+  }
+
+  function programarCola() {
+    if (relojCola || !colaPintar.length || !vivo) return;
+    relojCola = window.requestIdleCallback
+      ? window.requestIdleCallback(atenderCola, { timeout: 500 })
+      : setTimeout(atenderCola, 60);
+  }
+
   function sincronizarVentana(centro = pliego, extra = -1) {
     if (!pags.length) return;
+    const espera = [];
     for (let s = 0; s < total; s++) {
       const cerca = Math.abs(s - centro) <= VENTANA || (extra >= 0 && Math.abs(s - extra) <= 1);
+      const yaSeVe = s === centro || s === extra;
       for (let d = 0; d < 2; d++) {
         const el = pags[2 * s + d];
         if (!el) continue;
         if (cerca) {
-          if (!el._pintada && typeof el._pintar === 'function') {
-            el._pintada = true;
-            try { el._pintar(); } catch (err) { console.error(err); }
-          }
+          if (yaSeVe) pintarPagina(el);
+          else if (!el._pintada && typeof el._pintar === 'function') espera.push([Math.abs(s - centro), el]);
         } else if (el._pintada && typeof el._vaciar === 'function') {
           el._pintada = false;
           try { el._vaciar(); } catch (err) { console.error(err); }
         }
       }
     }
+    colaPintar = espera.sort((a, b) => a[0] - b[0]).map((par) => par[1]);
+    programarCola();
     if (typeof opciones.alVentana === 'function') {
       try { opciones.alVentana({ pliego: centro, destino: extra >= 0 ? extra : centro, total }); } catch (err) { console.error(err); }
     }
   }
 
   function soltarPaginas() {
+    colaPintar = [];
     pags.forEach((el) => {
       if (el._pintada && typeof el._vaciar === 'function') {
         el._pintada = false;
@@ -1616,6 +1678,10 @@ export function crearEncuadernacion(opciones = {}) {
       obj = v.asoma ? [pw * 0.9, v.yc + dentro * ph * 0.08] : C;
       ritmo = 13;
       if (!v.asoma && Math.hypot(v.P[0] - C[0], v.P[1] - C[1]) < 0.7) { acabarVuelta(false); return; }
+      // Con el puntero quieto sobre el borde, la esquina levantada llega a su sitio y ahí se queda
+      const destino = sujetar(obj, v.yc);
+      v.reposo = v.asoma && Math.hypot(v.P[0] - destino[0], v.P[1] - destino[1]) < 0.08;
+      if (v.reposo) { v.P = destino; return; }
     } else if (v.modo === 'arrastre') {
       obj = v.agarre;
       ritmo = 30;
@@ -1817,7 +1883,7 @@ export function crearEncuadernacion(opciones = {}) {
       // el canto de páginas pasa de un lado al otro con la hoja
       const reparto = (k) => (total > 1 ? k / (total - 1) : 0);
       fBloque = mezcla(reparto(v.de), reparto(v.a), v.modo === 'asoma' ? 0 : v.avance);
-      sigue = true;
+      if (!(v.modo === 'asoma' && v.reposo)) sigue = true;
     }
     poner();
     if (v) pintarVuelta();
@@ -1875,9 +1941,11 @@ export function crearEncuadernacion(opciones = {}) {
     guarda.append(p0);
     fBloque = 0;
     zonaDer.hidden = total < 2;
+    // Primero se avisa: quien escucha da sitio a la agenda abierta. Así se mide una sola vez,
+    // ya con ese sitio, y el cambio de tamaño y de lugar lo absorbe la compensación de medir().
+    avisar();
     medir();
     poner();
-    avisar();
     return desplegar();
   }
 
@@ -2097,6 +2165,7 @@ export function crearEncuadernacion(opciones = {}) {
     if (!r.width || !r.height) return;
     objX = limitar((e.clientX - (r.left + r.width / 2)) / (r.width * 0.75), -1, 1);
     objY = limitar((e.clientY - (r.top + r.height / 2)) / (r.height * 0.75), -1, 1);
+    avivar();
     pedir();
   }, { passive: true, signal: corte.signal });
 
@@ -2110,6 +2179,7 @@ export function crearEncuadernacion(opciones = {}) {
     if (!vivo || abierta || quieto.matches) return;
     clearTimeout(relojImpulso);
     impulsoObj = limitar(Number(grados) || 0, -34, 42);
+    avivar();
     pedir();
     relojImpulso = setTimeout(() => {
       impulsoObj = 0;
@@ -2286,6 +2356,7 @@ export function crearEncuadernacion(opciones = {}) {
       if (!vivo) return;
       turno++;
       clearTimeout(relojImpulso);
+      clearTimeout(relojViva);
       terminarAnim();
       cerrarDeGolpe();
       vivo = false;
