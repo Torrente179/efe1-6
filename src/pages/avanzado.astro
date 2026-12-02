@@ -2,11 +2,17 @@
 import Base from '../layouts/Base.astro';
 import '../estilos/base.css';
 import '../estilos/avanzado.css';
+import agenda from '../contenido/agenda.json';
+
+const ANIO = agenda.anio || 2027;
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const ANCHO = agenda.anchoMm || 148;
+const ALTO = agenda.altoMm || 210;
 ---
 
 <Base
   titulo="Paca · Modo avanzado"
-  descripcion="Maquetación profesional de tu agenda: portada A5 y pliegos interiores con capa guía del calendario real y exportación a 300 ppp."
+  descripcion="Maquetación de tu agenda: la portada y los pliegos de interior, con el calendario como guía."
 >
   <div class="av">
     <header class="av-barra">
@@ -18,28 +24,17 @@ import '../estilos/avanzado.css';
       <label class="av-selector-envoltura" for="av-seccion">
         <span class="av-selector-etiqueta">Sección</span>
         <select id="av-seccion" class="av-seccion" aria-label="Sección de la agenda a editar">
-          <optgroup label="Cubierta (148 × 210 mm)">
+          <optgroup label={`Portada (${ANCHO} × ${ALTO} mm)`}>
             <option value="portada">Portada</option>
           </optgroup>
-          <optgroup label="Plantillas de interior (pliego 296 × 210 mm)">
-            <option value="paginas">Semana · general</option>
-            <option value="mes">Mes · general</option>
-            <option value="dia">Día · general</option>
-            <option value="notas">Notas · general</option>
+          <optgroup label={`Páginas de interior (pliego de ${ANCHO * 2} × ${ALTO} mm)`}>
+            <option value="paginas">Semana</option>
+            <option value="mes">Mes: todos los meses</option>
+            <option value="dia">Día</option>
+            <option value="notas">Notas</option>
           </optgroup>
-          <optgroup label="Mes puntual de 2027 (pliego 296 × 210 mm)">
-            <option value="m0">Enero 2027</option>
-            <option value="m1">Febrero 2027</option>
-            <option value="m2">Marzo 2027</option>
-            <option value="m3">Abril 2027</option>
-            <option value="m4">Mayo 2027</option>
-            <option value="m5">Junio 2027</option>
-            <option value="m6">Julio 2027</option>
-            <option value="m7">Agosto 2027</option>
-            <option value="m8">Septiembre 2027</option>
-            <option value="m9">Octubre 2027</option>
-            <option value="m10">Noviembre 2027</option>
-            <option value="m11">Diciembre 2027</option>
+          <optgroup label={`Un mes concreto (pliego de ${ANCHO * 2} × ${ALTO} mm)`}>
+            {MESES.map((mes, i) => <option value={`m${i}`}>{mes} {ANIO}</option>)}
           </optgroup>
         </select>
       </label>
@@ -60,11 +55,11 @@ import '../estilos/avanzado.css';
   <dialog class="av-dialogo" id="av-preventivo" aria-labelledby="av-prev-titulo">
     <h1 id="av-prev-titulo">El modo avanzado descarga un motor de 95 MB</h1>
     <p>
-      Detectamos una pantalla compacta o memoria ajustada. La <strong>Mesa de Trabajo</strong> ya incluye
-      materiales físicos, plantillas editoriales, vectores propios, guías en milímetros y vista 3D sin descargas pesadas.
+      Está pensado para una pantalla grande. En esta pantalla, o en un equipo con poca memoria, puede ir lento
+      o no llegar a abrirse. En la mesa de trabajo puedes seguir con la portada y las páginas sin descargar nada.
     </p>
     <form method="dialog" class="av-dialogo-botones">
-      <button type="submit" class="boton av-boton" value="mesa" autofocus>Volver a la Mesa de Trabajo</button>
+      <button type="submit" class="boton av-boton" value="mesa" autofocus>Volver a la mesa de trabajo</button>
       <button type="submit" class="boton claro av-boton" value="continuar">Descargar 95 MB y abrir</button>
     </form>
   </dialog>

@@ -5,18 +5,26 @@ import '../../estilos/editor.css';
 import '../../estilos/imprenta.css';
 ---
 
-<Base titulo="Paca · Imprenta" descripcion="Páginas de la agenda listas para imprenta." sinIndexar cerrada>
+<Base titulo="Paca · Imprenta" descripcion="Archivos de la agenda listos para imprenta y taller." sinIndexar cerrada>
   <header class="imp-barra">
     <a class="marca" href="/panel">Paca</a>
     <h1 id="imp-titulo">Imprenta</h1>
+    <div class="imp-botones">
+      <button type="button" class="boton imp-boton" id="imp-interior" disabled>Guardar el interior en PDF</button>
+      <button type="button" class="boton claro imp-boton" id="imp-tapa" disabled hidden>Guardar el pliego de tapa en PDF</button>
+      <button type="button" class="boton claro imp-boton" id="imp-lamina" disabled hidden>Guardar la máscara de lámina en PDF</button>
+      <button type="button" class="boton claro imp-boton" id="imp-ficha" disabled hidden>Guardar la ficha de taller en PDF</button>
+      <button type="button" class="boton claro imp-boton" id="imp-portada" disabled hidden>Guardar la portada suelta en PDF</button>
+    </div>
     <p id="imp-estado" role="status">Leyendo el diseño…</p>
-    <button type="button" class="boton imp-boton" id="imp-interior" disabled>Guardar el interior en PDF</button>
-    <button type="button" class="boton claro imp-boton" id="imp-portada" disabled hidden>Guardar la portada en PDF</button>
   </header>
   <p class="imp-nota" id="imp-nota">
     Cada botón abre el diálogo de impresión del navegador: elige «Guardar como PDF», sin márgenes y con los
-    gráficos de fondo activados. Las hojas miden 154 × 216 mm: A5 con 3 mm de sangre por lado.
+    gráficos de fondo activados. Cada PDF sale con su tamaño de hoja: el interior y la portada suelta, 154 × 216 mm
+    (A5 con 3 mm de sangre por lado); el pliego de tapa y su máscara, el que indica la ficha de taller; la ficha, A4.
+    El interior se imprime sobre blanco: el tono lo pone el papel elegido.
   </p>
+  <ul class="imp-avisos" id="imp-avisos" hidden></ul>
   <main class="imp-hojas" id="imp-hojas"></main>
 
   <script>

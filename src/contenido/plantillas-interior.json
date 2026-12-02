@@ -1,7 +1,7 @@
 [
   {
     "id": "sem-clasica",
-    "nombre": "Clásica editorial",
+    "nombre": "Clásica",
     "descripcion": "Semana a doble página con prioridades, versículo, oración y gratitud.",
     "superficie": "paginas",
     "seccion": "paginas",
@@ -21,12 +21,12 @@
   {
     "id": "sem-minimalista",
     "nombre": "Minimalista aireada",
-    "descripcion": "Columnas amplias de escritura limpia con cabecera serif y pie de puntos.",
+    "descripcion": "Columnas amplias de escritura limpia con cabecera fina y pie de puntos.",
     "superficie": "paginas",
     "seccion": "paginas",
     "orden": 20,
     "elementos": [
-      { "id": "sm-mes", "tipo": "texto", "x": 0.16, "y": 0.068, "w": 0.24, "rot": 0, "z": 0, "texto": "Enero 2027", "familia": "fraunces", "peso": "normal", "tam": 0.024, "mayus": false, "alin": "izq", "color": "tinta" },
+      { "id": "sm-mes", "tipo": "texto", "x": 0.16, "y": 0.068, "w": 0.24, "rot": 0, "z": 0, "texto": "Enero 2027", "estilo": "ancha-fina", "tam": 0.024, "mayus": false, "alin": "izq", "color": "tinta" },
       { "id": "sm-sem", "tipo": "texto", "x": 0.84, "y": 0.068, "w": 0.24, "rot": 0, "z": 1, "texto": "Semana 1 · del 4 al 10", "estilo": "normal", "tam": 0.01, "mayus": true, "espaciado": 0.06, "alin": "der", "color": "tono3" },
       { "id": "sm-l1", "tipo": "forma", "forma": "linea", "x": 0.25, "y": 0.105, "w": 0.42, "h": 0.003, "rot": 0, "z": 2, "color": "tono2" },
       { "id": "sm-l2", "tipo": "forma", "forma": "linea", "x": 0.75, "y": 0.105, "w": 0.42, "h": 0.003, "rot": 0, "z": 3, "color": "tono2" },
@@ -44,7 +44,7 @@
     "seccion": "paginas",
     "orden": 30,
     "elementos": [
-      { "id": "sd-mes", "tipo": "texto", "x": 0.15, "y": 0.068, "w": 0.22, "rot": 0, "z": 0, "texto": "Enero 2027", "familia": "playfair", "peso": "negro", "tam": 0.023, "mayus": false, "alin": "izq", "color": "tinta" },
+      { "id": "sd-mes", "tipo": "texto", "x": 0.15, "y": 0.068, "w": 0.22, "rot": 0, "z": 0, "texto": "Enero 2027", "estilo": "ancha-negra", "tam": 0.023, "mayus": false, "alin": "izq", "color": "tinta" },
       { "id": "sd-sem", "tipo": "texto", "x": 0.36, "y": 0.07, "w": 0.2, "rot": 0, "z": 1, "texto": "Semana 1 · del 4 al 10", "estilo": "normal", "tam": 0.0105, "mayus": false, "alin": "der", "color": "tono3" },
       { "id": "sd-col", "tipo": "modulo", "modulo": "semana", "x": 0.25, "y": 0.41, "w": 0.42, "h": 0.42, "rot": 0, "z": 2 },
       { "id": "sd-ver", "tipo": "modulo", "modulo": "versiculo-semana", "x": 0.25, "y": 0.84, "w": 0.42, "h": 0.16, "rot": 0, "z": 3 },
@@ -64,7 +64,7 @@
     "orden": 40,
     "elementos": [
       { "id": "sp-mes", "tipo": "texto", "x": 0.15, "y": 0.068, "w": 0.22, "rot": 0, "z": 0, "texto": "Enero 2027", "estilo": "ancha-negra", "tam": 0.022, "mayus": true, "alin": "izq", "color": "tinta" },
-      { "id": "sp-sem", "tipo": "texto", "x": 0.36, "y": 0.07, "w": 0.2, "rot": 0, "z": 1, "texto": "Semana 1 · del 4 al 10", "familia": "jetbrains", "peso": "normal", "tam": 0.0095, "mayus": false, "alin": "der", "color": "tono3" },
+      { "id": "sp-sem", "tipo": "texto", "x": 0.36, "y": 0.07, "w": 0.2, "rot": 0, "z": 1, "texto": "Semana 1 · del 4 al 10", "estilo": "normal", "tam": 0.0095, "mayus": false, "alin": "der", "color": "tono3" },
       { "id": "sp-lm", "tipo": "modulo", "modulo": "lun-mie", "x": 0.25, "y": 0.37, "w": 0.42, "h": 0.36, "rot": 0, "z": 2 },
       { "id": "sp-hab", "tipo": "modulo", "modulo": "habitos", "x": 0.25, "y": 0.81, "w": 0.42, "h": 0.2, "rot": 0, "z": 3 },
       { "id": "sp-ag", "tipo": "texto", "x": 0.85, "y": 0.07, "w": 0.22, "rot": 0, "z": 4, "texto": "Agenda", "estilo": "normal", "tam": 0.0105, "mayus": false, "alin": "der", "color": "tinta", "ligado": "agenda" },
@@ -81,7 +81,7 @@
     "seccion": "paginas",
     "orden": 50,
     "elementos": [
-      { "id": "sh-mes", "tipo": "texto", "x": 0.15, "y": 0.068, "w": 0.22, "rot": 0, "z": 0, "texto": "Enero 2027", "familia": "bricolage", "peso": "negro", "tam": 0.023, "mayus": false, "alin": "izq", "color": "tinta" },
+      { "id": "sh-mes", "tipo": "texto", "x": 0.15, "y": 0.068, "w": 0.22, "rot": 0, "z": 0, "texto": "Enero 2027", "estilo": "estrecha-negra", "tam": 0.023, "mayus": false, "alin": "izq", "color": "tinta" },
       { "id": "sh-sem", "tipo": "texto", "x": 0.36, "y": 0.07, "w": 0.2, "rot": 0, "z": 1, "texto": "Semana 1 · del 4 al 10", "estilo": "normal", "tam": 0.01, "mayus": false, "alin": "der", "color": "tono3" },
       { "id": "sh-col", "tipo": "modulo", "modulo": "semana", "x": 0.25, "y": 0.39, "w": 0.42, "h": 0.39, "rot": 0, "z": 2 },
       { "id": "sh-hab", "tipo": "modulo", "modulo": "habitos", "x": 0.25, "y": 0.81, "w": 0.42, "h": 0.19, "rot": 0, "z": 3 },
@@ -93,7 +93,7 @@
   },
   {
     "id": "mes-clasico",
-    "nombre": "Mes editorial",
+    "nombre": "Mes clásico",
     "descripcion": "Calendario mensual grande a la izquierda y tablero de metas, fechas, notas y versículo.",
     "superficie": "mes",
     "seccion": "mes",
@@ -117,9 +117,9 @@
     "seccion": "mes",
     "orden": 70,
     "elementos": [
-      { "id": "ma-mes", "tipo": "texto", "x": 0.25, "y": 0.08, "w": 0.36, "rot": 0, "z": 0, "texto": "Enero 2027", "familia": "fraunces", "peso": "negro", "tam": 0.028, "mayus": false, "alin": "centro", "color": "tinta" },
+      { "id": "ma-mes", "tipo": "texto", "x": 0.25, "y": 0.08, "w": 0.36, "rot": 0, "z": 0, "texto": "Enero 2027", "estilo": "ancha-negra", "tam": 0.028, "mayus": false, "alin": "centro", "color": "tinta" },
       { "id": "ma-arc", "tipo": "forma", "forma": "marco-arco", "x": 0.25, "y": 0.4, "w": 0.28, "h": 0.34, "rot": 0, "z": 1, "color": "tono2", "trazo": 0.004 },
-      { "id": "ma-pie", "tipo": "texto", "x": 0.25, "y": 0.42, "w": 0.22, "rot": 0, "z": 2, "texto": "Recuerdo del mes", "familia": "caveat", "peso": "normal", "tam": 0.02, "mayus": false, "alin": "centro", "color": "tono3" },
+      { "id": "ma-pie", "tipo": "texto", "x": 0.25, "y": 0.42, "w": 0.22, "rot": 0, "z": 2, "texto": "Recuerdo del mes", "estilo": "normal", "tam": 0.014, "mayus": false, "alin": "centro", "color": "tono3" },
       { "id": "ma-fec", "tipo": "modulo", "modulo": "mes-fechas", "x": 0.14, "y": 0.81, "w": 0.2, "h": 0.2, "rot": 0, "z": 3 },
       { "id": "ma-met", "tipo": "modulo", "modulo": "mes-metas", "x": 0.36, "y": 0.81, "w": 0.2, "h": 0.2, "rot": 0, "z": 4 },
       { "id": "ma-ag", "tipo": "texto", "x": 0.85, "y": 0.072, "w": 0.22, "rot": 0, "z": 5, "texto": "Agenda", "estilo": "normal", "tam": 0.0105, "mayus": false, "alin": "der", "color": "tinta", "ligado": "agenda" },
@@ -134,7 +134,7 @@
     "seccion": "mes",
     "orden": 80,
     "elementos": [
-      { "id": "mm-mes", "tipo": "texto", "x": 0.19, "y": 0.075, "w": 0.3, "rot": 0, "z": 0, "texto": "Enero", "familia": "dmserif", "peso": "normal", "tam": 0.038, "mayus": false, "alin": "izq", "color": "tinta" },
+      { "id": "mm-mes", "tipo": "texto", "x": 0.19, "y": 0.075, "w": 0.3, "rot": 0, "z": 0, "texto": "Enero", "estilo": "ancha-fina", "tam": 0.038, "mayus": false, "alin": "izq", "color": "tinta" },
       { "id": "mm-ano", "tipo": "texto", "x": 0.4, "y": 0.08, "w": 0.12, "rot": 0, "z": 1, "texto": "2027", "estilo": "estrecha-fina", "tam": 0.026, "mayus": false, "alin": "der", "color": "tono3" },
       { "id": "mm-lin", "tipo": "forma", "forma": "linea", "x": 0.25, "y": 0.12, "w": 0.42, "h": 0.003, "rot": 0, "z": 2, "color": "tono2" },
       { "id": "mm-rej", "tipo": "modulo", "modulo": "mes-rejilla", "x": 0.25, "y": 0.55, "w": 0.42, "h": 0.55, "rot": 0, "z": 3 },
@@ -174,12 +174,12 @@
     "seccion": "dia",
     "orden": 100,
     "elementos": [
-      { "id": "dd-dia", "tipo": "texto", "x": 0.16, "y": 0.075, "w": 0.24, "rot": 0, "z": 0, "texto": "Lunes", "familia": "fraunces", "peso": "negro", "tam": 0.028, "mayus": false, "alin": "izq", "color": "tinta" },
+      { "id": "dd-dia", "tipo": "texto", "x": 0.16, "y": 0.075, "w": 0.24, "rot": 0, "z": 0, "texto": "Lunes", "estilo": "ancha-negra", "tam": 0.028, "mayus": false, "alin": "izq", "color": "tinta" },
       { "id": "dd-mes", "tipo": "texto", "x": 0.36, "y": 0.08, "w": 0.2, "rot": 0, "z": 1, "texto": "Enero 2027 · semana 1", "estilo": "normal", "tam": 0.0105, "mayus": false, "alin": "der", "color": "tono3" },
       { "id": "dd-hor", "tipo": "modulo", "modulo": "dia-horario", "x": 0.15, "y": 0.55, "w": 0.22, "h": 0.55, "rot": 0, "z": 2 },
       { "id": "dd-pri", "tipo": "modulo", "modulo": "prioridades", "x": 0.37, "y": 0.35, "w": 0.18, "h": 0.26, "rot": 0, "z": 3 },
       { "id": "dd-not", "tipo": "modulo", "modulo": "notas-puntos", "x": 0.37, "y": 0.76, "w": 0.18, "h": 0.25, "rot": 0, "z": 4 },
-      { "id": "dd-ver", "tipo": "versiculo", "x": 0.75, "y": 0.12, "w": 0.4, "rot": 0, "z": 5, "ref": "Salmo 119:105", "texto": "Lámpara es a mis pies tu palabra, y lumbrera a mi camino.", "familia": "fraunces", "peso": "fino", "tam": 0.016, "alin": "centro", "color": "tono3" },
+      { "id": "dd-ver", "tipo": "versiculo", "x": 0.75, "y": 0.12, "w": 0.4, "rot": 0, "z": 5, "ref": "Salmo 119:105", "texto": "Lámpara es a mis pies tu palabra, y lumbrera a mi camino.", "estilo": "normal", "tam": 0.016, "alin": "centro", "color": "tono3" },
       { "id": "dd-ser", "tipo": "modulo", "modulo": "sermon", "x": 0.75, "y": 0.43, "w": 0.42, "h": 0.3, "rot": 0, "z": 6 },
       { "id": "dd-ora", "tipo": "modulo", "modulo": "oracion", "x": 0.64, "y": 0.81, "w": 0.2, "h": 0.2, "rot": 0, "z": 7 },
       { "id": "dd-gra", "tipo": "modulo", "modulo": "gratitud", "x": 0.86, "y": 0.81, "w": 0.2, "h": 0.2, "rot": 0, "z": 8 }

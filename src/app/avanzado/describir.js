@@ -1,6 +1,8 @@
-// Describe una superficie de la mesa de trabajo (portada A5 o pliego interior 296 × 210 mm)
-// con medidas en puntos, colores, tipografías y vectores resueltos para el motor avanzado,
-// y genera la guía bloqueada del calendario real para secciones interiores (Camino A).
+// Lo que el modo avanzado necesita de la mesa de trabajo:
+//   · describirSuperficie: una superficie (la portada) con todo resuelto para reconstruirla en
+//     el motor: medidas en puntos, colores, tipografías y cada forma como SVG.
+//   · generarGuiaCalendarioBlob: la imagen de un pliego de interior (calendario, textos y lo que
+//     el cliente tenga puesto) que el modo avanzado enseña de guía, en una capa bloqueada.
 
 import { pintarElementos, FORMAS, inicialesPliego, inicialesPaginas } from '../tres-pasos/editor.js';
 import { ANCHO_PT, ALTO_PT, mm } from './pagina.js';
@@ -206,14 +208,9 @@ async function srcAImagenData(urlOSrc) {
   return '';
 }
 
-const TEXTOS_PLACEHOLDER_FECHA = new Set([
-  'Enero', '2027', 'Enero 2027', 'Semana 1 · del 4 al 10', 'Enero 2027 · semana 1'
-]);
-
 export async function describirSuperficie(elementos, contexto, opciones = {}) {
   const anchoMm = Number(opciones.anchoMm) || 148;
   const altoMm = Number(opciones.altoMm) || 210;
-  const omitirCalendario = !!opciones.omitirCalendario;
   const anchoPt = mm(anchoMm);
   const altoPt = mm(altoMm);
   const refPx = anchoMm * 10;
@@ -243,7 +240,6 @@ export async function describirSuperficie(elementos, contexto, opciones = {}) {
       const nodo = capa.children[i];
       if (!nodo || el.oculto) continue;
       if (el.tipo === 'modulo') continue;
-      if (omitirCalendario && el.tipo === 'texto' && (el.ligado === 'agenda' || TEXTOS_PLACEHOLDER_FECHA.has(el.texto))) continue;
 
       const base = comun(el, nodo, anchoPt, altoPt, kPtPorPx);
       if (el.tipo === 'texto' && nodo.firstElementChild) {
@@ -283,16 +279,72 @@ export async function describirSuperficie(elementos, contexto, opciones = {}) {
 }
 
 export async function describirPortada(elementos, contexto) {
-  return describirSuperficie(elementos, contexto, { anchoMm: 148, altoMm: 210, omitirCalendario: false });
+  return describirSuperficie(elementos, contexto, { anchoMm: 148, altoMm: 210 });
 }
 
-// Dibuja en Canvas 2D limpio la guía bloqueada del calendario real para el modo avanzado interior.
+// ---------- Guía del calendario ----------
+const SRC_IMAGEN = /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/;
+const LETRA = '"Archivo", system-ui, -apple-system, sans-serif';
+const PESO = { 'ancha-negra': 800, 'estrecha-negra': 800, 'ancha-fina': 300, 'estrecha-fina': 300, contorno: 800, normal: 500 };
+
+// Color de una ficha de la paleta para la guía; sin paleta, un gris
+function colorDeGuia(ficha, paleta) {
+  if (typeof ficha === 'string' && /^#[0-9a-f]{6}$/i.test(ficha)) return ficha;
+  if (ficha === 'oro') return ORO_PLANO;
+  if (!paleta || !Array.isArray(paleta.tonos)) return '#8f8d86';
+  if (ficha === 'fondo') return paleta.fondo;
+  if (ficha === 'acento') return paleta.acento;
+  const m = /^tono([0-4])$/.exec(ficha || '');
+  return m ? paleta.tonos[+m[1]] : '#151517';
+}
+
+async function imagenDeGuia(src) {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  return img;
+}
+
+// Una forma o una imagen que el cliente tiene en el pliego, dibujada en su sitio como referencia
+async function dibujarLibre(g, el, w, h, color) {
+  if (el.tipo === 'imagen') {
+    if (!SRC_IMAGEN.test(el.src || '')) { g.strokeRect(-w / 2, -h / 2, w, h); return; }
+    const img = await imagenDeGuia(el.src);
+    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+    const sw = w / k;
+    const sh = h / k;
+    g.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, -w / 2, -h / 2, w, h);
+    return;
+  }
+  const f = FORMAS[el.forma];
+  if (!f || f.libre) {
+    g.fillStyle = color;
+    g.strokeStyle = color;
+    if (f && f.clase) { g.lineWidth = Math.max(2, (el.trazo || f.trazo || 0.005) * g.canvas.width); g.strokeRect(-w / 2, -h / 2, w, h); } else g.fillRect(-w / 2, -h / 2, w, h);
+    return;
+  }
+  const dibujo = String(f.c).replace(/currentColor/g, color);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.vb}" width="${Math.ceil(w)}" height="${Math.ceil(h)}" preserveAspectRatio="none" fill="${color}">${dibujo}</svg>`;
+  g.drawImage(await imagenDeGuia('data:image/svg+xml,' + encodeURIComponent(svg)), -w / 2, -h / 2, w, h);
+}
+
+/**
+ * La guía de una sección de interior: el pliego (296 × 210 mm) dibujado en un lienzo, con el
+ * calendario de esa sección (el mes de verdad si la sección es un mes), los textos y, como
+ * referencia, las formas y las imágenes que el cliente tiene puestas.
+ *   elementos  el pliego del cliente; sin él, el pliego inicial de esa superficie
+ *   opciones   { fechas: [{ fecha, texto }], nombre, paleta }
+ * No es el calendario que se imprime (ese lo pinta la mesa con sus módulos): es una referencia
+ * con las cajas en su sitio para dibujar alrededor.
+ */
 export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {}) {
   const anio = Number(datosAgenda.anio) || 2027;
   const mMes = /^m([0-9]|1[01])$/.exec(String(seccion || ''));
   const mesIdx = mMes ? Number(mMes[1]) : 0;
   const marcas = Array.isArray(opciones.fechas) ? opciones.fechas : [];
   const nombreCliente = opciones.nombre || 'tu nombre';
+  const paleta = opciones.paleta && Array.isArray(opciones.paleta.tonos) ? opciones.paleta : null;
+  if (document.fonts && document.fonts.load) await Promise.all([300, 500, 700, 800].map((p) => document.fonts.load(`${p} 20px "Archivo"`))).catch(() => {});
 
   const sup = mMes ? 'mes' : (['paginas', 'mes', 'dia', 'notas'].includes(seccion) ? seccion : 'paginas');
   const lista = Array.isArray(elementos) && elementos.length > 0
@@ -322,11 +374,11 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
   g.stroke();
   g.restore();
 
-  // Etiqueta discreta superior indicando que esta capa es guía no imprimible
+  // Rótulo arriba: esta capa es una guía y no sale al guardar
   g.fillStyle = 'rgba(21, 21, 23, 0.42)';
-  g.font = '600 20px system-ui, -apple-system, sans-serif';
+  g.font = `600 20px ${LETRA}`;
   g.textAlign = 'center';
-  g.fillText('GUÍA DE CALENDARIO (NO SE EXPORTA AL GUARDAR)', W / 2, 34);
+  g.fillText('Guía del calendario: no se imprime ni se guarda con tu diseño', W / 2, 34);
 
   const prefijoMes = `${anio}-${String(mesIdx + 1).padStart(2, '0')}-`;
   const marcasMes = marcas.filter((f) => typeof f.fecha === 'string' && f.fecha.startsWith(prefijoMes));
@@ -340,8 +392,18 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
     const x0 = cx - w / 2;
     const y0 = cy - h / 2;
 
-    if (el.tipo === 'texto') {
-      let tx = String(el.texto || '');
+    if (el.tipo === 'forma' || el.tipo === 'imagen') {
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(((+el.rot || 0) * Math.PI) / 180);
+      g.globalAlpha = Math.min(1, el.opacidad == null ? 1 : +el.opacidad) * 0.85;
+      try { await dibujarLibre(g, el, w, h, colorDeGuia(el.color, paleta)); } catch { /* una forma que no se puede dibujar no detiene la guía */ }
+      g.restore();
+      continue;
+    }
+
+    if (el.tipo === 'texto' || el.tipo === 'versiculo') {
+      let tx = el.tipo === 'versiculo' ? `«${el.texto || ''}»` : String(el.texto || '');
       if (el.ligado === 'agenda') tx = `Agenda de ${nombreCliente}`;
       else if (tx === 'Enero') tx = MESES[mesIdx];
       else if (tx === '2027') tx = String(anio);
@@ -349,7 +411,7 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
       const px = Math.max(16, Math.round((el.tam || 0.02) * W));
       g.save();
       g.fillStyle = 'rgba(21, 21, 23, 0.65)';
-      g.font = `700 ${px}px system-ui, -apple-system, sans-serif`;
+      g.font = `${PESO[el.estilo] || 500} ${px}px ${LETRA}`;
       g.textAlign = el.alin === 'centro' ? 'center' : el.alin === 'der' ? 'right' : 'left';
       const ax = el.alin === 'centro' ? cx : el.alin === 'der' ? x0 + w : x0;
       g.fillText(el.mayus ? tx.toUpperCase() : tx, ax, cy + px * 0.34, w);
@@ -374,7 +436,7 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
       const colW = w / 7;
       const filaH = (h - cabH) / filas;
       g.fillStyle = 'rgba(21, 21, 23, 0.62)';
-      g.font = '700 20px system-ui, sans-serif';
+      g.font = '700 20px "Archivo", system-ui, sans-serif';
       g.textAlign = 'center';
       for (let c = 0; c < 7; c++) g.fillText(DIAS_CORTOS[c], x0 + colW * (c + 0.5), y0 + 28);
       for (let r = 0; r < filas; r++) {
@@ -386,7 +448,7 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
           const diaNum = r * 7 + c - hueco + 1;
           if (diaNum >= 1 && diaNum <= dias) {
             g.fillStyle = 'rgba(21, 21, 23, 0.72)';
-            g.font = '600 21px system-ui, sans-serif';
+            g.font = '600 21px "Archivo", system-ui, sans-serif';
             g.textAlign = 'left';
             g.fillText(String(diaNum), cx0 + 10, cy0 + 28);
             const iso = `${prefijoMes}${String(diaNum).padStart(2, '0')}`;
@@ -396,7 +458,7 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
               g.beginPath();
               g.arc(cx0 + colW - 16, cy0 + 20, 6, 0, Math.PI * 2);
               g.fill();
-              g.font = '500 15px system-ui, sans-serif';
+              g.font = '500 15px "Archivo", system-ui, sans-serif';
               g.fillText(marca.texto.slice(0, 14), cx0 + 8, cy0 + filaH - 10, colW - 14);
             }
           }
@@ -412,7 +474,7 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
         g.strokeStyle = 'rgba(21, 21, 23, 0.15)';
         g.strokeRect(cx0, y0, colW, h);
         g.fillStyle = 'rgba(21, 21, 23, 0.68)';
-        g.font = '700 21px system-ui, sans-serif';
+        g.font = '700 21px "Archivo", system-ui, sans-serif';
         g.textAlign = 'left';
         g.fillText(`${4 + desde + i} ${DIAS_CORTOS[desde + i]}`, cx0 + 12, y0 + 32);
         for (let ry = y0 + 68; ry < y0 + h - 14; ry += 34) {
@@ -430,7 +492,7 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
         'notas-cuadricula': 'Notas con cuadrícula', sermon: 'Notas del sermón', 'versiculo-semana': 'Versículo de la semana'
       };
       g.fillStyle = 'rgba(21, 21, 23, 0.62)';
-      g.font = '700 20px system-ui, sans-serif';
+      g.font = '700 20px "Archivo", system-ui, sans-serif';
       g.textAlign = 'left';
       g.fillText(etiquetas[el.modulo] || el.modulo, x0 + 14, y0 + 30);
       g.strokeStyle = 'rgba(21, 21, 23, 0.12)';

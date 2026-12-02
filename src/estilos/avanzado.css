@@ -1,4 +1,4 @@
-/* Modo avanzado: barra superior con selector de sección Camino A y motor de maquetación debajo */
+/* Modo avanzado: barra superior con el selector de sección y, debajo, el motor de maquetación */
 html, body { height: 100%; }
 body { overflow: hidden; }
 
@@ -34,10 +34,7 @@ body { overflow: hidden; }
 }
 
 .av-selector-etiqueta {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: 13.5px;
   color: var(--tinta-2);
 }
 
@@ -80,11 +77,9 @@ body { overflow: hidden; }
   overscroll-behavior: contain;
 }
 
+/* Sin desenfoque: debajo está el lienzo del motor y desenfocarlo cuesta caro */
 .av-dialogo::backdrop {
-  overflow: hidden;
-  overscroll-behavior: contain;
-  background: rgba(21, 21, 23, 0.52);
-  backdrop-filter: blur(4px);
+  background: rgba(21, 21, 23, 0.6);
 }
 
 .av-dialogo h1 {

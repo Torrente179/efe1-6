@@ -1,9 +1,16 @@
-// Modo avanzado (Camino A multi-sección):
-// · Aviso preventivo antes de bajar los 95 MB en pantallas estrechas (< 820px) o memoria <= 4 GB.
-// · Selector de sección ('portada', 'paginas', 'mes', 'dia', 'notas', 'm0..m11').
-// · Comunicación agrupada por lotes ({ paca: 'lote', id, ordenes }) con caída orden a orden.
-// · En secciones interiores abre pliego 296 × 210 mm con 3 mm de sangre, capa bloqueada
-//   "Calendario (guía)" (no imprimible) y capa libre "Diseño", exportando arte transparente a 300 ppp.
+// Modo avanzado: el motor de maquetación dentro de un marco y esta página dándole órdenes.
+// · Antes de bajar los 95 MB del motor, en pantallas estrechas (< 820 px) o con poca memoria
+//   (4 GB o menos), se pregunta.
+// · Selector de sección: la portada (148 × 210 mm) o un pliego de interior (296 × 210 mm):
+//   'paginas', 'mes', 'dia', 'notas' o un mes concreto, 'm0'…'m11'.
+// · Portada: se reconstruye en el motor como objetos editables, con su fondo en una capa aparte.
+// · Interior («Camino A»): el calendario del cliente va como imagen en la capa bloqueada
+//   «Calendario (guía)», que no se imprime ni se exporta, y encima queda libre la capa «Diseño».
+//   Lo que el cliente dibuje ahí se guarda como arte transparente a 300 ppp, con sangre, y la
+//   imprenta lo pone en las páginas de esa sección debajo del calendario de verdad. Los
+//   elementos que el pliego ya tiene en la mesa no se traen como objetos: se ven en la guía y
+//   se siguen pintando desde la mesa, así no salen dos veces.
+// · Las órdenes viajan por lotes ({ paca: 'lote', id, ordenes }): un solo mensaje por grupo.
 
 import { medidasSeccion } from './pagina.js';
 import {
@@ -65,7 +72,8 @@ function mostrarAviso(texto) {
 // ---------- Canal de órdenes e invocación por lotes ----------
 let sec = 0;
 const espera = new Map();
-let soportaLote = true;
+// null hasta que se comprueba si la página del motor entiende los lotes
+let soportaLote = null;
 
 function pedir(mensaje, transferir, que, esperaMs = 60000) {
   return new Promise((resolver, rechazar) => {
@@ -84,30 +92,40 @@ async function ejecutar(orden, parametros = {}) {
   return r.result;
 }
 
+// Una página del motor anterior a los lotes no contesta a un mensaje que no conoce. Se
+// pregunta una vez con un lote vacío, que contesta al momento, en vez de descubrirlo esperando
+// a que venza un lote de verdad.
+async function probarLote() {
+  try {
+    const r = await pedir({ paca: 'lote', ordenes: [] }, null, 'lote de prueba', 2500);
+    soportaLote = !!(r && Array.isArray(r.resultados));
+  } catch {
+    soportaLote = false;
+  }
+}
+
 /**
- * Envía varias órdenes al motor WASM en un único viaje postMessage ({ paca: 'lote' }).
- * Si el iframe no soporta lotes, cae limpiamente a ejecutar orden por orden.
+ * Envía varias órdenes al motor en un solo mensaje ({ paca: 'lote' }) y devuelve la respuesta
+ * de cada una, en orden: [{ ok, result } | { ok: false, error }]. Cada orden es
+ * { orden, parametros } (una orden del motor) o { metodo, parametros } (un método de control).
+ * Con `detenerSiFalla`, si esa orden falla no se ejecutan las siguientes y la lista sale más corta.
+ * Si la página del motor no entiende los lotes, las órdenes van de una en una.
+ * Un lote que no contesta se da por fallido: no se repite, porque el motor puede haberlo
+ * ejecutado y repetirlo duplicaría los objetos.
  */
 async function ejecutarLote(ordenes) {
   if (!Array.isArray(ordenes) || ordenes.length === 0) return [];
   const normalizadas = ordenes.map((o) => ({
     metodo: o.metodo || 'engine.execute',
-    parametros: o.metodo ? (o.parametros ?? {}) : { command: o.orden || o.command, params: o.parametros ?? o.params ?? {} },
+    parametros: o.metodo ? (o.parametros ?? {}) : { command: o.orden, params: o.parametros ?? {} },
     detenerSiFalla: !!o.detenerSiFalla
   }));
-
+  if (soportaLote === null) await probarLote();
   if (soportaLote) {
-    try {
-      const r = await pedir({ paca: 'lote', ordenes: normalizadas }, null, `lote (${normalizadas.length})`, 30000);
-      if (r && Array.isArray(r.resultados)) {
-        return r.resultados;
-      }
-      soportaLote = false;
-    } catch {
-      soportaLote = false;
-    }
+    const r = await pedir({ paca: 'lote', ordenes: normalizadas }, null, `lote de ${normalizadas.length} órdenes`);
+    if (!r || !Array.isArray(r.resultados)) throw new Error('El motor no devolvió el resultado del lote');
+    return r.resultados;
   }
-
   const resultados = [];
   for (const o of normalizadas) {
     const res = await control(o.metodo, o.parametros);
@@ -115,6 +133,13 @@ async function ejecutarLote(ordenes) {
     if ((!res || !res.ok) && o.detenerSiFalla) break;
   }
   return resultados;
+}
+
+// La respuesta de una orden de un lote, o un error que dice cuál falló
+function exigir(resultados, i, que) {
+  const r = resultados[i];
+  if (!r || !r.ok) throw new Error(`${que}: ${r ? r.error : 'no se ejecutó'}`);
+  return r.result;
 }
 
 window.addEventListener('message', (ev) => {
@@ -323,48 +348,96 @@ async function ponerImagen(d) {
 
 const PONER = { texto: ponerTexto, versiculo: ponerTexto, forma: ponerForma, imagen: ponerImagen };
 
-// ---------- Montaje de portada A5 o pliego interior 296 × 210 mm ----------
+// ---------- Montaje: la portada o un pliego de interior ----------
 let traspasoCache = null;
 let nombreCliente = '';
 let firmaBase = null;
+const ALMACEN_MESA = 'paca-tres-pasos-v2';
+const esMes = (seccion) => /^m(?:[0-9]|1[01])$/.test(seccion);
 
-async function prepararDatosSeccion(seccion, traspaso) {
-  const med = medidasSeccion(seccion);
-  if (med.esPortada) {
-    if (traspaso && (!traspaso.seccion || traspaso.seccion === 'portada') && Array.isArray(traspaso.elementos)) {
-      return { fondo: traspaso.fondo || null, elementos: traspaso.elementos, esGuia: false };
-    }
-    if (traspaso?.modelo?.portada) {
-      const elementos = await describirSuperficie(traspaso.modelo.portada, traspaso.contexto || {}, { anchoMm: med.anchoMm, altoMm: med.altoMm });
-      return { fondo: traspaso.fondo || null, elementos, esGuia: false };
-    }
-    return { fondo: null, elementos: [], esGuia: false };
+// El diseño de las páginas del cliente, para dibujar la guía: el que viaja en el traspaso o,
+// si no viene, el que la mesa de trabajo guarda en este navegador
+function modeloDelCliente(traspaso) {
+  if (traspaso && traspaso.modelo && typeof traspaso.modelo === 'object') return traspaso.modelo;
+  try {
+    const m = JSON.parse(localStorage.getItem(ALMACEN_MESA) || 'null');
+    return m && typeof m === 'object' ? m : null;
+  } catch {
+    return null;
   }
+}
 
-  // Sección interior: pliego 296 × 210 mm con capa guía del calendario real + objetos libres en "Diseño"
-  const claveRetoque = /^m(?:[0-9]|1[01])$/.test(seccion) ? seccion : '';
-  const listaPliego = traspaso?.modelo
-    ? elementosDePliego(traspaso.modelo, med.superficie, claveRetoque)
-    : null;
-  const guiaBlob = await generarGuiaCalendarioBlob(seccion, listaPliego, {
-    fechas: traspaso?.fechas || traspaso?.estado?.fechas || [],
-    nombre: nombreCliente
+async function elementosDePortada(traspaso) {
+  if (traspaso && (!traspaso.seccion || traspaso.seccion === 'portada') && Array.isArray(traspaso.elementos)) return traspaso.elementos;
+  if (traspaso && traspaso.modelo && Array.isArray(traspaso.modelo.portada)) return describirSuperficie(traspaso.modelo.portada, traspaso.contexto || {});
+  return [];
+}
+
+// La imagen del calendario de una sección de interior, con el pliego del cliente y sus fechas
+function guiaDeSeccion(seccion, traspaso) {
+  const med = medidasSeccion(seccion);
+  const modelo = modeloDelCliente(traspaso);
+  const lista = modelo ? elementosDePliego(modelo, med.superficie, esMes(seccion) ? seccion : '') : null;
+  return generarGuiaCalendarioBlob(seccion, lista, {
+    fechas: (traspaso && (traspaso.fechas || (traspaso.estado && traspaso.estado.fechas))) || [],
+    nombre: nombreCliente,
+    paleta: traspaso && traspaso.contexto ? traspaso.contexto.paleta : null
   });
-  const elementos = listaPliego
-    ? await describirSuperficie(listaPliego, traspaso.contexto || {}, {
-      anchoMm: med.anchoMm,
-      altoMm: med.altoMm,
-      omitirCalendario: true
-    })
-    : [];
-  return { fondo: guiaBlob, elementos, esGuia: true };
+}
+
+const capasDelDocumento = async () => (await control('document.inspect')).result.layers;
+
+// Un solo documento abierto a la vez. El motor abre cada documento en una pestaña y deja las
+// anteriores; si se quedaran, el cliente podría volver a la de otra sección y «Usar en mi
+// agenda» la guardaría en la sección equivocada. `file.close` cierra el activo sin preguntar:
+// antes de llegar aquí ya se ha preguntado al cliente si tenía cambios sin pasar a su agenda.
+async function cerrarDocumentos() {
+  for (let i = 0; i < 12; i++) {
+    const vista = (await control('ui.inspect')).result;
+    if (!vista || !Array.isArray(vista.documents) || vista.documents.length === 0) return;
+    const r = await control('engine.execute', { command: 'file.close', params: {} });
+    if (!r || !r.ok) return;
+  }
+}
+
+/**
+ * Deja la guía del calendario en su capa, al fondo, bloqueada y sin imprimir, y la capa de
+ * trabajo activa. Sirve para un documento recién creado y para uno guardado: en ese caso quita
+ * la guía que traía y pone la de ahora, por si el cliente cambió sus páginas en la mesa.
+ * Las capas llegan de arriba abajo: la primera es la que queda encima.
+ */
+async function ponerGuia(med, guiaBlob) {
+  if (!(guiaBlob instanceof Blob)) return false;
+  for (const vieja of (await capasDelDocumento()).filter((l) => l.name === CAPA_GUIA_NOMBRE)) {
+    await ejecutarLote([
+      { orden: 'layer.set', parametros: { id: vieja.id, locked: false } },
+      { orden: 'layer.delete', parametros: { id: vieja.id } }
+    ]);
+  }
+  const guia = await ejecutar('layer.new', { name: CAPA_GUIA_NOMBRE });
+  const capas = await capasDelDocumento();
+  const deTrabajo = capas.find((l) => l.id !== guia.id && l.name !== CAPA_GUIA_NOMBRE);
+  await ejecutarLote([
+    { orden: 'layer.move', parametros: { id: guia.id, to: capas.length - 1 } },
+    { orden: 'layer.activate', parametros: { id: guia.id } }
+  ]);
+  const marcoGuia = await ejecutar('frame.create', { rect: [0, 0, med.anchoPt, med.altoPt], content: 'graphic' });
+  const res = await ejecutarLote([
+    { orden: 'file.place', parametros: { base64: await base64DeBlob(guiaBlob), name: 'calendario-guia.png', frame: marcoGuia.id }, detenerSiFalla: true },
+    { orden: 'object.fit', parametros: { mode: 'fillProportionally', ids: [marcoGuia.id] } },
+    { orden: 'layer.set', parametros: { id: guia.id, color: [150, 150, 150], locked: true, printable: false } },
+    ...(deTrabajo ? [{ orden: 'layer.activate', parametros: { id: deTrabajo.id } }] : [])
+  ]);
+  exigir(res, 0, 'file.place');
+  return true;
 }
 
 async function montarDocumento(seccion, traspaso) {
   muestras = new Map();
   const med = medidasSeccion(seccion);
-  const { fondo, elementos: crudos, esGuia } = await prepararDatosSeccion(seccion, traspaso);
-  const elementos = (crudos || []).filter((e) => e && PONER[e.tipo]);
+  const fondo = med.esPortada && traspaso && traspaso.fondo instanceof Blob ? traspaso.fondo : null;
+  // En el interior no se trae ningún elemento: el pliego de la mesa se ve en la guía
+  const elementos = med.esPortada ? ((await elementosDePortada(traspaso)) || []).filter((e) => e && PONER[e.tipo]) : [];
 
   const familias = new Set();
   const colores = ['#281c08'];
@@ -381,61 +454,42 @@ async function montarDocumento(seccion, traspaso) {
   await Promise.all([...familias].map(cargarTipografia));
 
   const tituloDoc = nombreCliente ? `${med.nombreCorto} · ${nombreCliente}` : med.nombreCorto;
-  await ejecutarLote([
+  await cerrarDocumentos();
+  const creado = await ejecutarLote([
     { orden: 'app.language', parametros: { lang: 'es' } },
     {
       orden: 'file.new',
-      parametros: {
-        width: med.anchoPt,
-        height: med.altoPt,
-        pages: 1,
-        facingPages: false,
-        margins: med.margenPt,
-        bleed: med.sangrePt,
-        title: tituloDoc
-      },
+      parametros: { width: med.anchoPt, height: med.altoPt, pages: 1, facingPages: false, margins: med.margenPt, bleed: med.sangrePt, title: tituloDoc },
       detenerSiFalla: true
     },
     { orden: 'edit.transparencyBlendSpace', parametros: { space: 'rgb' } }
   ]);
-
-  await prepararMuestrasLote(colores);
+  exigir(creado, 1, 'file.new');
+  if (elementos.length) await prepararMuestrasLote(colores);
 
   let hayFondoOGuia = false;
-  if (fondo instanceof Blob) {
-    try {
-      const capas = (await control('document.inspect')).result.layers;
-      const rectFondo = esGuia
-        ? [0, 0, med.anchoPt, med.altoPt]
-        : [-med.sangrePt, -med.sangrePt, med.anchoPt + med.sangrePt, med.altoPt + med.sangrePt];
-      const f = await ejecutar('frame.create', { rect: rectFondo, content: 'graphic' });
-      const b64 = await base64DeBlob(fondo);
+  try {
+    const [primera] = await capasDelDocumento();
+    if (!med.esPortada) {
+      // La capa con la que nace el documento es la de trabajo; la guía va en otra, al fondo
+      await ejecutar('layer.set', { id: primera.id, name: 'Diseño', color: [43, 155, 255] });
+      hayFondoOGuia = await ponerGuia(med, await guiaDeSeccion(seccion, traspaso));
+    } else if (fondo) {
+      // El fondo de la portada llega hasta la sangre, en su propia capa bloqueada
+      const f = await ejecutar('frame.create', { rect: [-med.sangrePt, -med.sangrePt, med.anchoPt + med.sangrePt, med.altoPt + med.sangrePt], content: 'graphic' });
       const nueva = await ejecutar('layer.new', { name: 'Diseño' });
-      const ordenesCapas = [
-        { orden: 'file.place', parametros: { base64: b64, name: esGuia ? 'calendario-guia.png' : 'fondo-portada.jpg', frame: f.id }, detenerSiFalla: true },
+      const res = await ejecutarLote([
+        { orden: 'file.place', parametros: { base64: await base64DeBlob(fondo), name: 'fondo-portada.jpg', frame: f.id }, detenerSiFalla: true },
         { orden: 'object.fit', parametros: { mode: 'fillProportionally', ids: [f.id] } },
-        {
-          orden: 'layer.set',
-          parametros: {
-            id: capas[0].id,
-            name: esGuia ? CAPA_GUIA_NOMBRE : 'Fondo',
-            color: [150, 150, 150],
-            locked: true,
-            ...(esGuia ? { printable: false } : {})
-          }
-        }
-      ];
-      if (nueva && nueva.id != null) {
-        ordenesCapas.push(
-          { orden: 'layer.set', parametros: { id: nueva.id, color: [43, 155, 255] } },
-          { orden: 'layer.activate', parametros: { id: nueva.id } }
-        );
-      }
-      await ejecutarLote(ordenesCapas);
+        { orden: 'layer.set', parametros: { id: primera.id, name: 'Fondo', color: [150, 150, 150], locked: true } },
+        { orden: 'layer.set', parametros: { id: nueva.id, color: [43, 155, 255] } },
+        { orden: 'layer.activate', parametros: { id: nueva.id } }
+      ]);
+      exigir(res, 0, 'file.place');
       hayFondoOGuia = true;
-    } catch (e) {
-      console.warn('No se pudo colocar la capa base o guía', e);
     }
+  } catch (e) {
+    console.warn('No se pudo colocar el fondo o la guía', e);
   }
 
   let puestos = 0;
@@ -450,7 +504,7 @@ async function montarDocumento(seccion, traspaso) {
     }
   }
   await prepararVista();
-  return { titulo: tituloDoc, puestos, fallidos, fondo: hayFondoOGuia, esGuia, med };
+  return { titulo: tituloDoc, puestos, fallidos, fondo: hayFondoOGuia, esGuia: !med.esPortada, med };
 }
 
 async function prepararVista() {
@@ -463,19 +517,25 @@ async function prepararVista() {
   } catch {}
 }
 
-async function abrirGuardada(seccion, guardada) {
+async function abrirGuardada(seccion, guardada, traspaso) {
   muestras = new Map();
   const med = medidasSeccion(seccion);
   await Promise.all((Array.isArray(guardada.familias) ? guardada.familias : []).map(cargarTipografia));
-  await ejecutarLote([
+  await cerrarDocumentos();
+  const abierto = await ejecutarLote([
     { orden: 'app.language', parametros: { lang: 'es' } },
     { orden: 'file.openBytes', parametros: { name: `avanzado-${seccion}.designcraft`, base64: guardada.documento }, detenerSiFalla: true }
   ]);
+  exigir(abierto, 1, 'file.openBytes');
+  // El calendario puede haber cambiado en la mesa desde que se guardó este documento
+  if (!med.esPortada) {
+    try { await ponerGuia(med, await guiaDeSeccion(seccion, traspaso)); } catch (e) { console.warn('No se pudo poner al día la guía del calendario', e); }
+  }
   await prepararVista();
   return { titulo: `${med.nombreCorto}${guardada.nombre ? ` · ${guardada.nombre}` : ''}`, continua: true, med };
 }
 
-// ---------- Exportación de arte transparente a 300 ppp + .designcraft + PDF ----------
+// ---------- Guardar: imagen a 300 ppp, documento del motor y PDF ----------
 function blobDeBase64(base64, tipo) {
   const binario = atob(base64);
   const bytes = new Uint8Array(binario.length);
@@ -491,113 +551,79 @@ function huella(texto) {
 
 const firmaActual = async () => huella((await ejecutar('file.serialize')).base64);
 
-async function decodificarImagenBase64(b64) {
-  const blob = blobDeBase64(b64, 'image/png');
-  const url = URL.createObjectURL(blob);
+// La página pintada por el motor a 300 ppp, como píxeles. Con `sangre`, incluye la sangre.
+async function pintarPagina(med, sangre) {
+  const r = await control('ui.render', { page: 0, scale: med.escala300, bleed: sangre });
+  if (!r || !r.ok || !r.result || !r.result.pngBase64) throw new Error('No se pudo pintar la página.');
+  const url = URL.createObjectURL(blobDeBase64(r.result.pngBase64, 'image/png'));
   try {
     const img = new Image();
     img.src = url;
     await img.decode();
-    return { img, blob };
+    const lienzo = document.createElement('canvas');
+    lienzo.width = img.naturalWidth;
+    lienzo.height = img.naturalHeight;
+    const g = lienzo.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    return { lienzo, g, datos: g.getImageData(0, 0, lienzo.width, lienzo.height) };
   } finally {
     URL.revokeObjectURL(url);
   }
 }
 
-// Extrae alfa exacto (Smith-Blinn sobre blanco/negro) cuando ui.render pinta el papel blanco debajo
-async function renderizarInteriorTransparente300(med) {
-  const rBlanco = await control('ui.render', { page: 0, scale: med.escala300, bleed: false });
-  if (!rBlanco || !rBlanco.ok || !rBlanco.result?.pngBase64) {
-    throw new Error('No se pudo renderizar el pliego.');
-  }
-  const { img: imgBlanco } = await decodificarImagenBase64(rBlanco.result.pngBase64);
-  const w = imgBlanco.naturalWidth;
-  const h = imgBlanco.naturalHeight;
-
-  const lienzo = document.createElement('canvas');
-  lienzo.width = w;
-  lienzo.height = h;
-  const ctx = lienzo.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(imgBlanco, 0, 0);
-  const dBlanco = ctx.getImageData(0, 0, w, h);
-  const pW = dBlanco.data;
-
-  // Si el motor ya devolvió píxeles transparentes, respetamos su canal alfa nativo
-  for (let i = 3; i < pW.length; i += 64) {
-    if (pW[i] < 250) {
-      return blobDeBase64(rBlanco.result.pngBase64, 'image/png');
-    }
-  }
-
-  // Segunda pasada sobre telón negro temporal al fondo para recuperar alfa exacto incluso en textos blancos y sombras
-  let idCapaTelon = null;
+/**
+ * El arte de un pliego de interior con fondo transparente, a 300 ppp y con su sangre.
+ * El motor pinta siempre sobre papel blanco, así que la página se pinta dos veces: tal cual y
+ * con un telón negro debajo de todo. De la diferencia entre las dos sale cuánto tapa cada
+ * píxel (alfa) y su color. El telón va en una capa propia que se borra al acabar.
+ * La guía del calendario no sale: su capa no es imprimible y el motor no la pinta.
+ */
+async function arteTransparente(med, capas) {
+  const blanco = await pintarPagina(med, true);
+  const pW = blanco.datos.data;
+  const deTrabajo = capas.find((l) => l.name !== CAPA_GUIA_NOMBRE);
+  let telon = null;
+  let conTelon = null;
   try {
-    const capaTelon = await ejecutar('layer.new', { name: '__telon_alfa_paca__' });
-    idCapaTelon = capaTelon?.id ?? null;
-    if (idCapaTelon != null) {
-      const todasCapas = (await control('document.inspect')).result?.layers || [];
-      await ejecutar('layer.move', { id: idCapaTelon, to: Math.max(0, todasCapas.length - 1) }).catch(() => {});
-      await ejecutar('layer.activate', { id: idCapaTelon });
-      const swNegro = await muestra('#000000');
-      const rectTelon = await ejecutar('frame.create', { rect: [-med.sangrePt, -med.sangrePt, med.anchoPt + med.sangrePt, med.altoPt + med.sangrePt], content: 'unassigned' });
-      await ejecutar('object.fill', { ids: [rectTelon.id], swatch: swNegro }).catch(async () => {
-        await ejecutar('selection.set', { ids: [rectTelon.id] });
-        await ejecutar('swatch.apply', { name: swNegro, target: 'fill' });
-      });
-      await ejecutar('edit.deselectAll').catch(() => {});
-
-      const rNegro = await control('ui.render', { page: 0, scale: med.escala300, bleed: false });
-      if (rNegro && rNegro.ok && rNegro.result?.pngBase64) {
-        const { img: imgNegro } = await decodificarImagenBase64(rNegro.result.pngBase64);
-        const cNegro = document.createElement('canvas');
-        cNegro.width = w;
-        cNegro.height = h;
-        const gN = cNegro.getContext('2d', { willReadFrequently: true });
-        gN.drawImage(imgNegro, 0, 0);
-        const pB = gN.getImageData(0, 0, w, h).data;
-
-        for (let i = 0; i < pW.length; i += 4) {
-          const dr = pW[i] - pB[i];
-          const dg = pW[i + 1] - pB[i + 1];
-          const db = pW[i + 2] - pB[i + 2];
-          const a = limitar(Math.round(255 - (dr + dg + db) / 3), 0, 255);
-          if (a <= 1) {
-            pW[i] = 0; pW[i + 1] = 0; pW[i + 2] = 0; pW[i + 3] = 0;
-          } else if (a < 255) {
-            const inv = 255 / a;
-            pW[i] = limitar(Math.round(pB[i] * inv), 0, 255);
-            pW[i + 1] = limitar(Math.round(pB[i + 1] * inv), 0, 255);
-            pW[i + 2] = limitar(Math.round(pB[i + 2] * inv), 0, 255);
-            pW[i + 3] = a;
-          } else {
-            pW[i + 3] = 255;
-          }
-        }
-        ctx.putImageData(dBlanco, 0, 0);
-        return await new Promise((res) => lienzo.toBlob(res, 'image/png'));
-      }
-    }
-  } catch (e) {
-    console.warn('Respaldo de extracción de transparencia sobre papel blanco', e);
+    telon = await ejecutar('layer.new', { name: 'Telón (temporal)' });
+    const total = (await capasDelDocumento()).length;
+    await ejecutarLote([
+      { orden: 'layer.move', parametros: { id: telon.id, to: total - 1 } },
+      { orden: 'layer.activate', parametros: { id: telon.id } }
+    ]);
+    const negro = await muestra('#000000');
+    const s = med.sangrePt;
+    const marcoTelon = await ejecutar('frame.create', { rect: [-s, -s, med.anchoPt + s, med.altoPt + s], content: 'unassigned' });
+    const res = await ejecutarLote([
+      { orden: 'object.fill', parametros: { ids: [marcoTelon.id], swatch: negro }, detenerSiFalla: true },
+      { orden: 'edit.deselectAll', parametros: {} }
+    ]);
+    exigir(res, 0, 'object.fill');
+    conTelon = await pintarPagina(med, true);
   } finally {
-    if (idCapaTelon != null) {
-      await ejecutar('layer.delete', { ids: [idCapaTelon] }).catch(async () => {
-        await ejecutar('layer.delete', { id: idCapaTelon }).catch(() => {});
-      });
+    if (telon) {
+      await ejecutarLote([
+        { orden: 'layer.delete', parametros: { id: telon.id } },
+        ...(deTrabajo ? [{ orden: 'layer.activate', parametros: { id: deTrabajo.id } }] : [])
+      ]).catch(() => {});
     }
   }
-
-  // Respaldo directo: volver transparente el papel blanco puro (#ffffff)
+  const pB = conTelon.datos.data;
+  if (pB.length !== pW.length) throw new Error('Las dos pasadas del arte no miden lo mismo.');
   for (let i = 0; i < pW.length; i += 4) {
-    const minC = Math.min(pW[i], pW[i + 1], pW[i + 2]);
-    if (minC >= 252) {
-      pW[i + 3] = 0;
-    } else if (minC >= 240) {
-      pW[i + 3] = Math.round(((252 - minC) / 12) * 255);
+    const a = limitar(Math.round(255 - (pW[i] - pB[i] + pW[i + 1] - pB[i + 1] + pW[i + 2] - pB[i + 2]) / 3), 0, 255);
+    if (a <= 1) {
+      pW[i] = 0; pW[i + 1] = 0; pW[i + 2] = 0; pW[i + 3] = 0;
+    } else {
+      const k = 255 / a;
+      pW[i] = limitar(Math.round(pB[i] * k), 0, 255);
+      pW[i + 1] = limitar(Math.round(pB[i + 1] * k), 0, 255);
+      pW[i + 2] = limitar(Math.round(pB[i + 2] * k), 0, 255);
+      pW[i + 3] = a;
     }
   }
-  ctx.putImageData(dBlanco, 0, 0);
-  return new Promise((res) => lienzo.toBlob(res, 'image/png'));
+  blanco.g.putImageData(blanco.datos, 0, 0);
+  return new Promise((res) => blanco.lienzo.toBlob(res, 'image/png'));
 }
 
 function irALaMesa() {
@@ -610,7 +636,6 @@ async function guardarSeccionActual({ volverAMesa = true } = {}) {
   usar.disabled = true;
   const med = medidasSeccion(seccionActiva);
   decir(`Guardando ${med.nombreCorto.toLowerCase()} a 300 ppp…`);
-  let capaGuiaId = null;
 
   try {
     const doc0 = (await control('document.inspect')).result;
@@ -619,25 +644,22 @@ async function guardarSeccionActual({ volverAMesa = true } = {}) {
     if (Math.abs(medida.pageWidth - med.anchoPt) > 0.8 || Math.abs(medida.pageHeight - med.altoPt) > 0.8) {
       throw new Error(`Esta sección tiene que medir ${med.anchoMm} × ${med.altoMm} mm. Cámbialo en Archivo › Ajustar documento.`);
     }
+    const capas = Array.isArray(doc0.layers) ? doc0.layers : [];
 
-    // Serializamos primero el .designcraft con la guía visible pero no imprimible para poder retomar después
+    // El documento se guarda con su guía, para seguir editándolo otro día
     const documento = await ejecutar('file.serialize');
-
-    if (!med.esPortada && Array.isArray(doc0.layers)) {
-      const guia = doc0.layers.find((l) => l.name === CAPA_GUIA_NOMBRE || /gu[ií]a/i.test(l.name || ''));
-      if (guia) {
-        capaGuiaId = guia.id;
-        await ejecutar('layer.set', { id: capaGuiaId, visible: false, printable: false });
-      }
-    }
 
     let imagenBlob;
     if (med.esPortada) {
+      // La portada va entera, con su fondo, y sin sangre: es la imagen que enseña la mesa
       const imagen = await control('ui.render', { page: 0, scale: med.escala300, bleed: false });
       if (!imagen || !imagen.ok) throw new Error('No se pudo pintar la portada.');
       imagenBlob = blobDeBase64(imagen.result.pngBase64, 'image/png');
     } else {
-      imagenBlob = await renderizarInteriorTransparente300(med);
+      // Por si el cliente tocó la capa: la guía no se imprime ni sale en la imagen ni en el PDF
+      const guia = capas.find((l) => l.name === CAPA_GUIA_NOMBRE);
+      if (guia && guia.printable !== false) await ejecutar('layer.set', { id: guia.id, printable: false });
+      imagenBlob = await arteTransparente(med, capas);
     }
 
     let pdf = null;
@@ -648,15 +670,11 @@ async function guardarSeccionActual({ volverAMesa = true } = {}) {
       console.warn('No se pudo generar el PDF de la sección', e);
     }
 
-    if (capaGuiaId != null) {
-      await ejecutar('layer.set', { id: capaGuiaId, visible: true, locked: true, printable: false }).catch(() => {});
-    }
-
     let familias = [];
     try { familias = [...new Set((await ejecutar('font.list')).map((f) => f.family))].filter((f) => TIPOGRAFIAS[f]); } catch {}
 
     const registro = {
-      version: 1,
+      version: 2,
       seccion: seccionActiva,
       imagen: imagenBlob,
       png: imagenBlob,
@@ -667,6 +685,9 @@ async function guardarSeccionActual({ volverAMesa = true } = {}) {
       anchoMm: med.anchoMm,
       altoMm: med.altoMm,
       sangreMm: med.sangreMm,
+      // La imagen de un pliego de interior incluye la sangre; la de la portada, no
+      conSangre: !med.esPortada,
+      ...(med.esPortada ? {} : { posicion: 'debajo' }),
       fecha: Date.now()
     };
 
@@ -676,15 +697,13 @@ async function guardarSeccionActual({ volverAMesa = true } = {}) {
       await guardarArteAvanzado(seccionActiva, registro);
     }
 
-    firmaBase = huella(documento.base64);
+    // Sacar el arte pone y quita una capa: la referencia para «hay cambios» se toma después
+    try { firmaBase = await firmaActual(); } catch { firmaBase = huella(documento.base64); }
     usar.disabled = false;
     decir(`${med.nombreCorto} guardada en tu agenda (300 ppp)`);
     if (volverAMesa) irALaMesa();
     return true;
   } catch (e) {
-    if (capaGuiaId != null) {
-      await ejecutar('layer.set', { id: capaGuiaId, visible: true, locked: true, printable: false }).catch(() => {});
-    }
     console.warn('No se pudo guardar la sección avanzada', e);
     decir(/tiene que medir|^No hay/.test(e.message) ? e.message : 'No se pudo guardar en tu agenda. Inténtalo de nuevo.');
     usar.disabled = false;
@@ -725,13 +744,13 @@ async function cargarSeccionEnMotor(seccion, esArranque = false) {
     );
 
     if (seguir) {
-      resumen = await abrirGuardada(seccionActiva, guardada);
+      resumen = await abrirGuardada(seccionActiva, guardada, traspasoCache);
       decir(`${resumen.titulo} · sigues donde lo dejaste`);
     } else {
-      resumen = await montarDocumento(seccionActiva, traspasoCache && !traspasoCache.continuar ? traspasoCache : traspasoCache);
-      const partes = [resumen.titulo, `${med.anchoMm} × ${med.altoMm} mm (+3 mm sangre)`];
+      resumen = await montarDocumento(seccionActiva, traspasoCache);
+      const partes = [resumen.titulo, `${med.anchoMm} × ${med.altoMm} mm más ${med.sangreMm} mm de sangre`];
       if (resumen.puestos) partes.push(`${resumen.puestos} ${resumen.puestos === 1 ? 'objeto editable' : 'objetos editables'}`);
-      if (resumen.fondo) partes.push(resumen.esGuia ? 'guía de calendario bloqueada' : 'fondo en su capa');
+      if (resumen.fondo) partes.push(resumen.esGuia ? 'calendario de guía, bloqueado' : 'fondo en su capa');
       decir(partes.join(' · '));
     }
     try { firmaBase = await firmaActual(); } catch { firmaBase = null; }

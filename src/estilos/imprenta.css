@@ -1,5 +1,7 @@
-/* Página de imprenta: cada hoja mide 154 × 216 mm (A5 más 3 mm de sangre por lado) y la zona
-   que queda tras el corte, 148 × 210 mm. Al imprimir, cada hoja es una página del PDF. */
+/* Página de imprenta. Cada hoja de la agenda mide 154 × 216 mm (A5 más 3 mm de sangre por lado)
+   y la zona que queda tras el corte, 148 × 210 mm. El pliego de tapa y su máscara tienen su
+   propia medida de hoja, y la ficha de taller va en A4. Al imprimir, cada hoja es una página
+   del PDF; el tamaño de página lo fija imprenta.js según la parte que se guarda. */
 @page { size: 154mm 216mm; margin: 0; }
 
 body { margin: 0; background: #e6e2d8; }
@@ -12,7 +14,7 @@ body { margin: 0; background: #e6e2d8; }
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 20px;
+  gap: 10px 14px;
   padding: 12px clamp(14px, 3vw, 40px);
   border-bottom: 1px solid var(--linea);
   background: var(--papel);
@@ -20,55 +22,105 @@ body { margin: 0; background: #e6e2d8; }
 
 .imp-barra .marca { font-size: 20px; font-weight: 800; font-stretch: 120%; letter-spacing: -0.04em; text-decoration: none; }
 .imp-barra h1 { margin: 0; font-size: 17px; font-weight: 750; font-stretch: 110%; letter-spacing: -0.01em; }
-.imp-barra p { flex: 1; min-width: 220px; margin: 0; font-size: 14px; color: var(--tinta-2); }
+.imp-barra p { flex: 1 1 100%; margin: 0; font-size: 14px; color: var(--tinta-2); }
+.imp-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .imp-boton { min-height: 40px; padding: 0 16px; font-size: 14px; cursor: pointer; }
 .imp-boton:disabled { opacity: 0.4; pointer-events: none; }
-.imp-nota { margin: 0; padding: 12px clamp(14px, 3vw, 40px); font-size: 14px; color: var(--tinta-2); }
+.imp-nota { margin: 0; padding: 12px clamp(14px, 3vw, 40px) 0; max-width: 110ch; font-size: 14px; color: var(--tinta-2); }
 .imp-nota a { color: var(--tinta); }
+.imp-avisos { margin: 0; padding: 8px clamp(14px, 3vw, 40px) 0 calc(clamp(14px, 3vw, 40px) + 18px); max-width: 110ch; font-size: 14px; color: var(--tinta); }
+.imp-avisos li + li { margin-top: 4px; }
 
-/* En pantalla las hojas se ven a la mitad de su tamaño, con su número debajo */
-.imp-hojas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12mm 8mm; padding: 10mm; zoom: 0.5; }
+/* En pantalla las hojas se ven a la mitad de su tamaño, con su rótulo debajo */
+.imp-hojas { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 12mm 8mm; padding: 10mm; zoom: 0.5; }
 .imp-fig { margin: 0; }
 .imp-fig figcaption { margin-top: 3mm; font-size: 26px; color: var(--tinta-2); text-align: center; }
 
+/* El papel es blanco de verdad, en pantalla y en el PDF: ni el crema de la interfaz ni el tono
+   del papel elegido (marfil, caña) se imprimen. Ese tono lo pone el papel físico. */
 .imp-hoja {
+  --papel: #fff;
+  --fis-papel: #fff;
   position: relative;
-  width: 154mm;
-  height: 216mm;
+  width: var(--hoja-an, 154mm);
+  height: var(--hoja-al, 216mm);
   overflow: hidden;
   background: #fff;
+  color: #151517;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
+.imp-hoja .ed-modulo { background: #fff; box-shadow: 0 0 0 calc(var(--u) * 0.8) #fff; }
 
 .imp-corte { position: absolute; left: 3mm; top: 3mm; width: 148mm; height: 210mm; overflow: hidden; }
 /* Contención estricta: el pliego mide 296 mm y, sin ella, el navegador lo cuenta como contenido
    que se sale de la página y al imprimir lo encoge todo a dos tercios */
 .imp-hoja, .imp-corte { contain: strict; overflow: clip; }
 /* En la portada los elementos pueden salir de la página hasta la sangre; la hoja los recorta ahí */
-.imp-corte.imp-con-sangre { contain: layout size; overflow: visible; }
+.imp-corte.imp-con-sangre, .imp-diseno { contain: layout size; overflow: visible; }
 .imp-pliego { position: absolute; top: 0; width: 296mm; height: 210mm; }
 .imp-pliego.izq { left: 0; }
 .imp-pliego.der { left: -148mm; }
 .imp-fondo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .imp-corte > canvas { display: block; width: 100%; height: 100%; }
+/* Arte del modo avanzado para una sección: ocupa el pliego entero, debajo o encima del calendario */
+.imp-arte { position: absolute; inset: 0; z-index: 0; display: block; width: 100%; height: 100%; }
+.imp-arte[data-posicion="encima"] { z-index: 2; }
 
 /* Página de presentación: la misma que se ve al hojear la agenda, con las medidas en milímetros
    (en la del sitio van en centésimas del ancho de la página, que aquí son 1,48 mm) */
-.imp-pertenece { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 4.44mm; padding: 17.76mm 16.28mm; color: var(--tinta); }
-.imp-pertenece .pp-de { font-size: 5.33mm; color: var(--tinta-2); }
+.imp-pertenece { position: absolute; inset: 0; display: grid; align-content: center; justify-items: start; gap: 4.44mm; padding: 17.76mm 16.28mm; color: #151517; }
+.imp-pertenece .pp-de { font-size: 5.33mm; color: #55544f; }
 .imp-pertenece .pp-nombre { font-size: 16.28mm; font-weight: 850; font-stretch: 125%; line-height: 0.98; letter-spacing: -0.04em; overflow-wrap: anywhere; }
-.imp-pertenece .pp-linea { width: 100%; height: 0.74mm; background: var(--tinta); }
+.imp-pertenece .pp-linea { width: 100%; height: 0.74mm; background: #151517; }
 .imp-pertenece .pp-verso { font-size: 5.62mm; line-height: 1.4; }
-.imp-pertenece .pp-ref { font-size: 4.44mm; color: var(--tinta-2); }
-.imp-pertenece .pp-pie { position: absolute; left: 16.28mm; right: 16.28mm; bottom: 13.32mm; display: flex; justify-content: space-between; font-size: 4.14mm; color: var(--tinta-2); }
+.imp-pertenece .pp-ref { font-size: 4.44mm; color: #55544f; }
+.imp-pertenece .pp-pie { position: absolute; left: 16.28mm; right: 16.28mm; bottom: 13.32mm; display: flex; justify-content: space-between; font-size: 4.14mm; color: #55544f; }
+
+/* ---------- Pliego de tapa y máscara de lámina ---------- */
+/* El pliego (la cubierta extendida) va centrado en la hoja; alrededor queda el margen de las marcas */
+.imp-tapa-pliego { position: absolute; overflow: clip; }
+.imp-zona { position: absolute; overflow: clip; }
+.imp-zona > img, .imp-zona > canvas { position: absolute; display: block; }
+.imp-diseno { position: absolute; }
+.imp-lomo { position: absolute; display: grid; place-items: center; overflow: hidden; }
+.imp-lomo-texto { writing-mode: vertical-rl; white-space: nowrap; font-family: var(--fuente); font-weight: 700; font-stretch: 118%; letter-spacing: 0.12em; line-height: 1; text-transform: uppercase; }
+
+/* Marcas fuera del pliego: corte (línea), doblez (rayas) y perforación (puntos) */
+.imp-marca { position: absolute; display: block; }
+.imp-marca.v { width: 0; border-left: 0.2mm solid #000; }
+.imp-marca.h { height: 0; border-top: 0.2mm solid #000; }
+.imp-marca.v.doblez { border-left-style: dashed; }
+.imp-marca.v.perforacion { border-left-style: dotted; border-left-width: 0.35mm; }
+.imp-leyenda { position: absolute; margin: 0; font-size: 2.2mm; line-height: 1; color: #000; white-space: nowrap; }
+
+/* ---------- Ficha de taller (A4) ---------- */
+.imp-ficha { position: absolute; inset: 13mm 15mm; font-family: var(--fuente); font-size: 3.1mm; line-height: 1.32; color: #151517; }
+.imp-ficha-cab h2 { margin: 0; font-size: 6.4mm; font-weight: 750; font-stretch: 110%; letter-spacing: -0.01em; line-height: 1.1; }
+.imp-ficha-cab p { margin: 1mm 0 0; color: #55544f; }
+.imp-ficha-cuerpo { margin-top: 5mm; column-count: 2; column-gap: 9mm; }
+.imp-ficha-sec { break-inside: avoid; margin: 0 0 5mm; }
+.imp-ficha-sec h3 { margin: 0; padding-bottom: 1mm; border-bottom: 0.35mm solid #151517; font-size: 3.3mm; font-weight: 700; }
+.imp-ficha dl { display: grid; grid-template-columns: 31mm minmax(0, 1fr); margin: 0; }
+.imp-ficha dt, .imp-ficha dd { margin: 0; padding: 0.9mm 0; border-bottom: 0.2mm solid rgba(21, 21, 23, 0.16); overflow-wrap: anywhere; }
+.imp-ficha dt { padding-right: 2mm; color: #55544f; }
+.imp-ficha small { display: block; margin-top: 0.3mm; font-size: 2.7mm; color: #55544f; }
+.imp-ficha-fuerte { font-weight: 700; color: #151517 !important; }
+.imp-ficha-linea { display: flex; flex-wrap: wrap; gap: 1mm 3.5mm; margin: 0; padding-top: 1.2mm; }
+.imp-ficha-linea span { white-space: nowrap; }
+.imp-ficha-muestra { display: inline-block; width: 2.8mm; height: 2.8mm; margin-right: 1.3mm; border: 0.2mm solid rgba(21, 21, 23, 0.45); vertical-align: -0.45mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
 @media print {
   body { background: #fff; }
-  .imp-barra, .imp-nota, .imp-fig figcaption { display: none !important; }
+  .imp-barra, .imp-nota, .imp-avisos, .imp-fig figcaption { display: none !important; }
   .imp-hojas { display: block; padding: 0; zoom: 1; }
   /* Cada hoja empieza página y ocupa exactamente una, aunque el navegador redondee su tamaño */
   .imp-fig { break-before: page; break-inside: avoid; height: 100vh; overflow: hidden; }
-  body[data-imprime="interior"] .imp-fig[data-parte="portada"],
-  body[data-imprime="portada"] .imp-fig[data-parte="interior"] { display: none; }
+  /* Solo se imprime la parte elegida; sin elegir, el interior */
+  body:not([data-imprime]) .imp-fig:not([data-parte="interior"]),
+  body[data-imprime="interior"] .imp-fig:not([data-parte="interior"]),
+  body[data-imprime="portada"] .imp-fig:not([data-parte="portada"]),
+  body[data-imprime="tapa"] .imp-fig:not([data-parte="tapa"]),
+  body[data-imprime="lamina"] .imp-fig:not([data-parte="lamina"]),
+  body[data-imprime="ficha"] .imp-fig:not([data-parte="ficha"]) { display: none; }
 }
