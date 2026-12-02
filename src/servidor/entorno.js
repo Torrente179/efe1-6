@@ -88,5 +88,18 @@ export const configR2 = () => ({
   wasmUrlPublica: leer('PUBLIC_MOTOR_WASM_URL')
 });
 
+// Orígenes del sitio publicado (https://dominio, varios separados por comas). Son los que el
+// bucket de R2 tiene que aceptar, además de los de desarrollo, para la subida directa.
+export const origenesSitio = () => {
+  const lista = [];
+  for (const crudo of leer('PACA_ORIGENES_SITIO').split(',')) {
+    try {
+      const u = new URL(crudo.trim());
+      if ((u.protocol === 'https:' || u.protocol === 'http:') && !lista.includes(u.origin)) lista.push(u.origin);
+    } catch {}
+  }
+  return lista;
+};
+
 // ¿Puede este servidor recibir pedidos ahora mismo?
 export const pedidosDisponibles = () => modoPrueba() || modoActivo();

@@ -9,6 +9,12 @@ export const fallo = (estado, codigo, mensaje, extra = {}) => json({ error: codi
 
 export const noDisponible = () => fallo(503, 'no-disponible', 'Este sitio todavía no recibe pedidos.');
 
+// Respuesta para un resultado { error: 'codigo', … } según una tabla { codigo: [estado, mensaje] }
+export function falloDe(tabla, resultado, extra = {}) {
+  const [estado, mensaje] = tabla[resultado.error] || [500, 'No se pudo completar la operación.'];
+  return fallo(estado, resultado.error, mensaje, extra);
+}
+
 // Lee el cuerpo sin pasar de `max` bytes. Devuelve null si es demasiado grande.
 export async function leerBytes(request, max) {
   const anunciado = Number(request.headers.get('content-length') || 0);

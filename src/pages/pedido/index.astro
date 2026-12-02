@@ -20,6 +20,7 @@ import '../../estilos/pedido.css';
         <div><dt>Agenda</dt><dd id="pd-agenda">Agenda 2027</dd></div>
         <div><dt>Versículo</dt><dd id="pd-versiculo"></dd></div>
         <div><dt>Fechas</dt><dd id="pd-fechas"></dd></div>
+        <div><dt>Materiales</dt><dd id="pd-materiales"></dd></div>
         <div><dt>Diseño</dt><dd id="pd-codigo"></dd></div>
         <div class="pd-total"><dt>Total</dt><dd id="pd-total"></dd></div>
       </dl>
@@ -87,6 +88,12 @@ import '../../estilos/pedido.css';
         <div class="pd-pie">
           <button type="submit" class="boton" id="pd-enviar">Ir a pagar</button>
           <p class="pd-estado" id="pd-estado" role="status"></p>
+        </div>
+
+        <div class="pd-envio" id="pd-envio" hidden>
+          <label for="pd-envio-barra">Envío de tu diseño</label>
+          <progress id="pd-envio-barra" max="1" value="0"></progress>
+          <p id="pd-envio-texto"></p>
         </div>
       </form>
     </section>

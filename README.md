@@ -47,6 +47,6 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 
 ## Pendiente
 
-- Pedido y pago: funcionan en modo de prueba. Para vender faltan la pasarela, el almacén en Vercel, el correo, el precio y la política de datos (ver `src/servidor/LEEME.md`).
+- Pedido y pago: funcionan en modo de prueba. Para vender faltan la pasarela, pegar la regla CORS en el bucket de R2 y poner sus variables en Vercel (ver `src/servidor/LEEME.md`; `npm run r2:cors` la comprueba), el correo, el precio definitivo y la política de datos.
 - PDF de imprenta: se generan desde el panel con el diálogo de impresión de Chrome. Falta ajustarlos a lo que pida la imprenta y, si hace falta, generarlos sin intervención.
 - Los textos bíblicos son de Reina-Valera 1909 y hay que cotejarlos con la fuente antes de publicar.

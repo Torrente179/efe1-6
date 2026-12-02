@@ -1,23 +1,43 @@
 // Almacén dual transparente de pedidos y archivos:
 // - Si Cloudflare R2 está configurado (r2Activo() y PACA_ALMACEN !== 'disco'), persiste en:
 //     r2://<bucket>/<prefijo>/pedidos/<id>/pedido.json
-//     r2://<bucket>/<prefijo>/pedidos/<id>/archivos/<nombre>
+//     r2://<bucket>/<prefijo>/pedidos/<id>/archivos/<nombre>   archivos firmes: solo escribe el servidor
+//     r2://<bucket>/<prefijo>/entrada/<id>/<nombre>            adonde sube el navegador (URL prefirmada)
 //     r2://<bucket>/<prefijo>/correos/<fecha>-<n>.txt
 //     r2://<bucket>/<prefijo>/datos/<nombre>
 // - En caso contrario, cae limpiamente a la carpeta local .datos/ en disco.
+//
+// Un archivo que sube el navegador nunca se lee desde `entrada/`: al confirmarlo se comprueba y
+// se copia a `archivos/`, y en el pedido quedan su tamaño y su huella. Cada lectura posterior
+// vuelve a compararlos, así que cambiar el objeto después de validarlo no sirve de nada.
+// Lo que se queda en `entrada/` es de subidas que nadie confirmó (pedidos abandonados a medias):
+// va todo bajo un mismo prefijo para poder caducarlo con una sola regla de ciclo de vida del bucket.
 
-import { mkdir, readFile, writeFile, readdir, rename } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile, readdir, rename, stat, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { almacenForzadoDisco, carpetaDatos, configR2 } from './entorno.js';
 import {
   r2Activo,
+  r2AceptaOrigen,
   firmarUrlR2,
   r2Guardar,
+  r2Flujo,
   r2LeerBytes,
   r2LeerTexto,
   r2Cabeza,
-  r2ListarClaves
+  r2Copiar,
+  r2Borrar,
+  r2ListarClaves,
+  r2ListarObjetos,
+  etagLimpio
 } from './r2.js';
+import { CABECERAS_SUBIDA } from './cors-r2.js';
+
+// Vida de una URL prefirmada. La de subida solo tiene que servir para EMPEZAR el envío: el
+// navegador la pide justo antes de usarla. La de descarga la abre el panel al momento.
+export const CADUCIDAD_SUBIDA = 120;
+export const CADUCIDAD_DESCARGA = 60;
 
 const ID = /^PA-[A-Z0-9]{8}$/;
 const NOMBRE_ARCHIVO_SEGURO = /^[A-Za-z0-9._-]{1,120}$/;
@@ -48,8 +68,12 @@ function prefijoR2() {
 
 const clavePedidoR2 = (id) => `${prefijoR2()}/pedidos/${exigirId(id)}/pedido.json`;
 const claveArchivoR2 = (id, nombre) => `${prefijoR2()}/pedidos/${exigirId(id)}/archivos/${exigirNombre(nombre)}`;
+const claveEntradaR2 = (id, nombre) => `${prefijoR2()}/entrada/${exigirId(id)}/${exigirNombre(nombre)}`;
 const claveDatoR2 = (nombre) => `${prefijoR2()}/datos/${exigirNombre(nombre)}`;
 const claveCorreoR2 = (nombre) => `${prefijoR2()}/correos/${exigirNombre(nombre)}`;
+
+const sha256Base64 = (bytes) => createHash('sha256').update(bytes).digest('base64');
+const adjunto = (id, nombre) => `attachment; filename="${id}-${nombre}"`;
 
 // Escribe en un archivo temporal y lo renombra en disco para evitar escrituras truncadas
 async function escribirDisco(ruta, contenido) {
@@ -70,16 +94,27 @@ function encolarPedido(id, tarea) {
   return actual;
 }
 
+// Crea el pedido solo si su número está libre. Devuelve null si ya existía.
 export async function crearPedido(pedido) {
   exigirId(pedido.id);
   const texto = JSON.stringify(pedido, null, 2);
   if (usarR2()) {
-    await r2Guardar(clavePedidoR2(pedido.id), texto, 'application/json; charset=utf-8');
+    try {
+      await r2Guardar(clavePedidoR2(pedido.id), texto, 'application/json; charset=utf-8', { 'if-none-match': '*' });
+    } catch (e) {
+      if (e.estado === 412) return null;
+      throw e;
+    }
     return pedido;
   }
   const carpeta = carpetaPedido(pedido.id);
   await mkdir(join(carpeta, 'archivos'), { recursive: true });
-  await escribirDisco(join(carpeta, 'pedido.json'), texto);
+  try {
+    await writeFile(join(carpeta, 'pedido.json'), texto, { flag: 'wx' });
+  } catch (e) {
+    if (e.code === 'EEXIST') return null;
+    throw e;
+  }
   return pedido;
 }
 
@@ -100,18 +135,36 @@ export async function leerPedido(id) {
   }
 }
 
+// En R2 cada escritura va condicionada a la versión que se leyó: si otra función del servidor
+// cambió el pedido entre medias, se vuelve a leer y se repite el cambio en vez de pisarlo.
+async function actualizarEnR2(id, cambiar) {
+  const clave = clavePedidoR2(id);
+  for (let intento = 0; intento < 6; intento++) {
+    const res = await r2Flujo(clave);
+    if (!res) return null;
+    const etag = etagLimpio(res.headers.get('etag'));
+    const pedido = JSON.parse(await res.text());
+    const nuevo = cambiar(pedido) || pedido;
+    try {
+      await r2Guardar(clave, JSON.stringify(nuevo, null, 2), 'application/json; charset=utf-8', { 'if-match': `"${etag}"` });
+      return nuevo;
+    } catch (e) {
+      if (e.estado !== 412) throw e;
+      await new Promise((r) => setTimeout(r, 40 + Math.random() * 120 * (intento + 1)));
+    }
+  }
+  throw new Error('No se pudo actualizar el pedido: demasiados cambios a la vez.');
+}
+
+// `cambiar` puede ejecutarse más de una vez (ver actualizarEnR2): solo debe tocar el pedido que recibe
 export function actualizarPedido(id, cambiar) {
   if (!idValido(id)) return Promise.resolve(null);
   return encolarPedido(id, async () => {
+    if (usarR2()) return actualizarEnR2(id, cambiar);
     const pedido = await leerPedido(id);
     if (!pedido) return null;
     const nuevo = cambiar(pedido) || pedido;
-    const texto = JSON.stringify(nuevo, null, 2);
-    if (usarR2()) {
-      await r2Guardar(clavePedidoR2(id), texto, 'application/json; charset=utf-8');
-    } else {
-      await escribirDisco(join(carpetaPedido(id), 'pedido.json'), texto);
-    }
+    await escribirDisco(join(carpetaPedido(id), 'pedido.json'), JSON.stringify(nuevo, null, 2));
     return nuevo;
   });
 }
@@ -146,18 +199,31 @@ export async function listarPedidos() {
   return pedidos.sort((a, b) => String(b.creado).localeCompare(String(a.creado)));
 }
 
-// `nombre` ya viene comprobado contra las reglas de archivos admitidos (pedidos.js)
+// ---------- Archivos firmes de un pedido ----------
+// Lo que queda apuntado de cada archivo en el pedido (`fijado`): { bytes, etag, sha256 }.
+// `etag` es la huella que da R2 al objeto; `sha256` (base64) la del contenido cuando se conoce.
+
+// `nombre` ya viene comprobado contra las reglas de archivos admitidos (pedidos.js).
+// Devuelve lo que hay que apuntar en el pedido para poder comprobar el archivo al leerlo.
 export async function guardarArchivo(id, nombre, bytes, tipo = 'application/octet-stream') {
+  const sha256 = sha256Base64(bytes);
   if (usarR2()) {
-    await r2Guardar(claveArchivoR2(id, nombre), bytes, tipo);
-    return;
+    const r = await r2Guardar(claveArchivoR2(id, nombre), bytes, tipo, { 'content-disposition': adjunto(id, nombre) });
+    return { bytes: bytes.byteLength, etag: r.etag, sha256 };
   }
   const carpeta = join(carpetaPedido(id), 'archivos');
   await mkdir(carpeta, { recursive: true });
   await escribirDisco(join(carpeta, exigirNombre(nombre)), bytes);
+  return { bytes: bytes.byteLength, etag: '', sha256 };
 }
 
-export async function leerArchivo(id, nombre) {
+const coincide = (bytes, fijado) =>
+  !fijado ||
+  ((fijado.bytes == null || bytes.byteLength === fijado.bytes) && (!fijado.sha256 || sha256Base64(bytes) === fijado.sha256));
+
+// Lee un archivo firme. Con `fijado` (lo apuntado en el pedido) devuelve null si el archivo del
+// almacén ya no es aquel: otro tamaño u otra huella.
+export async function leerArchivo(id, nombre, fijado = null) {
   if (!idValido(id)) return null;
   let limpio;
   try {
@@ -165,18 +231,90 @@ export async function leerArchivo(id, nombre) {
   } catch {
     return null;
   }
+  let bytes = null;
   if (usarR2()) {
     try {
-      return await r2LeerBytes(claveArchivoR2(id, limpio));
+      bytes = await r2LeerBytes(claveArchivoR2(id, limpio), fijado?.etag ? { siEtag: fijado.etag } : {});
+    } catch {
+      return null;
+    }
+  } else {
+    try {
+      bytes = await readFile(join(carpetaPedido(id), 'archivos', limpio));
     } catch {
       return null;
     }
   }
+  return bytes && coincide(bytes, fijado) ? bytes : null;
+}
+
+// Lo mismo, pero sin cargar el archivo en memoria cuando viene de R2: devuelve el cuerpo para
+// pasárselo tal cual a quien descarga. R2 solo lo entrega si su huella sigue siendo la apuntada.
+export async function abrirArchivo(id, nombre, fijado = null) {
+  if (!usarR2()) {
+    const bytes = await leerArchivo(id, nombre, fijado);
+    return bytes ? { cuerpo: bytes, bytes: bytes.byteLength } : null;
+  }
+  if (!idValido(id)) return null;
+  let res = null;
   try {
-    return await readFile(join(carpetaPedido(id), 'archivos', limpio));
+    res = await r2Flujo(claveArchivoR2(id, nombre), fijado?.etag ? { siEtag: fijado.etag } : {});
   } catch {
     return null;
   }
+  if (!res) return null;
+  // Si aun así llega comprimido, el tamaño anunciado no es el del archivo y no sirve para comparar
+  const comprimido = !!res.headers.get('content-encoding');
+  const anunciado = Number(res.headers.get('content-length') || 0);
+  if (fijado && fijado.bytes != null && !comprimido && anunciado !== fijado.bytes) {
+    await res.body?.cancel().catch(() => {});
+    return null;
+  }
+  return { cuerpo: res.body, bytes: comprimido ? (fijado?.bytes ?? null) : anunciado };
+}
+
+// ¿Sigue el archivo firme en el almacén tal como se apuntó? 'ok' | 'falta' | 'alterado'
+export async function estadoArchivo(id, nombre, fijado = null) {
+  if (!idValido(id)) return 'falta';
+  try {
+    if (usarR2()) {
+      const info = await r2Cabeza(claveArchivoR2(id, nombre));
+      if (!info) return 'falta';
+      if (fijado && ((fijado.bytes != null && info.bytes !== fijado.bytes) || (fijado.etag && info.etag !== fijado.etag))) return 'alterado';
+      return 'ok';
+    }
+    const bytes = await readFile(join(carpetaPedido(id), 'archivos', exigirNombre(nombre)));
+    return coincide(bytes, fijado) ? 'ok' : 'alterado';
+  } catch {
+    return 'falta';
+  }
+}
+
+// Todo lo que hay guardado de un pedido, lo apuntado y lo que no: los archivos firmes y lo que
+// se quedó en la entrada sin confirmar.
+export async function archivosEnAlmacen(id) {
+  const vacio = { firmes: [], entrada: [] };
+  if (!idValido(id)) return vacio;
+  if (usarR2()) {
+    const de = async (base) => (await r2ListarObjetos(base))
+      .map((o) => ({ nombre: o.clave.slice(base.length), bytes: o.bytes, etag: o.etag }))
+      .filter((o) => NOMBRE_ARCHIVO_SEGURO.test(o.nombre));
+    const [firmes, entrada] = await Promise.all([de(`${prefijoR2()}/pedidos/${id}/archivos/`), de(`${prefijoR2()}/entrada/${id}/`)]);
+    return { firmes, entrada };
+  }
+  const carpeta = join(carpetaPedido(id), 'archivos');
+  let nombres = [];
+  try {
+    nombres = await readdir(carpeta);
+  } catch {
+    return vacio;
+  }
+  const firmes = [];
+  for (const nombre of nombres.filter((n) => NOMBRE_ARCHIVO_SEGURO.test(n) && !n.endsWith('.tmp'))) {
+    const info = await stat(join(carpeta, nombre)).catch(() => null);
+    if (info && info.isFile()) firmes.push({ nombre, bytes: info.size, etag: '' });
+  }
+  return { firmes, entrada: [] };
 }
 
 // ---------- Subida directa pre-firmada a Cloudflare R2 ----------
@@ -184,36 +322,125 @@ export function subidaDirectaDisponible() {
   return usarR2();
 }
 
-export function urlSubidaDirecta(id, nombre, _tipo = 'application/octet-stream') {
-  if (!usarR2()) return null;
-  // Se firma únicamente el host para admitir PUT desde navegador o clientes HTTP con cualquier
-  // cabecera Content-Type válida sin fallar por diferencias menores de formato MIME.
-  return firmarUrlR2({
-    metodo: 'PUT',
-    clave: claveArchivoR2(id, nombre),
-    expiraSegundos: 900
-  });
+// ¿Acepta el bucket subidas del navegador desde este origen? Lo decide el CORS del bucket
+// (cors-r2.js). true | false, o null si no se pudo preguntar. La respuesta se recuerda un rato.
+const corsVisto = new Map();
+export async function subidaDirectaLista(origen) {
+  if (!usarR2() || typeof origen !== 'string' || !origen) return null;
+  const visto = corsVisto.get(origen);
+  if (visto && Date.now() - visto.cuando < (visto.valor ? 600000 : 30000)) return visto.valor;
+  let valor = null;
+  try {
+    valor = await r2AceptaOrigen(origen, { cabeceras: CABECERAS_SUBIDA.map((c) => c.toLowerCase()) });
+  } catch {
+    return null;
+  }
+  corsVisto.set(origen, { valor, cuando: Date.now() });
+  return valor;
 }
 
+// URL para que el navegador suba UN archivo a la entrada del pedido. La firma ata el tipo, el
+// tamaño exacto y la huella SHA-256 del contenido, y `if-none-match: *` hace que solo sirva
+// mientras no haya nada subido con ese nombre: con ella no se puede subir otra cosa ni cambiar
+// lo ya subido. El navegador tiene que enviar las cabeceras de `cabeceras` tal cual.
+export function urlSubidaDirecta(id, nombre, { tipo = 'application/octet-stream', bytes, sha256 } = {}) {
+  if (!usarR2()) return null;
+  const url = firmarUrlR2({
+    metodo: 'PUT',
+    clave: claveEntradaR2(id, nombre),
+    expiraSegundos: CADUCIDAD_SUBIDA,
+    contentType: tipo,
+    cabeceras: {
+      'content-length': String(bytes),
+      'x-amz-checksum-sha256': sha256,
+      'if-none-match': '*'
+    }
+  });
+  return {
+    url,
+    cabeceras: { 'Content-Type': tipo, 'x-amz-checksum-sha256': sha256, 'If-None-Match': '*' },
+    caducaEn: CADUCIDAD_SUBIDA
+  };
+}
+
+// Lo que hay en la entrada con ese nombre: tamaño, huellas y los primeros bytes (para comprobar
+// el formato sin traer el archivo entero). null si no hay nada.
 export async function comprobarArchivoDirecto(id, nombre) {
   if (!usarR2() || !idValido(id)) return null;
   let clave;
   try {
-    clave = claveArchivoR2(id, nombre);
+    clave = claveEntradaR2(id, nombre);
   } catch {
     return null;
   }
   const info = await r2Cabeza(clave);
   if (!info || info.bytes <= 0) return null;
-  // Leemos solo los primeros 32 bytes para validar la firma mágica sin transferir el archivo entero
   const tope = Math.min(31, info.bytes - 1);
-  const cabecera = await r2LeerBytes(clave, { rango: `bytes=0-${tope}` });
+  // La lectura va condicionada a la huella recién vista: son los bytes de ese mismo objeto
+  const cabecera = await r2LeerBytes(clave, { rango: `bytes=0-${tope}`, siEtag: info.etag });
+  if (!cabecera) return null;
   return {
     bytes: info.bytes,
     tipo: info.tipo,
     etag: info.etag,
-    cabecera: cabecera || new Uint8Array(0)
+    sha256: info.sha256,
+    cabecera
   };
+}
+
+// Pasa un archivo ya comprobado de la entrada a los archivos firmes del pedido. La copia solo se
+// hace si el objeto de la entrada sigue siendo el de `etag` (el que se comprobó); sale con el
+// tipo que marca la regla, no con el que dijo el navegador. Devuelve lo que hay que apuntar.
+export async function fijarArchivoDirecto(id, nombre, { etag, tipo, sha256 = '' }) {
+  const destino = claveArchivoR2(id, nombre);
+  const entrada = claveEntradaR2(id, nombre);
+  await r2Copiar(entrada, destino, { siEtag: etag, contentType: tipo, contentDisposition: adjunto(id, nombre) });
+  const firme = await r2Cabeza(destino);
+  if (!firme || firme.etag !== etagLimpio(etag)) throw new Error('La copia del archivo no coincide con el original.');
+  await r2Borrar(entrada).catch(() => {});
+  return { bytes: firme.bytes, etag: firme.etag, sha256 };
+}
+
+export async function descartarEntrada(id, nombre) {
+  if (!usarR2() || !idValido(id)) return;
+  try {
+    await r2Borrar(claveEntradaR2(id, nombre));
+  } catch {}
+}
+
+// Enlace de descarga de un archivo firme directamente desde R2, para el panel: caduca enseguida
+// y R2 lo entrega siempre como archivo adjunto y con el tipo de la regla.
+export function urlDescargaDirecta(id, nombre, tipo = 'application/octet-stream') {
+  if (!usarR2()) return null;
+  return firmarUrlR2({
+    metodo: 'GET',
+    clave: claveArchivoR2(id, nombre),
+    expiraSegundos: CADUCIDAD_DESCARGA,
+    consulta: [
+      ['response-content-disposition', adjunto(id, nombre)],
+      ['response-content-type', tipo]
+    ]
+  });
+}
+
+// Borra un pedido entero del almacén: su ficha y todos sus archivos. Lo usan las pruebas.
+export async function borrarPedido(id) {
+  if (!idValido(id)) return 0;
+  if (usarR2()) {
+    const claves = [
+      ...(await r2ListarClaves(`${prefijoR2()}/pedidos/${id}/`)),
+      ...(await r2ListarClaves(`${prefijoR2()}/entrada/${id}/`))
+    ];
+    for (const clave of claves) await r2Borrar(clave);
+    return claves.length;
+  }
+  const carpeta = carpetaPedido(id);
+  let borrados = 0;
+  for (const nombre of await readdir(join(carpeta, 'archivos')).catch(() => [])) {
+    await unlink(join(carpeta, 'archivos', nombre)).then(() => borrados++, () => {});
+  }
+  await unlink(join(carpeta, 'pedido.json')).then(() => borrados++, () => {});
+  return borrados;
 }
 
 // ---------- Datos sueltos del servidor ----------

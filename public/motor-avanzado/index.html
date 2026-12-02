@@ -22,16 +22,18 @@
        entra  { paca: 'fuente', id, bytes: ArrayBuffer }                 → añade una tipografía TTF/OTF
        sale   { paca: 'progreso', recibido, total }                      → descarga del motor
        sale   { paca: 'lista' } | { paca: 'fallo', detalle } | { paca: 'respuesta', id, respuesta }
-     Solo atiende a la página que lo aloja y solo si su origen está permitido (ver ORIGENES). -->
+     Solo atiende a la página que lo aloja y solo si su origen está permitido (ver ORIGENES).
+     Solo ejecuta el binario cuya huella SHA-256 está fijada en motor.json (ver «Qué binario se ejecuta»). -->
 <script type="module">
 import init, * as motor from './designcraft-web.js';
 
 const anfitrion = window.parent !== window ? window.parent : null;
 
-// motor.json lo escribe compilar.sh: el tamaño real del .wasm y, si el motor se aloja en un
-// dominio distinto al del sitio, los orígenes del sitio que pueden darle órdenes.
+// motor.json lo escribe compilar.sh: el tamaño real del .wasm, su huella SHA-256 y, si el motor
+// se aloja en un dominio distinto al del sitio, los orígenes del sitio que pueden darle órdenes.
 let ajustes = {};
 try { ajustes = await (await fetch('./motor.json', { cache: 'no-cache' })).json(); } catch {}
+if (!ajustes || typeof ajustes !== 'object') ajustes = {};
 
 // Solo estas páginas pueden hablar con el motor: las de su mismo origen y las de motor.json.
 // Cualquier otra que lo incruste en un marco no recibe nada ni puede enviarle órdenes.
@@ -44,11 +46,29 @@ for (const o of Array.isArray(ajustes.anfitriones) ? ajustes.anfitriones : []) {
 // en el navegador, así que solo llega al anfitrión si es uno de los permitidos.
 const avisar = (mensaje) => { if (anfitrion) for (const origen of ORIGENES) anfitrion.postMessage(mensaje, origen); };
 
+// ---------- Qué binario se ejecuta ----------
+// El motor es código: lo que se descargue se va a ejecutar dentro de esta página. Por eso
+//   1. solo se descarga de este mismo origen o, por https, de un host escrito tal cual en
+//      `hostsWasm` de motor.json (una dirección puesta en ?wasm= no puede apuntar a otro sitio), y
+//   2. venga de donde venga, sus bytes tienen que dar la huella SHA-256 y el tamaño fijados en
+//      motor.json. Si no coinciden, no se ejecuta.
+const HUELLA = typeof ajustes.sha256 === 'string' && /^[0-9a-f]{64}$/i.test(ajustes.sha256) ? ajustes.sha256.toLowerCase() : '';
+const BYTES = Number.isSafeInteger(ajustes.bytes) && ajustes.bytes > 0 ? ajustes.bytes : 0;
+const HOSTS_WASM = (Array.isArray(ajustes.hostsWasm) ? ajustes.hostsWasm : [])
+  .map((h) => String(h).trim().toLowerCase())
+  .filter((h) => /^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::\d{1,5})?$/.test(h));
+// Sin tamaño fijado, tope de lo que se llega a leer
+const TOPE_BYTES = 400 * 1024 * 1024;
+const SIN_HUELLA = 'A este motor le falta la huella de su archivo (motor.json), así que no se puede comprobar y no se ha ejecutado.';
+const NO_COINCIDE = 'El archivo del motor que llegó no es el que este sitio espera, así que no se ha ejecutado.';
+
 function urlSeguraWasm(cruda) {
   if (typeof cruda !== 'string' || !cruda.trim()) return '';
   try {
     const u = new URL(cruda.trim(), location.href);
-    if (u.origin === location.origin || u.protocol === 'https:') return u.href;
+    if ((u.protocol !== 'https:' && u.protocol !== 'http:') || u.username || u.password) return '';
+    if (u.origin === location.origin) return u.href;
+    if (u.protocol === 'https:' && HOSTS_WASM.includes(u.host.toLowerCase())) return u.href;
   } catch {}
   return '';
 }
@@ -56,62 +76,176 @@ function urlSeguraWasm(cruda) {
 function candidatasWasm() {
   const lista = [];
   const agregar = (u) => { if (u && !lista.includes(u)) lista.push(u); };
-  const porConsulta = urlSeguraWasm(new URLSearchParams(location.search).get('wasm') || '');
-  const porAjustes = urlSeguraWasm(ajustes.wasmUrl || '');
+  const pedida = new URLSearchParams(location.search).get('wasm') || '';
+  const porConsulta = urlSeguraWasm(pedida);
+  if (pedida && !porConsulta) console.warn('[motor] Se ignora ?wasm=: solo vale este mismo sitio o un host de motor.json.');
+  const porAjustes = urlSeguraWasm(typeof ajustes.wasmUrl === 'string' ? ajustes.wasmUrl : '');
   agregar(porConsulta);
   agregar(porAjustes);
   if (location.protocol === 'http:' || location.protocol === 'https:') {
-    agregar('/api/motor-wasm');
+    agregar(new URL('/api/motor-wasm', location.href).href);
   }
-  agregar('./designcraft-web_bg.wasm');
+  agregar(new URL('./designcraft-web_bg.wasm', location.href).href);
   return lista;
 }
 
-// Descarga del motor probando ?wasm=... / ajustes.wasmUrl / /api/motor-wasm con caída automática
-// a ./designcraft-web_bg.wasm, contando bytes para enseñar el avance.
-async function descargar() {
-  let r = null;
+// SHA-256 propio, por trozos, para cuando el navegador no ofrece crypto.subtle (una página
+// servida por http desde otra máquina). mas(bytes) añade datos y fin() da la huella en hexadecimal.
+function sha256PorTrozos() {
+  const K = new Uint32Array([
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ]);
+  const H = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+  const W = new Uint32Array(64);
+  const resto = new Uint8Array(64);
+  let enResto = 0;
+  let total = 0;
+  const bloque = (m, o) => {
+    for (let i = 0; i < 16; i++) W[i] = (m[o + i * 4] << 24) | (m[o + i * 4 + 1] << 16) | (m[o + i * 4 + 2] << 8) | m[o + i * 4 + 3];
+    for (let i = 16; i < 64; i++) {
+      const x = W[i - 15];
+      const y = W[i - 2];
+      W[i] = (W[i - 16] + ((x >>> 7 | x << 25) ^ (x >>> 18 | x << 14) ^ (x >>> 3)) + W[i - 7] + ((y >>> 17 | y << 15) ^ (y >>> 19 | y << 13) ^ (y >>> 10))) | 0;
+    }
+    let a = H[0] | 0, b = H[1] | 0, c = H[2] | 0, d = H[3] | 0, e = H[4] | 0, f = H[5] | 0, g = H[6] | 0, h = H[7] | 0;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + ((e >>> 6 | e << 26) ^ (e >>> 11 | e << 21) ^ (e >>> 25 | e << 7)) + ((e & f) ^ (~e & g)) + K[i] + W[i]) | 0;
+      const t2 = (((a >>> 2 | a << 30) ^ (a >>> 13 | a << 19) ^ (a >>> 22 | a << 10)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  };
+  return {
+    mas(datos) {
+      let i = 0;
+      total += datos.length;
+      if (enResto) {
+        while (i < datos.length && enResto < 64) resto[enResto++] = datos[i++];
+        if (enResto < 64) return;
+        bloque(resto, 0);
+        enResto = 0;
+      }
+      for (; i + 64 <= datos.length; i += 64) bloque(datos, i);
+      while (i < datos.length) resto[enResto++] = datos[i++];
+    },
+    fin() {
+      const bits = total * 8;
+      resto[enResto++] = 0x80;
+      if (enResto > 56) { resto.fill(0, enResto); bloque(resto, 0); enResto = 0; }
+      resto.fill(0, enResto);
+      const vista = new DataView(resto.buffer);
+      vista.setUint32(56, Math.floor(bits / 0x100000000));
+      vista.setUint32(60, bits >>> 0);
+      bloque(resto, 0);
+      return Array.from(H, (x) => x.toString(16).padStart(8, '0')).join('');
+    }
+  };
+}
+
+async function sha256Hex(bytes) {
+  if (globalThis.crypto && crypto.subtle && crypto.subtle.digest) {
+    const resumen = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    return Array.from(resumen, (x) => x.toString(16).padStart(2, '0')).join('');
+  }
+  const cuenta = sha256PorTrozos();
+  const TROZO = 4 * 1024 * 1024;
+  // Entre trozo y trozo se deja respirar a la página. Con un mensaje y no con un temporizador:
+  // los temporizadores de una pestaña en segundo plano se retrasan hasta un segundo cada uno.
+  const respirar = () => new Promise((r) => { const canal = new MessageChannel(); canal.port1.onmessage = () => r(); canal.port2.postMessage(0); });
+  for (let o = 0; o < bytes.length; o += TROZO) {
+    cuenta.mas(bytes.subarray(o, o + TROZO));
+    await respirar();
+  }
+  return cuenta.fin();
+}
+
+// Lee la descarga entera contando bytes para enseñar el avance. Corta en cuanto pasa del tamaño
+// fijado: un archivo más largo ya no puede ser el esperado.
+async function leerEntero(flujo, total, cortar) {
+  const lector = flujo.getReader();
+  const fijo = BYTES ? new Uint8Array(BYTES) : null;
+  const trozos = [];
+  let recibido = 0;
+  let ultimo = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    if (recibido + value.byteLength > (BYTES || TOPE_BYTES)) {
+      cortar();
+      throw new Error(NO_COINCIDE);
+    }
+    if (fijo) fijo.set(value, recibido); else trozos.push(value);
+    recibido += value.byteLength;
+    const ahora = performance.now();
+    if (total && ahora - ultimo > 80) { ultimo = ahora; avisar({ paca: 'progreso', recibido: Math.min(recibido, total), total }); }
+  }
+  if (BYTES && recibido !== BYTES) throw new Error(NO_COINCIDE);
+  if (total) avisar({ paca: 'progreso', recibido: total, total });
+  if (fijo) return fijo;
+  const todo = new Uint8Array(recibido);
+  let o = 0;
+  for (const t of trozos) { todo.set(t, o); o += t.byteLength; }
+  return todo;
+}
+
+// Descarga una candidata y devuelve el módulo ya compilado solo si sus bytes dan la huella
+// fijada. Mientras llegan, el navegador los va compilando, que no es ejecutarlos: el motor no
+// arranca hasta que se instancia, y eso solo pasa con el módulo que devuelve esta función.
+async function descargarComprobado(url) {
+  const corte = new AbortController();
+  const cortar = () => { try { corte.abort(); } catch {} };
+  const r = await fetch(url, { signal: corte.signal });
+  const tipo = (r.headers.get('content-type') || '').toLowerCase();
+  if (!r.ok || !r.body || tipo.includes('text/html')) {
+    cortar();
+    throw new Error(`No se pudo descargar el motor (respuesta ${r.status}).`);
+  }
+  const total = BYTES || Number(r.headers.get('content-length') || 0);
+  let paraHuella = r.body;
+  let compilando = null;
+  if (typeof WebAssembly.compileStreaming === 'function') {
+    const [paraCompilar, copia] = r.body.tee();
+    paraHuella = copia;
+    compilando = WebAssembly.compileStreaming(new Response(paraCompilar, { headers: { 'Content-Type': 'application/wasm' } }))
+      .then((modulo) => ({ modulo }), (error) => ({ error }));
+  }
+  const bytes = await leerEntero(paraHuella, total, cortar);
+  const huella = await sha256Hex(bytes);
+  if (huella !== HUELLA) {
+    cortar();
+    console.error(`[motor] Huella distinta en ${new URL(url).host}: se esperaba ${HUELLA} y llegó ${huella}. No se ejecuta.`);
+    throw new Error(NO_COINCIDE);
+  }
+  const compilado = compilando ? await compilando : null;
+  return compilado && compilado.modulo ? compilado.modulo : WebAssembly.compile(bytes);
+}
+
+// Prueba ?wasm=... / wasmUrl de motor.json / /api/motor-wasm y, por último, el archivo que
+// acompaña a esta página. La primera candidata que dé la huella fijada es la que se usa.
+async function moduloDelMotor() {
+  if (!HUELLA) throw new Error(SIN_HUELLA);
   let ultimoError = null;
   for (const url of candidatasWasm()) {
     try {
-      const intento = await fetch(url);
-      const tipo = (intento.headers.get('content-type') || '').toLowerCase();
-      if (intento.ok && !tipo.includes('text/html')) {
-        r = intento;
-        break;
-      }
+      return await descargarComprobado(url);
     } catch (e) {
       ultimoError = e;
     }
   }
-  if (!r) throw ultimoError || new Error('No se pudo descargar el binario WebAssembly del motor.');
-
-  const total = Number(r.headers.get('content-length') || 0) || (ajustes.bytes | 0);
-  if (!r.body) return r;
-  if (!total) {
-    return new Response(r.body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
-  }
-  let recibido = 0;
-  let ultimo = 0;
-  const lector = r.body.getReader();
-  const flujo = new ReadableStream({
-    async pull(control) {
-      const { done, value } = await lector.read();
-      if (done) { control.close(); avisar({ paca: 'progreso', recibido: Math.max(recibido, total), total }); return; }
-      recibido += value.byteLength;
-      const ahora = performance.now();
-      if (ahora - ultimo > 80) { ultimo = ahora; avisar({ paca: 'progreso', recibido, total }); }
-      control.enqueue(value);
-    },
-    cancel(motivo) { return lector.cancel(motivo); }
-  });
-  return new Response(flujo, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+  throw ultimoError || new Error('No se pudo descargar el motor.');
 }
 
 try {
-  await init({ module_or_path: descargar() });
+  await init({ module_or_path: await moduloDelMotor() });
 } catch (e) {
-  avisar({ paca: 'fallo', detalle: String(e) });
+  avisar({ paca: 'fallo', detalle: e && e.message ? e.message : String(e) });
   throw e;
 }
 window.wasmBindings = motor;

@@ -1,38 +1,18 @@
-// Configura CORS en el bucket de Cloudflare R2 y sube todos los artefactos de
-// public/motor-avanzado/ a la ruta inmutable motor-avanzado/<revision-12>/ en R2.
-// Nunca imprime claves ni secretos en consola.
+// Sube todos los artefactos de public/motor-avanzado/ a la ruta motor-avanzado/<revision-12>/
+// del bucket de Cloudflare R2 e intenta poner sus reglas de CORS (src/servidor/cors-r2.js).
+// Antes comprueba que el binario es el de la huella fijada en motor.json: la página del motor
+// no ejecuta otro. Nunca imprime claves ni secretos en consola.
 
+import { createHash } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { extname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { configR2 } from '../../src/servidor/entorno.js';
 import { r2Activo, r2Cabeza, r2ConfigurarCors, r2Guardar } from '../../src/servidor/r2.js';
+import { xmlCors } from '../../src/servidor/cors-r2.js';
 
 const RAIZ = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const ORIGEN_MOTOR = join(RAIZ, 'public', 'motor-avanzado');
-
-// Nota: S3/R2 PutBucketCors gestiona OPTIONS automáticamente a partir de los métodos permitidos
-// (GET, HEAD, PUT); incluir OPTIONS como AllowedMethod produce MalformedXML en S3/R2.
-const CORS_XML_ESTANDAR = `<?xml version="1.0" encoding="UTF-8"?>
-<CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
-  <CORSRule>
-    <AllowedOrigin>*</AllowedOrigin>
-    <AllowedMethod>GET</AllowedMethod>
-    <AllowedMethod>HEAD</AllowedMethod>
-    <AllowedMethod>PUT</AllowedMethod>
-    <AllowedHeader>Content-Type</AllowedHeader>
-    <AllowedHeader>Range</AllowedHeader>
-    <AllowedHeader>ETag</AllowedHeader>
-    <AllowedHeader>Content-Length</AllowedHeader>
-    <AllowedHeader>*</AllowedHeader>
-    <ExposeHeader>ETag</ExposeHeader>
-    <ExposeHeader>Content-Length</ExposeHeader>
-    <ExposeHeader>Content-Range</ExposeHeader>
-    <ExposeHeader>Accept-Ranges</ExposeHeader>
-    <ExposeHeader>Content-Type</ExposeHeader>
-    <MaxAgeSeconds>86400</MaxAgeSeconds>
-  </CORSRule>
-</CORSConfiguration>`;
 
 function tipoMime(ruta) {
   const ext = extname(ruta).toLowerCase();
@@ -75,13 +55,20 @@ async function principal() {
   const revisionCorta = String(motorJson.revision || 'a6b58c813537').slice(0, 12);
   const prefijoDestino = `motor-avanzado/${revisionCorta}`;
 
+  // Lo que se sube tiene que ser lo que motor.json dice: si no, la página lo rechazaría al cargarlo
+  const wasmLocal = await readFile(join(ORIGEN_MOTOR, 'designcraft-web_bg.wasm'));
+  const huellaLocal = createHash('sha256').update(wasmLocal).digest('hex');
+  if (!/^[0-9a-f]{64}$/.test(String(motorJson.sha256 || '')) || motorJson.sha256 !== huellaLocal || motorJson.bytes !== wasmLocal.byteLength) {
+    throw new Error('motor.json no coincide con designcraft-web_bg.wasm (tamaño o huella SHA-256). Vuelve a generarlo con compilar.sh antes de subir.');
+  }
+
   console.log(`[r2:motor] Configurando reglas CORS en bucket "${bucket}"…`);
   try {
-    await r2ConfigurarCors(CORS_XML_ESTANDAR);
+    await r2ConfigurarCors(xmlCors());
     console.log('[r2:motor] CORS configurado correctamente.');
   } catch (errCors) {
-    if (/\(403\)|AccessDenied/i.test(String(errCors?.message || ''))) {
-      console.warn('[r2:motor] Aviso: el token S3 actual tiene permisos de lectura/escritura de objetos (no administración de bucket para PutBucketCors); se conservan las reglas CORS actuales del bucket y continúa la subida.');
+    if (errCors?.estado === 403) {
+      console.warn('[r2:motor] Aviso: este token solo lee y escribe objetos y no puede cambiar el CORS del bucket; se conservan las reglas que tenga y continúa la subida. Para ponerlas a mano: node src/servidor/configurar-cors.mjs');
     } else {
       throw errCors;
     }
@@ -97,8 +84,10 @@ async function principal() {
     const infoLocal = await stat(rutaCompleta);
     const bytes = await readFile(rutaCompleta);
     const inicio = Date.now();
+    // El binario y su código no cambian dentro de una revisión; la página y motor.json sí pueden
+    const fijo = !/\.(html|json)$/.test(rel);
     await r2Guardar(clave, bytes, tipo, {
-      'cache-control': 'public, max-age=31536000, immutable'
+      'cache-control': fijo ? 'public, max-age=31536000, immutable' : 'no-cache'
     });
     const segs = ((Date.now() - inicio) / 1000).toFixed(1);
     console.log(`  ✓ ${clave} (${formatoPeso(infoLocal.size)}, ${tipo}) en ${segs} s`);
@@ -109,7 +98,10 @@ async function principal() {
   if (!cabeza || cabeza.bytes <= 0) {
     throw new Error(`La verificación HEAD falló para ${claveWasm}.`);
   }
-  console.log(`[r2:motor] Verificación HEAD completada: ${claveWasm} -> ${cabeza.bytes} bytes (${formatoPeso(cabeza.bytes)}), tipo=${cabeza.tipo}`);
+  if (cabeza.bytes !== wasmLocal.byteLength || cabeza.etag !== createHash('md5').update(wasmLocal).digest('hex')) {
+    throw new Error(`El binario que quedó en ${claveWasm} no es el que se subió.`);
+  }
+  console.log(`[r2:motor] Verificación HEAD completada: ${claveWasm} -> ${cabeza.bytes} bytes (${formatoPeso(cabeza.bytes)}), tipo=${cabeza.tipo}, SHA-256 ${huellaLocal}`);
 }
 
 principal().catch((err) => {

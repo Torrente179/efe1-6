@@ -42,15 +42,32 @@ else
 fi
 rm -rf "$PASO"
 
-# motor.json: el tamaño real del motor (la página lo usa para enseñar el avance de la descarga)
-# y los sitios que pueden darle órdenes. El motor siempre atiende a las páginas de su mismo
-# origen; si se aloja en otro dominio, hay que nombrar aquí el del sitio:
+# motor.json: el tamaño real del motor (la página lo usa para enseñar el avance de la descarga),
+# su huella SHA-256 (la página solo ejecuta el binario que da esa huella) y los sitios que pueden
+# darle órdenes. El motor siempre atiende a las páginas de su mismo origen; si se aloja en otro
+# dominio, hay que nombrar aquí el del sitio:
 #   PACA_ANFITRIONES=https://tu-dominio sh motor/modo-avanzado/compilar.sh
+# El binario solo se descarga del mismo origen que la página. Para permitir además otro host por
+# https (por ejemplo un dominio público del bucket), se nombra tal cual, sin https:// ni ruta:
+#   PACA_HOSTS_WASM=archivos.tu-dominio sh motor/modo-avanzado/compilar.sh
 ANFITRIONES=""
 for origen in $(printf '%s' "${PACA_ANFITRIONES:-}" | tr ',' ' '); do
   ANFITRIONES="$ANFITRIONES${ANFITRIONES:+, }\"$origen\""
 done
-printf '{ "bytes": %s, "revision": "%s", "anfitriones": [%s] }\n' "$(wc -c < "$SALIDA/designcraft-web_bg.wasm" | tr -d ' ')" "$REVISION" "$ANFITRIONES" > "$SALIDA/motor.json"
+HOSTS_WASM=""
+for host in $(printf '%s' "${PACA_HOSTS_WASM:-}" | tr ',' ' '); do
+  HOSTS_WASM="$HOSTS_WASM${HOSTS_WASM:+, }\"$host\""
+done
+if command -v shasum >/dev/null 2>&1; then
+  HUELLA="$(shasum -a 256 "$SALIDA/designcraft-web_bg.wasm" | cut -d ' ' -f 1)"
+else
+  HUELLA="$(sha256sum "$SALIDA/designcraft-web_bg.wasm" | cut -d ' ' -f 1)"
+fi
+if [ "${#HUELLA}" -ne 64 ]; then
+  echo "Error: no se pudo calcular la huella SHA-256 del motor (hace falta shasum o sha256sum)." >&2
+  exit 1
+fi
+printf '{ "bytes": %s, "sha256": "%s", "revision": "%s", "anfitriones": [%s], "hostsWasm": [%s] }\n' "$(wc -c < "$SALIDA/designcraft-web_bg.wasm" | tr -d ' ')" "$HUELLA" "$REVISION" "$ANFITRIONES" "$HOSTS_WASM" > "$SALIDA/motor.json"
 
 cp "$RAIZ/motor/modo-avanzado/index.html" "$SALIDA/index.html"
 cp "$RAIZ/motor/modo-avanzado/AVISO.txt" LICENSE-MIT LICENSE-APACHE NOTICE "$SALIDA/"

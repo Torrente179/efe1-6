@@ -1,13 +1,20 @@
 // Página de pedido: enseña el diseño que se congeló al pulsar «Pedir esta agenda», pide los
-// datos de entrega, crea el pedido en el servidor, sube los archivos del diseño y lleva al pago.
+// datos de entrega, crea el pedido en el servidor, envía los archivos del diseño (el diseño al
+// servidor y lo pesado directamente al almacén), cierra el pedido y lleva al pago.
 
-import { leerPedidoLocal } from '../avanzado/traspaso.js';
+import { leerPedidoLocal, leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
+import { recolectarActivosDiseno, leerBlobMaestro } from '../tres-pasos/imagenes.js';
+import { normalizarMateriales, calcularImporte, disenoLlevaOro, infoMateriales } from '../../comun/materiales.js';
+import { enviarArchivos, FalloEnvio, MENSAJES } from './envio.js';
 
 const $ = (s) => document.querySelector(s);
 const formulario = $('#pd-form');
 const aviso = $('#pd-aviso');
 const estado = $('#pd-estado');
 const enviar = $('#pd-enviar');
+const envio = $('#pd-envio');
+const barra = $('#pd-envio-barra');
+const envioTexto = $('#pd-envio-texto');
 
 function avisar(titulo, texto) {
   aviso.replaceChildren();
@@ -21,6 +28,8 @@ export function dinero(importe) {
   if (!importe || importe.total == null) return null;
   return new Intl.NumberFormat('es-CO', { style: 'currency', currency: importe.moneda, maximumFractionDigits: 0 }).format(importe.total);
 }
+
+const megas = (bytes) => `${(bytes / 1048576).toFixed(1).replace('.', ',')} MB`;
 
 // ---------- Resumen del diseño ----------
 async function pintarPortada(pedido) {
@@ -46,7 +55,28 @@ async function pintarPortada(pedido) {
   }
 }
 
-function pintarResumen(pedido, tienda) {
+// El total que se enseña antes de pedir sale de la misma cuenta que hace el servidor, con lo
+// que este navegador sabe del diseño. El que vale es el del servidor: llega al cerrar el pedido.
+function importeEstimado(pedido, tienda) {
+  try {
+    return calcularImporte(normalizarMateriales(pedido.materiales || pedido.estado?.materiales), disenoLlevaOro(pedido));
+  } catch {
+    return tienda && tienda.importe ? tienda.importe : null;
+  }
+}
+
+function pintarTotal(importe, pais) {
+  const total = $('#pd-total');
+  const precio = dinero(importe);
+  total.textContent = precio || 'Precio por definir';
+  if (precio && importe.envioIncluido) {
+    const nota = document.createElement('small');
+    nota.textContent = `Envío incluido a toda ${pais || 'Colombia'}`;
+    total.append(nota);
+  }
+}
+
+function pintarResumen(pedido, tienda, importe) {
   $('#pd-agenda').textContent = pedido.nombre ? `Agenda 2027 de ${pedido.nombre}` : 'Agenda 2027';
   const v = $('#pd-versiculo');
   if (pedido.versiculo) {
@@ -59,33 +89,83 @@ function pintarResumen(pedido, tienda) {
   }
   const n = pedido.estado.fechas.length;
   $('#pd-fechas').textContent = n === 0 ? 'Sin fechas marcadas' : n === 1 ? '1 fecha marcada' : `${n} fechas marcadas`;
-  $('#pd-codigo').textContent = pedido.codigo || '—';
-  const total = $('#pd-total');
-  const precio = dinero(tienda && tienda.importe);
-  total.textContent = precio || 'Precio por definir';
-  if (precio && tienda.importe.envioIncluido) {
-    const envio = document.createElement('small');
-    envio.textContent = `Envío incluido a toda ${tienda.pais || 'Colombia'}`;
-    total.append(envio);
+  try {
+    $('#pd-materiales').textContent = infoMateriales(pedido.materiales || pedido.estado?.materiales).resumenCorto;
+  } catch {
+    $('#pd-materiales').closest('div').hidden = true;
   }
+  $('#pd-codigo').textContent = pedido.codigo || '—';
+  pintarTotal(importe, tienda && tienda.pais);
 }
 
 // ---------- Archivos del diseño ----------
 const bytesDeBase64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
-function archivosDe(pedido) {
-  // diseno.json lleva todo lo necesario para rehacer la agenda; las imágenes grandes van aparte
-  const { portada, ...resto } = pedido;
-  const diseno = { ...resto, portada: { origen: portada.origen, elementos: portada.elementos || null } };
-  const lista = [['diseno.json', new Blob([JSON.stringify(diseno)], { type: 'application/json' })]];
-  if (portada.origen === 'avanzado') {
-    if (portada.pdf instanceof Blob) lista.push(['portada.pdf', portada.pdf]);
-    if (portada.imagen instanceof Blob) lista.push(['portada.png', portada.imagen]);
-    if (typeof portada.documento === 'string') lista.push(['portada.designcraft', new Blob([bytesDeBase64(portada.documento)])]);
-  } else if (portada.fondo instanceof Blob) {
-    lista.push(['portada-fondo.jpg', portada.fondo]);
+// Imágenes que el diseño nombra por su identificador y no lleva incrustadas: sin su archivo
+// original no se pueden imprimir
+function activosSinCopia(pedido) {
+  const ids = new Set();
+  const modelo = pedido.modelo && typeof pedido.modelo === 'object' ? pedido.modelo : {};
+  const listas = [modelo.portada, modelo.paginas, modelo.mes, modelo.dia, modelo.notas, ...Object.values(modelo.retoques && typeof modelo.retoques === 'object' ? modelo.retoques : {})];
+  for (const lista of listas) {
+    for (const el of Array.isArray(lista) ? lista : []) if (el && el.assetId && !el.src) ids.add(el.assetId);
   }
-  return lista;
+  return ids;
+}
+
+// Reúne todo lo que hay que enviar: diseno.json (el primero) y los archivos pesados.
+// `faltan` cuenta las imágenes cuyo original ya no está en este navegador.
+async function prepararArchivos(pedido) {
+  const { portada, ...resto } = pedido;
+  const pesados = [];
+  if (portada.origen === 'avanzado') {
+    if (portada.pdf instanceof Blob) pesados.push({ nombre: 'portada.pdf', blob: portada.pdf });
+    if (portada.imagen instanceof Blob) pesados.push({ nombre: 'portada.png', blob: portada.imagen });
+    if (typeof portada.documento === 'string' && portada.documento) pesados.push({ nombre: 'portada.designcraft', blob: new Blob([bytesDeBase64(portada.documento)]) });
+  } else if (portada.fondo instanceof Blob) {
+    pesados.push({ nombre: 'portada-fondo.jpg', blob: portada.fondo });
+  }
+
+  // Imágenes del cliente a 300 ppp, guardadas en este navegador al colocarlas en la agenda
+  const imprescindibles = activosSinCopia(pedido);
+  let faltan = 0;
+  for (const assetId of recolectarActivosDiseno(pedido)) {
+    const maestra = await leerBlobMaestro(assetId).catch(() => null);
+    if (maestra && maestra.blob instanceof Blob) pesados.push({ nombre: maestra.nombreArchivo, blob: maestra.blob });
+    else if (imprescindibles.has(assetId)) faltan++;
+  }
+
+  // Artes del modo avanzado para las páginas interiores (la portada ya va arriba)
+  const artes = {};
+  const guardados = await leerTodosArtesAvanzados().catch(() => ({}));
+  for (const [seccion, arte] of Object.entries(guardados || {})) {
+    if (seccion === 'portada' || !arte || typeof arte !== 'object') continue;
+    const png = arte.png instanceof Blob ? arte.png : arte.imagen instanceof Blob ? arte.imagen : null;
+    if (!png) continue;
+    const tienePdf = arte.pdf instanceof Blob;
+    const tieneDocumento = typeof arte.documento === 'string' && !!arte.documento;
+    pesados.push({ nombre: `avanzado-${seccion}.png`, blob: png });
+    if (tienePdf) pesados.push({ nombre: `avanzado-${seccion}.pdf`, blob: arte.pdf });
+    if (tieneDocumento) pesados.push({ nombre: `avanzado-${seccion}.designcraft`, blob: new Blob([bytesDeBase64(arte.documento)]) });
+    artes[seccion] = {
+      activo: true,
+      seccion,
+      fecha: arte.fecha,
+      anchoMm: arte.anchoMm,
+      altoMm: arte.altoMm,
+      sangreMm: arte.sangreMm,
+      posicion: arte.posicion,
+      tienePng: true,
+      tienePdf,
+      tieneDesigncraft: tieneDocumento,
+      archivoPng: `avanzado-${seccion}.png`
+    };
+  }
+
+  // diseno.json lleva todo lo necesario para rehacer la agenda; lo pesado va en archivos aparte
+  const diseno = { ...resto, portada: { origen: portada.origen, elementos: portada.elementos || null }, artesAvanzados: artes };
+  const archivos = [{ nombre: 'diseno.json', blob: new Blob([JSON.stringify(diseno)], { type: 'application/json' }) }, ...pesados];
+  return { archivos, faltan };
 }
 
 // ---------- Envío ----------
@@ -100,18 +180,22 @@ function mostrarErrores(errores) {
   if (primero) primero.focus();
 }
 
-async function enviarPedido(pedido) {
+// Devuelve { id, ficha, subidaDirecta } o null si hay datos por corregir
+async function crearPedido(pedido) {
   const f = formulario.elements;
   const cuerpo = {
     cliente: { nombre: f.nombre.value, correo: f.correo.value, celular: f.celular.value },
     envio: { departamento: f.departamento.value, ciudad: f.ciudad.value, direccion: f.direccion.value, detalle: f.detalle.value, notas: f.notas.value },
     consentimiento: f.acepto.checked,
+    // Lo que el pedido lleva de materiales lo vuelve a sacar el servidor del diseño que recibe
+    materiales: pedido.materiales || null,
     diseno: {
       codigo: pedido.codigo,
       nombre: pedido.nombre,
       versiculo: pedido.versiculo ? pedido.versiculo.cita : '',
       fechas: pedido.estado.fechas.length,
-      portada: pedido.portada.origen
+      portada: pedido.portada.origen,
+      lomo: typeof pedido.lomo === 'string' ? pedido.lomo : ''
     }
   };
   const r = await fetch('/api/pedidos', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
@@ -119,18 +203,25 @@ async function enviarPedido(pedido) {
   if (r.status === 422) { mostrarErrores(datos.errores || {}); return null; }
   if (!r.ok) throw new Error(datos.mensaje || 'No se pudo crear el pedido.');
   mostrarErrores({});
+  return { id: datos.id, ficha: datos.ficha, subidaDirecta: !!datos.subidaDirecta };
+}
 
-  const archivos = archivosDe(pedido);
-  for (let i = 0; i < archivos.length; i++) {
-    const [nombre, blob] = archivos[i];
-    estado.textContent = `Enviando tu diseño… ${i + 1} de ${archivos.length}`;
-    const subida = await fetch(`/api/pedidos/${datos.id}/archivos/${nombre}`, { method: 'PUT', headers: { 'x-ficha': datos.ficha, 'Content-Type': 'application/octet-stream' }, body: blob });
-    if (!subida.ok) {
-      const fallo = await subida.json().catch(() => ({}));
-      throw new Error(fallo.mensaje || 'No se pudo enviar el diseño.');
-    }
+function pintarAvance({ enviados, total, hechos, cuantos }) {
+  envio.hidden = false;
+  barra.max = Math.max(1, total);
+  barra.value = enviados;
+  const archivos = `${hechos} de ${cuantos} ${cuantos === 1 ? 'archivo' : 'archivos'}`;
+  envioTexto.textContent = total > 1048576 ? `${archivos} · ${megas(enviados)} de ${megas(total)}` : archivos;
+}
+
+// Solo se va a una dirección de pago normal: una página de este sitio o una pasarela por https
+function destinoDePago(url) {
+  try {
+    const u = new URL(url, location.href);
+    return u.origin === location.origin || u.protocol === 'https:' ? u.href : '';
+  } catch {
+    return '';
   }
-  return datos;
 }
 
 // ---------- Arranque ----------
@@ -148,10 +239,16 @@ if (!pedido || !pedido.portada || !pedido.estado || !pedido.modelo) {
   document.querySelector('.pd > section').hidden = true;
   avisar('No hay ninguna agenda preparada.', 'Diseña la tuya y pulsa «Pedir esta agenda» en el último paso.');
 } else {
-  pintarResumen(pedido, tienda);
+  let mostrado = importeEstimado(pedido, tienda);
+  pintarResumen(pedido, tienda, mostrado);
   pintarPortada(pedido);
   if (!tienda || !tienda.disponible) {
     avisar('Todavía no recibimos pedidos.', 'Tu diseño queda guardado en este navegador; cuando abramos los pedidos podrás terminarlo aquí.');
+  } else if (tienda.subidaDirecta && tienda.subidaLista === false) {
+    // El almacén está en R2 y su bucket no acepta subidas desde este sitio: se sabe antes de
+    // pedir ningún dato. Lo arregla quien administra el sitio (src/servidor/cors-r2.js).
+    console.error('[pedido] El bucket de R2 no acepta subidas desde este origen (falta su regla de CORS). Para verla lista para pegar en Cloudflare: node src/servidor/configurar-cors.mjs');
+    avisar('Ahora mismo no podemos recibir tu pedido.', MENSAJES.almacen);
   } else {
     formulario.hidden = false;
     if (tienda.prueba) avisar('Modo de prueba.', 'El pago es simulado: no se cobra nada y el pedido no se fabrica.');
@@ -174,18 +271,67 @@ if (!pedido || !pedido.portada || !pedido.estado || !pedido.modelo) {
     };
     formulario.addEventListener('input', alCorregir);
     formulario.addEventListener('change', alCorregir);
+
+    let preparado = null; // archivos del diseño, reunidos una vez
+    let creado = null;    // pedido ya creado: un reintento sigue con el mismo, no crea otro
+    let pago = '';        // adónde ir a pagar, cuando el pedido ya está cerrado
+
+    // Devuelve false si el cliente tiene algo que corregir o confirmar antes de seguir
+    async function tramitar() {
+      if (pago) { location.href = pago; return true; }
+      if (!preparado) {
+        estado.textContent = 'Preparando tu diseño…';
+        preparado = await prepararArchivos(pedido);
+      }
+      if (preparado.faltan) {
+        const n = preparado.faltan;
+        throw new Error(`En este navegador ya no ${n === 1 ? 'está la imagen original de una foto' : `están las imágenes originales de ${n} fotos`} de tu agenda. Vuelve a tu agenda, ${n === 1 ? 'colócala' : 'colócalas'} otra vez y repite el pedido.`);
+      }
+      if (!creado) {
+        estado.textContent = 'Creando tu pedido…';
+        creado = await crearPedido(pedido);
+        if (!creado) { estado.textContent = 'Revisa los datos marcados.'; return false; }
+        // El pedido ya existe con estos datos: no se cambian a mitad del envío
+        for (const campo of formulario.elements) if (campo !== enviar) campo.disabled = true;
+      }
+      estado.textContent = 'Enviando tu diseño…';
+      await enviarArchivos({ id: creado.id, ficha: creado.ficha, archivos: preparado.archivos, directa: creado.subidaDirecta, alAvanzar: pintarAvance });
+
+      estado.textContent = 'Comprobando tu pedido…';
+      const r = await fetch(`/api/pedidos/${creado.id}/pago`, { method: 'POST', headers: { 'x-ficha': creado.ficha } });
+      const cierre = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(cierre.mensaje || 'No se pudo preparar el pago.');
+      if (cierre.estado === 'pagado') { location.href = `/pedido/gracias#pedido=${encodeURIComponent(creado.id)}&ficha=${encodeURIComponent(creado.ficha)}`; return true; }
+      pago = destinoDePago(cierre.pago && cierre.pago.url);
+      if (!pago) throw new Error('No se pudo preparar el pago.');
+      // El total firme lo pone el servidor con el diseño que recibió. Si no es el que se
+      // enseñaba aquí, se enseña el bueno y el cliente decide si sigue.
+      if (cierre.importe && mostrado && cierre.importe.total !== mostrado.total) {
+        mostrado = cierre.importe;
+        pintarTotal(mostrado, tienda.pais);
+        estado.textContent = `El total de tu pedido es ${dinero(mostrado)}. Pulsa «Ir a pagar» para continuar.`;
+        return false;
+      }
+      estado.textContent = 'Abriendo el pago…';
+      location.href = pago;
+      return true;
+    }
+
     formulario.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       if (enviar.disabled) return;
       enviar.disabled = true;
-      estado.textContent = 'Creando tu pedido…';
+      envio.dataset.estado = 'enviando';
       try {
-        const creado = await enviarPedido(pedido);
-        if (!creado) { estado.textContent = 'Revisa los datos marcados.'; enviar.disabled = false; return; }
-        estado.textContent = 'Abriendo el pago…';
-        location.href = creado.pago.url;
+        if (await tramitar()) return;
+        enviar.textContent = 'Ir a pagar';
+        enviar.disabled = false;
       } catch (e) {
-        estado.textContent = `${e.message} Inténtalo de nuevo.`;
+        if (e instanceof FalloEnvio) console.warn(`[pedido] No se pudo enviar ${e.nombre || 'un archivo'} (${e.causa})`);
+        envio.dataset.estado = 'fallo';
+        estado.textContent = e instanceof FalloEnvio ? e.message : `${e.message}${/[.!?]$/.test(e.message) ? '' : '.'} Inténtalo de nuevo.`;
+        // Con el pedido ya creado, el botón reintenta el envío de lo que falte
+        enviar.textContent = creado ? 'Reintentar el envío' : 'Ir a pagar';
         enviar.disabled = false;
       }
     });

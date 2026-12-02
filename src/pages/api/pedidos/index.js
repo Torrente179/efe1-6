@@ -1,5 +1,7 @@
-// Crea un pedido pendiente de pago. El precio lo pone el servidor, nunca el navegador.
+// Crea un pedido pendiente de pago. El precio lo pone el servidor, nunca el navegador: el de
+// aquí es provisional y el firme sale del diseño guardado (POST /api/pedidos/<id>/pago).
 import { pedidosDisponibles, modoPrueba } from '../../../servidor/entorno.js';
+import { subidaDirectaDisponible } from '../../../servidor/almacen.js';
 import { proveedorDePago } from '../../../servidor/pagos.js';
 import { validarPedido, nuevoPedido, importe, ARCHIVOS } from '../../../servidor/pedidos.js';
 import { json, fallo, noDisponible, leerJson, mismoOrigen } from '../../../servidor/respuestas.js';
@@ -25,6 +27,6 @@ export async function POST({ request, url }) {
     ficha,
     importe: pedido.importe,
     archivos: Object.keys(ARCHIVOS),
-    pago: proveedor.iniciar(pedido, ficha, url.origin)
+    subidaDirecta: subidaDirectaDisponible()
   }, 201);
 }

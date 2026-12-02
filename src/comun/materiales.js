@@ -141,27 +141,40 @@ export function calcularGeometria(materiales, totalPaginas = 144) {
   };
 }
 
-function elementoUsaOro(el) {
-  if (!el || typeof el !== 'object' || el.oculto) return false;
-  return el.color === 'oro' || el.color2 === 'oro' || el.borde?.color === 'oro';
-}
 
-export function disenoLlevaOro(diseno) {
+// ¿Lleva lámina dorada la portada de este diseño? (suma al precio)
+//
+// `portadaAvanzadaVerificada` dice si quien llama ha comprobado que la portada del modo avanzado
+// existe de verdad:
+//   true / false  el servidor, después de mirar el almacén. Con false, que el diseño diga venir
+//                 del modo avanzado no cuenta: ese dato lo escribe el navegador y, si bastara,
+//                 serviría para no pagar la lámina.
+//   null          (por defecto) no se puede comprobar: se cree al diseño. Solo vale para enseñar
+//                 un precio orientativo en el navegador, nunca para cobrar.
+export function disenoLlevaOro(diseno, { portadaAvanzadaVerificada = null } = {}) {
   if (!diseno || typeof diseno !== 'object') return false;
   const mat = normalizarMateriales(diseno.materiales || diseno.estado?.materiales);
-  const portada = Array.isArray(diseno.modelo?.portada)
-    ? diseno.modelo.portada
-    : (Array.isArray(diseno.portada) ? diseno.portada : []);
 
+  // Tapa de tela o cuero: no se imprime, va estampada, y el oro es el del estampado elegido
   if (esCubiertaEstampada(mat)) {
     return mat.estampado === 'oro';
   }
 
-  if (portada.some(elementoUsaOro)) return true;
-
-  const esAvanzado = diseno.portada?.origen === 'avanzado' || !!diseno.artesAvanzados?.portada;
+  // Portada del modo avanzado: llega como imagen y no lleva lámina. Lo que quede en la portada
+  // de la mesa (sus elementos, su fondo) ya no es lo que se fabrica y no se cobra.
+  const diceAvanzado = diseno.portada?.origen === 'avanzado' || !!diseno.artesAvanzados?.portada;
+  const esAvanzado = portadaAvanzadaVerificada === null ? diceAvanzado : (diceAvanzado && portadaAvanzadaVerificada === true);
   if (esAvanzado) return false;
 
+  // Va en lámina lo que es entero de oro: el color de un elemento o el de su borde. Un degradado
+  // que termina en dorado (`color2: 'oro'`) se imprime con las demás tintas: no es lámina.
+  const portada = Array.isArray(diseno.modelo?.portada)
+    ? diseno.modelo.portada
+    : (Array.isArray(diseno.portada) ? diseno.portada : []);
+  const enLamina = (el) => !!el && typeof el === 'object' && !el.oculto && (el.color === 'oro' || el.borde?.color === 'oro');
+  if (portada.some(enLamina)) return true;
+
+  // El arte del fondo lleva su parte en oro salvo que sea liso o se le haya quitado la lámina
   const fondo = diseno.contexto?.fondo || diseno.estado || null;
   if (fondo && typeof fondo === 'object' && fondo.motivo && fondo.motivo !== 'liso' && fondo.lamina !== false) {
     return true;

@@ -25,6 +25,58 @@ const NOMBRES = {
   'portada.designcraft': 'Portada (documento del modo avanzado)',
   'portada-fondo.jpg': 'Fondo de la portada a 300 ppp'
 };
+const SECCIONES = { portada: 'Portada', paginas: 'Semana', mes: 'Mes', dia: 'Día', notas: 'Notas' };
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const CLASES = { png: 'imagen', pdf: 'PDF', designcraft: 'documento del modo avanzado' };
+
+// Nombre legible de un archivo del pedido
+function rotulo(nombre) {
+  if (NOMBRES[nombre]) return NOMBRES[nombre];
+  const imagen = /^activo-img_([a-f0-9]{6})[a-f0-9]*\.(jpg|png|webp)$/.exec(nombre);
+  if (imagen) return `Imagen del cliente a 300 ppp (${imagen[1]}, ${imagen[2].toUpperCase()})`;
+  const arte = /^avanzado-(portada|paginas|mes|dia|notas|m(\d+))\.(png|pdf|designcraft)$/.exec(nombre);
+  if (arte) return `Arte del modo avanzado · ${arte[2] != null ? MESES[Number(arte[2])] : SECCIONES[arte[1]]} (${CLASES[arte[3]]})`;
+  return nombre;
+}
+
+const ESTADOS = {
+  falta: 'No está en el almacén',
+  alterado: 'No coincide con lo que se apuntó en el pedido',
+  'sin-comprobar': 'No se pudo comprobar en el almacén'
+};
+
+// Lista de archivos tal como están en el almacén, con su enlace de descarga
+async function listarArchivos(p, caja) {
+  const ul = el('ul');
+  caja.append(ul);
+  const r = await api(`/api/panel/pedidos/${p.id}/archivos`);
+  if (r.estado === 401) { mostrarEntrada('La sesión caducó. Entra de nuevo.'); return; }
+  // Si el almacén no responde, queda al menos lo apuntado en el pedido
+  const lista = r.ok
+    ? r.datos.archivos
+    : p.archivos.map((a) => ({ nombre: a.nombre, bytes: a.bytes, estado: 'sin-comprobar', descarga: `/api/panel/pedidos/${p.id}/archivos/${a.nombre}` }));
+  for (const a of lista) {
+    const li = el('li');
+    if (a.estado === 'ok' || a.estado === 'sin-comprobar') {
+      li.append(el('a', rotulo(a.nombre), { href: a.descarga, download: '', rel: 'noreferrer' }), ` · ${peso(a.bytes)}`);
+    } else {
+      li.append(rotulo(a.nombre), ` · ${peso(a.bytes)}`);
+    }
+    if (ESTADOS[a.estado]) li.append(' · ', el('span', ESTADOS[a.estado], { class: 'pn-ojo' }));
+    li.append(el('br'), el('small', a.nombre));
+    ul.append(li);
+  }
+  if (!lista.length) ul.append(el('li', 'Este pedido no tiene archivos.'));
+  if (r.ok) {
+    const origen = r.datos.almacen === 'r2' ? 'Las descargas salen directamente del almacén (Cloudflare R2), con un enlace que caduca al minuto.' : 'Los archivos están en el disco de este servidor.';
+    caja.append(el('p', origen, { class: 'pn-nota' }));
+    const sueltos = r.datos.sinApuntar || [];
+    if (sueltos.length) {
+      const total = sueltos.reduce((n, a) => n + a.bytes, 0);
+      caja.append(el('p', `En el almacén hay ${sueltos.length} ${sueltos.length === 1 ? 'archivo más que no llegó a confirmarse' : 'archivos más que no llegaron a confirmarse'} (${peso(total)}). No ${sueltos.length === 1 ? 'forma' : 'forman'} parte del pedido.`, { class: 'pn-nota' }));
+    }
+  }
+}
 
 async function api(ruta, opciones) {
   const r = await fetch(ruta, opciones);
@@ -54,14 +106,8 @@ async function abrirPedido(id) {
   };
   const archivos = el('div');
   archivos.append(el('h3', 'Archivos'));
-  const ul = el('ul');
-  for (const a of p.archivos) {
-    const li = el('li');
-    li.append(el('a', NOMBRES[a.nombre] || a.nombre, { href: `/api/panel/pedidos/${p.id}/archivos/${a.nombre}`, download: '' }), ` · ${peso(a.bytes)}`);
-    ul.append(li);
-  }
-  if (!p.archivos.length) ul.append(el('li', 'Este pedido no tiene archivos.'));
-  archivos.append(ul);
+  const enAlmacen = el('div');
+  archivos.append(enAlmacen);
   // Las páginas interiores y la portada de la mesa se convierten en PDF en la página de imprenta
   if (p.archivos.some((a) => a.nombre === 'diseno.json')) {
     const imprenta = el('p');
@@ -71,14 +117,35 @@ async function abrirPedido(id) {
   }
   detalle.replaceChildren(
     el('h2', `Pedido ${p.id}`),
-    bloque('Estado', p.estado === 'pagado' ? `Pagado el ${fecha(p.pagado)}` : 'Pendiente de pago', `Creado el ${fecha(p.creado)}`, `Total: ${dinero(p.importe)}`, p.pago ? `Pago: ${p.pago.proveedor} · ${p.pago.referencia}` : ''),
+    bloque(
+      'Estado',
+      p.estado === 'pagado' ? `Pagado el ${fecha(p.pagado)}` : 'Pendiente de pago',
+      `Creado el ${fecha(p.creado)}`,
+      `Total: ${dinero(p.importe)}`,
+      p.pago ? `Pago: ${p.pago.proveedor} · ${p.pago.referencia}` : '',
+      // Un pago que no cuadra con el total no marca el pedido como pagado: hay que mirarlo a mano
+      p.revisar && p.revisar.motivo === 'importe' ? `Revisar: llegó un pago de ${dinero({ ...p.importe, total: p.revisar.cobrado })} y el total es ${dinero({ ...p.importe, total: p.revisar.debido })}.` : ''
+    ),
     bloque('Cliente', p.cliente.nombre, p.cliente.correo, p.cliente.celular),
     bloque('Entrega', [p.envio.direccion, p.envio.detalle].filter(Boolean).join(', '), `${p.envio.ciudad}, ${p.envio.departamento}`, p.envio.notas ? `Indicaciones: ${p.envio.notas}` : ''),
-    bloque('Agenda', p.diseno.nombre ? `Agenda 2027 de ${p.diseno.nombre}` : 'Agenda 2027', p.diseno.versiculo || 'Sin versículo', `Diseño ${p.diseno.codigo || '—'}`, `Portada hecha en ${p.diseno.portada === 'avanzado' ? 'el modo avanzado' : 'la mesa de trabajo'}`, `${p.diseno.fechas} fechas marcadas`),
+    bloque(
+      'Agenda',
+      p.diseno.nombre ? `Agenda 2027 de ${p.diseno.nombre}` : 'Agenda 2027',
+      p.diseno.versiculo || 'Sin versículo',
+      `Diseño ${p.diseno.codigo || '—'}`,
+      `Portada hecha en ${p.diseno.portada === 'avanzado' ? 'el modo avanzado' : 'la mesa de trabajo'}`,
+      // El cliente dijo «modo avanzado» pero su archivo no llegó: se fabrica y se cobra como portada de la mesa
+      p.diseno.portadaDeclarada === 'avanzado' && p.diseno.portada !== 'avanzado' ? 'El diseño decía venir del modo avanzado, pero su archivo de portada no está en el pedido.' : '',
+      `${p.diseno.fechas} fechas marcadas`,
+      p.diseno.resumenMateriales ? `Materiales: ${p.diseno.resumenMateriales}` : '',
+      p.diseno.lomo ? `Texto del lomo: «${p.diseno.lomo}»` : '',
+      p.diseno.llevaOro ? 'Lleva lámina dorada en la portada' : ''
+    ),
     archivos
   );
   detalle.hidden = false;
   history.replaceState(null, '', `#${p.id}`);
+  await listarArchivos(p, enAlmacen);
 }
 
 async function cargar() {
@@ -95,7 +162,7 @@ async function cargar() {
     const tr = el('tr', null, { 'data-id': p.id });
     const boton = el('button', p.id, { type: 'button' });
     const c1 = el('td'); c1.append(boton);
-    const c3 = el('td'); c3.append(el('span', p.estado === 'pagado' ? 'Pagado' : 'Pendiente', { class: 'pn-estado', 'data-estado': p.estado }));
+    const c3 = el('td'); c3.append(el('span', p.estado === 'pagado' ? 'Pagado' : p.revisar ? 'Revisar pago' : 'Pendiente', { class: 'pn-estado', 'data-estado': p.estado }));
     tr.append(c1, el('td', fecha(p.creado)), c3, el('td', p.cliente), el('td', `${p.ciudad}, ${p.departamento}`), el('td', dinero(p.importe)), el('td', p.portada === 'avanzado' ? 'Modo avanzado' : 'Mesa'));
     return tr;
   }));

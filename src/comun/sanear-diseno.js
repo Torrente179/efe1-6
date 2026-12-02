@@ -5,6 +5,8 @@
 // Aquí se queda solo lo que el editor sabe pintar, con cada valor comprobado: números en rango,
 // identificadores limpios, colores #rrggbb o fichas de paleta, imágenes por assetId o data:,
 // vectores SVG geométricos puros sin scripts ni enlaces, materiales normalizados y retoques por fecha.
+// La parte física viaja con el diseño: `materiales` (objeto del catálogo), `lomo` (el texto del
+// lomo; '' = automático) y `contra` (color de la contratapa como ficha de la paleta).
 
 import { normalizarMateriales } from './materiales.js';
 
@@ -16,6 +18,7 @@ const ASSET_ID = /^img_[a-f0-9]{16,40}$/;
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const CLAVE_RETOQUE = /^(?:m(?:[0-9]|1[01])|s\d{4}-\d{2}-\d{2})$/;
 const CLAVE_AVANZADO = /^(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))$/;
+const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
 const ARCHIVO_AVANZADO = /^avanzado-(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.(?:png|pdf|designcraft)$/;
 const SUPERFICIES = ['portada', 'paginas', 'mes', 'dia', 'notas'];
 const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo', 'svg'];
@@ -340,6 +343,9 @@ export function sanearDiseno(diseno) {
     nombre: texto(d.nombre, 60) || '',
     versiculo: v ? { cita: texto(v.cita, 80) || '', texto: texto(v.texto, 400) || '' } : null,
     materiales,
+    // El texto del lomo viene suelto ('' = automático) o, en diseños anteriores, dentro del modelo
+    lomo: typeof d.lomo === 'string' ? textoLinea(d.lomo, 60) : modelo.lomo,
+    contra: FICHAS_CONTRA.includes(d.contra) ? d.contra : 'tono4',
     estado: {
       nombre: texto(e.nombre, 60) || '',
       motivo: nombre(e.motivo) || '',

@@ -478,7 +478,10 @@ async function componer(origen) {
   const piezasOro = estampa ? listaTapa.length : portada.filter((el) => visible(el) && (esOro(el) || bordeOro(el))).length;
   const hayLamina = estampa ? piezasOro > 0 || tapa.conLomo : piezasOro > 0 || !!mascaraArte;
   const lamina = {
-    cobrada: disenoLlevaOro(diseno),
+    // Con pedido, vale lo que cobró el servidor; sin él (diseño de este navegador), lo que dice el diseño
+    cobrada: origen.importePedido && Array.isArray(origen.importePedido.suplementos)
+      ? origen.importePedido.suplementos.some((x) => x && x.id === 'laminaDorada')
+      : disenoLlevaOro(diseno, { portadaAvanzadaVerificada: avanzada }),
     lleva: deMesa && hayLamina,
     elementos: piezasOro,
     arte: !!mascaraArte,
