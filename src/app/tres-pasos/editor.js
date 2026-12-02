@@ -2851,6 +2851,15 @@ export function crearEditor(op) {
       for (const k of SUPERFICIES) e[k] = clonar(S.datos[k]);
       return e;
     },
+    /** Quita todos los retoques por página (al empezar un diseño nuevo). Avisa por alCambiar. */
+    vaciarRetoques() {
+      if (!Object.keys(retoquesLimpios()).length && !Object.keys(S.baseOculta).length && !S.retoque) return;
+      terminarEdicion(true);
+      S.retoques = {};
+      S.baseOculta = {};
+      if (S.retoque) cambiarRetoque(null); else { render(); pintarRetoque(); }
+      confirmar();
+    },
     /** Vuelve a leer los artes de sección guardados por el modo avanzado. */
     recargarArtes: cargarArtes,
     /** Abre el retoque de una página ('m0'…'m11' en Mes, 's2027-01-04' en Semana) o lo cierra con null. */

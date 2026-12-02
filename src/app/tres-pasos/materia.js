@@ -10,6 +10,9 @@ import {
   CATALOGO_MATERIALES, normalizarMateriales, calcularImporte, calcularGeometria, infoMateriales, esCubiertaEstampada
 } from '../../comun/materiales.js';
 
+import { componerAgenda } from '../imprenta/componer.js';
+import ajustesAgenda from '../../contenido/agenda.json';
+
 const ALMACEN = 'paca-materia-v1';
 const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
 const limpiarLomo = (t) => String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
@@ -86,6 +89,11 @@ export const materia = {
   importe: (llevaOro = false) => calcularImporte(estado.materiales, llevaOro),
   info: () => infoMateriales(estado.materiales),
   geometria: (paginas = 144) => calcularGeometria(estado.materiales, paginas),
+  /** Páginas que tendrá la agenda con esta encuadernación (144 las cosidas, 142 la de argolla): la misma cuenta que la imprenta. */
+  paginas() {
+    const multiplo = calcularGeometria(estado.materiales).multiploPaginas;
+    return componerAgenda({ modelo: { mes: [], paginas: [], notas: [] } }, { ...ajustesAgenda, multiploDePaginas: multiplo }).resumen.total;
+  },
   /** true si la tapa es de tela o cuero: no se imprime arte, el diseño va estampado. */
   estampada: () => esCubiertaEstampada(estado.materiales),
 
