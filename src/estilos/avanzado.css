@@ -1,4 +1,4 @@
-/* Modo avanzado: barra propia arriba y el motor de maquetación ocupando el resto */
+/* Modo avanzado: barra superior con selector de sección Camino A y motor de maquetación debajo */
 html, body { height: 100%; }
 body { overflow: hidden; }
 
@@ -8,8 +8,8 @@ body { overflow: hidden; }
   position: relative;
   display: flex;
   align-items: center;
-  gap: clamp(12px, 2vw, 28px);
-  padding: 0 clamp(12px, 2.4vw, 32px);
+  gap: clamp(10px, 1.6vw, 22px);
+  padding: 0 clamp(12px, 2.2vw, 28px);
   border-bottom: 1px solid var(--linea);
   background: var(--papel);
 }
@@ -24,16 +24,50 @@ body { overflow: hidden; }
 
 .av-titulo { display: flex; align-items: baseline; gap: 12px; min-width: 0; flex: 1; }
 .av-titulo strong { font-size: 16px; font-weight: 700; font-stretch: 110%; letter-spacing: -0.01em; white-space: nowrap; }
-.av-titulo span { min-width: 0; overflow: hidden; font-size: 14px; color: var(--tinta-2); white-space: nowrap; text-overflow: ellipsis; }
+.av-titulo span { min-width: 0; overflow: hidden; font-size: 13.5px; color: var(--tinta-2); white-space: nowrap; text-overflow: ellipsis; }
+
+.av-selector-envoltura {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.av-selector-etiqueta {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+}
+
+.av-seccion {
+  height: 38px;
+  max-width: min(230px, 38vw);
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background-color: #fffdf9;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.av-seccion:focus-visible {
+  outline: 2px solid var(--tinta);
+  outline-offset: 2px;
+}
 
 .av-boton { flex: none; min-height: 40px; padding: 0 18px; font-size: 14px; white-space: nowrap; cursor: pointer; }
 .av-boton:disabled { opacity: 0.38; pointer-events: none; }
 #av-volver { gap: 0.28em; }
-.av-barra .av-boton + .av-boton { margin-left: -8px; }
+.av-barra .av-boton + .av-boton { margin-left: -4px; }
 
-/* Aviso al salir con cambios sin usar */
+/* Diálogos modales nativos (preventivo 95 MB y cambios sin guardar) */
 .av-dialogo {
-  width: min(460px, calc(100vw - 32px));
+  width: min(480px, calc(100vw - 32px));
   padding: 26px 26px 22px;
   border: 0;
   border-radius: 20px;
@@ -41,12 +75,42 @@ body { overflow: hidden; }
   color: var(--tinta);
   box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.55);
 }
-.av-dialogo::backdrop { background: rgba(21, 21, 23, 0.5); }
-.av-dialogo h2 { margin: 0; font-size: 22px; font-weight: 750; font-stretch: 110%; letter-spacing: -0.02em; line-height: 1.12; }
-.av-dialogo p { margin: 10px 0 0; color: var(--tinta-2); font-size: 15px; line-height: 1.45; }
-.av-dialogo-botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 
-/* Avance de la descarga del motor: una línea en el borde inferior de la barra */
+.av-dialogo:modal {
+  overscroll-behavior: contain;
+}
+
+.av-dialogo::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(21, 21, 23, 0.52);
+  backdrop-filter: blur(4px);
+}
+
+.av-dialogo h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 750;
+  font-stretch: 110%;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.av-dialogo p {
+  margin: 12px 0 0;
+  color: var(--tinta-2);
+  font-size: 15px;
+  line-height: 1.48;
+}
+
+.av-dialogo-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+/* Avance de la descarga del motor */
 .av-avance {
   position: absolute;
   left: 0;
@@ -79,12 +143,14 @@ body { overflow: hidden; }
 .av-aviso h1 { font-size: clamp(32px, 5vw, 72px); max-width: 16ch; }
 .av-aviso p { margin: 0; max-width: 56ch; color: var(--tinta-2); font-size: clamp(16px, 1.25vw, 19px); }
 
-@media (max-width: 900px) {
-  .av-largo { display: none; }
+@media (max-width: 1020px) {
+  .av-largo,
+  .av-selector-etiqueta { display: none; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .av-titulo span { display: none; }
-  .av-barra .av-boton { padding: 0 12px; }
+  .av-barra .av-boton { padding: 0 12px; font-size: 13px; }
   .av-barra .marca { display: none; }
+  .av-seccion { max-width: 150px; font-size: 13px; }
 }

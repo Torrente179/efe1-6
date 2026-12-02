@@ -40,5 +40,47 @@
     "fondo": "#101736",
     "tonos": ["#1b2658", "#2b3c8c", "#4c63c9", "#8fa3f0", "#dce3ff"],
     "acento": "#ffd98a"
+  },
+  {
+    "id": "salvia",
+    "nombre": "Salvia",
+    "fondo": "#eff2ed",
+    "tonos": ["#d5dfd0", "#abc0a4", "#718f6d", "#415942", "#1e2e21"],
+    "acento": "#d4a853"
+  },
+  {
+    "id": "terracota",
+    "nombre": "Terracota",
+    "fondo": "#f7ede4",
+    "tonos": ["#edd0bb", "#dfa17c", "#c06b45", "#8c3d23", "#381c14"],
+    "acento": "#e6b35a"
+  },
+  {
+    "id": "lavanda",
+    "nombre": "Lavanda",
+    "fondo": "#f2eef7",
+    "tonos": ["#dcd3ec", "#b8a5db", "#866db8", "#533d82", "#261c42"],
+    "acento": "#f0c265"
+  },
+  {
+    "id": "bosque",
+    "nombre": "Bosque",
+    "fondo": "#14261f",
+    "tonos": ["#1f3b31", "#2f5949", "#4f856f", "#8cb8a4", "#dcebe3"],
+    "acento": "#e5be6b"
+  },
+  {
+    "id": "vino",
+    "nombre": "Vino",
+    "fondo": "#f8edf0",
+    "tonos": ["#ebc8d1", "#d18c9f", "#a64964", "#6e2139", "#300f1b"],
+    "acento": "#dfb05c"
+  },
+  {
+    "id": "tinta",
+    "nombre": "Tinta y lino",
+    "fondo": "#f5f2eb",
+    "tonos": ["#e2dcd0", "#c2b9a7", "#8c8272", "#4a443c", "#191817"],
+    "acento": "#c9993a"
   }
 ]

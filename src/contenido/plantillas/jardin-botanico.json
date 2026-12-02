@@ -1,0 +1,14 @@
+{
+  "id": "jardin-botanico",
+  "nombre": "Jardín de salvia",
+  "orden": 65,
+  "fondo": { "motivo": "olivar", "paleta": "salvia", "liso": 0, "lamina": true },
+  "elementos": [
+    { "tipo": "forma", "forma": "caja", "x": 0.5, "y": 0.5, "w": 0.78, "h": 1.12, "rot": 0, "color": "fondo", "radio": 0.02 },
+    { "tipo": "forma", "forma": "esquinas", "x": 0.5, "y": 0.5, "w": 0.72, "h": 1.04, "rot": 0, "color": "tono2", "trazo": 0.005 },
+    { "tipo": "forma", "forma": "rama", "x": 0.5, "y": 0.27, "w": 0.24, "h": 0.24, "rot": 0, "color": "tono3" },
+    { "tipo": "texto", "x": 0.5, "y": 0.47, "w": 0.62, "rot": 0, "texto": "Tu nombre", "familia": "dmserif", "peso": "normal", "tam": 0.072, "mayus": false, "alin": "centro", "color": "tono4", "ligado": "nombre", "ajustar": true },
+    { "tipo": "versiculo", "x": 0.5, "y": 0.62, "w": 0.58, "rot": 0, "ref": "Lamentaciones 3:23", "texto": "Nuevas son cada mañana; grande es tu fidelidad.", "familia": "fraunces", "peso": "fino", "tam": 0.031, "alin": "centro", "color": "tono3" },
+    { "tipo": "texto", "x": 0.5, "y": 0.81, "w": 0.52, "rot": 0, "texto": "2027", "estilo": "ancha-fina", "tam": 0.068, "mayus": false, "alin": "centro", "color": "oro" }
+  ]
+}

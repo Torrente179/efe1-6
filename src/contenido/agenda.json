@@ -1,6 +1,9 @@
 {
   "anio": 2027,
+  "anchoMm": 148,
+  "altoMm": 210,
+  "sangreMm": 3,
   "estructura": "semanal",
   "pliegosDeNotas": 4,
-  "multiploDePaginas": 4
+  "multiploDePaginas": 16
 }

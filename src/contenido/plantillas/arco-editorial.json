@@ -1,0 +1,15 @@
+{
+  "id": "arco-editorial",
+  "nombre": "Arco editorial",
+  "orden": 35,
+  "fondo": { "motivo": "liso", "paleta": "terracota", "liso": 0, "lamina": true },
+  "elementos": [
+    { "tipo": "forma", "forma": "arco", "x": 0.5, "y": 0.46, "w": 0.72, "h": 0.92, "rot": 0, "color": "tono0" },
+    { "tipo": "forma", "forma": "marco-arco", "x": 0.5, "y": 0.46, "w": 0.76, "h": 0.97, "rot": 0, "color": "oro", "trazo": 0.005 },
+    { "tipo": "forma", "forma": "olivo", "x": 0.5, "y": 0.25, "w": 0.18, "h": 0.18, "rot": 0, "color": "tono3" },
+    { "tipo": "texto", "x": 0.5, "y": 0.42, "w": 0.52, "rot": 0, "texto": "2027", "familia": "fraunces", "peso": "normal", "tam": 0.13, "mayus": false, "alin": "centro", "color": "tono4" },
+    { "tipo": "forma", "forma": "linea", "x": 0.5, "y": 0.52, "w": 0.24, "h": 0.005, "rot": 0, "color": "oro" },
+    { "tipo": "texto", "x": 0.5, "y": 0.61, "w": 0.62, "rot": 0, "texto": "Tu nombre", "familia": "fraunces", "peso": "negro", "tam": 0.062, "mayus": false, "alin": "centro", "color": "tono4", "ligado": "nombre", "ajustar": true },
+    { "tipo": "texto", "x": 0.5, "y": 0.87, "w": 0.74, "rot": 0, "texto": "Agenda 2027", "estilo": "normal", "tam": 0.025, "mayus": true, "alin": "centro", "color": "tono3", "espaciado": 0.08, "ligado": "cita", "ajustar": true }
+  ]
+}

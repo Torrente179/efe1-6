@@ -1,0 +1,14 @@
+{
+  "id": "constelacion-real",
+  "nombre": "Constelación",
+  "orden": 75,
+  "fondo": { "motivo": "estrellas", "paleta": "bosque", "liso": 0, "lamina": true },
+  "elementos": [
+    { "tipo": "forma", "forma": "marco", "x": 0.5, "y": 0.5, "w": 0.86, "h": 1.26, "rot": 0, "color": "oro", "trazo": 0.004 },
+    { "tipo": "forma", "forma": "constelacion", "x": 0.5, "y": 0.31, "w": 0.34, "h": 0.34, "rot": 0, "color": "oro" },
+    { "tipo": "forma", "forma": "medio-sol", "x": 0.5, "y": 0.62, "w": 0.26, "h": 0.13, "rot": 0, "color": "oro" },
+    { "tipo": "texto", "x": 0.5, "y": 0.72, "w": 0.72, "rot": 0, "texto": "Tu nombre", "estilo": "ancha-negra", "tam": 0.064, "mayus": true, "alin": "centro", "color": "tono4", "ligado": "nombre", "ajustar": true },
+    { "tipo": "texto", "x": 0.5, "y": 0.79, "w": 0.7, "rot": 0, "texto": "Agenda 2027", "estilo": "normal", "tam": 0.026, "mayus": false, "alin": "centro", "color": "oro", "ligado": "cita", "ajustar": true },
+    { "tipo": "texto", "x": 0.5, "y": 0.12, "w": 0.4, "rot": 0, "texto": "2027", "estilo": "estrecha-fina", "tam": 0.062, "mayus": false, "alin": "centro", "color": "oro", "espaciado": 0.12 }
+  ]
+}

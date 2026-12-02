@@ -1,18 +1,71 @@
-// Configuración del servidor de pedidos. Todo sale de variables de entorno (ver .env.example).
-//
-// Sin configurar, el sitio no recibe pedidos: la página de pedido lo dice y las rutas /api
-// responden 503. Así un despliegue no puede aceptar pedidos de mentira por descuido.
+// Configuración del servidor de pedidos y almacenamiento. Todo sale de variables de entorno
+// (ver .env.example). En ejecución local bajo Node también lee .env si las variables aún no están
+// cargadas en process.env, sin pisar nunca lo definido explícitamente en el entorno.
+
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+let cacheArchivoEnv = null;
+
+function rutaArchivoEnv() {
+  const desdeCwd = resolve(process.cwd(), '.env');
+  if (existsSync(desdeCwd)) return desdeCwd;
+  try {
+    const desdeModulo = fileURLToPath(new URL('../../.env', import.meta.url));
+    if (existsSync(desdeModulo)) return desdeModulo;
+  } catch {}
+  return '';
+}
+
+function leerArchivoEnv() {
+  if (cacheArchivoEnv) return cacheArchivoEnv;
+  cacheArchivoEnv = {};
+  try {
+    if (typeof process === 'undefined' || process.env?.VERCEL) return cacheArchivoEnv;
+    const ruta = rutaArchivoEnv();
+    if (!ruta) return cacheArchivoEnv;
+    const texto = readFileSync(ruta, 'utf8');
+    for (const lineaCruda of texto.split(/\r?\n/)) {
+      const linea = lineaCruda.trim();
+      if (!linea || linea.startsWith('#')) continue;
+      const idx = linea.indexOf('=');
+      if (idx <= 0) continue;
+      const clave = linea.slice(0, idx).trim();
+      let valor = linea.slice(idx + 1).trim();
+      if ((valor.startsWith('"') && valor.endsWith('"')) || (valor.startsWith("'") && valor.endsWith("'"))) {
+        valor = valor.slice(1, -1);
+      }
+      cacheArchivoEnv[clave] = valor;
+    }
+  } catch {
+    // En entornos sin sistema de archivos local se ignora silenciosamente
+  }
+  return cacheArchivoEnv;
+}
 
 const leer = (nombre) => {
-  const deProceso = typeof process !== 'undefined' && process.env ? process.env[nombre] : '';
-  return String(deProceso || import.meta.env[nombre] || '').trim();
+  if (typeof process !== 'undefined' && process.env && Object.hasOwn(process.env, nombre)) {
+    return String(process.env[nombre] ?? '').trim();
+  }
+  const deMeta = typeof import.meta !== 'undefined' && import.meta.env ? import.meta.env[nombre] : undefined;
+  if (deMeta !== undefined && deMeta !== '') {
+    return String(deMeta).trim();
+  }
+  const deArchivo = leerArchivoEnv()[nombre];
+  return String(deArchivo ?? '').trim();
 };
 
-// PACA_MODO=prueba: pedidos guardados en una carpeta de este equipo, pago simulado y correos
-// escritos en archivos. Es el único modo completo por ahora; sirve para probar, no para vender.
+// PACA_MODO=prueba: pago simulado y correos guardados como archivos/objetos.
 export const modoPrueba = () => leer('PACA_MODO') === 'prueba';
 
+// PACA_MODO=activo: modo de producción para recibir pedidos reales.
+export const modoActivo = () => leer('PACA_MODO') === 'activo';
+
 export const carpetaDatos = () => leer('PACA_DATOS') || '.datos';
+
+// Permite forzar almacenamiento local en disco aunque existan credenciales R2 (PACA_ALMACEN=disco)
+export const almacenForzadoDisco = () => leer('PACA_ALMACEN').toLowerCase() === 'disco';
 
 // Frase de paso del panel privado. Con menos de 12 caracteres el panel queda desactivado.
 export const clavePanel = () => {
@@ -25,5 +78,15 @@ export const correoPedidos = () => leer('PACA_CORREO_PEDIDOS');
 
 export const secretoConfigurado = () => leer('PACA_SECRETO');
 
+// Configuración S3 de Cloudflare R2 y URL opcional pública del motor WASM
+export const configR2 = () => ({
+  cuenta: leer('R2_ACCOUNT_ID'),
+  acceso: leer('R2_ACCESS_KEY_ID'),
+  secreto: leer('R2_SECRET_ACCESS_KEY'),
+  bucket: leer('R2_BUCKET') || 'efe16',
+  prefijo: (leer('R2_PREFIJO') || 'paca').replace(/^\/+|\/+$/g, ''),
+  wasmUrlPublica: leer('PUBLIC_MOTOR_WASM_URL')
+});
+
 // ¿Puede este servidor recibir pedidos ahora mismo?
-export const pedidosDisponibles = () => modoPrueba();
+export const pedidosDisponibles = () => modoPrueba() || modoActivo();

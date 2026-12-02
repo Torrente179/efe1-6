@@ -1,0 +1,211 @@
+{
+  "encuadernaciones": [
+    {
+      "id": "libro",
+      "nombre": "Libro cosido tapa dura",
+      "nombreCorto": "Libro cosido",
+      "descripcion": "Tapa dura forrada, lomo cuadrado hueco y cuadernillos cosidos que abren plano.",
+      "precioBase": 119000,
+      "precio": 119000,
+      "cartonMm": 2.2,
+      "cejaMm": 3,
+      "bisagraMm": 7,
+      "radioMm": 5,
+      "perforacionMm": 0,
+      "margenCentroMm": 6,
+      "multiploPaginas": 16,
+      "tieneLomo": true,
+      "admiteCinta": true,
+      "admiteElastico": true
+    },
+    {
+      "id": "argolla",
+      "nombre": "Argolla metálica doble O",
+      "nombreCorto": "Argolla doble O",
+      "descripcion": "Tapas rígidas independientes con anillo metálico doble O y giro completo de 360°.",
+      "precioBase": 98000,
+      "precio": 98000,
+      "cartonMm": 2.0,
+      "cejaMm": 2,
+      "bisagraMm": 0,
+      "radioMm": 6,
+      "perforacionMm": 10,
+      "margenCentroMm": 10,
+      "multiploPaginas": 2,
+      "tieneLomo": false,
+      "admiteCinta": false,
+      "admiteElastico": true,
+      "anillos": [
+        { "id": "laton", "nombre": "Latón dorado", "hex": "#d4af5a" },
+        { "id": "cobre", "nombre": "Cobre antiguo", "hex": "#b87351" },
+        { "id": "negro", "nombre": "Negro mate", "hex": "#232326" }
+      ]
+    },
+    {
+      "id": "flexible",
+      "nombre": "Pasta flexible cosida",
+      "nombreCorto": "Pasta flexible",
+      "descripcion": "Cartulina gráfica de 350 g cortada al ras, esquinas redondeadas y lomo cosido ligero.",
+      "precioBase": 89000,
+      "precio": 89000,
+      "cartonMm": 0.45,
+      "cejaMm": 0,
+      "bisagraMm": 4,
+      "radioMm": 9,
+      "perforacionMm": 0,
+      "margenCentroMm": 6,
+      "multiploPaginas": 16,
+      "tieneLomo": true,
+      "admiteCinta": true,
+      "admiteElastico": true
+    }
+  ],
+  "acabados": [
+    {
+      "id": "mate",
+      "nombre": "Mate antirrayas",
+      "nombreCorto": "Mate seda",
+      "grupo": "impreso",
+      "descripcion": "Laminado mate sedoso resistente al roce para fotografía y arte a todo color.",
+      "admiteFoto": true,
+      "admiteFondoArte": true,
+      "suplemento": 0,
+      "precio": 0,
+      "textura": "mate",
+      "brillo": { "ancho": 18, "opacidad": 0.11 }
+    },
+    {
+      "id": "terciopelo",
+      "nombre": "Soft-touch terciopelo",
+      "nombreCorto": "Terciopelo",
+      "grupo": "impreso",
+      "descripcion": "Película aterciopelada al tacto de mate profundo y reflejo muy difuso.",
+      "admiteFoto": true,
+      "admiteFondoArte": true,
+      "suplemento": 9000,
+      "precio": 9000,
+      "textura": "terciopelo",
+      "brillo": { "ancho": 36, "opacidad": 0.055 }
+    },
+    {
+      "id": "lino",
+      "nombre": "Lino gofrado impreso",
+      "nombreCorto": "Lino impreso",
+      "grupo": "impreso",
+      "descripcion": "Veta textil cruzada prensada sobre tu diseño impreso a todo color.",
+      "admiteFoto": true,
+      "admiteFondoArte": true,
+      "suplemento": 12000,
+      "precio": 12000,
+      "textura": "lino",
+      "brillo": { "ancho": 24, "opacidad": 0.13 }
+    },
+    {
+      "id": "tela",
+      "nombre": "Tela editorial · Bookcloth",
+      "nombreCorto": "Tela editorial",
+      "grupo": "estampado",
+      "descripcion": "Tejido de encuadernación teñido en masa con texto y formas estampados.",
+      "admiteFoto": false,
+      "admiteFondoArte": false,
+      "suplemento": 24000,
+      "precio": 24000,
+      "textura": "tela",
+      "brillo": { "ancho": 30, "opacidad": 0.06 },
+      "tonos": [
+        { "id": "medianoche", "nombre": "Medianoche", "hex": "#1b263b" },
+        { "id": "salvia", "nombre": "Salvia", "hex": "#445948" },
+        { "id": "terracota", "nombre": "Terracota", "hex": "#8f4733" },
+        { "id": "arena", "nombre": "Arena", "hex": "#cfc2ae" },
+        { "id": "borgona", "nombre": "Borgoña", "hex": "#592332" },
+        { "id": "carbon", "nombre": "Carbón", "hex": "#262629" }
+      ]
+    },
+    {
+      "id": "cuero",
+      "nombre": "Cuero vegano grano fino",
+      "nombreCorto": "Cuero vegano",
+      "grupo": "estampado",
+      "descripcion": "Cubierta de grano orgánico suave con grabado metálico, blanco o en seco.",
+      "admiteFoto": false,
+      "admiteFondoArte": false,
+      "suplemento": 28000,
+      "precio": 28000,
+      "textura": "cuero",
+      "brillo": { "ancho": 22, "opacidad": 0.09 },
+      "tonos": [
+        { "id": "cognac", "nombre": "Coñac", "hex": "#7a4425" },
+        { "id": "onix", "nombre": "Ónix", "hex": "#1c1c1f" },
+        { "id": "bosque", "nombre": "Bosque", "hex": "#243b31" },
+        { "id": "piedra", "nombre": "Piedra", "hex": "#b8afa2" },
+        { "id": "cacao", "nombre": "Cacao", "hex": "#3d2c24" }
+      ]
+    }
+  ],
+  "estampados": [
+    { "id": "oro", "nombre": "Lámina dorada", "hex": "#d4af5a", "suplemento": 0 },
+    { "id": "plata", "nombre": "Lámina plata", "hex": "#cfd4dc", "suplemento": 0 },
+    { "id": "blanco", "nombre": "Tinta UV blanca", "hex": "#f5f2eb", "suplemento": 0 },
+    { "id": "relieve", "nombre": "Bajo relieve en seco", "hex": "#000000", "suplemento": 0 }
+  ],
+  "papeles": [
+    {
+      "id": "blanco",
+      "nombre": "Blanco natural 115 g/m²",
+      "nombreCorto": "Blanco 115 g",
+      "gramaje": 115,
+      "descripcion": "Alta opacidad y cuerpo firme; fiel al color de tus fotografías.",
+      "calibreMm": 0.145,
+      "hexPantalla": "#faf8f2",
+      "cantoHex": "#f2ede2",
+      "grano": 0.03,
+      "fibra": false,
+      "suplemento": 6000,
+      "precio": 6000
+    },
+    {
+      "id": "marfil",
+      "nombre": "Marfil editorial 100 g/m²",
+      "nombreCorto": "Marfil 100 g",
+      "gramaje": 100,
+      "descripcion": "Tono crema clásico de lectura descansada y escritura suave.",
+      "calibreMm": 0.128,
+      "hexPantalla": "#f4ecdc",
+      "cantoHex": "#eadfc8",
+      "grano": 0.045,
+      "fibra": false,
+      "suplemento": 0,
+      "precio": 0
+    },
+    {
+      "id": "cana",
+      "nombre": "Caña de azúcar 90 g/m² · Earth Pact",
+      "nombreCorto": "Caña 90 g",
+      "gramaje": 90,
+      "descripcion": "Fibra natural de bagazo de caña hecha en Colombia con textura cálida.",
+      "calibreMm": 0.122,
+      "hexPantalla": "#eadfcd",
+      "cantoHex": "#dfd1b8",
+      "grano": 0.085,
+      "fibra": true,
+      "suplemento": 4000,
+      "precio": 4000
+    }
+  ],
+  "anillos": [
+    { "id": "laton", "nombre": "Latón dorado", "hex": "#d4af5a" },
+    { "id": "cobre", "nombre": "Cobre antiguo", "hex": "#b87351" },
+    { "id": "negro", "nombre": "Negro mate", "hex": "#232326" }
+  ],
+  "detalles": {
+    "cinta": { "porDefecto": true, "suplemento": 0, "nombre": "Cinta separadora" },
+    "elastico": { "porDefecto": true, "suplemento": 0, "nombre": "Cierre elástico" },
+    "tonosDetalle": [
+      { "id": "auto", "nombre": "Acorde a la paleta", "hex": null },
+      { "id": "dorado", "nombre": "Dorado", "hex": "#c99f49" },
+      { "id": "negro", "nombre": "Negro", "hex": "#222225" },
+      { "id": "crudo", "nombre": "Crudo natural", "hex": "#dfd5c3" }
+    ],
+    "laminaDorada": { "suplemento": 14000, "precio": 14000, "nombre": "Lámina dorada en portada" }
+  }
+}

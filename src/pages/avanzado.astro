@@ -6,17 +6,45 @@ import '../estilos/avanzado.css';
 
 <Base
   titulo="Paca · Modo avanzado"
-  descripcion="Maquetación profesional de tu agenda: páginas maestras, estilos de texto, guías y exportación para imprenta."
+  descripcion="Maquetación profesional de tu agenda: portada A5 y pliegos interiores con capa guía del calendario real y exportación a 300 ppp."
 >
   <div class="av">
     <header class="av-barra">
       <a class="marca" href="/">Paca</a>
       <div class="av-titulo">
         <strong>Modo avanzado</strong>
-        <span id="av-estado" role="status">Cargando el motor de maquetación…</span>
+        <span id="av-estado" role="status">Preparando maquetación…</span>
       </div>
-      <a class="boton claro av-boton" id="av-volver" href="/"><span>Volver</span><span class="av-largo">a la mesa de trabajo</span></a>
-      <button type="button" class="boton av-boton" id="av-usar" disabled>Usar esta portada</button>
+      <label class="av-selector-envoltura" for="av-seccion">
+        <span class="av-selector-etiqueta">Sección</span>
+        <select id="av-seccion" class="av-seccion" aria-label="Sección de la agenda a editar">
+          <optgroup label="Cubierta (148 × 210 mm)">
+            <option value="portada">Portada</option>
+          </optgroup>
+          <optgroup label="Plantillas de interior (pliego 296 × 210 mm)">
+            <option value="paginas">Semana · general</option>
+            <option value="mes">Mes · general</option>
+            <option value="dia">Día · general</option>
+            <option value="notas">Notas · general</option>
+          </optgroup>
+          <optgroup label="Mes puntual de 2027 (pliego 296 × 210 mm)">
+            <option value="m0">Enero 2027</option>
+            <option value="m1">Febrero 2027</option>
+            <option value="m2">Marzo 2027</option>
+            <option value="m3">Abril 2027</option>
+            <option value="m4">Mayo 2027</option>
+            <option value="m5">Junio 2027</option>
+            <option value="m6">Julio 2027</option>
+            <option value="m7">Agosto 2027</option>
+            <option value="m8">Septiembre 2027</option>
+            <option value="m9">Octubre 2027</option>
+            <option value="m10">Noviembre 2027</option>
+            <option value="m11">Diciembre 2027</option>
+          </optgroup>
+        </select>
+      </label>
+      <a class="boton claro av-boton" id="av-volver" href="/"><span>Volver</span><span class="av-largo">a la mesa</span></a>
+      <button type="button" class="boton av-boton" id="av-usar" disabled>Usar en mi agenda</button>
       <div class="av-avance" id="av-avance" aria-hidden="true"></div>
     </header>
     <div class="av-cuerpo">
@@ -24,19 +52,31 @@ import '../estilos/avanzado.css';
       <div class="av-aviso" id="av-aviso" hidden>
         <h1 class="titular">El modo avanzado no está disponible aquí todavía</h1>
         <p id="av-aviso-texto"></p>
-        <a class="boton" href="/">Volver al inicio</a>
+        <a class="boton" href="/">Volver a la mesa de trabajo</a>
       </div>
     </div>
   </div>
 
+  <dialog class="av-dialogo" id="av-preventivo" aria-labelledby="av-prev-titulo">
+    <h1 id="av-prev-titulo">El modo avanzado descarga un motor de 95 MB</h1>
+    <p>
+      Detectamos una pantalla compacta o memoria ajustada. La <strong>Mesa de Trabajo</strong> ya incluye
+      materiales físicos, plantillas editoriales, vectores propios, guías en milímetros y vista 3D sin descargas pesadas.
+    </p>
+    <form method="dialog" class="av-dialogo-botones">
+      <button type="submit" class="boton av-boton" value="mesa" autofocus>Volver a la Mesa de Trabajo</button>
+      <button type="submit" class="boton claro av-boton" value="continuar">Descargar 95 MB y abrir</button>
+    </form>
+  </dialog>
+
   <dialog class="av-dialogo" id="av-salida" aria-labelledby="av-salida-titulo">
-    <h2 id="av-salida-titulo">Hay cambios que no has pasado a tu agenda</h2>
-    <p>Si vuelves ahora a la mesa de trabajo, lo que cambiaste aquí se pierde.</p>
-    <div class="av-dialogo-botones">
-      <button type="button" class="boton av-boton" data-salida="usar">Usar esta portada</button>
-      <button type="button" class="boton claro av-boton" data-salida="salir">Salir sin usarla</button>
-      <button type="button" class="boton claro av-boton" data-salida="seguir">Seguir editando</button>
-    </div>
+    <h1 id="av-salida-titulo">Hay cambios que no has pasado a tu agenda</h1>
+    <p>Si sales o cambias de sección ahora, lo que editaste aquí sin guardar se perderá.</p>
+    <form method="dialog" class="av-dialogo-botones">
+      <button type="submit" class="boton av-boton" value="usar">Usar en mi agenda</button>
+      <button type="submit" class="boton claro av-boton" value="salir">Descartar cambios</button>
+      <button type="submit" class="boton claro av-boton" value="seguir" autofocus>Seguir editando</button>
+    </form>
   </dialog>
 
   <script>

@@ -90,16 +90,25 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 
 .pm-enc {
   --pm-color: #2747f0;
+  --pm-papel: #faf8f2;
+  --pm-canto: #f2ede2;
+  --pm-detalle: #222225;
+  --pm-lomo-tinta: #f4f1ea;
   --pm-bw: 200px;
   --pm-bh: 284px;
   --pm-g: 16px;
-  --pm-m: 3px;
+  --pm-m: 3.5px;
   --pm-ct: var(--pm-m);
   --pm-ci: var(--pm-m);
   --pm-pw: 193px;
   --pm-ph: 274px;
   --pm-mv: 5px;
   --pm-pad: 60px;
+  --an-luz: #fff4c8;
+  --an-claro: #e7c775;
+  --an-base: #d4af5a;
+  --an-sombra: #896722;
+  --an-oscuro: #46320b;
   position: absolute;
   inset: 0;
   display: grid;
@@ -108,6 +117,22 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
+}
+
+.pm-enc[data-anillo="cobre"] {
+  --an-luz: #ffdec8;
+  --an-claro: #d4926f;
+  --an-base: #b87351;
+  --an-sombra: #763e23;
+  --an-oscuro: #3d1c0c;
+}
+
+.pm-enc[data-anillo="negro"] {
+  --an-luz: #767680;
+  --an-claro: #3e3e45;
+  --an-base: #232326;
+  --an-sombra: #111114;
+  --an-oscuro: #050507;
 }
 
 .pm-enc *, .pm-enc *::before, .pm-enc *::after { box-sizing: border-box; }
@@ -170,7 +195,7 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 .pm-tabla.pm-der {
   left: var(--pm-bw);
   border-radius: var(--pm-rl, 2px) var(--pm-rr, 10px) var(--pm-rr, 10px) var(--pm-rl, 2px);
-  background: linear-gradient(to right, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0) 9%), var(--pm-color);
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0) 9%), var(--pm-cubierta, var(--pm-color));
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
@@ -204,7 +229,7 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 /* Interior de la tapa */
 .pm-tabla.pm-izq > .pm-frente {
   border-radius: var(--pm-rr, 10px) var(--pm-rl, 2px) var(--pm-rl, 2px) var(--pm-rr, 10px);
-  background: linear-gradient(to left, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0) 9%), var(--pm-color);
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0) 9%), var(--pm-cubierta, var(--pm-color));
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
@@ -212,20 +237,254 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 .pm-tapa {
   overflow: hidden;
   border-radius: var(--pm-rl, 2px) var(--pm-rr, 10px) var(--pm-rr, 10px) var(--pm-rl, 2px);
-  background: var(--pm-color);
+  background: var(--pm-cubierta, var(--pm-color));
+}
+
+/* En tela editorial y cuero vegano se viste el tono de cubierta sin destruir el canvas */
+.pm-enc[data-estampada] .pm-tapa canvas {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .pm-brillo {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 4;
   border-radius: inherit;
   pointer-events: none;
   background:
     linear-gradient(to right, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.04) 3.2%, rgba(255, 255, 255, 0.14) 4.6%, rgba(255, 255, 255, 0) 8%),
-    linear-gradient(104deg, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0.17) 50%, rgba(255, 255, 255, 0) 68%) var(--pm-bx, 50%) 0 / 260% 100% no-repeat;
+    linear-gradient(104deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0.13) 50%, rgba(255, 255, 255, 0) 66%) var(--pm-bx, 50%) 0 / 260% 100% no-repeat;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.07);
 }
+
+/* Sin canal de bisagra rígida en argolla; bisagra suave en flexible */
+.pm-enc[data-enc="argolla"] .pm-brillo {
+  background:
+    linear-gradient(104deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0.13) 50%, rgba(255, 255, 255, 0) 66%) var(--pm-bx, 50%) 0 / 260% 100% no-repeat;
+}
+
+.pm-enc[data-enc="flexible"] .pm-brillo {
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.06) 2.5%, rgba(255, 255, 255, 0) 5%),
+    linear-gradient(104deg, rgba(255, 255, 255, 0) 34%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0) 66%) var(--pm-bx, 50%) 0 / 260% 100% no-repeat;
+}
+
+/* Texturas y reflejo según acabado superficial */
+.pm-enc[data-acabado="terciopelo"] .pm-brillo {
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.03) 3.2%, rgba(255, 255, 255, 0.08) 4.6%, rgba(255, 255, 255, 0) 8%),
+    linear-gradient(104deg, rgba(255, 255, 255, 0) 18%, rgba(255, 255, 255, 0.06) 50%, rgba(255, 255, 255, 0) 82%) var(--pm-bx, 50%) 0 / 260% 100% no-repeat;
+}
+
+.pm-enc[data-acabado="lino"] .pm-brillo {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, rgba(0, 0, 0, 0.045) 1px 2px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 1px, rgba(0, 0, 0, 0.04) 1px 2.2px),
+    linear-gradient(104deg, rgba(255, 255, 255, 0) 28%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0) 72%) var(--pm-bx, 50%) 0 / 260% 100% no-repeat;
+}
+
+.pm-enc[data-acabado="tela"] .pm-brillo {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.055) 0 1px, rgba(0, 0, 0, 0.07) 1px 2.4px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(0, 0, 0, 0.065) 1px 2.6px),
+    linear-gradient(108deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.07) 50%, rgba(255, 255, 255, 0) 80%) var(--pm-bx, 50%) 0 / 260% 100% no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 0 18px rgba(0, 0, 0, 0.18);
+}
+
+.pm-enc[data-acabado="cuero"] .pm-brillo {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='1.35' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 .14 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"),
+    linear-gradient(104deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.11) 50%, rgba(255, 255, 255, 0) 70%) var(--pm-bx, 50%) 0 / 260% 100% no-repeat;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.07), inset 0 0 22px rgba(0, 0, 0, 0.22);
+}
+
+/* Lomo macizo 3D y texto del lomo (libro cosido y pasta flexible) */
+.pm-lomo {
+  position: absolute;
+  left: var(--pm-bw);
+  top: 0;
+  width: var(--pm-g);
+  height: var(--pm-bh);
+  display: grid;
+  place-items: center;
+  padding: calc(var(--pm-bh) * 0.06) 1px;
+  overflow: hidden;
+  border-radius: 2px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.26), rgba(255, 255, 255, 0.08) 46%, rgba(0, 0, 0, 0.22)),
+    var(--pm-cubierta, var(--pm-color));
+  opacity: var(--pm-cerrado-op, 0);
+  transform-origin: 0 50%;
+  transform: rotateY(-90deg);
+  pointer-events: none;
+}
+
+.pm-enc[data-enc="argolla"] .pm-lomo { display: none; }
+
+.pm-lomo-texto {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  max-height: 86%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: clamp(7.5px, calc(var(--pm-g) * 0.44), 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pm-lomo-tinta, #f4f1ea);
+}
+
+.pm-enc[data-lamina]:not([data-estampada]) .pm-lomo-texto,
+.pm-enc[data-estampada][data-estampado="oro"] .pm-lomo-texto {
+  background: linear-gradient(var(--oro-ang, 118deg), #8f6314 0%, #d4a647 calc(var(--oro-pos, 50%) - 18%), #fff4c6 var(--oro-pos, 50%), #c89636 calc(var(--oro-pos, 50%) + 18%), #8a5e12 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pm-enc[data-estampada][data-estampado="plata"] .pm-lomo-texto {
+  background: linear-gradient(var(--oro-ang, 118deg), #8d949e 0%, #eef2f7 var(--oro-pos, 50%), #99a1ac 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pm-enc[data-estampada][data-estampado="blanco"] .pm-lomo-texto { color: #f6f3ec; }
+.pm-enc[data-estampada][data-estampado="relieve"] .pm-lomo-texto {
+  color: rgba(0, 0, 0, 0.36);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Cinta separadora al pie y cierre elástico vertical */
+.pm-cinta {
+  display: none;
+  position: absolute;
+  left: calc(var(--pm-bw) + var(--pm-pw) * 0.56);
+  top: calc(var(--pm-bh) - var(--pm-m-real, 2px) - 2px);
+  width: max(6px, calc(var(--pm-bw) * 0.034));
+  height: max(16px, calc(var(--pm-bh) * 0.072));
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(255, 255, 255, 0.16) 45%, rgba(0, 0, 0, 0.18)), var(--pm-detalle, #222225);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  filter: drop-shadow(0 3px 4px rgba(30, 20, 8, 0.28));
+  opacity: var(--pm-cinta-op, 0);
+  transform: translateZ(calc(var(--pm-g) * 0.45)) rotateZ(3deg);
+  pointer-events: none;
+}
+
+.pm-enc[data-cinta]:not([data-enc="argolla"]) .pm-cinta { display: block; }
+
+.pm-elastico {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  opacity: var(--pm-cerrado-op, 0);
+  transform: rotateY(180deg) translateZ(1.6px);
+}
+
+.pm-elastico::before {
+  content: "";
+  position: absolute;
+  right: 7.6%;
+  top: -1px;
+  bottom: -1px;
+  width: max(6px, 3.8%);
+  border-radius: 1px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, rgba(0, 0, 0, 0.12) 1px 2.4px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.26), rgba(255, 255, 255, 0.12) 48%, rgba(0, 0, 0, 0.24)),
+    var(--pm-detalle, #222225);
+  box-shadow: -2px 0 4px rgba(20, 14, 4, 0.28), 2px 0 3px rgba(20, 14, 4, 0.2);
+}
+
+.pm-enc[data-elastico] .pm-elastico { display: block; }
+
+/* Argolla metálica doble O en libro cerrado y abierto */
+.pm-anillos-espina,
+.pm-anillos-tapa,
+.pm-perforaciones,
+.pm-anillos-abierto {
+  display: none;
+  pointer-events: none;
+}
+
+.pm-enc[data-enc="argolla"] .pm-anillos-espina,
+.pm-enc[data-enc="argolla"] .pm-anillos-tapa {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pm-anillos-espina {
+  position: absolute;
+  left: calc(var(--pm-bw) - 3px);
+  top: 5.5%;
+  bottom: 5.5%;
+  width: calc(var(--pm-g) + 6px);
+  opacity: var(--pm-cerrado-op, 0);
+  transform-origin: 3px 50%;
+  transform: translateZ(-2px) rotateY(-90deg);
+}
+
+.pm-anillos-tapa {
+  position: absolute;
+  left: 0;
+  top: 5.5%;
+  bottom: 5.5%;
+  width: max(14px, 7.2%);
+  opacity: var(--pm-cerrado-op, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(1.8px);
+}
+
+.pm-anillos-espina .pm-par,
+.pm-anillos-tapa .pm-par,
+.pm-anillos-abierto .pm-par,
+.pm-perforaciones .pm-par {
+  position: relative;
+  display: block;
+  height: 7px;
+}
+
+.pm-anillos-espina .pm-par::before,
+.pm-anillos-espina .pm-par::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2.3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--an-oscuro), var(--an-sombra) 18%, var(--an-base) 38%, var(--an-luz) 54%, var(--an-claro) 70%, var(--an-sombra) 88%, var(--an-oscuro));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.42);
+}
+
+.pm-anillos-espina .pm-par::before { top: 0.5px; }
+.pm-anillos-espina .pm-par::after { bottom: 0.5px; }
+
+/* Perforación en la tapa + arco doble O que abraza el borde izquierdo */
+.pm-anillos-tapa .pm-par {
+  background: radial-gradient(circle at 74% 50%, rgba(12, 10, 8, 0.82) 0 2.2px, rgba(255, 255, 255, 0.16) 2.3px 3px, transparent 3.2px);
+}
+
+.pm-anillos-tapa .pm-par::before,
+.pm-anillos-tapa .pm-par::after {
+  content: "";
+  position: absolute;
+  left: -5px;
+  width: 82%;
+  height: 2.2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--an-sombra), var(--an-luz) 36%, var(--an-base) 68%, var(--an-oscuro));
+  box-shadow: 1px 1.5px 2px rgba(15, 10, 4, 0.38);
+}
+
+.pm-anillos-tapa .pm-par::before { top: 0.8px; }
+.pm-anillos-tapa .pm-par::after { bottom: 0.8px; }
 
 .pm-pliego {
   position: absolute;
@@ -245,7 +504,7 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 
 .pm-mitad.pm-der {
   left: 50%;
-  background: #fff;
+  background: var(--pm-papel, #faf8f2);
   border-radius: 0 calc(var(--pm-rr, 10px) * 0.5) calc(var(--pm-rr, 10px) * 0.5) 0;
   box-shadow: inset 0 0 0 1px rgba(21, 21, 23, 0.07);
   transform: translateZ(var(--pm-z));
@@ -258,7 +517,7 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 }
 
 .pm-mitad .pm-cara {
-  background: #fff;
+  background: var(--pm-papel, #faf8f2);
   box-shadow: inset 0 0 0 1px rgba(21, 21, 23, 0.07);
 }
 
@@ -270,7 +529,7 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
   background:
     linear-gradient(#151517, #151517) 14% 15% / 72% 1.5px no-repeat,
     repeating-linear-gradient(to bottom, transparent 0 calc(var(--pm-bh) * 0.043 - 1px), rgba(21, 21, 23, 0.11) calc(var(--pm-bh) * 0.043 - 1px) calc(var(--pm-bh) * 0.043)) 14% 62% / 72% 64% no-repeat,
-    #fff !important;
+    var(--pm-papel, #faf8f2) !important;
 }
 
 /* Bloque de páginas: capas paralelas a las tapas que dan grosor a la agenda cerrada */
@@ -281,13 +540,13 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
   width: calc(var(--pm-bw) - var(--pm-ci));
   height: calc(var(--pm-bh) - 2 * var(--pm-ct));
   border-radius: 0 calc(var(--pm-rr, 10px) * 0.6) calc(var(--pm-rr, 10px) * 0.6) 0;
-  background: #fffdf8;
+  background: var(--pm-papel, #faf8f2);
   box-shadow: inset 0 0 0 1px rgba(90, 74, 44, 0.16);
   opacity: var(--pm-cantos, 0);
   transform: translateZ(var(--pm-zc, 1px));
 }
 
-.pm-capa:nth-of-type(odd) { background: #ebe5d7; }
+.pm-capa:nth-of-type(odd) { background: var(--pm-canto, #ebe5d7); }
 
 /* ================= Agenda abierta: páginas y paso de página ================= */
 
@@ -330,10 +589,22 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
   height: var(--pm-ph);
   overflow: hidden;
   transform-origin: 0 0;
-  background: var(--pm-papel, #fffdf8);
+  background: var(--pm-papel, #faf8f2);
   visibility: hidden;
   /* La página entregada puede medir en cqw respecto a su propio ancho, también en su relleno */
   container-type: inline-size;
+}
+
+/* Fibra natural sutil para el papel de caña de azúcar (Earth Pact) */
+.pm-enc[data-fibra] .pm-pagina::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .38  0 0 0 0 .28  0 0 0 0 .14  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
 }
 
 .pm-pagina[data-papel^="der"] { border-radius: 0 var(--pm-rl, 2px) var(--pm-rl, 2px) 0; }
@@ -355,9 +626,9 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
   width: calc(var(--pm-pw) + var(--pm-dr, 2px));
   border-radius: 0 3px 3px 0;
   background:
-    repeating-linear-gradient(to right, #fffdf8 0 1.1px, #cbc2ae 1.1px 2px) right top / var(--pm-dr, 2px) 100% no-repeat,
-    repeating-linear-gradient(to bottom, #fffdf8 0 1.1px, #cbc2ae 1.1px 2px) left bottom / 100% var(--pm-db) no-repeat,
-    #f1ecdf;
+    repeating-linear-gradient(to right, var(--pm-papel, #faf8f2) 0 1.1px, color-mix(in srgb, var(--pm-canto, #dfd6c3) 76%, #8c7c60) 1.1px 2px) right top / var(--pm-dr, 2px) 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--pm-papel, #faf8f2) 0 1.1px, color-mix(in srgb, var(--pm-canto, #dfd6c3) 76%, #8c7c60) 1.1px 2px) left bottom / 100% var(--pm-db) no-repeat,
+    var(--pm-canto, #f1ecdf);
 }
 
 .pm-bloque.pm-izq {
@@ -366,9 +637,9 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
   width: calc(var(--pm-pw) + var(--pm-dl, 0px));
   border-radius: 3px 0 0 3px;
   background:
-    repeating-linear-gradient(to right, #fffdf8 0 1.1px, #cbc2ae 1.1px 2px) left top / var(--pm-dl, 0px) 100% no-repeat,
-    repeating-linear-gradient(to bottom, #fffdf8 0 1.1px, #cbc2ae 1.1px 2px) left bottom / 100% var(--pm-db) no-repeat,
-    #f1ecdf;
+    repeating-linear-gradient(to right, var(--pm-papel, #faf8f2) 0 1.1px, color-mix(in srgb, var(--pm-canto, #dfd6c3) 76%, #8c7c60) 1.1px 2px) left top / var(--pm-dl, 0px) 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--pm-papel, #faf8f2) 0 1.1px, color-mix(in srgb, var(--pm-canto, #dfd6c3) 76%, #8c7c60) 1.1px 2px) left bottom / 100% var(--pm-db) no-repeat,
+    var(--pm-canto, #f1ecdf);
 }
 
 /* Sombra del lomo sobre las dos páginas */
@@ -391,6 +662,81 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
     rgba(46, 34, 10, 0.07) 64%,
     rgba(46, 34, 10, 0) 100%);
 }
+
+/* En argolla abierta: ranura central limpia + perforaciones + columna de anillos dobles */
+.pm-enc[data-enc="argolla"] .pm-canal {
+  background: linear-gradient(to right,
+    rgba(46, 34, 10, 0) 0%,
+    rgba(46, 34, 10, 0.07) 45%,
+    rgba(24, 18, 8, 0.58) 49.2%,
+    rgba(24, 18, 8, 0.62) 50.8%,
+    rgba(46, 34, 10, 0.07) 55%,
+    rgba(46, 34, 10, 0) 100%);
+}
+
+.pm-enc[data-enc="argolla"] .pm-perforaciones,
+.pm-enc[data-enc="argolla"] .pm-anillos-abierto {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  opacity: var(--pm-canal, 0);
+}
+
+.pm-perforaciones {
+  position: absolute;
+  left: calc(var(--pm-bw) - 11px);
+  width: 22px;
+  top: calc(var(--pm-mv) + var(--pm-ph) * 0.055);
+  height: calc(var(--pm-ph) * 0.89);
+  z-index: 4;
+}
+
+.pm-perforaciones .pm-par::before,
+.pm-perforaciones .pm-par::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 3.4px;
+  height: 4.4px;
+  margin-top: -2.2px;
+  border-radius: 1px;
+  background: rgba(28, 22, 12, 0.72);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.45);
+}
+
+.pm-perforaciones .pm-par::before { left: 1px; }
+.pm-perforaciones .pm-par::after { right: 1px; }
+
+.pm-anillos-abierto {
+  position: absolute;
+  left: calc(var(--pm-bw) - 10px);
+  width: 20px;
+  top: calc(var(--pm-mv) + var(--pm-ph) * 0.055);
+  height: calc(var(--pm-ph) * 0.89);
+  z-index: 6;
+}
+
+.pm-anillos-abierto .pm-par::before,
+.pm-anillos-abierto .pm-par::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2.2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,
+    var(--an-oscuro) 0%,
+    var(--an-sombra) 15%,
+    var(--an-base) 32%,
+    var(--an-luz) 50%,
+    var(--an-claro) 66%,
+    var(--an-sombra) 85%,
+    var(--an-oscuro) 100%);
+  box-shadow: 0 1.5px 2px rgba(24, 16, 4, 0.36);
+}
+
+.pm-anillos-abierto .pm-par::before { top: 0.8px; }
+.pm-anillos-abierto .pm-par::after { bottom: 0.8px; }
 
 /* Luces y sombras de la hoja que se pasa */
 .pm-luz {

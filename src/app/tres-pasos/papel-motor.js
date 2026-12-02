@@ -195,6 +195,7 @@ export function crearPila(opciones = {}) {
   let limite = N - 1, bloqueo = false;
   let pulso = -1e9, pulsoFuerza = 0, tocado = false;
   let anterior = 0, raf = 0, vivo = true, cuadros = 0;
+  let ratonCerca = false, pbConvergido = true;
   let visDesde = -2, visHasta = -2;
   let fuente = 'system-ui, sans-serif';
   let medidas = [];
@@ -586,21 +587,33 @@ export function crearPila(opciones = {}) {
     oyentes.forEach((fn) => { try { fn(datos); } catch (e) { console.error(e); } });
   }
 
+  function pedir() {
+    if (!raf && vivo) {
+      raf = requestAnimationFrame((t) => {
+        if (!anterior || t - anterior > 200) anterior = t - 16;
+        cuadro(t);
+      });
+    }
+  }
+
   function fijarLimite(l) {
     limite = limitar(l, 0, N - 1);
     tramos.style.setProperty('--pm-n', String(limite + 1));
     actualizarZonas();
     sucio = true;
+    pedir();
   }
 
   function darPista(fuerza = 0.55) {
     pulso = performance.now() + 120;
     pulsoFuerza = fuerza;
+    pedir();
   }
 
   function autoScroll(a, dur, hoja) {
-    if (quieto.matches) { window.scrollTo(0, a); return; }
+    if (quieto.matches) { window.scrollTo(0, a); sucio = true; pedir(); return; }
     scrollAuto = { de: window.scrollY, a, t0: performance.now(), dur, hoja };
+    pedir();
   }
 
   // Movimiento pedido por la página: no lo frena el bloqueo
@@ -615,6 +628,8 @@ export function crearPila(opciones = {}) {
       window.scrollTo(0, y);
       yPrevio = window.scrollY;
       pv = pvObj = n;
+      sucio = true;
+      pedir();
       return;
     }
     const dist = Math.abs(n - pvObj);
@@ -655,7 +670,9 @@ export function crearPila(opciones = {}) {
     const l = 1 - Math.exp(-dt * 14);
     Pb[0] += (obj[0] - Pb[0]) * l;
     Pb[1] += (obj[1] - Pb[1]) * l;
-    if (h <= 0 && Math.abs(Pb[0] - obj[0]) < 1 && Math.abs(Pb[1] - obj[1]) < 1) { Pb = null; sucio = true; return null; }
+    const dPb = Math.hypot(Pb[0] - obj[0], Pb[1] - obj[1]);
+    if (h <= 0 && Math.abs(Pb[0] - obj[0]) < 1 && Math.abs(Pb[1] - obj[1]) < 1) { Pb = null; pbConvergido = true; sucio = true; return null; }
+    pbConvergido = dPb < 0.35;
     return { k: k - 1, P: Pb };
   }
 
@@ -677,12 +694,13 @@ export function crearPila(opciones = {}) {
     ponerHoja(k);
     if (avanzando) P = k >= limite ? [W, H] : [W - 1, H - 1];
     Pb = null;
+    pbConvergido = true;
     activar(k);
   }
 
   function cuadro(ahora) {
+    raf = 0;
     if (!vivo) return;
-    raf = requestAnimationFrame(cuadro);
     const dt = Math.min((ahora - anterior) / 1000, 0.05);
     anterior = ahora;
 
@@ -711,6 +729,7 @@ export function crearPila(opciones = {}) {
 
     pvObj = limitar((window.scrollY - origen) / paso, 0, limite);
     let sec = null;
+    let objEsquina = null;
 
     if (modo === 'scroll') {
       if (quieto.matches) pv = Math.round(pvObj);
@@ -721,7 +740,8 @@ export function crearPila(opciones = {}) {
       const k = Math.min(Math.floor(pv + 1e-6), N - 1);
       const t = k >= N - 1 ? 0 : pv - k;
       const obj = objetivo(k, t, ahora);
-      if (k !== kAct) { ponerHoja(k); P = obj.slice(); Pb = null; }
+      objEsquina = obj;
+      if (k !== kAct) { ponerHoja(k); P = obj.slice(); Pb = null; pbConvergido = true; }
       if (quieto.matches) P = obj.slice();
       else {
         const l = 1 - Math.exp(-dt * 15);
@@ -767,7 +787,7 @@ export function crearPila(opciones = {}) {
         const geo = calcular(P);
         if (!geo || area(geo.K) < 4) {
           if (s.inverso) {                                 // la hoja anterior se vuelve a ir
-            suelto = null; modo = 'scroll'; Pb = null; P = [W - 1, H - 1]; sucio = true;
+            suelto = null; modo = 'scroll'; Pb = null; pbConvergido = true; P = [W - 1, H - 1]; sucio = true;
           } else terminar(s.k + 1, true);
         }
       } else if (Math.hypot(P[0] - s.obj[0], P[1] - s.obj[1]) < 0.7 && Math.hypot(s.v[0], s.v[1]) < 8) {
@@ -778,6 +798,22 @@ export function crearPila(opciones = {}) {
 
     pintar(sec);
     avisar();
+
+    const pulsoActivo = pulso > 0 && ahora < pulso + 2050;
+    const frac = pvObj - Math.floor(pvObj);
+    const imanPendiente = modo === 'scroll' && !scrollAuto && !quieto.matches && frac > 0.004 && frac < 0.996;
+    const esquinaMoviendo = modo === 'scroll' && objEsquina && Math.hypot(P[0] - objEsquina[0], P[1] - objEsquina[1]) > 0.35;
+    const activoAhora =
+      modo === 'arrastre' ||
+      (modo === 'soltando' && !(suelto && suelto.fijo)) ||
+      !!scrollAuto ||
+      Math.abs(pv - pvObj) >= 0.0005 ||
+      pulsoActivo ||
+      imanPendiente ||
+      esquinaMoviendo ||
+      (!!Pb && !pbConvergido) ||
+      sucio;
+    if (activoAhora) pedir();
   }
 
   /* ---------- Entrada ---------- */
@@ -789,24 +825,37 @@ export function crearPila(opciones = {}) {
       ultimoScroll = performance.now();
     }
     yPrevio = y;
+    pedir();
   }, pasivo);
 
   window.addEventListener('wheel', () => {
     if (bloqueo === 'ambos') return;
     scrollAuto = null; tocado = true; ultimoScroll = performance.now();
+    pedir();
   }, pasivo);
   window.addEventListener('touchstart', () => {
     tocando = true; tocado = true;
     if (bloqueo !== 'ambos') scrollAuto = null;
+    pedir();
   }, pasivo);
-  const finToque = () => { tocando = false; ultimoScroll = performance.now(); };
+  const finToque = () => { tocando = false; ultimoScroll = performance.now(); pedir(); };
   window.addEventListener('touchend', finToque, pasivo);
   window.addEventListener('touchcancel', finToque, pasivo);
 
   window.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') raton = { x: e.clientX, y: e.clientY };
+    if (e.pointerType === 'mouse') {
+      raton = { x: e.clientX, y: e.clientY };
+      const cerca = Math.hypot(W - e.clientX, H - e.clientY) < 345 || (!atras.hidden && Math.hypot(e.clientX, e.clientY) < 295);
+      if (cerca || ratonCerca || Pb || modo !== 'scroll') pedir();
+      ratonCerca = cerca;
+    }
   }, pasivo);
-  document.addEventListener('pointerleave', () => { raton = null; }, pasivo);
+  document.addEventListener('pointerleave', () => {
+    const habia = ratonCerca || !!Pb;
+    raton = null;
+    ratonCerca = false;
+    if (habia) pedir();
+  }, pasivo);
 
   function empezarArrastre(e, inverso) {
     if (quieto.matches || modo === 'arrastre') return;
@@ -830,6 +879,7 @@ export function crearPila(opciones = {}) {
       vx: 0, vy: 0, t: performance.now(), movido: false
     };
     sucio = true;
+    pedir();
   }
 
   function moverArrastre(e) {
@@ -842,6 +892,7 @@ export function crearPila(opciones = {}) {
     arr.y = e.clientY;
     arr.t = ahora;
     if (Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) > 6) arr.movido = true;
+    pedir();
   }
 
   function soltarArrastre(e) {
@@ -851,9 +902,10 @@ export function crearPila(opciones = {}) {
     const diag = Math.hypot(W, H);
     if (!a.movido) {                                       // un toque sin arrastrar pasa la hoja
       modo = 'scroll';
-      if (a.inverso) { Pb = P.slice(); P = [W - 1, H - 1]; irA(a.k); }
+      if (a.inverso) { Pb = P.slice(); pbConvergido = false; P = [W - 1, H - 1]; irA(a.k); }
       else irA(a.k + 1);
       sucio = true;
+      pedir();
       return;
     }
     const geo = calcular(P);
@@ -869,6 +921,7 @@ export function crearPila(opciones = {}) {
       suelto = { k: a.k, inverso: false, completa, obj: completa ? lejos(P) : [W - d, H - d], v: [a.vx * 1000, a.vy * 1000] };
     }
     modo = 'soltando';
+    pedir();
   }
 
   esquina.addEventListener('pointerdown', (e) => empezarArrastre(e, false), activo);
@@ -877,8 +930,8 @@ export function crearPila(opciones = {}) {
     zona.addEventListener('pointermove', moverArrastre, activo);
     zona.addEventListener('pointerup', soltarArrastre, activo);
     zona.addEventListener('pointercancel', soltarArrastre, activo);
-    zona.addEventListener('focus', () => { sucio = true; }, activo);
-    zona.addEventListener('blur', () => { sucio = true; }, activo);
+    zona.addEventListener('focus', () => { sucio = true; pedir(); }, activo);
+    zona.addEventListener('blur', () => { sucio = true; pedir(); }, activo);
   }
   // Teclado (Intro o espacio sobre la zona) y movimiento reducido
   esquina.addEventListener('click', (e) => {
@@ -942,6 +995,7 @@ export function crearPila(opciones = {}) {
       pv = pvObj = hoja;
       yPrevio = window.scrollY;
     }
+    pedir();
   }, pasivo);
 
   /* ---------- Arranque ---------- */
@@ -950,10 +1004,10 @@ export function crearPila(opciones = {}) {
   yPrevio = window.scrollY;
   pv = pvObj = limitar((window.scrollY - origen) / paso, 0, limite);
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { if (vivo) { medidas = []; sucio = true; } }).catch(() => {});
+    document.fonts.ready.then(() => { if (vivo) { medidas = []; sucio = true; pedir(); } }).catch(() => {});
   }
   if (pistaInicial) { pulso = performance.now() + 600; pulsoFuerza = 1; }
-  raf = requestAnimationFrame((t) => { anterior = t; cuadro(t); });
+  pedir();
 
   /* ---------- API ---------- */
   return {
@@ -965,6 +1019,7 @@ export function crearPila(opciones = {}) {
       if (k < 0 || k >= N - 1) return;
       colores[k] = resolverColor(color);
       sucio = true;
+      pedir();
     },
 
     fijarRotulo(k, rotulo) {
@@ -973,6 +1028,7 @@ export function crearPila(opciones = {}) {
       medidas[k] = null;
       actualizarZonas();
       sucio = true;
+      pedir();
     },
 
     // fn({ activa, progreso, total }); devuelve una función para dejar de escuchar
@@ -1038,6 +1094,7 @@ export function crearPila(opciones = {}) {
       P = p.slice();
       suelto = { k, inverso: false, completa: false, obj: p, v: [0, 0], fijo: true };
       sucio = true;
+      pedir();
     },
 
     // Para capturas y pruebas: coloca la esquina de la hoja k en (x, y), como en un arrastre
@@ -1050,10 +1107,11 @@ export function crearPila(opciones = {}) {
       P = [Math.min(x, W - 2), Math.min(y, H - 2)];
       suelto = { k, inverso: false, completa: false, obj: P.slice(), v: [0, 0], fijo: true };
       sucio = true;
+      pedir();
     },
 
     _soltar() {
-      if (modo === 'soltando' && suelto && suelto.fijo) { modo = 'scroll'; suelto = null; kAct = -1; sucio = true; }
+      if (modo === 'soltando' && suelto && suelto.fijo) { modo = 'scroll'; suelto = null; kAct = -1; sucio = true; pedir(); }
     }
   };
 }
@@ -1067,26 +1125,47 @@ export function crearEncuadernacion(opciones = {}) {
   if (!contenedor) throw new Error('crearEncuadernacion: falta el contenedor');
   const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
   const hojeable = typeof opciones.paginas === 'function' || Array.isArray(opciones.paginas);
+  const VENTANA = Math.max(1, Number(opciones.ventana) || 3);
+  const PARES_ANILLO = 14;
   const PLIEGOS = 4;
   const ALTO = 210 / 148;
   const RX0 = 54, RZ0 = -24;          // vista de la mesa mientras se arma
-  const RX1 = 15, RY1 = -23, RZ1 = -2; // agenda terminada, de frente y algo inclinada
+  const RX1 = 14, RY1 = -20, RZ1 = -2; // agenda terminada, de frente y algo inclinada
+
+  function poblarAnillos(caja) {
+    for (let i = 0; i < PARES_ANILLO; i++) caja.append(crear('i', 'pm-par'));
+    return caja;
+  }
 
   /* ---------- Escena ---------- */
   const escena = crear('div', 'pm-enc');
+  escena.dataset.enc = 'libro';
+  escena.dataset.anillo = 'laton';
+  escena.dataset.acabado = 'mate';
   const camara = crear('div', 'pm-camara');
   const vaiven = crear('div', 'pm-vaiven');
   const libro = crear('div', 'pm-libro');
   const sombra = crear('div', 'pm-sombra');
   const tablaDer = crear('div', 'pm-tabla pm-der');
+  const lomoEl = crear('div', 'pm-lomo');
+  const lomoTextoEl = crear('span', 'pm-lomo-texto');
+  lomoEl.append(lomoTextoEl);
+  const anillosEspina = poblarAnillos(crear('div', 'pm-anillos-espina'));
+  anillosEspina.setAttribute('aria-hidden', 'true');
+  const cintaEl = crear('i', 'pm-cinta');
+  cintaEl.setAttribute('aria-hidden', 'true');
   const tablaIzq = crear('div', 'pm-tabla pm-izq');
   const interior = crear('div', 'pm-cara pm-frente');
   const exterior = crear('div', 'pm-cara pm-reverso pm-tapa');
   const brillo = crear('i', 'pm-brillo');
+  const anillosTapa = poblarAnillos(crear('div', 'pm-anillos-tapa'));
+  anillosTapa.setAttribute('aria-hidden', 'true');
+  const elasticoEl = crear('i', 'pm-elastico');
+  elasticoEl.setAttribute('aria-hidden', 'true');
   const guarda = crear('div', 'pm-guarda');     // hueco de la primera página, en el interior de la tapa
   interior.append(guarda);
-  tablaIzq.append(interior, exterior);
-  libro.append(sombra, tablaDer);
+  tablaIzq.append(interior, exterior, anillosTapa, elasticoEl);
+  libro.append(sombra, tablaDer, lomoEl, anillosEspina, cintaEl);
   const pliegos = [];
   for (let i = 0; i < PLIEGOS; i++) {
     const pliegoEl = crear('div', 'pm-pliego');
@@ -1115,11 +1194,15 @@ export function crearEncuadernacion(opciones = {}) {
   const bloqueIzq = crear('div', 'pm-bloque pm-izq');
   const bloqueDer = crear('div', 'pm-bloque pm-der');
   const canal = crear('div', 'pm-canal');
+  const perforacionesEl = poblarAnillos(crear('div', 'pm-perforaciones'));
+  perforacionesEl.setAttribute('aria-hidden', 'true');
+  const anillosAbierto = poblarAnillos(crear('div', 'pm-anillos-abierto'));
+  anillosAbierto.setAttribute('aria-hidden', 'true');
   const luz = crear('canvas', 'pm-luz');
   const ctx = luz.getContext('2d');
   const zonaIzq = crear('div', 'pm-borde pm-izq');
   const zonaDer = crear('div', 'pm-borde pm-der');
-  vuelo.append(bloqueIzq, bloqueDer, canal, luz, zonaIzq, zonaDer);
+  vuelo.append(bloqueIzq, bloqueDer, canal, perforacionesEl, anillosAbierto, luz, zonaIzq, zonaDer);
   libro.append(tablaIzq, vuelo);
   vaiven.append(libro);
   camara.append(vaiven);
@@ -1147,10 +1230,28 @@ export function crearEncuadernacion(opciones = {}) {
 
   /* ---------- Estado ---------- */
   let t = 0, bw = 200, bh = 284, sMesa = 1, cw = 0, ch = 0;
-  let gBase = 16, m = 3, pw = 190, ph = 270, mv = 7, pad = 60, luzQ = 1, D = 4;
+  let gBase = 16, m = 3.5, pw = 190, ph = 270, mv = 7, pad = 60, luzQ = 1, D = 4;
   let anim = null, raf = 0, vivo = true, presentada = false;
   let objX = 0, objY = 0, incX = 0, incY = 0;   // inclinación que sigue al puntero (−1…1)
+  let impulsoGiro = 0, impulsoObj = 0, relojImpulso = 0;
   let ultimo = 0;
+  const fis = {
+    encuadernacion: 'libro',
+    anillo: 'laton',
+    acabado: 'mate',
+    papelHex: '#faf8f2',
+    cantoHex: '#f2ede2',
+    fibra: false,
+    tacoMm: 11.9,
+    cejaMm: 3,
+    radioMm: 5,
+    tieneLomo: true,
+    lomoTexto: '',
+    estampado: 'oro',
+    esEstampada: false,
+    cinta: true,
+    elastico: true
+  };
   // Hojear
   let ap = 0, apAnim = null;                    // apertura 0…1
   let abierta = false;                          // desde que empieza a abrirse hasta que termina de cerrarse
@@ -1186,30 +1287,40 @@ export function crearEncuadernacion(opciones = {}) {
     const pwPrevio = pw;
     bw = nuevo;
     bh = bw * ALTO;
-    gBase = Math.max(9, bw * 0.1);              // grosor de la agenda cerrada
-    m = Math.max(1.5, bw * 0.011);              // lo que sobresale la tapa sobre las páginas, cerrada
-    pw = bw * 0.966;                            // página de la agenda abierta
+    const taco = limitar(Number(fis.tacoMm) || 11.9, 6, 26);
+    const escalaTapa = limitar(bw / 220, 0.65, 1.25);
+    gBase = Math.max(8, bw * (taco / 148) * 1.32); // grosor real proporcional a tacoMm
+    m = fis.encuadernacion === 'flexible'
+      ? 0
+      : fis.encuadernacion === 'argolla'
+        ? +(2 * escalaTapa).toFixed(2)
+        : +(3.5 * escalaTapa).toFixed(2);
+    const mCss = fis.encuadernacion === 'flexible' ? 0 : fis.encuadernacion === 'argolla' ? 2 : 3.5;
+    pw = Math.max(40, bw - m * 1.42);           // página de la agenda abierta manteniendo 148:210
     ph = pw * ALTO;
     if (v && pwPrevio > 0 && Math.abs(pw - pwPrevio) > 0.01) {
       // Una hoja en el aire cambia de escala con la agenda
-      const k = pw / pwPrevio;
+      const kv = pw / pwPrevio;
       for (const clave of ['P', 'obj', 'agarre', 'P0', 's0', 'vel']) {
-        if (v[clave]) v[clave] = [v[clave][0] * k, v[clave][1] * k];
+        if (v[clave]) v[clave] = [v[clave][0] * kv, v[clave][1] * kv];
       }
       v.yc = v.yc > 0 ? ph : 0;
     }
-    mv = (bh - ph) / 2;
-    D = bw * 0.022;                             // ancho máximo del canto de páginas visto desde arriba
+    mv = Math.max(0, (bh - ph) / 2);
+    D = bw * (taco / 148) * 0.28;               // ancho máximo del canto visto desde arriba según gramaje
     pad = bw * 0.3;
+    const radioExterior = ((Number(fis.radioMm) || 5) / 148) * bw;
+    const radioLomo = fis.encuadernacion === 'libro' ? bw * 0.014 : bw * 0.008;
     escena.style.setProperty('--pm-bw', bw.toFixed(2) + 'px');
     escena.style.setProperty('--pm-bh', bh.toFixed(2) + 'px');
-    escena.style.setProperty('--pm-m', m.toFixed(2) + 'px');
+    escena.style.setProperty('--pm-m', mCss + 'px');
+    escena.style.setProperty('--pm-m-real', m.toFixed(2) + 'px');
     escena.style.setProperty('--pm-pw', pw.toFixed(2) + 'px');
     escena.style.setProperty('--pm-ph', ph.toFixed(2) + 'px');
     escena.style.setProperty('--pm-mv', mv.toFixed(2) + 'px');
     escena.style.setProperty('--pm-pad', pad.toFixed(1) + 'px');
-    escena.style.setProperty('--pm-rr', (bw * 0.045).toFixed(1) + 'px');
-    escena.style.setProperty('--pm-rl', (bw * 0.012).toFixed(1) + 'px');
+    escena.style.setProperty('--pm-rr', radioExterior.toFixed(1) + 'px');
+    escena.style.setProperty('--pm-rl', radioLomo.toFixed(1) + 'px');
     escena.style.setProperty('--pm-persp', Math.max(900, Math.max(cw, ch) * 2.4).toFixed(0) + 'px');
     // Escala para que la agenda abierta sobre la mesa de armado quepa en el contenedor
     const rz = (Math.abs(RZ0) * Math.PI) / 180, rx = (RX0 * Math.PI) / 180;
@@ -1255,8 +1366,12 @@ export function crearEncuadernacion(opciones = {}) {
     tablaIzq.style.setProperty('--pm-som', (0.16 * Math.sin((giroTapa * Math.PI) / 180)).toFixed(3));
 
     const pose = cubica(tramo(t, 0.72, 1));
-    escena.style.setProperty('--pm-rx', (mezcla(RX0, RX1 - incY * 7, pose) * (1 - eCam)).toFixed(2) + 'deg');
-    escena.style.setProperty('--pm-ry', (mezcla(0, RY1 + incX * 11, pose) * (1 - eCam)).toFixed(2) + 'deg');
+    const ryCerrada = limitar(RY1 + incX * 26 + impulsoGiro, -44, 34);
+    const rxCerrada = RX1 - incY * 8;
+    const ryActual = mezcla(0, ryCerrada, pose) * (1 - eCam);
+    const rxActual = mezcla(RX0, rxCerrada, pose) * (1 - eCam);
+    escena.style.setProperty('--pm-rx', rxActual.toFixed(2) + 'deg');
+    escena.style.setProperty('--pm-ry', ryActual.toFixed(2) + 'deg');
     escena.style.setProperty('--pm-rz', (mezcla(RZ0, RZ1, pose) * (1 - eCam)).toFixed(2) + 'deg');
     escena.style.setProperty('--pm-s', (mezcla(sMesa, 1, pose) * flip.s).toFixed(4));
     escena.style.setProperty('--pm-fx', flip.dx.toFixed(1) + 'px');
@@ -1264,12 +1379,21 @@ export function crearEncuadernacion(opciones = {}) {
     escena.style.setProperty('--pm-tx', (-bw * 0.5 * suave(tramo(t, 0.6, 0.94)) * (1 - eCam)).toFixed(1) + 'px');
     escena.style.setProperty('--pm-sx', mezcla(mezcla(1, 0.5, suave(tramo(t, 0.64, 0.86))), 1, eCam).toFixed(3));
     escena.style.setProperty('--pm-cantos', tramo(t, 0.83, 0.9).toFixed(3));
-    escena.style.setProperty('--pm-bx', (50 - incX * 42).toFixed(1) + '%');
+    const desplazamientoLuz = limitar(50 - (incX * 42 + impulsoGiro * 1.15), 4, 96);
+    escena.style.setProperty('--pm-bx', desplazamientoLuz.toFixed(1) + '%');
+    escena.style.setProperty('--oro-pos', limitar(50 + incX * 34 + impulsoGiro * 1.25 - incY * 14, 0, 100).toFixed(1) + '%');
+    escena.style.setProperty('--oro-ang', (118 + incY * 18 - incX * 16).toFixed(1) + 'deg');
+
+    // Opacidad de elementos de libro cerrado (lomo, argolla exterior, elástico)
+    const opCerrado = suave(tramo(t, 0.78, 0.94)) * (1 - suave(tramo(ap, 0, 0.32)));
+    escena.style.setProperty('--pm-cerrado-op', opCerrado.toFixed(3));
+    escena.style.setProperty('--pm-cinta-op', suave(tramo(t, 0.82, 0.95)).toFixed(3));
 
     // Al abrirse, el bloque de páginas se aplana y toma las medidas de la agenda abierta
     const g = gBase * (1 - suave(tramo(ap, 0.45, 1)));
     const eBloque = suave(tramo(ap, 0, 0.6));
-    const dR = 1.5 + (1 - fBloque) * D, dL = (fBloque > 0.001 ? 1.5 : 0) + fBloque * D;
+    const dR = (fis.encuadernacion === 'flexible' ? 0.5 : 1.5) + (1 - fBloque) * D;
+    const dL = (fBloque > 0.001 ? (fis.encuadernacion === 'flexible' ? 0.5 : 1.5) : 0) + fBloque * D;
     escena.style.setProperty('--pm-g', g.toFixed(2) + 'px');
     escena.style.setProperty('--pm-ct', mezcla(m, mv, eBloque).toFixed(2) + 'px');
     escena.style.setProperty('--pm-ci', Math.max(0, mezcla(m, bw - pw - dR, eBloque)).toFixed(2) + 'px');
@@ -1322,6 +1446,7 @@ export function crearEncuadernacion(opciones = {}) {
       if (i >= 0) return porta[i];
       if (!sitios.has(el)) sitios.set(el, { padre: el.parentNode, siguiente: el.nextSibling });
       const p = crear('div', 'pm-pagina');
+      p._oculto = true;
       p.append(el);
       return p;
     });
@@ -1332,8 +1457,38 @@ export function crearEncuadernacion(opciones = {}) {
     pliego = limitar(pliego, 0, Math.max(0, total - 1));
   }
 
+  // Hidrata solo los pliegos dentro de la ventana perezosa (±VENTANA alrededor del actual y destino)
+  function sincronizarVentana(centro = pliego, extra = -1) {
+    if (!pags.length) return;
+    for (let s = 0; s < total; s++) {
+      const cerca = Math.abs(s - centro) <= VENTANA || (extra >= 0 && Math.abs(s - extra) <= 1);
+      for (let d = 0; d < 2; d++) {
+        const el = pags[2 * s + d];
+        if (!el) continue;
+        if (cerca) {
+          if (!el._pintada && typeof el._pintar === 'function') {
+            el._pintada = true;
+            try { el._pintar(); } catch (err) { console.error(err); }
+          }
+        } else if (el._pintada && typeof el._vaciar === 'function') {
+          el._pintada = false;
+          try { el._vaciar(); } catch (err) { console.error(err); }
+        }
+      }
+    }
+    if (typeof opciones.alVentana === 'function') {
+      try { opciones.alVentana({ pliego: centro, destino: extra >= 0 ? extra : centro, total }); } catch (err) { console.error(err); }
+    }
+  }
+
   function soltarPaginas() {
-    pags.forEach((el) => devolver(el));
+    pags.forEach((el) => {
+      if (el._pintada && typeof el._vaciar === 'function') {
+        el._pintada = false;
+        try { el._vaciar(); } catch {}
+      }
+      devolver(el);
+    });
     porta.forEach((p) => p.remove());
     pags = [];
     porta = [];
@@ -1343,11 +1498,14 @@ export function crearEncuadernacion(opciones = {}) {
   function papel(i, rol) {
     const p = porta[i];
     if (!p) return;
+    if (!rol && p._oculto && p.parentNode === vuelo && !p.dataset.papel) return;
     if (p.parentNode !== vuelo) vuelo.insertBefore(p, canal);
     p.style.clipPath = '';
     p.style.transform = rol === 'izq' || rol === 'izq-bajo' ? 'translateX(-100%)' : '';
     p.style.zIndex = rol === 'solapa' ? '5' : rol === 'izq' || rol === 'der' ? '3' : '2';
-    p.style.visibility = rol && rol !== 'solapa' ? 'visible' : 'hidden';
+    const vis = Boolean(rol && rol !== 'solapa');
+    p.style.visibility = vis ? 'visible' : 'hidden';
+    p._oculto = !rol;
     if (rol) p.dataset.papel = rol; else delete p.dataset.papel;
   }
 
@@ -1358,6 +1516,7 @@ export function crearEncuadernacion(opciones = {}) {
 
   // Reparte las páginas del pliego actual, sin ninguna hoja en el aire
   function colocar() {
+    sincronizarVentana(pliego);
     for (let i = 0; i < porta.length; i++) papel(i, i === 2 * pliego ? 'izq' : i === 2 * pliego + 1 ? 'der' : null);
     fBloque = total > 1 ? pliego / (total - 1) : 0;
     zonaDer.hidden = pliego >= total - 1;
@@ -1409,6 +1568,7 @@ export function crearEncuadernacion(opciones = {}) {
 
   function empezarVuelta(dir, destino, modo, yc) {
     asentar();
+    sincronizarVentana(destino, pliego);
     v = {
       dir, de: pliego, a: destino, yc, modo,
       P: [pw, yc], vel: [0, 0], obj: [pw, yc],
@@ -1562,9 +1722,9 @@ export function crearEncuadernacion(opciones = {}) {
     // 3 · Curva del papel junto al doblez
     if (banda.length >= 3) {
       const gb = ctx.createLinearGradient(Mr[0], Mr[1], M[0], M[1]);
-      gb.addColorStop(0, '#b9b1a0');
-      gb.addColorStop(0.45, '#e9e4d8');
-      gb.addColorStop(1, '#fbf8f1');
+      gb.addColorStop(0, '#b5aa95');
+      gb.addColorStop(0.45, fis.cantoHex || '#e9e4d8');
+      gb.addColorStop(1, fis.papelHex || '#fbf8f1');
       ctx.beginPath();
       trazar(banda);
       ctx.fillStyle = gb;
@@ -1647,6 +1807,11 @@ export function crearEncuadernacion(opciones = {}) {
     incX += (mx - incX) * l;
     incY += (my - incY) * l;
     if (Math.abs(mx - incX) > 0.002 || Math.abs(my - incY) > 0.002) sigue = true;
+    const objImp = sigueAlPuntero ? impulsoObj : 0;
+    const li = 1 - Math.exp(-dt * 5.5);
+    impulsoGiro += (objImp - impulsoGiro) * li;
+    if (Math.abs(objImp - impulsoGiro) > 0.04) sigue = true;
+    else impulsoGiro = objImp;
     if (v) pasoVuelta(dt, ahora);
     if (v) {
       // el canto de páginas pasa de un lado al otro con la hoja
@@ -1697,11 +1862,13 @@ export function crearEncuadernacion(opciones = {}) {
     pliego = 0;
     tomarPaginas(dadas);
     if (!total) { soltarPaginas(); poner(); return Promise.resolve(false); }
+    sincronizarVentana(0);
     abierta = true;
     escena.setAttribute('data-hojeo', '');
     // La primera página viaja en el interior de la tapa mientras esta se abre
     for (let i = 0; i < porta.length; i++) papel(i, i === 1 ? 'der' : null);
     const p0 = porta[0];
+    p0._oculto = false;
     p0.style.transform = '';
     p0.style.clipPath = '';
     p0.style.visibility = 'visible';
@@ -1763,7 +1930,7 @@ export function crearEncuadernacion(opciones = {}) {
       limpiarLuz();
       for (let i = 0; i < porta.length; i++) papel(i, i === 1 ? 'der' : null);
       const p0 = porta[0];
-      if (p0) { p0.style.transform = ''; p0.style.clipPath = ''; p0.style.visibility = 'visible'; guarda.append(p0); }
+      if (p0) { p0._oculto = false; p0.style.transform = ''; p0.style.clipPath = ''; p0.style.visibility = 'visible'; guarda.append(p0); }
       fBloque = 0;
       animarApertura(0, 950, (cortada) => {
         if (!cortada) {
@@ -1939,6 +2106,17 @@ export function crearEncuadernacion(opciones = {}) {
   medir();
   poner();
 
+  function ladear(grados = 24, ms = 1150) {
+    if (!vivo || abierta || quieto.matches) return;
+    clearTimeout(relojImpulso);
+    impulsoObj = limitar(Number(grados) || 0, -34, 42);
+    pedir();
+    relojImpulso = setTimeout(() => {
+      impulsoObj = 0;
+      if (vivo) pedir();
+    }, ms);
+  }
+
   return {
     // Arma la agenda de principio a fin. La promesa se resuelve al terminar
     // (también si otra llamada la interrumpe).
@@ -1953,6 +2131,7 @@ export function crearEncuadernacion(opciones = {}) {
       }
       t = 0;
       incX = incY = 0;
+      impulsoGiro = impulsoObj = 0;
       poner();
       return new Promise((res) => {
         anim = { t0: performance.now(), res };
@@ -1970,16 +2149,88 @@ export function crearEncuadernacion(opciones = {}) {
       pedir();
     },
 
-    actualizar({ color } = {}) {
-      if (color) escena.style.setProperty('--pm-color', color);
+    ladear,
+
+    actualizar(cambios = {}) {
+      if (!cambios || typeof cambios !== 'object') return;
+      if (cambios.color) escena.style.setProperty('--pm-color', cambios.color);
+      if (cambios.colorCubierta !== undefined) {
+        if (cambios.colorCubierta) escena.style.setProperty('--pm-cubierta', cambios.colorCubierta);
+        else escena.style.removeProperty('--pm-cubierta');
+      }
+      if (cambios.tintaLomo) escena.style.setProperty('--pm-lomo-tinta', cambios.tintaLomo);
+      if (cambios.colorDetalle) escena.style.setProperty('--pm-detalle', cambios.colorDetalle);
+      if (cambios.anilloHex) escena.style.setProperty('--pm-anillo-hex', cambios.anilloHex);
+
+      let cambioGeo = false;
+      if (cambios.encuadernacion && cambios.encuadernacion !== fis.encuadernacion) {
+        fis.encuadernacion = cambios.encuadernacion;
+        cambioGeo = true;
+      }
+      if (cambios.encuadernacion) escena.dataset.enc = fis.encuadernacion;
+      if (cambios.anillo) { fis.anillo = cambios.anillo; escena.dataset.anillo = cambios.anillo; }
+      if (cambios.acabado) { fis.acabado = cambios.acabado; escena.dataset.acabado = cambios.acabado; }
+      if (cambios.estampado) { fis.estampado = cambios.estampado; escena.dataset.estampado = cambios.estampado; }
+      if (cambios.esEstampada !== undefined) {
+        fis.esEstampada = !!cambios.esEstampada;
+        escena.toggleAttribute('data-estampada', fis.esEstampada);
+      }
+      if (cambios.papelHex) {
+        fis.papelHex = cambios.papelHex;
+        escena.style.setProperty('--pm-papel', cambios.papelHex);
+      }
+      if (cambios.cantoHex) {
+        fis.cantoHex = cambios.cantoHex;
+        escena.style.setProperty('--pm-canto', cambios.cantoHex);
+      }
+      if (cambios.fibra !== undefined) {
+        fis.fibra = !!cambios.fibra;
+        escena.toggleAttribute('data-fibra', fis.fibra);
+      }
+      if (cambios.cinta !== undefined) {
+        fis.cinta = !!cambios.cinta;
+        escena.toggleAttribute('data-cinta', fis.cinta);
+      }
+      if (cambios.elastico !== undefined) {
+        fis.elastico = !!cambios.elastico;
+        escena.toggleAttribute('data-elastico', fis.elastico);
+      }
+      if (cambios.tieneLomo !== undefined) {
+        fis.tieneLomo = !!cambios.tieneLomo;
+        escena.toggleAttribute('data-tiene-lomo', fis.tieneLomo);
+      }
+      if (cambios.lomoTexto !== undefined) {
+        fis.lomoTexto = String(cambios.lomoTexto || '');
+        lomoTextoEl.textContent = fis.tieneLomo ? fis.lomoTexto : '';
+      }
+      if (cambios.lamina !== undefined) {
+        escena.toggleAttribute('data-lamina', !!cambios.lamina);
+      }
+      if (cambios.tacoMm != null && Math.abs(Number(cambios.tacoMm) - fis.tacoMm) > 0.05) {
+        fis.tacoMm = Number(cambios.tacoMm);
+        cambioGeo = true;
+      }
+      if (cambios.cejaMm != null && Number(cambios.cejaMm) !== fis.cejaMm) {
+        fis.cejaMm = Number(cambios.cejaMm);
+        cambioGeo = true;
+      }
+      if (cambios.radioMm != null && Number(cambios.radioMm) !== fis.radioMm) {
+        fis.radioMm = Number(cambios.radioMm);
+        cambioGeo = true;
+      }
+      if (cambioGeo) medir();
+      poner();
+      if (cambios.girar) ladear(typeof cambios.girar === 'number' ? cambios.girar : 24);
     },
 
     reiniciar() {
       turno++;
+      clearTimeout(relojImpulso);
       terminarAnim();
       cerrarDeGolpe();
       t = 0;
       objX = objY = incX = incY = 0;
+      impulsoGiro = impulsoObj = 0;
       poner();
     },
 
@@ -2004,9 +2255,11 @@ export function crearEncuadernacion(opciones = {}) {
         const enGuarda = porta[0] && porta[0].parentNode === guarda;
         tomarPaginas(dadas);
         if (!total) { cerrarDeGolpe(); return; }
+        sincronizarVentana(pliego);
         if (enGuarda || ap < 1) {
           for (let i = 0; i < porta.length; i++) papel(i, i === 1 ? 'der' : null);
           const p0 = porta[0];
+          p0._oculto = false;
           p0.style.transform = '';
           p0.style.visibility = 'visible';
           guarda.append(p0);
@@ -2032,6 +2285,7 @@ export function crearEncuadernacion(opciones = {}) {
     destruir() {
       if (!vivo) return;
       turno++;
+      clearTimeout(relojImpulso);
       terminarAnim();
       cerrarDeGolpe();
       vivo = false;

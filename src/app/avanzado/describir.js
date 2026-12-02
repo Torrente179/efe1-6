@@ -1,23 +1,18 @@
-// Describe la portada de la mesa de trabajo con todo ya resuelto (medidas en puntos, colores,
-// tipografías, vectores) para reconstruirla en el modo avanzado como objetos editables.
-//
-// No repite las reglas del editor. Pinta los elementos fuera de pantalla con pintarElementos()
-// y lee del DOM lo que el navegador calculó: tamaños ajustados, colores automáticos, saltos de
-// línea. Así, si mañana cambia cómo se pinta una portada, esta descripción cambia con ella.
+// Describe una superficie de la mesa de trabajo (portada A5 o pliego interior 296 × 210 mm)
+// con medidas en puntos, colores, tipografías y vectores resueltos para el motor avanzado,
+// y genera la guía bloqueada del calendario real para secciones interiores (Camino A).
 
-import { pintarElementos, FORMAS } from '../tres-pasos/editor.js';
-import { ANCHO_PT, ALTO_PT } from './pagina.js';
+import { pintarElementos, FORMAS, inicialesPliego, inicialesPaginas } from '../tres-pasos/editor.js';
+import { ANCHO_PT, ALTO_PT, mm } from './pagina.js';
+import datosAgenda from '../../contenido/agenda.json';
 
-const REF = 1480;                       // ancho de la portada de referencia, en píxeles
-const ALTO_REF = (REF * 210) / 148;
-const K = ANCHO_PT / REF;               // puntos por píxel de referencia
-const PX_SVG = ANCHO_PT / 0.75;         // píxeles de SVG por ancho de página (el motor lee 1 px = 0,75 pt)
-const ORO_PLANO = '#c9993a';            // la lámina dorada viaja como color plano
+const ORO_PLANO = '#c9993a';
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const DIAS_CORTOS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
 const n2 = (v) => +(+v).toFixed(2);
 const n3 = (v) => +(+v).toFixed(3);
 
-// Primer color de una cadena CSS (color calculado o degradado); null si es transparente
 function primerColor(css) {
   const m = /rgba?\(([^)]+)\)|#([0-9a-f]{6}|[0-9a-f]{3})\b/i.exec(String(css || ''));
   if (!m) return null;
@@ -29,9 +24,6 @@ function primerColor(css) {
 
 const esOro = (el) => el.color === 'oro' && !el.color2;
 
-// Degradado de dos colores de la mesa → colores y ángulo tal como se ven en la página.
-// En CSS el ángulo se mide desde arriba y en el sentido del reloj; el motor lo mide desde la
-// derecha y al contrario. El giro y el volteo del elemento van incluidos.
 function degradadoDe(el, css) {
   if (!el.color2) return null;
   const colores = (String(css || '').match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}\b/gi) || []).map(primerColor).filter(Boolean);
@@ -45,29 +37,27 @@ function degradadoDe(el, css) {
   return { de: colores[0], a: colores[1], angulo: n2((Math.atan2(-gy, gx) * 180) / Math.PI) };
 }
 
-function sombraDe(el) {
+function sombraDe(el, anchoPt) {
   const s = +el.sombra || 0;
   if (s <= 0) return null;
-  // La mesa usa drop-shadow(35s 100s 130s) en unidades de ancho de página
-  return { dx: n2(0.35 * s * ANCHO_PT), dy: n2(s * ANCHO_PT), desenfoque: n2(1.3 * s * ANCHO_PT), opacidad: 0.4 };
+  return { dx: n2(0.35 * s * anchoPt), dy: n2(s * anchoPt), desenfoque: n2(1.3 * s * anchoPt), opacidad: 0.4 };
 }
 
-function comun(el, nodo) {
+function comun(el, nodo, anchoPt, altoPt, kPtPorPx) {
   return {
-    cx: n2(el.x * ANCHO_PT),
-    cy: n2(el.y * ALTO_PT),
-    an: n2(nodo.offsetWidth * K),
-    al: n2(nodo.offsetHeight * K),
+    cx: n2(el.x * anchoPt),
+    cy: n2(el.y * altoPt),
+    an: n2(nodo.offsetWidth * kPtPorPx),
+    al: n2(nodo.offsetHeight * kPtPorPx),
     rot: +el.rot || 0,
     vx: !!el.vx,
     vy: !!el.vy,
     opacidad: el.opacidad != null && el.opacidad < 1 ? Math.max(0, +el.opacidad) : 1,
-    sombra: sombraDe(el)
+    sombra: sombraDe(el, anchoPt)
   };
 }
 
-// ---------- Texto ----------
-function leerTexto(t, el) {
+function leerTexto(t, el, kPtPorPx) {
   const cs = getComputedStyle(t);
   const px = parseFloat(cs.fontSize) || 16;
   const alto = parseFloat(cs.lineHeight) || px * 1.2;
@@ -75,8 +65,7 @@ function leerTexto(t, el) {
   const detras = /^stroke/.test(cs.paintOrder || '');
   let color = primerColor(cs.color);
   let contorno = null;
-  if (trazo > 0) contorno = { grosor: n3(trazo * K), color: primerColor(cs.webkitTextStrokeColor) || '#151517', detras };
-  // Texto transparente: o es de contorno, o se rellena con un degradado recortado
+  if (trazo > 0) contorno = { grosor: n3(trazo * kPtPorPx), color: primerColor(cs.webkitTextStrokeColor) || '#151517', detras };
   if (!color && !(contorno && !detras)) color = esOro(el) ? ORO_PLANO : primerColor(cs.backgroundImage) || '#151517';
   const texto = t.textContent || '';
   return {
@@ -85,19 +74,16 @@ function leerTexto(t, el) {
     familia: cs.fontFamily.split(',')[0].trim().replace(/^["']|["']$/g, ''),
     peso: Math.round(parseFloat(cs.fontWeight)) || 400,
     ancho: parseFloat(cs.fontStretch) || 100,
-    tam: n3(px * K),
-    interlinea: n3(alto * K),
-    espaciado: Math.round(((parseFloat(cs.letterSpacing) || 0) / px) * 1000), // milésimas de eme
+    tam: n3(px * kPtPorPx),
+    interlinea: n3(alto * kPtPorPx),
+    espaciado: Math.round(((parseFloat(cs.letterSpacing) || 0) / px) * 1000),
     alin: cs.textAlign === 'center' ? 'centro' : cs.textAlign === 'right' || cs.textAlign === 'end' ? 'der' : 'izq',
     color,
     contorno,
-    // Con tantas líneas como párrafos el texto no se partió solo: el marco puede ceñirse al texto
     sinPartir: Math.round(t.offsetHeight / alto) <= texto.split('\n').length
   };
 }
 
-// ---------- Formas ----------
-// Marcos y tramas que la mesa dibuja con CSS, aquí como trazos de SVG (t = grosor, c = color)
 function trazosDeClase(clase, w, h, t, c) {
   const f = (v) => n2(v);
   const borde = (x, y, an, al, g) => (an > 0 && al > 0 ? `<rect x="${f(x)}" y="${f(y)}" width="${f(an)}" height="${f(al)}" fill="none" stroke="${c}" stroke-width="${f(g)}"/>` : '');
@@ -133,102 +119,330 @@ function trazosDeClase(clase, w, h, t, c) {
   return s;
 }
 
-// La mesa pinta cada forma de un solo color (el dibujo hace de máscara), tenga el SVG los
-// colores que tenga: aquí todo relleno y todo trazo pasa a ese color.
 const unColor = (marcado, color) => String(marcado)
   .replace(/\b(fill|stroke)\s*=\s*(["'])(?!none\b)[^"']*\2/gi, `$1="${color}"`)
   .replace(/\b(fill|stroke)\s*:\s*(?!none\b)[^;"']+/gi, `$1:${color}`);
 
-function svgDeForma(el, relleno, anchoPt, altoPt) {
-  const f = FORMAS[el.forma] || FORMAS.circulo;
+function svgDeForma(el, relleno, anchoPt, altoPt, anchoPaginaPt, refPx) {
+  const pxSvg = anchoPaginaPt / 0.75;
   const w = anchoPt / 0.75;
   const h = altoPt / 0.75;
-  const cs = getComputedStyle(relleno);
+  const cs = relleno ? getComputedStyle(relleno) : { backgroundColor: '', backgroundImage: '', boxShadow: '' };
   let color;
   let dentro;
-  if (f.libre && f.clase) {
-    color = primerColor(relleno.style.getPropertyValue('--c')) || '#151517';
-    dentro = trazosDeClase(f.clase, w, h, (el.trazo || f.trazo || 0.005) * PX_SVG, color);
+  let nombreForma = 'Vector';
+
+  if (el.tipo === 'svg' && el.vb && el.svg) {
+    color = esOro(el) ? ORO_PLANO : (relleno && (primerColor(cs.backgroundColor) || primerColor(cs.backgroundImage))) || '#151517';
+    const [vx0, vy0, vw, vh] = String(el.vb).split(/[\s,]+/).map(Number);
+    const escX = n3(w / (vw || 24));
+    const escY = n3(h / (vh || 24));
+    const trVb = vx0 || vy0 ? ` translate(${n2(-vx0)} ${n2(-vy0)})` : '';
+    dentro = `<g fill="${color}" transform="scale(${escX} ${escY})${trVb}">${unColor(el.svg, color)}</g>`;
   } else {
-    color = esOro(el) ? ORO_PLANO : primerColor(cs.backgroundColor) || primerColor(cs.backgroundImage) || '#151517';
-    if (f.libre) {
-      const r = Math.min((el.radio || 0) * PX_SVG, w / 2, h / 2);
-      dentro = `<rect width="${n2(w)}" height="${n2(h)}" rx="${n2(r)}" fill="${color}"/>`;
-      // Borde: la mesa lo pinta por fuera de la caja
-      const m = /(-?[\d.]+)px$/.exec(cs.boxShadow || '');
-      const g = m ? (parseFloat(m[1]) / REF) * PX_SVG : 0;
-      if (g > 0) dentro += `<rect x="${n2(-g / 2)}" y="${n2(-g / 2)}" width="${n2(w + g)}" height="${n2(h + g)}" rx="${n2(r + g / 2)}" fill="none" stroke="${primerColor(cs.boxShadow) || '#151517'}" stroke-width="${n2(g)}"/>`;
+    const f = FORMAS[el.forma] || FORMAS.circulo;
+    nombreForma = f.nombre;
+    if (f.libre && f.clase) {
+      color = (relleno && primerColor(relleno.style.getPropertyValue('--c'))) || '#151517';
+      dentro = trazosDeClase(f.clase, w, h, (el.trazo || f.trazo || 0.005) * pxSvg, color);
     } else {
-      const [, , vw, vh] = f.vb.split(' ').map(Number);
-      dentro = `<g fill="${color}" transform="scale(${n3(w / vw)} ${n3(h / vh)})">${unColor(f.c, color)}</g>`;
+      color = esOro(el) ? ORO_PLANO : primerColor(cs.backgroundColor) || primerColor(cs.backgroundImage) || '#151517';
+      if (f.libre) {
+        const r = Math.min((el.radio || 0) * pxSvg, w / 2, h / 2);
+        dentro = `<rect width="${n2(w)}" height="${n2(h)}" rx="${n2(r)}" fill="${color}"/>`;
+        const m = /(-?[\d.]+)px$/.exec(cs.boxShadow || '');
+        const g = m ? (parseFloat(m[1]) / refPx) * pxSvg : 0;
+        if (g > 0) dentro += `<rect x="${n2(-g / 2)}" y="${n2(-g / 2)}" width="${n2(w + g)}" height="${n2(h + g)}" rx="${n2(r + g / 2)}" fill="none" stroke="${primerColor(cs.boxShadow) || '#151517'}" stroke-width="${n2(g)}"/>`;
+      } else {
+        const [, , vw, vh] = f.vb.split(' ').map(Number);
+        dentro = `<g fill="${color}" transform="scale(${n3(w / vw)} ${n3(h / vh)})">${unColor(f.c, color)}</g>`;
+      }
     }
   }
+
   const giro = `translate(${n2(w / 2)} ${n2(h / 2)}) rotate(${+el.rot || 0}) scale(${el.vx ? -1 : 1} ${el.vy ? -1 : 1}) translate(${n2(-w / 2)} ${n2(-h / 2)})`;
-  // El degradado solo viaja en formas de una pieza: en un grupo cada trazo tendría el suyo
-  const piezas = (dentro.match(/<(path|rect|circle|ellipse|line)\b/g) || []).length;
+  const piezas = (dentro.match(/<(path|rect|circle|ellipse|line|polygon|polyline)\b/g) || []).length;
   return {
-    nombre: f.nombre,
+    nombre: nombreForma,
     w,
     h,
-    degradado: piezas === 1 && !(f.libre && f.clase) ? degradadoDe(el, cs.backgroundImage) : null,
+    degradado: piezas === 1 ? degradadoDe(el, cs.backgroundImage) : null,
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${n2(w)}" height="${n2(h)}" viewBox="0 0 ${n2(w)} ${n2(h)}"><g data-todo=""><g transform="${giro}">${dentro}</g></g></svg>`
   };
 }
 
-/**
- * Devuelve la lista de elementos de la portada, de atrás hacia delante, con medidas en puntos
- * sobre una página A5 (origen arriba a la izquierda). `contexto` es el mismo que recibe
- * pintarElementos(): { paleta, nombre, cita, fondo }.
- */
-export async function describirPortada(elementos, contexto) {
+async function resolverMapaActivos(lista, ctxActivos) {
+  const mapa = { ...(ctxActivos || {}) };
+  const faltan = lista
+    .filter((e) => e && e.tipo === 'imagen' && e.assetId && !mapa[e.assetId])
+    .map((e) => e.assetId);
+  if (faltan.length > 0) {
+    try {
+      const mod = await import('../tres-pasos/imagenes.js');
+      if (mod?.cargarMapaActivos) {
+        const cargados = await mod.cargarMapaActivos(faltan, { modo: 'maestro' });
+        Object.assign(mapa, cargados);
+      }
+    } catch {}
+  }
+  return mapa;
+}
+
+async function srcAImagenData(urlOSrc) {
+  if (typeof urlOSrc !== 'string' || !urlOSrc) return '';
+  if (urlOSrc.startsWith('data:image/')) return urlOSrc;
+  if (urlOSrc.startsWith('blob:') || urlOSrc.startsWith('/')) {
+    try {
+      const r = await fetch(urlOSrc);
+      const blob = await r.blob();
+      return await new Promise((res) => {
+        const fr = new FileReader();
+        fr.onload = () => res(typeof fr.result === 'string' ? fr.result : '');
+        fr.onerror = () => res('');
+        fr.readAsDataURL(blob);
+      });
+    } catch {}
+  }
+  return '';
+}
+
+const TEXTOS_PLACEHOLDER_FECHA = new Set([
+  'Enero', '2027', 'Enero 2027', 'Semana 1 · del 4 al 10', 'Enero 2027 · semana 1'
+]);
+
+export async function describirSuperficie(elementos, contexto, opciones = {}) {
+  const anchoMm = Number(opciones.anchoMm) || 148;
+  const altoMm = Number(opciones.altoMm) || 210;
+  const omitirCalendario = !!opciones.omitirCalendario;
+  const anchoPt = mm(anchoMm);
+  const altoPt = mm(altoMm);
+  const refPx = anchoMm * 10;
+  const altoRefPx = (refPx * altoMm) / anchoMm;
+  const kPtPorPx = anchoPt / refPx;
+
   const lista = (elementos || []).filter(Boolean);
+  const activos = await resolverMapaActivos(lista, contexto?.activos);
+  const ctxConActivos = { ...(contexto || {}), activos };
+
   const caja = document.createElement('div');
   caja.setAttribute('aria-hidden', 'true');
-  caja.style.cssText = `position:fixed;left:-30000px;top:0;width:${REF}px;height:${ALTO_REF}px;visibility:hidden;pointer-events:none`;
+  caja.style.cssText = `position:fixed;left:-30000px;top:0;width:${refPx}px;height:${altoRefPx}px;container-type:inline-size;visibility:hidden;pointer-events:none`;
   const medidor = document.createElement('div');
   medidor.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden';
   document.body.append(caja);
   try {
-    let capa = pintarElementos(caja, lista, contexto);
+    let capa = pintarElementos(caja, lista, ctxConActivos);
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
-      capa = pintarElementos(caja, lista, contexto);
+      capa = pintarElementos(caja, lista, ctxConActivos);
     }
     caja.append(medidor);
     const salida = [];
-    lista.forEach((el, i) => {
+    for (let i = 0; i < lista.length; i++) {
+      const el = lista[i];
       const nodo = capa.children[i];
-      if (!nodo || el.oculto) return;
-      const base = comun(el, nodo);
-      if (el.tipo === 'texto') {
-        salida.push({ tipo: 'texto', ...base, ...leerTexto(nodo.firstElementChild, el) });
-      } else if (el.tipo === 'versiculo') {
+      if (!nodo || el.oculto) continue;
+      if (el.tipo === 'modulo') continue;
+      if (omitirCalendario && el.tipo === 'texto' && (el.ligado === 'agenda' || TEXTOS_PLACEHOLDER_FECHA.has(el.texto))) continue;
+
+      const base = comun(el, nodo, anchoPt, altoPt, kPtPorPx);
+      if (el.tipo === 'texto' && nodo.firstElementChild) {
+        salida.push({ tipo: 'texto', ...base, ...leerTexto(nodo.firstElementChild, el, kPtPorPx) });
+      } else if (el.tipo === 'versiculo' && nodo.children.length >= 2) {
         const [t, r] = nodo.children;
-        salida.push({ tipo: 'versiculo', ...base, ...leerTexto(t, el), cita: leerTexto(r, el), separacion: n3((parseFloat(getComputedStyle(r).marginTop) || 0) * K) });
-      } else if (el.tipo === 'forma') {
-        const s = svgDeForma(el, nodo.firstElementChild, base.an, base.al);
-        // El motor coloca el arte por el centro de su contorno, que no siempre es el de la caja
+        salida.push({ tipo: 'versiculo', ...base, ...leerTexto(t, el, kPtPorPx), cita: leerTexto(r, el, kPtPorPx), separacion: n3((parseFloat(getComputedStyle(r).marginTop) || 0) * kPtPorPx) });
+      } else if (el.tipo === 'forma' || el.tipo === 'svg') {
+        const s = svgDeForma(el, nodo.firstElementChild, base.an, base.al, anchoPt, refPx);
         medidor.replaceChildren(document.importNode(new DOMParser().parseFromString(s.svg, 'image/svg+xml').documentElement, true));
-        const caja0 = medidor.querySelector('[data-todo]').getBBox();
+        const todo = medidor.querySelector('[data-todo]');
+        const caja0 = todo ? todo.getBBox() : { x: 0, y: 0, width: s.w, height: s.h };
         const dx = (caja0.x + caja0.width / 2 - s.w / 2) * 0.75;
         const dy = (caja0.y + caja0.height / 2 - s.h / 2) * 0.75;
-        if (caja0.width <= 0 && caja0.height <= 0) return;
+        if (caja0.width <= 0 && caja0.height <= 0) continue;
         salida.push({ tipo: 'forma', nombre: s.nombre, svg: s.svg, cx: n2(base.cx + dx), cy: n2(base.cy + dy), degradado: s.degradado, opacidad: base.opacidad, sombra: base.sombra });
-      } else if (el.tipo === 'imagen' && typeof el.src === 'string' && el.src.startsWith('data:image/')) {
-        const cs = getComputedStyle(nodo.firstElementChild);
+      } else if (el.tipo === 'imagen') {
+        const origen = (el.assetId && activos[el.assetId]) || el.src || '';
+        const dataSrc = await srcAImagenData(origen);
+        if (!dataSrc) continue;
+        const cs = nodo.firstElementChild ? getComputedStyle(nodo.firstElementChild) : { boxShadow: '' };
         const m = /(-?[\d.]+)px$/.exec(cs.boxShadow || '');
         salida.push({
           tipo: 'imagen',
           ...base,
-          src: el.src,
+          src: dataSrc,
           mascara: el.mascara || 'rect',
-          radio: n2(Math.min((el.radio || (el.mascara === 'redondo' ? 0.03 : 0)) * ANCHO_PT, base.an / 2, base.al / 2)),
-          borde: m && parseFloat(m[1]) > 0 ? { grosor: n3(parseFloat(m[1]) * K), color: primerColor(cs.boxShadow) || '#151517' } : null
+          radio: n2(Math.min((el.radio || (el.mascara === 'redondo' ? 0.03 : 0)) * anchoPt, base.an / 2, base.al / 2)),
+          borde: m && parseFloat(m[1]) > 0 ? { grosor: n3(parseFloat(m[1]) * kPtPorPx), color: primerColor(cs.boxShadow) || '#151517' } : null
         });
       }
-    });
+    }
     return salida;
   } finally {
     caja.remove();
   }
+}
+
+export async function describirPortada(elementos, contexto) {
+  return describirSuperficie(elementos, contexto, { anchoMm: 148, altoMm: 210, omitirCalendario: false });
+}
+
+// Dibuja en Canvas 2D limpio la guía bloqueada del calendario real para el modo avanzado interior.
+export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {}) {
+  const anio = Number(datosAgenda.anio) || 2027;
+  const mMes = /^m([0-9]|1[01])$/.exec(String(seccion || ''));
+  const mesIdx = mMes ? Number(mMes[1]) : 0;
+  const marcas = Array.isArray(opciones.fechas) ? opciones.fechas : [];
+  const nombreCliente = opciones.nombre || 'tu nombre';
+
+  const sup = mMes ? 'mes' : (['paginas', 'mes', 'dia', 'notas'].includes(seccion) ? seccion : 'paginas');
+  const lista = Array.isArray(elementos) && elementos.length > 0
+    ? elementos
+    : (sup === 'paginas' ? inicialesPaginas() : inicialesPliego(sup));
+
+  const W = 2368;
+  const H = 1680;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = W;
+  lienzo.height = H;
+  const g = lienzo.getContext('2d');
+
+  g.fillStyle = '#faf8f4';
+  g.fillRect(0, 0, W, H);
+
+  // Eje de pliegue central y margen de encuadernación
+  g.save();
+  g.fillStyle = 'rgba(21, 21, 23, 0.035)';
+  g.fillRect(W / 2 - 36, 0, 72, H);
+  g.strokeStyle = 'rgba(21, 21, 23, 0.22)';
+  g.setLineDash([10, 8]);
+  g.lineWidth = 2;
+  g.beginPath();
+  g.moveTo(W / 2, 0);
+  g.lineTo(W / 2, H);
+  g.stroke();
+  g.restore();
+
+  // Etiqueta discreta superior indicando que esta capa es guía no imprimible
+  g.fillStyle = 'rgba(21, 21, 23, 0.42)';
+  g.font = '600 20px system-ui, -apple-system, sans-serif';
+  g.textAlign = 'center';
+  g.fillText('GUÍA DE CALENDARIO (NO SE EXPORTA AL GUARDAR)', W / 2, 34);
+
+  const prefijoMes = `${anio}-${String(mesIdx + 1).padStart(2, '0')}-`;
+  const marcasMes = marcas.filter((f) => typeof f.fecha === 'string' && f.fecha.startsWith(prefijoMes));
+
+  for (const el of lista) {
+    if (!el || el.oculto) continue;
+    const cx = el.x * W;
+    const cy = el.y * H;
+    const w = (el.w || 0.2) * W;
+    const h = (el.h || 0.18) * W; // h en fracción del ancho del pliego (cqw)
+    const x0 = cx - w / 2;
+    const y0 = cy - h / 2;
+
+    if (el.tipo === 'texto') {
+      let tx = String(el.texto || '');
+      if (el.ligado === 'agenda') tx = `Agenda de ${nombreCliente}`;
+      else if (tx === 'Enero') tx = MESES[mesIdx];
+      else if (tx === '2027') tx = String(anio);
+      else if (tx === 'Enero 2027') tx = `${MESES[mesIdx]} ${anio}`;
+      const px = Math.max(16, Math.round((el.tam || 0.02) * W));
+      g.save();
+      g.fillStyle = 'rgba(21, 21, 23, 0.65)';
+      g.font = `700 ${px}px system-ui, -apple-system, sans-serif`;
+      g.textAlign = el.alin === 'centro' ? 'center' : el.alin === 'der' ? 'right' : 'left';
+      const ax = el.alin === 'centro' ? cx : el.alin === 'der' ? x0 + w : x0;
+      g.fillText(el.mayus ? tx.toUpperCase() : tx, ax, cy + px * 0.34, w);
+      g.restore();
+      continue;
+    }
+
+    if (el.tipo !== 'modulo') continue;
+
+    g.save();
+    g.strokeStyle = 'rgba(21, 21, 23, 0.24)';
+    g.lineWidth = 1.6;
+    g.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    g.fillRect(x0, y0, w, h);
+    g.strokeRect(x0, y0, w, h);
+
+    if (el.modulo === 'mes-rejilla') {
+      const hueco = (new Date(anio, mesIdx, 1).getDay() + 6) % 7;
+      const dias = new Date(anio, mesIdx + 1, 0).getDate();
+      const filas = hueco + dias > 35 ? 6 : 5;
+      const cabH = 42;
+      const colW = w / 7;
+      const filaH = (h - cabH) / filas;
+      g.fillStyle = 'rgba(21, 21, 23, 0.62)';
+      g.font = '700 20px system-ui, sans-serif';
+      g.textAlign = 'center';
+      for (let c = 0; c < 7; c++) g.fillText(DIAS_CORTOS[c], x0 + colW * (c + 0.5), y0 + 28);
+      for (let r = 0; r < filas; r++) {
+        for (let c = 0; c < 7; c++) {
+          const cx0 = x0 + c * colW;
+          const cy0 = y0 + cabH + r * filaH;
+          g.strokeStyle = 'rgba(21, 21, 23, 0.14)';
+          g.strokeRect(cx0, cy0, colW, filaH);
+          const diaNum = r * 7 + c - hueco + 1;
+          if (diaNum >= 1 && diaNum <= dias) {
+            g.fillStyle = 'rgba(21, 21, 23, 0.72)';
+            g.font = '600 21px system-ui, sans-serif';
+            g.textAlign = 'left';
+            g.fillText(String(diaNum), cx0 + 10, cy0 + 28);
+            const iso = `${prefijoMes}${String(diaNum).padStart(2, '0')}`;
+            const marca = marcasMes.find((mk) => mk.fecha === iso);
+            if (marca) {
+              g.fillStyle = '#c85a32';
+              g.beginPath();
+              g.arc(cx0 + colW - 16, cy0 + 20, 6, 0, Math.PI * 2);
+              g.fill();
+              g.font = '500 15px system-ui, sans-serif';
+              g.fillText(marca.texto.slice(0, 14), cx0 + 8, cy0 + filaH - 10, colW - 14);
+            }
+          }
+        }
+      }
+    } else if (el.modulo === 'semana' || el.modulo === 'lun-mie' || el.modulo === 'jue-dom') {
+      const desde = el.modulo === 'jue-dom' ? 3 : 0;
+      const hasta = el.modulo === 'lun-mie' ? 2 : 6;
+      const totalCols = hasta - desde + 1;
+      const colW = w / totalCols;
+      for (let i = 0; i < totalCols; i++) {
+        const cx0 = x0 + i * colW;
+        g.strokeStyle = 'rgba(21, 21, 23, 0.15)';
+        g.strokeRect(cx0, y0, colW, h);
+        g.fillStyle = 'rgba(21, 21, 23, 0.68)';
+        g.font = '700 21px system-ui, sans-serif';
+        g.textAlign = 'left';
+        g.fillText(`${4 + desde + i} ${DIAS_CORTOS[desde + i]}`, cx0 + 12, y0 + 32);
+        for (let ry = y0 + 68; ry < y0 + h - 14; ry += 34) {
+          g.beginPath();
+          g.moveTo(cx0 + 10, ry);
+          g.lineTo(cx0 + colW - 10, ry);
+          g.stroke();
+        }
+      }
+    } else {
+      const etiquetas = {
+        habitos: 'Hábitos', 'mes-fechas': 'Fechas del mes', 'mes-metas': 'Metas del mes',
+        'dia-horario': 'Horario (6:00 – 21:00)', prioridades: 'Prioridades', oracion: 'Oración',
+        gratitud: 'Gratitud', 'notas-renglones': 'Notas con renglones', 'notas-puntos': 'Notas con puntos',
+        'notas-cuadricula': 'Notas con cuadrícula', sermon: 'Notas del sermón', 'versiculo-semana': 'Versículo de la semana'
+      };
+      g.fillStyle = 'rgba(21, 21, 23, 0.62)';
+      g.font = '700 20px system-ui, sans-serif';
+      g.textAlign = 'left';
+      g.fillText(etiquetas[el.modulo] || el.modulo, x0 + 14, y0 + 30);
+      g.strokeStyle = 'rgba(21, 21, 23, 0.12)';
+      for (let ry = y0 + 58; ry < y0 + h - 12; ry += 32) {
+        g.beginPath();
+        g.moveTo(x0 + 12, ry);
+        g.lineTo(x0 + w - 12, ry);
+        g.stroke();
+      }
+    }
+    g.restore();
+  }
+
+  return new Promise((resolver) => lienzo.toBlob(resolver, 'image/png'));
 }

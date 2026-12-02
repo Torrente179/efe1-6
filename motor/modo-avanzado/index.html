@@ -17,9 +17,10 @@
 
 <!-- Motor: versión modificada de DesignCraft (MIT o Apache-2.0) con el puente de órdenes de Paca.
      Habla con la página que lo aloja por postMessage:
-       entra  { paca: 'control', id, metodo, parametros }   → orden del protocolo de control
-       entra  { paca: 'fuente', id, bytes: ArrayBuffer }    → añade una tipografía TTF/OTF
-       sale   { paca: 'progreso', recibido, total }         → descarga del motor
+       entra  { paca: 'control', id, metodo, parametros }                → orden individual
+       entra  { paca: 'lote', id, ordenes: [{ metodo, parametros, detenerSiFalla }] } → lote en un viaje
+       entra  { paca: 'fuente', id, bytes: ArrayBuffer }                 → añade una tipografía TTF/OTF
+       sale   { paca: 'progreso', recibido, total }                      → descarga del motor
        sale   { paca: 'lista' } | { paca: 'fallo', detalle } | { paca: 'respuesta', id, respuesta }
      Solo atiende a la página que lo aloja y solo si su origen está permitido (ver ORIGENES). -->
 <script type="module">
@@ -43,18 +44,60 @@ for (const o of Array.isArray(ajustes.anfitriones) ? ajustes.anfitriones : []) {
 // en el navegador, así que solo llega al anfitrión si es uno de los permitidos.
 const avisar = (mensaje) => { if (anfitrion) for (const origen of ORIGENES) anfitrion.postMessage(mensaje, origen); };
 
-// Descarga del motor contando bytes, para que la página pueda enseñar el avance.
+function urlSeguraWasm(cruda) {
+  if (typeof cruda !== 'string' || !cruda.trim()) return '';
+  try {
+    const u = new URL(cruda.trim(), location.href);
+    if (u.origin === location.origin || u.protocol === 'https:') return u.href;
+  } catch {}
+  return '';
+}
+
+function candidatasWasm() {
+  const lista = [];
+  const agregar = (u) => { if (u && !lista.includes(u)) lista.push(u); };
+  const porConsulta = urlSeguraWasm(new URLSearchParams(location.search).get('wasm') || '');
+  const porAjustes = urlSeguraWasm(ajustes.wasmUrl || '');
+  agregar(porConsulta);
+  agregar(porAjustes);
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    agregar('/api/motor-wasm');
+  }
+  agregar('./designcraft-web_bg.wasm');
+  return lista;
+}
+
+// Descarga del motor probando ?wasm=... / ajustes.wasmUrl / /api/motor-wasm con caída automática
+// a ./designcraft-web_bg.wasm, contando bytes para enseñar el avance.
 async function descargar() {
-  const total = ajustes.bytes | 0;
-  const r = await fetch('./designcraft-web_bg.wasm');
-  if (!r.ok || !r.body || !total) return r;
+  let r = null;
+  let ultimoError = null;
+  for (const url of candidatasWasm()) {
+    try {
+      const intento = await fetch(url);
+      const tipo = (intento.headers.get('content-type') || '').toLowerCase();
+      if (intento.ok && !tipo.includes('text/html')) {
+        r = intento;
+        break;
+      }
+    } catch (e) {
+      ultimoError = e;
+    }
+  }
+  if (!r) throw ultimoError || new Error('No se pudo descargar el binario WebAssembly del motor.');
+
+  const total = Number(r.headers.get('content-length') || 0) || (ajustes.bytes | 0);
+  if (!r.body) return r;
+  if (!total) {
+    return new Response(r.body, { status: 200, headers: { 'Content-Type': 'application/wasm' } });
+  }
   let recibido = 0;
   let ultimo = 0;
   const lector = r.body.getReader();
   const flujo = new ReadableStream({
     async pull(control) {
       const { done, value } = await lector.read();
-      if (done) { control.close(); avisar({ paca: 'progreso', recibido: total, total }); return; }
+      if (done) { control.close(); avisar({ paca: 'progreso', recibido: Math.max(recibido, total), total }); return; }
       recibido += value.byteLength;
       const ahora = performance.now();
       if (ahora - ultimo > 80) { ultimo = ahora; avisar({ paca: 'progreso', recibido, total }); }
@@ -80,6 +123,14 @@ const espera = setInterval(() => {
   }
 }, 100);
 
+function ejecutarOrdenMotor(metodo, parametros) {
+  try {
+    return JSON.parse(motor.paca_control(String(metodo), JSON.stringify(parametros ?? {})));
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
 // Sin página anfitriona (el motor abierto suelto) no se escucha a nadie
 if (anfitrion) window.addEventListener('message', (ev) => {
   if (ev.source !== anfitrion || !ORIGENES.includes(ev.origin)) return;
@@ -87,11 +138,32 @@ if (anfitrion) window.addEventListener('message', (ev) => {
   if (!d || typeof d !== 'object') return;
   let respuesta;
   if (d.paca === 'control') {
-    try {
-      respuesta = JSON.parse(motor.paca_control(String(d.metodo), JSON.stringify(d.parametros ?? {})));
-    } catch (e) {
-      respuesta = { ok: false, error: String(e) };
+    respuesta = ejecutarOrdenMotor(d.metodo, d.parametros);
+  } else if (d.paca === 'lote') {
+    const ordenes = Array.isArray(d.ordenes) ? d.ordenes : [];
+    const resultados = [];
+    let todoOk = true;
+    let primerError = '';
+    for (const o of ordenes) {
+      if (!o || typeof o !== 'object') continue;
+      const metodo = o.metodo ? String(o.metodo) : 'engine.execute';
+      const parametros = o.metodo
+        ? (o.parametros ?? {})
+        : { command: o.command || o.orden, params: o.params ?? o.parametros ?? {} };
+      const rOrden = ejecutarOrdenMotor(metodo, parametros);
+      resultados.push(rOrden);
+      if (!rOrden || !rOrden.ok) {
+        todoOk = false;
+        if (!primerError) primerError = (rOrden && rOrden.error) ? String(rOrden.error) : 'Fallo al ejecutar lote';
+        if (o.detenerSiFalla) break;
+      }
     }
+    respuesta = {
+      ok: todoOk,
+      resultados,
+      result: resultados,
+      ...(primerError ? { error: primerError } : {})
+    };
   } else if (d.paca === 'fuente') {
     try {
       respuesta = { ok: true, result: { caras: motor.paca_fuente(new Uint8Array(d.bytes)) } };
