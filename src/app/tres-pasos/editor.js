@@ -19,6 +19,7 @@ import datosVersiculos from '../../contenido/versiculos.json';
 import datosFormas from '../../contenido/formas/formas.json';
 import { crearPartes } from './partes.js';
 import { procesarImagenUsuario } from './imagenes.js';
+import { leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
 import { materia } from './materia.js';
 import { disenoLlevaOro } from '../../comun/materiales.js';
 
@@ -1011,6 +1012,40 @@ export function crearEditor(op) {
   capaBase.className = 'ed-base-retoque';
   capaBase.hidden = true;
   superficieEl.insertBefore(capaBase, capaEl);
+
+  // Arte de sección hecho en el modo avanzado: una imagen con sangre que va debajo de la página.
+  // Aquí solo se enseña; se cambia en el modo avanzado. Claves: 'paginas', 'mes', 'dia', 'notas', 'm0'…'m11'.
+  const artes = new Map();
+  const arteEl = document.createElement('img');
+  arteEl.className = 'ed-arte-seccion';
+  arteEl.alt = '';
+  arteEl.hidden = true;
+  arteEl.draggable = false;
+  superficieEl.insertBefore(arteEl, capaBase);
+  function pintarArteSeccion() {
+    const clave = S.sup === 'portada' ? '' : (S.retoque && artes.has(S.retoque) ? S.retoque : S.sup);
+    const a = clave ? artes.get(clave) : null;
+    arteEl.hidden = !a;
+    if (!a) { arteEl.removeAttribute('src'); return; }
+    if (arteEl.getAttribute('src') !== a.url) arteEl.src = a.url;
+    // La imagen trae la sangre: se saca hacia fuera para que el corte caiga en el borde de la página
+    const sx = a.conSangre ? (a.sangreMm / 296) * 100 : 0;
+    const sy = a.conSangre ? (a.sangreMm / 210) * 100 : 0;
+    Object.assign(arteEl.style, { left: -sx + '%', top: -sy + '%', width: 100 + sx * 2 + '%', height: 100 + sy * 2 + '%' });
+  }
+  async function cargarArtes() {
+    let todos = {};
+    try { todos = await leerTodosArtesAvanzados(); } catch { /* sin almacén: no hay artes */ }
+    if (!S.vivo) return;
+    for (const a of artes.values()) URL.revokeObjectURL(a.url);
+    artes.clear();
+    for (const [seccion, r] of Object.entries(todos || {})) {
+      const imagen = r && (r.imagen || r.png);
+      if (seccion === 'portada' || !(imagen instanceof Blob)) continue;
+      artes.set(seccion, { url: URL.createObjectURL(imagen), conSangre: r.conSangre !== false, sangreMm: Number(r.sangreMm) > 0 ? Number(r.sangreMm) : 3 });
+    }
+    pintarArteSeccion();
+  }
   const retoqueEl = q('.ed-retoque');
   const retoqueSel = q('.ed-retoque select');
   const retoqueNota = q('.ed-retoque-nota');
@@ -1201,6 +1236,7 @@ export function crearEditor(op) {
 
   // ----- pintado -----
   function render() {
+    pintarArteSeccion();
     const conBase = !!S.retoque && !S.baseOculta[S.retoque];
     capaBase.hidden = !conBase;
     if (conBase) pintarElementos(capaBase, S.datos[S.sup], ctx);
@@ -2762,6 +2798,7 @@ export function crearEditor(op) {
   pintarBandeja();
   render();
   confirmar(true);
+  cargarArtes();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { anchos.clear(); alFuente(); });
 
   return {
@@ -2814,6 +2851,8 @@ export function crearEditor(op) {
       for (const k of SUPERFICIES) e[k] = clonar(S.datos[k]);
       return e;
     },
+    /** Vuelve a leer los artes de sección guardados por el modo avanzado. */
+    recargarArtes: cargarArtes,
     /** Abre el retoque de una página ('m0'…'m11' en Mes, 's2027-01-04' en Semana) o lo cierra con null. */
     retoque: cambiarRetoque,
     /** La parte física de la mesa: seleccionar('lomo'), deseleccionar(), seleccion(), medidas. */
@@ -2821,6 +2860,7 @@ export function crearEditor(op) {
     destruir() {
       S.vivo = false;
       clearTimeout(anotaMateria);
+      for (const a of artes.values()) URL.revokeObjectURL(a.url);
       fis.destruir();
       ro.disconnect();
       alCargarFuente.delete(alFuente);

@@ -1406,3 +1406,7 @@
 .ed-mat-par .ed-mat-detalle { flex: 1; border-top: 0; min-height: 34px; }
 .ed-mat-detalle { min-height: 34px; }
 .ed-estrecho .ed-mat-fila { min-height: 46px; }
+
+/* Arte de sección del modo avanzado, debajo de la página */
+.ed-arte-seccion { position: absolute; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.ed-raiz[data-superficie="portada"] .ed-arte-seccion { display: none; }
