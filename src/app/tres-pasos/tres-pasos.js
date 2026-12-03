@@ -1355,6 +1355,8 @@ $('#reiniciar').addEventListener('click', () => {
   history.replaceState(null, '', location.pathname);
   estadoAjeno = null;
   aplicar(true);
+  // Deshacer no debe traer de vuelta piezas del diseño anterior sobre el nuevo
+  editor?.olvidarHistorial?.();
   irA(HOJA.nombre);
 });
 
@@ -1420,7 +1422,7 @@ $('#ir-editor').addEventListener('click', async (ev) => {
       versiculo: M.cita ? { cita: M.cita, texto: M.texto } : null,
       estado: { ...estado, fechas: estado.fechas.map((f) => ({ ...f })) },
       modelo: JSON.parse(JSON.stringify(modelo)),
-      contexto: { paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, fondo: fondoActual() },
+      contexto: { paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, fondo: fondoActual(), ...(!avanzada && materia.estampa() ? { estampa: materia.estampa() } : {}) },
       // Materiales, texto del lomo y color de la contratapa. Los retoques por página
       // (modelo.retoques y modelo.baseOculta) van dentro del modelo.
       ...materia.paraPedido(),
@@ -1632,10 +1634,20 @@ async function portadaParaImprenta() {
   const lienzo = document.createElement('canvas');
   const visto = fondoEditor.querySelector('canvas')?.clientWidth || 420;
   const ancho = (visto * (PAGINA.ancho + PAGINA.sangre * 2)) / PAGINA.ancho;
-  pintarFondo(lienzo, {}, { ancho, alto: (ancho * FONDO_PX.alto) / FONDO_PX.ancho, dpr: FONDO_PX.ancho / ancho });
+  // En tela o cuero no hay arte impreso: el fondo es el color del material
+  const estampa = materia.estampa();
+  if (estampa) {
+    lienzo.width = FONDO_PX.ancho;
+    lienzo.height = FONDO_PX.alto;
+    const g = lienzo.getContext('2d');
+    g.fillStyle = estampa.base;
+    g.fillRect(0, 0, lienzo.width, lienzo.height);
+  } else {
+    pintarFondo(lienzo, {}, { ancho, alto: (ancho * FONDO_PX.alto) / FONDO_PX.ancho, dpr: FONDO_PX.ancho / ancho });
+  }
   const fondo = await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', 0.92));
   const ctx = contexto();
-  const elementos = await describirPortada(modelo.portada || mEditor?.inicialesPortada() || [], { ...ctx, fondo: fondoActual() });
+  const elementos = await describirPortada(modelo.portada || mEditor?.inicialesPortada() || [], { ...ctx, fondo: fondoActual(), ...(estampa ? { estampa } : {}) });
   return { fondo, elementos };
 }
 
@@ -1664,7 +1676,7 @@ async function abrirModoAvanzado() {
       cita: ctx.cita,
       codigo: $('#res-codigo')?.textContent || '',
       modelo: JSON.parse(JSON.stringify(modelo)),
-      contexto: { paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, fondo: fondoActual() },
+      contexto: { paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, fondo: fondoActual(), ...(!avanzada && materia.estampa() ? { estampa: materia.estampa() } : {}) },
       fechas: estado.fechas.map((f) => ({ ...f })),
       volver: location.href,
       fecha: Date.now()
