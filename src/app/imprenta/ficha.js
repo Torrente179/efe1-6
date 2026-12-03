@@ -56,7 +56,7 @@ export function seccionesFicha({ materiales, tapa, paleta, lomo, contra, lamina,
   } else {
     cubierta.push(
       { etiqueta: 'Tono', valor: 'No aplica: la tapa va impresa a todo color' },
-      { etiqueta: 'Estampado', valor: lamina.lleva ? 'Lámina dorada, según la máscara' : 'No lleva' },
+      { etiqueta: 'Estampado', valor: lamina.lleva ? 'Lámina dorada, según la máscara' : 'No lleva', nota: lamina.sinCobrar ? 'Sin cobrar: el importe no incluye el suplemento de lámina dorada. No estampar sin revisarlo.' : null },
       { etiqueta: 'Contratapa y lomo', valor: `${contra.hex} (${contra.ficha} de la paleta)`, color: contra.hex }
     );
   }
@@ -110,7 +110,7 @@ export function seccionesFicha({ materiales, tapa, paleta, lomo, contra, lamina,
     archivos.push({
       etiqueta: estampada ? 'Máscara de estampado' : 'Máscara de lámina',
       valor: `PDF con la misma hoja que el pliego de tapa, solo en negro: ${piezas.join(', ') || 'sin piezas'}`,
-      nota: lamina.aviso || null
+      nota: [lamina.sinCobrar ? 'Lámina sin cobrar: no estampar sin revisarlo.' : '', lamina.aviso || ''].filter(Boolean).join(' ') || null
     });
   } else {
     archivos.push({ etiqueta: 'Máscara de lámina', valor: 'No hace falta: el diseño no lleva lámina ni estampado' });
@@ -140,14 +140,26 @@ const nodo = (etiqueta, clase, texto) => {
   return n;
 };
 
-/** Pinta la ficha dentro de `destino`. `cabecera` es { titulo, lineas: [texto] }. */
-export function pintarFicha(destino, cabecera, secciones) {
+/**
+ * Pinta la ficha dentro de `destino`. `cabecera` es { titulo, lineas: [texto] } y `alertas`, la
+ * lista de cosas que alguien tiene que revisar antes de fabricar: van arriba, en un recuadro.
+ */
+export function pintarFicha(destino, cabecera, secciones, alertas = []) {
   const caja = nodo('div', 'imp-ficha');
   const cab = nodo('header', 'imp-ficha-cab');
   cab.append(nodo('h2', '', cabecera.titulo));
   for (const linea of cabecera.lineas.filter(Boolean)) cab.append(nodo('p', '', linea));
   const cuerpo = nodo('div', 'imp-ficha-cuerpo');
-  caja.append(cab, cuerpo);
+  caja.append(cab);
+  if (alertas.length) {
+    const revisar = nodo('section', 'imp-ficha-revisar');
+    revisar.append(nodo('h3', '', 'Revisar antes de fabricar'));
+    const lista = nodo('ul');
+    for (const texto of alertas) lista.append(nodo('li', '', texto));
+    revisar.append(lista);
+    caja.append(revisar);
+  }
+  caja.append(cuerpo);
   const muestra = (hex) => {
     const m = nodo('i', 'imp-ficha-muestra');
     m.style.background = hex;

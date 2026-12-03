@@ -30,6 +30,9 @@ body { margin: 0; background: #e6e2d8; }
 .imp-nota a { color: var(--tinta); }
 .imp-avisos { margin: 0; padding: 8px clamp(14px, 3vw, 40px) 0 calc(clamp(14px, 3vw, 40px) + 18px); max-width: 110ch; font-size: 14px; color: var(--tinta); }
 .imp-avisos li + li { margin-top: 4px; }
+/* Lo que hay que revisar antes de fabricar */
+.imp-avisos .imp-alerta { font-weight: 700; }
+.imp-barra p[data-error] { color: var(--tinta); font-weight: 700; }
 
 /* En pantalla las hojas se ven a la mitad de su tamaño, con su rótulo debajo */
 .imp-hojas { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 12mm 8mm; padding: 10mm; zoom: 0.5; }
@@ -98,6 +101,11 @@ body { margin: 0; background: #e6e2d8; }
 .imp-ficha { position: absolute; inset: 13mm 15mm; font-family: var(--fuente); font-size: 3.1mm; line-height: 1.32; color: #151517; }
 .imp-ficha-cab h2 { margin: 0; font-size: 6.4mm; font-weight: 750; font-stretch: 110%; letter-spacing: -0.01em; line-height: 1.1; }
 .imp-ficha-cab p { margin: 1mm 0 0; color: #55544f; }
+.imp-ficha-revisar { margin-top: 4mm; padding: 2.2mm 3mm 2.6mm; border: 0.5mm solid #151517; }
+.imp-ficha-revisar h3 { margin: 0; font-size: 3.5mm; font-weight: 700; }
+.imp-ficha-revisar ul { margin: 1.2mm 0 0; padding-left: 4.5mm; }
+.imp-ficha-revisar li { font-weight: 600; }
+.imp-ficha-revisar li + li { margin-top: 0.8mm; }
 .imp-ficha-cuerpo { margin-top: 5mm; column-count: 2; column-gap: 9mm; }
 .imp-ficha-sec { break-inside: avoid; margin: 0 0 5mm; }
 .imp-ficha-sec h3 { margin: 0; padding-bottom: 1mm; border-bottom: 0.35mm solid #151517; font-size: 3.3mm; font-weight: 700; }

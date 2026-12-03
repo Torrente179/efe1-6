@@ -146,19 +146,52 @@ const RE_PEDIDO = /^PA-[A-Z0-9]{8}$/;
 const RE_ACTIVO = /^activo-(img_[a-f0-9]{16,40})\.(?:jpg|png|webp)$/;
 const RE_ARTE = /^avanzado-(paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.png$/;
 
+// El motivo que da el servidor cuando responde con un fallo ({ error, mensaje })
+async function motivoDe(respuesta) {
+  try {
+    const d = await respuesta.json();
+    if (d && typeof d.mensaje === 'string' && d.mensaje.trim()) return d.mensaje.trim().slice(0, 240);
+  } catch { /* la respuesta no trae un motivo legible */ }
+  return `El servidor respondió ${respuesta.status}.`;
+}
+
+const pedir = (url) => fetch(url).catch(() => { throw new Error('No se pudo conectar con el servidor.'); });
+
+const NOMBRE_SECCION = { paginas: 'Semana', mes: 'Mes', dia: 'Día', notas: 'Notas' };
+const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const nombreSeccion = (s) => NOMBRE_SECCION[s] || (/^m\d+$/.test(s) ? MESES[+s.slice(1)] || s : s);
+
 async function leerDiseno() {
   const id = location.hash.slice(1);
   if (RE_PEDIDO.test(id)) {
-    const r = await fetch(`/api/panel/pedidos/${id}`);
+    const r = await pedir(`/api/panel/pedidos/${id}`);
     if (r.status === 401) throw new Error('Entra al panel para ver este pedido.');
-    if (!r.ok) throw new Error('No existe ese pedido.');
-    const pedido = await r.json();
+    if (!r.ok) throw new Error(`No se pudo leer el pedido ${id}. ${await motivoDe(r)}`);
+    const pedido = await r.json().catch(() => null);
+    if (!pedido || typeof pedido !== 'object') throw new Error(`No se pudo leer el pedido ${id}: la respuesta del servidor no es un pedido.`);
     const nombres = (Array.isArray(pedido.archivos) ? pedido.archivos : []).map((a) => a && a.nombre).filter((n) => typeof n === 'string');
     if (!nombres.includes('diseno.json')) throw new Error('El pedido no tiene el archivo del diseño.');
-    const archivo = (nombre) => fetch(`/api/panel/pedidos/${id}/archivos/${nombre}`);
-    const blob = async (nombre) => { if (!nombres.includes(nombre)) return null; const x = await archivo(nombre); return x.ok ? x.blob() : null; };
+    const archivo = (nombre) => pedir(`/api/panel/pedidos/${id}/archivos/${nombre}`);
+    // Un archivo apuntado en el pedido que no se puede descargar no se pasa por alto: queda en
+    // `fallidos` con el motivo del servidor, y la página lo dice
+    const fallidos = {};
+    const blob = async (nombre) => {
+      if (!nombres.includes(nombre)) return null;
+      const x = await archivo(nombre);
+      if (x.ok) return x.blob();
+      fallidos[nombre] = await motivoDe(x);
+      return null;
+    };
+    // El diseño es lo que se va a fabricar. Si el servidor no lo entrega (no existe, está
+    // alterado, caducó la sesión) no se pinta nada: una respuesta de error no es un diseño.
+    const rd = await archivo('diseno.json');
+    if (rd.status === 401) throw new Error('Entra al panel para ver este pedido.');
+    if (!rd.ok) throw new Error(`No se pudo leer el diseño del pedido ${id}. ${await motivoDe(rd)}`);
     // El diseño lo escribió el navegador de un cliente: se limpia antes de pintarlo
-    const crudo = await (await archivo('diseno.json')).json();
+    const crudo = await rd.json().catch(() => null);
+    if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo) || !crudo.modelo || typeof crudo.modelo !== 'object') {
+      throw new Error(`El diseño del pedido ${id} está vacío o no se puede leer. No se ha pintado nada.`);
+    }
     // Imágenes del cliente a resolución de imprenta y artes del modo avanzado, si el pedido los trae
     const activos = {};
     const artes = {};
@@ -170,11 +203,17 @@ async function leerDiseno() {
       if (!b) continue;
       if (a) activos[a[1]] = URL.createObjectURL(b); else artes[s[1]] = { imagen: b };
     }
+    const resumenDiseno = pedido.diseno && typeof pedido.diseno === 'object' ? pedido.diseno : {};
+    const veredicto = (v) => (v === 'avanzado' || v === 'mesa' ? v : null);
     return {
-      titulo: `Pedido ${id}`, crudo, activos, artes,
+      titulo: `Pedido ${id}`, dePedido: true, crudo, activos, artes, fallidos,
       fondo: await blob('portada-fondo.jpg'),
       imagenPortada: await blob('portada.png'),
       portadaLista: nombres.includes('portada.pdf'),
+      // De quién es la portada lo decide el servidor, que comprueba el archivo en el almacén;
+      // `portadaDeclarada` es lo que dijo el navegador del cliente
+      portadaServidor: veredicto(resumenDiseno.portada),
+      portadaDeclarada: veredicto(resumenDiseno.portadaDeclarada),
       importePedido: pedido.importe && typeof pedido.importe === 'object' ? pedido.importe : null
     };
   }
@@ -188,7 +227,8 @@ async function leerDiseno() {
     if (seccion !== 'portada' && imagen instanceof Blob) artes[seccion] = { imagen, posicion: arte.posicion };
   }
   return {
-    titulo: 'Diseño de este navegador', crudo: local, activos: {}, artes,
+    titulo: 'Diseño de este navegador', dePedido: false, crudo: local, activos: {}, artes, fallidos: {},
+    portadaServidor: null, portadaDeclarada: null,
     fondo: p.fondo instanceof Blob ? p.fondo : null,
     imagenPortada: p.imagen instanceof Blob ? p.imagen : null,
     portadaLista: !!p.pdf,
@@ -429,6 +469,14 @@ async function componer(origen) {
   const contexto = diseno.contexto;
   const paleta = contexto.paleta;
   const avisos = [];
+  // Lo que alguien tiene que revisar antes de fabricar: sale destacado en la página y en la ficha
+  const alertas = [];
+  for (const [nombre, motivo] of Object.entries(origen.fallidos)) {
+    if (RE_ARTE.test(nombre)) continue; // los artes de sección se cuentan más abajo, con los que faltan
+    // La portada es lo que se imprime: si su archivo no llega, hay que revisarlo. Una imagen del
+    // cliente que falta se suple con su copia ligera, y basta con avisar.
+    (RE_ACTIVO.test(nombre) ? avisos : alertas).push(`No se pudo descargar «${nombre}» del pedido. ${motivo}`);
+  }
 
   // Qué páginas lleva: el total se completa hasta el múltiplo que pide la encuadernación
   const { paginas, resumen } = componerAgenda(diseno, { ...ajustes, multiploDePaginas: calcularGeometria(materiales).multiploPaginas });
@@ -456,7 +504,17 @@ async function componer(origen) {
   };
 
   // ----- La portada: de dónde sale su fondo y qué lleva en lámina -----
-  const avanzada = diseno.portada.origen === 'avanzado';
+  // Con pedido manda el veredicto del servidor; el diseño solo decide cuando se imprime el de
+  // este navegador, sin pedido
+  const segunDiseno = diseno.portada.origen === 'avanzado' || origen.portadaDeclarada === 'avanzado';
+  const avanzada = origen.dePedido && origen.portadaServidor ? origen.portadaServidor === 'avanzado' : diseno.portada.origen === 'avanzado';
+  if (origen.dePedido && !origen.portadaServidor) {
+    alertas.push('El pedido no trae el veredicto del servidor sobre la portada: se sigue lo que dice el diseño del cliente. Revisar cuál es la portada buena.');
+  } else if (origen.dePedido && !avanzada && segunDiseno) {
+    alertas.push('El diseño decía que la portada se hizo en el modo avanzado, pero el servidor no la da por buena (no comprobó su archivo): se imprime la portada de la mesa de trabajo. Revisar con el cliente cuál es la que quiere.');
+  } else if (origen.dePedido && avanzada && !segunDiseno) {
+    alertas.push('El servidor da la portada por hecha en el modo avanzado, aunque el diseño decía que era la de la mesa de trabajo. Se sigue al servidor: revisar la portada.');
+  }
   const deMesa = !avanzada && Array.isArray(diseno.modelo.portada);
   const portada = deMesa ? diseno.modelo.portada : [];
   const arte = deMesa && !estampa ? datosDelArte(diseno) : null;
@@ -495,11 +553,48 @@ async function componer(origen) {
     lamina.aviso = 'El oro del arte se ha sacado sin poder compararlo con el fondo guardado.';
     avisos.push('No hay fondo guardado con el que comparar el arte: el oro del arte de la máscara está sin comprobar.');
   }
-  if (!estampa && deMesa && lamina.cobrada && !hayLamina) avisos.push('El pedido cuenta lámina dorada, pero ningún elemento va entero en oro (un degradado hacia el dorado se imprime, no se estampa). No hay máscara que hacer.');
+  // Lámina y dinero. En tela y cuero el estampado va en el precio del acabado; el suplemento
+  // de lámina dorada solo cuenta en una tapa impresa.
+  const importe = origen.dePedido ? 'el importe del pedido' : 'el precio calculado';
+  if (!estampa && lamina.lleva && !lamina.cobrada) {
+    const piezas = [piezasOro ? `${piezasOro} ${piezasOro === 1 ? 'elemento' : 'elementos'} de la portada` : '', mascaraArte ? 'el oro del arte del fondo' : ''].filter(Boolean).join(' y ');
+    lamina.sinCobrar = true;
+    alertas.push(`La máscara lleva lámina dorada (${piezas}), pero ${importe} no incluye el suplemento de lámina dorada. No estampar sin que alguien lo revise: o se cobra o se quita la lámina.`);
+  }
+  if (!estampa && deMesa && lamina.cobrada && !hayLamina) alertas.push(`En ${importe} va el suplemento de lámina dorada, pero ningún elemento va entero en oro (un degradado hacia el dorado se imprime, no se estampa). No hay máscara que hacer: revisar el precio.`);
   if (avanzada) avisos.push('La portada se hizo en el modo avanzado: llega como imagen, así que aquí no se puede separar su lámina. Su PDF propio está entre los archivos del pedido.');
-  if (avanzada && lamina.cobrada) avisos.push('El pedido cuenta lámina dorada por la portada de la mesa, que ya no es la que lleva la agenda: revisar el precio.');
+  if (avanzada && lamina.cobrada) alertas.push(`En ${importe} va el suplemento de lámina dorada, pero la portada es la del modo avanzado y aquí no hay máscara que hacer: revisar el precio.`);
   if (avanzada && !(fondo && fondo.imagen)) avisos.push('No está la imagen de la portada del modo avanzado: el pliego de tapa sale con la portada en blanco.');
   if (estampa) avisos.push(`Tapa de ${String(info.acabadoObj.nombreCorto || info.acabadoObj.nombre).toLowerCase()}: el pliego enseña el color del material como referencia. No se imprime; el diseño va en ${info.estampadoObj.nombre.toLowerCase()}, según la máscara.`);
+
+  // Artes del modo avanzado: una imagen transparente por sección, a pliego entero. Las que se
+  // guardan ahora traen la sangre (302 × 216 mm); se distinguen de las de 296 × 210 por su proporción.
+  // Un arte que el diseño declara y no está, o no se puede leer, no se calla: va a las alertas.
+  const artes = {};
+  const conSangre = (ANCHO * 2 + SANGRE * 2) / (ALTO + SANGRE * 2);
+  const sinSangre = (ANCHO * 2) / ALTO;
+  for (const [seccion, arteSeccion] of Object.entries(origen.artes)) {
+    const img = await imagenDe(arteSeccion.imagen).catch(() => null);
+    if (!img) continue;
+    const proporcion = img.naturalWidth / img.naturalHeight;
+    const declarado = diseno.artesAvanzados[seccion];
+    const posicion = arteSeccion.posicion || (declarado && declarado.posicion);
+    artes[seccion] = { url: img.src, sangre: Math.abs(proporcion - conSangre) < Math.abs(proporcion - sinSangre), posicion: posicion === 'encima' ? 'encima' : 'debajo' };
+  }
+  const esperados = new Set([
+    ...Object.keys(diseno.artesAvanzados).filter((s) => s !== 'portada'),
+    ...Object.keys(origen.artes),
+    ...Object.keys(origen.fallidos).map((n) => (RE_ARTE.exec(n) || [])[1]).filter(Boolean)
+  ]);
+  const artesQueFaltan = [];
+  for (const seccion of esperados) {
+    if (artes[seccion]) continue;
+    const archivoArte = `avanzado-${seccion}.png`;
+    const motivo = origen.fallidos[archivoArte]
+      || (origen.artes[seccion] ? 'El archivo no es una imagen que se pueda leer.' : origen.dePedido ? 'El pedido no trae ese archivo.' : 'No está guardado en este navegador.');
+    artesQueFaltan.push(seccion);
+    alertas.push(`Falta el arte del modo avanzado de «${nombreSeccion(seccion)}» (${archivoArte}): el interior sale sin él. ${motivo}`);
+  }
 
   const colorContra = estampa ? estampa.base : colorDeFicha(fisico.contra, paleta);
   // El texto del lomo va en tinta plana (el dorado de referencia, sin degradado): con la lámina
@@ -519,7 +614,7 @@ async function componer(origen) {
       materiales, tapa, paleta, paginas: resumen, lamina, lomo: fisico.lomo,
       contra: { ficha: fisico.contra, hex: colorContra }, importePedido: origen.importePedido, portadaAvanzada: avanzada
     });
-    pintarFicha(hoja, { titulo: `Ficha de taller · ${origen.titulo}`, lineas: [[diseno.nombre && `Agenda de ${diseno.nombre}`, diseno.codigo && `diseño ${diseno.codigo}`].filter(Boolean).join(' · '), info.resumenCorto] }, secciones);
+    pintarFicha(hoja, { titulo: `Ficha de taller · ${origen.titulo}`, lineas: [[diseno.nombre && `Agenda de ${diseno.nombre}`, diseno.codigo && `diseño ${diseno.codigo}`].filter(Boolean).join(' · '), info.resumenCorto] }, secciones, alertas);
   }
 
   // ----- Pliego de tapa -----
@@ -583,19 +678,6 @@ async function componer(origen) {
   }
 
   // ----- Interior -----
-  // Artes del modo avanzado: una imagen transparente por sección, a pliego entero. Las que se
-  // guardan ahora traen la sangre (302 × 216 mm); se distinguen de las de 296 × 210 por su proporción.
-  const artes = {};
-  const conSangre = (ANCHO * 2 + SANGRE * 2) / (ALTO + SANGRE * 2);
-  const sinSangre = (ANCHO * 2) / ALTO;
-  for (const [seccion, arteSeccion] of Object.entries(origen.artes)) {
-    const img = await imagenDe(arteSeccion.imagen).catch(() => null);
-    if (!img) { avisos.push(`El arte del modo avanzado de «${seccion}» no se pudo leer y no se ha puesto.`); continue; }
-    const proporcion = img.naturalWidth / img.naturalHeight;
-    const declarado = diseno.artesAvanzados[seccion];
-    const posicion = arteSeccion.posicion || (declarado && declarado.posicion);
-    artes[seccion] = { url: img.src, sangre: Math.abs(proporcion - conSangre) < Math.abs(proporcion - sinSangre), posicion: posicion === 'encima' ? 'encima' : 'debajo' };
-  }
   const usados = new Set();
   // El arte de un mes concreto manda sobre el de todos los meses
   const arteDe = (pagina) => {
@@ -649,7 +731,7 @@ async function componer(origen) {
   // Solo se puede guardar lo que tiene hoja
   if (!lamina.lleva) delete medidas.lamina;
   if (!conPortadaSuelta) delete medidas.portada;
-  return { resumen, medidas, avisos, info, tapa, lamina, registro, estampada: !!estampa, conPortadaSuelta, portadaLista: origen.portadaLista };
+  return { resumen, medidas, avisos, alertas, artesQueFaltan, avanzada, info, tapa, lamina, registro, estampada: !!estampa, conPortadaSuelta, portadaLista: origen.portadaLista };
 }
 
 // ---------- Guardar en PDF ----------
@@ -678,6 +760,7 @@ const lista = new Promise((r) => { alTerminar = r; });
 window.__imprenta = { lista, enMilimetros, preparar };
 
 try {
+  delete estado.dataset.error;
   const origen = await leerDiseno();
   $('#imp-titulo').textContent = origen.titulo;
   estado.textContent = 'Componiendo la agenda…';
@@ -691,10 +774,16 @@ try {
   ];
   if (r.portadaLista) partes.push('la portada ya tiene su PDF en el pedido');
   estado.textContent = partes.join(' · ');
-  if (r.avisos.length) {
-    for (const texto of r.avisos) { const li = document.createElement('li'); li.textContent = texto; listaAvisos.append(li); }
-    listaAvisos.hidden = false;
+  // Primero, destacado, lo que hay que revisar antes de fabricar; después, lo que conviene saber
+  for (const [textos, clase] of [[r.alertas, 'imp-alerta'], [r.avisos, '']]) {
+    for (const texto of textos) {
+      const li = document.createElement('li');
+      li.textContent = texto;
+      if (clase) li.className = clase;
+      listaAvisos.append(li);
+    }
   }
+  listaAvisos.hidden = r.alertas.length + r.avisos.length === 0;
   if (r.estampada) BOTONES.lamina.textContent = 'Guardar la máscara de estampado en PDF';
   const activar = (parte) => {
     const boton = BOTONES[parte];
@@ -708,8 +797,15 @@ try {
   if (r.lamina.lleva) activar('lamina');
   if (r.conPortadaSuelta) activar('portada');
   preparar('interior');
-  alTerminar({ resumen: r.resumen, medidas: r.medidas, avisos: r.avisos, lamina: r.lamina, registro: r.registro, lomoMm: g.lomoMm, pliego: r.tapa.pliego, hoja: r.tapa.hoja });
+  alTerminar({ resumen: r.resumen, medidas: r.medidas, avisos: r.avisos, alertas: r.alertas, artesQueFaltan: r.artesQueFaltan, portadaAvanzada: r.avanzada, lamina: r.lamina, registro: r.registro, lomoMm: g.lomoMm, pliego: r.tapa.pliego, hoja: r.tapa.hoja });
 } catch (e) {
-  estado.textContent = e.message;
-  alTerminar({ error: e.message });
+  // Con un error no queda nada pintado ni nada que guardar: solo el motivo
+  hojas.replaceChildren();
+  listaAvisos.replaceChildren();
+  listaAvisos.hidden = true;
+  medidasDeParte = {};
+  for (const boton of Object.values(BOTONES)) boton.disabled = true;
+  estado.textContent = e && e.message ? e.message : 'No se pudo preparar la agenda.';
+  estado.dataset.error = '1';
+  alTerminar({ error: estado.textContent });
 }
