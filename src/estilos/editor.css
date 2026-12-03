@@ -1163,7 +1163,6 @@
 .ed-raiz[data-superficie="paginas"] .ed-modulo { background: var(--fis-papel, #fff); box-shadow: 0 0 0 calc(var(--u) * 0.8) var(--fis-papel, #fff); }
 .ed-raiz[data-estampada] .ed-superficie { background: var(--fis-tapa); }
 .ed-raiz[data-estampada] .ed-fondo { visibility: hidden; }
-.ed-raiz[data-estampada] .ed-capa-el .ed-imagen { opacity: 0.16; filter: grayscale(1); }
 .ed-raiz[data-estampada="relieve"] .ed-capa-el .ed-el { filter: drop-shadow(0 0.8px 0 rgba(255, 255, 255, 0.22)); }
 .ed-superficie.ed-tapa-sel { box-shadow: 0 0 0 1.5px var(--cobalto, #2747f0), 0 0 0 6px rgba(39, 71, 240, 0.16) !important; }
 
@@ -1410,3 +1409,7 @@
 /* Arte de sección del modo avanzado, debajo de la página */
 .ed-arte-seccion { position: absolute; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
 .ed-raiz[data-superficie="portada"] .ed-arte-seccion { display: none; }
+
+/* Acabados que no se pueden elegir (tela o cuero con portada del modo avanzado) */
+.ed-mat-fila:disabled { opacity: 0.5; cursor: default; }
+.ed-mat-fila:disabled:hover { background: none; }

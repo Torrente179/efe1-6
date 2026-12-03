@@ -18,6 +18,7 @@ const NOMBRE_PARTE = {
 };
 const NOMBRE_ENC = { libro: 'Libro cosido', argolla: 'Argolla', flexible: 'Flexible' };
 const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
+const NOMBRE_FICHA = { tono0: 'Tono 1', tono1: 'Tono 2', tono2: 'Tono 3', tono3: 'Tono 4', tono4: 'Tono 5', fondo: 'Color de fondo', acento: 'Color de acento' };
 
 export function crearPartes(e) {
   const { raiz, escenario, mesa, cajaSup, superficieEl, barraSup } = e;
@@ -112,7 +113,7 @@ export function crearPartes(e) {
     const m = mat();
     const i = info();
     const a = admite();
-    const estampa = materia.estampa();
+    const estampa = e.externa && e.externa() ? null : materia.estampa();
     const portada = enPortada();
     const d = colorDetalle();
     raiz.dataset.enc = m.encuadernacion;
@@ -188,7 +189,8 @@ export function crearPartes(e) {
   function pintarPanel() {
     const m = mat();
     const p = paleta();
-    const estampa = materia.estampa();
+    const externa = !!(e.externa && e.externa());
+    const estampa = externa ? null : materia.estampa();
     const tonos = (lista2, actual, atributo) => lista2.map((t) => `<button type="button" class="ed-mat-tono" data-fis="${atributo}" data-v="${t.id}" aria-pressed="${t.id === actual}" aria-label="${esc(t.nombre)}" title="${esc(t.nombre)}" style="--c:${esHex(t.hex) ? t.hex : paleta().tonos[4]}"></button>`).join('');
     const enc = C.encuadernaciones.map((x) => `
       <button type="button" class="ed-mat-enc ed-mat-enc-${x.id}" data-fis="encuadernacion" data-v="${x.id}" aria-pressed="${x.id === m.encuadernacion}" title="${esc(x.descripcion || '')}">
@@ -201,9 +203,10 @@ export function crearPartes(e) {
       const tonoObj = !impreso && Array.isArray(x.tonos) ? (x.tonos.find((t) => t.id === m.tonoCubierta) || x.tonos[0]) : null;
       const c = tonoObj ? tonoObj.hex : (x.id === 'terciopelo' ? p.tonos[3] : p.tonos[2]);
       const nombre = (x.nombreCorto || x.nombre) + (elegido && tonoObj ? ' · ' + tonoObj.nombre : '');
-      return `<button type="button" class="ed-mat-fila" data-fis="acabado" data-v="${x.id}" aria-pressed="${elegido}" title="${esc(x.descripcion || '')}">
+      const vetado = !impreso && externa;
+      return `<button type="button" class="ed-mat-fila" data-fis="acabado" data-v="${x.id}" aria-pressed="${elegido}" title="${esc(x.descripcion || '')}"${vetado ? ' disabled' : ''}>
           <i class="ed-mat-disco ed-mat-${x.id}" style="--c:${c};--canto:${mezclarHex(c, '#000000', 0.38)}"></i>
-          <span><b>${esc(nombre)}</b><em>${masMenos(x.suplemento)}</em></span>
+          <span><b>${esc(nombre)}</b><em>${vetado ? 'No va con la portada del modo avanzado' : masMenos(x.suplemento)}</em></span>
         </button>`
         + (elegido && !impreso ? `<div class="ed-mat-sub">${tonos(x.tonos || [], m.tonoCubierta, 'tonoCubierta')}</div>` : '');
     }).join('');
@@ -249,9 +252,11 @@ export function crearPartes(e) {
   function pintarPrecio() {
     let importe;
     try { importe = materia.importe(!!e.llevaOro()); } catch { return; }
-    for (const n of document.querySelectorAll('[data-precio-vivo]')) n.textContent = pesos(importe.total);
+    const poner = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+    for (const n of document.querySelectorAll('[data-precio-vivo]')) poner(n, pesos(importe.total));
     const extras = importe.suplementos.map((x) => x.nombre.split(' · ')[0]).join(', ');
-    for (const n of document.querySelectorAll('[data-precio-detalle]')) n.textContent = (importe.envioIncluido ? 'Envío incluido' : 'Más envío') + (extras ? ' · con ' + extras.toLowerCase() : '');
+    const detalle = (importe.envioIncluido ? 'Envío incluido' : 'Más envío') + (extras ? ' · con ' + extras.toLowerCase() : '');
+    for (const n of document.querySelectorAll('[data-precio-detalle]')) poner(n, detalle);
   }
 
   // ----- cápsula de la parte elegida -----
@@ -261,6 +266,10 @@ export function crearPartes(e) {
     const titulo = (t, sub = '') => `<h4><b>${t}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</h4>`;
     const tonosDetalle = `<div class="ed-cap-tonos">${C.detalles.tonosDetalle.map((t) => `<button type="button" class="ed-mat-tono" data-fis="tonoDetalle" data-v="${t.id}" aria-pressed="${t.id === m.tonoDetalle}" aria-label="${esc(t.nombre)}" title="${esc(t.nombre)}" style="--c:${esHex(t.hex) ? t.hex : paleta().tonos[4]}"></button>`).join('')}</div>`;
     const quitar = (clave, nombre) => `<div class="ed-cap-fila"><span>${nombre}</span><button type="button" class="ed-mat-int" data-fis="${clave}" data-v="${m[clave] ? '0' : '1'}" role="switch" aria-checked="${!!m[clave]}" aria-label="${nombre}"></button></div>`;
+    if (sel === 'tapa' && e.externa && e.externa()) {
+      return titulo('Tapa', i.acabadoObj.nombreCorto || i.acabadoObj.nombre)
+        + '<p>La portada se hizo en el modo avanzado y va impresa tal cual. Para cambiarla, ábrela de nuevo allí. El acabado se elige en la bandeja de materiales; la tela y el cuero no admiten una portada impresa.</p>';
+    }
     if (sel === 'tapa') {
       const estampa = materia.estampa();
       return titulo('Tapa', i.acabadoObj.nombreCorto || i.acabadoObj.nombre)
@@ -292,7 +301,7 @@ export function crearPartes(e) {
       const actual = materia.contra();
       return titulo('Contratapa')
         + `<div class="ed-cap-vista ed-cap-vista-contra" style="--c:${colorContra()}"></div>
-           <div class="ed-cap-tonos">${FICHAS_CONTRA.map((f) => `<button type="button" class="ed-mat-tono" data-fis="contra" data-v="${f}" aria-pressed="${f === actual}" aria-label="Color ${f}" style="--c:${ficha(f)}"></button>`).join('')}</div>
+           <div class="ed-cap-tonos">${FICHAS_CONTRA.map((f) => `<button type="button" class="ed-mat-tono" data-fis="contra" data-v="${f}" aria-pressed="${f === actual}" aria-label="${NOMBRE_FICHA[f]}" title="${NOMBRE_FICHA[f]}" style="--c:${ficha(f)}"></button>`).join('')}</div>
            <p>El color de atrás sale de la paleta de tu portada.</p>`;
     }
     return '';
@@ -331,6 +340,8 @@ export function crearPartes(e) {
     // Mientras se escribe en la cápsula no se rehace: se perdería el cursor
     if (!(conservarFoco && capsula.contains(document.activeElement) && document.activeElement.matches('input'))) {
       capsula.innerHTML = `<button type="button" class="ed-cap-cerrar" data-fis="cerrar" aria-label="Cerrar">×</button>${html}`;
+      capsula.setAttribute('role', 'group');
+      capsula.setAttribute('aria-label', NOMBRE_PARTE[sel] || 'Parte de la agenda');
     } else {
       const v = capsula.querySelector('.ed-cap-vista-lomo span');
       if (v) v.textContent = lomoVisible();
@@ -339,9 +350,17 @@ export function crearPartes(e) {
     colocarCapsula();
   }
 
+  let firmaPanel = '';
+  let esperaPanel = 0;
   function pintar(conservarFoco) {
     pintarFisico();
-    pintarPanel();
+    const firma = JSON.stringify([materia.leer(), paleta(), enPortada(), !!(e.externa && e.externa()), sel]);
+    if (firma !== firmaPanel) { firmaPanel = firma; pintarPanel(); } else {
+      // Nada de la bandeja cambió, pero el arte de la portada puede haberlo hecho: las miniaturas se
+      // vuelven a copiar cuando la página lleva un rato quieta
+      clearTimeout(esperaPanel);
+      esperaPanel = setTimeout(() => pintarMinis(), 400);
+    }
     pintarMedidas();
     pintarCapsula(conservarFoco);
     pintarPrecio();
@@ -378,11 +397,20 @@ export function crearPartes(e) {
     return undefined;
   }
 
+  const devolverFoco = (contenedor, selector) => {
+    const n = selector && contenedor.isConnected ? contenedor.querySelector(selector) : null;
+    (n && !n.disabled ? n : raiz).focus({ preventScroll: true });
+  };
   const alClic = (ev) => {
     const b = ev.target.closest('[data-fis]');
-    if (!b) return;
+    if (!b || b.disabled) return;
     ev.stopPropagation();
-    aplicar(b.dataset.fis, b.dataset.v);
+    const contenedor = ev.currentTarget;
+    const { fis: clave, v } = b.dataset;
+    const interruptor = clave === 'cinta' || clave === 'elastico';
+    aplicar(clave, v);
+    // El control pulsado se ha rehecho: sin esto el foco cae en la página y los atajos dejan de responder
+    devolverFoco(contenedor, clave === 'cerrar' || clave === 'abrir-fondo' ? '' : interruptor ? `[data-fis="${clave}"]` : `[data-fis="${clave}"][data-v="${v}"]`);
   };
   oir(panel, 'click', alClic);
   oir(capsula, 'click', alClic);
@@ -405,7 +433,9 @@ export function crearPartes(e) {
     const b = ev.target.closest('[data-parte]');
     if (!b) return;
     ev.stopPropagation();
-    seleccionar(sel === b.dataset.parte ? null : b.dataset.parte);
+    const id = b.dataset.parte;
+    seleccionar(sel === id ? null : id);
+    devolverFoco(lista, `[data-parte="${id}"]`);
   });
   oir(btMedidas, 'click', (ev) => {
     ev.stopPropagation();
@@ -413,6 +443,7 @@ export function crearPartes(e) {
     if (e.alMedir) e.alMedir();
     pintarMedidas();
     colocarCapsula();
+    btMedidas.focus({ preventScroll: true });
   });
 
   const quitarOyente = materia.alCambiar(() => {
@@ -441,6 +472,7 @@ export function crearPartes(e) {
     ubicar(estrecho) { if (!estrecho && panel.parentNode !== lateral) lateral.append(panel); },
     destruir() {
       clearTimeout(esperaMinis);
+      clearTimeout(esperaPanel);
       quitarOyente();
       for (const fn of limpiezas) fn();
       for (const n of [bajo, acabadoEl, luzEl, margenEl, alto, lista, capsula, btMedidas, lateral]) n.remove();

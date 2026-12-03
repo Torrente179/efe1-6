@@ -628,11 +628,30 @@ function vestirTexto(t, el, ctx, enEdicion, lista) {
   }
 }
 
+// En tapa estampada todo va en un solo color. Una forma maciza que quede debajo de un texto lo
+// taparía: no se pinta. Vale para la placa de un grupo y para cualquier forma con un texto encima.
+function formaMuda(el, lista, ctx) {
+  if (!ctx.estampa || el.tipo !== 'forma' || !Array.isArray(lista)) return false;
+  const f = FORMAS[el.forma];
+  if (f && f.libre && f.clase) return false; // marcos y tramas: son trazo, no tapan
+  const esTextoEl = (e) => e.tipo === 'texto' || e.tipo === 'versiculo';
+  if (el.grupo && lista.some((e) => e.grupo === el.grupo && esTextoEl(e))) return true;
+  const i = lista.indexOf(el);
+  const mx = el.w / 2;
+  const my = ((el.h != null ? el.h : el.w) / 2) * (148 / 210);
+  return lista.some((e, j) => {
+    if (j <= i || !esTextoEl(e) || e.oculto) return false;
+    const ty = Math.max(0.03, (e.tam || 0.04) * 1.4) * (148 / 210);
+    return Math.abs(e.x - el.x) < mx + e.w / 2 && Math.abs(e.y - el.y) < my + ty;
+  });
+}
+
 function contenido(n, el, ctx, u, lista) {
   const auto = el.color === 'auto' ? autoDe(el, lista, ctx) : '';
+  const muda = formaMuda(el, lista, ctx);
   const firma = JSON.stringify([el.tipo, el.forma, el.color, el.color2, el.ang, el.texto, el.estilo, el.familia, el.peso, el.tam, el.mayus, el.alin, el.ligado, el.ref, el.modulo,
     el.radio, el.w, el.h, el.ajustar, el.ajMin, el.ajMax, el.borde, el.sombra, el.interlinea, el.espaciado, el.mascara, el.trazo, el.src ? claveImg(el.src) : 0])
-    + firmaCtx(ctx) + (u || '') + auto + (fuentes.get(el.familia) || '');
+    + firmaCtx(ctx) + (u || '') + auto + (muda ? 'm' : '') + (fuentes.get(el.familia) || '');
   if (n._firma === firma) return;
   n._firma = firma;
   const filtros = [];
@@ -646,15 +665,15 @@ function contenido(n, el, ctx, u, lista) {
     r.removeAttribute('data-oro');
     if (el.tipo === 'imagen') {
       if (srcValido(el.src)) s.backgroundImage = `url("${el.src}")`;
+      // Sobre tela o cuero no se imprimen fotos: se ve apagada en la mesa, en el libro y en el pedido por igual
+      if (ctx.estampa) s.filter = 'grayscale(1) opacity(0.16)';
       const m = el.mascara || 'rect';
       s.borderRadius = m === 'circulo' ? '50%' : m === 'arco' ? '999cqw 999cqw 0 0' : m === 'redondo' ? (el.radio || 0.03) * 100 + 'cqw' : (el.radio || 0) * 100 + 'cqw';
       if (borde) s.boxShadow = `0 0 0 ${borde.g}cqw ${borde.c}`;
     } else {
       const f = FORMAS[el.forma] || FORMAS[FORMA_BASE] || { libre: true };
       const rl = relleno(el, ctx);
-      // En tapa estampada todo va en un solo color: la placa de un grupo taparía su propio texto, así que no se pinta
-      const placaMuda = !!ctx.estampa && !!el.grupo && Array.isArray(lista) && lista.some((e) => e.grupo === el.grupo && (e.tipo === 'texto' || e.tipo === 'versiculo'));
-      if (placaMuda) {
+      if (muda) {
         s.background = 'transparent';
       } else if (f.libre && f.clase) {
         r.dataset.clase = f.clase;
@@ -915,11 +934,13 @@ export function crearEditor(op) {
 
   // El fondo es de la página si esta lo entrega; si no (o si no atiende alAplicarFondo), el editor pinta uno propio
   S.propio = !(op.portada && op.portada.fondo);
+  // Portada hecha fuera del editor (modo avanzado), o null. Se declara aquí porque el contexto ya la consulta.
+  let externa = null;
   const leerFondo = () => (op.fondoActual ? op.fondoActual() : (S.propio ? S.fondoPropio : null)) || null;
   const ctxVivo = () => {
     const c = { ...(leerCtx() || {}) };
     if (S.propio && !op.fondoActual) c.paleta = PALETAS[S.fondoPropio.paleta] || c.paleta;
-    return normalizar({ ...c, fondo: c.fondo || leerFondo(), estampa: S.sup === 'portada' ? materia.estampa() : null, fecha: S.retoque ? fechaDeRetoque(S.retoque) : c.fecha });
+    return normalizar({ ...c, fondo: c.fondo || leerFondo(), estampa: S.sup === 'portada' && !externa ? materia.estampa() : null, fecha: S.retoque ? fechaDeRetoque(S.retoque) : c.fecha });
   };
   let ctx = ctxVivo();
 
@@ -1052,6 +1073,7 @@ export function crearEditor(op) {
 
   // La parte física: piezas tocables, bandeja de materiales y medidas (partes.js)
   let anotaMateria = 0;
+  let anotaColor = 0;
   const fis = crearPartes({
     raiz, escenario, mesa, cajaSup, superficieEl, barraSup: q('.ed-barra-sup'),
     superficie: () => S.sup,
@@ -1059,7 +1081,11 @@ export function crearEditor(op) {
     nombre: () => ctx.nombre,
     fondoLienzo: () => fondoEl.querySelector('canvas'),
     estrecho: () => S.estrecho,
-    llevaOro: () => disenoLlevaOro({ materiales: materia.materiales(), portada: S.datos.portada, contexto: { fondo: leerFondo() } }),
+    // Con la portada hecha en el modo avanzado no cuentan los elementos de la portada de la mesa
+    llevaOro: () => disenoLlevaOro(externa
+      ? { materiales: materia.materiales(), portada: { origen: 'avanzado' }, modelo: { portada: [] }, contexto: { fondo: null } }
+      : { materiales: materia.materiales(), modelo: { portada: S.datos.portada }, contexto: { fondo: leerFondo() } }),
+    externa: () => !!externa,
     abrirPestana: (id) => { if (pestanas().some((p) => p.id === id)) { S.pestana[clavePestana()] = id; pintarBandeja(); } },
     alSeleccionar: () => { terminarEdicion(); if (S.sel.length) seleccionar([]); },
     alMedir: () => medir(),
@@ -1069,14 +1095,16 @@ export function crearEditor(op) {
       medir();
       if (S.saltando) return;
       clearTimeout(anotaMateria);
-      anotaMateria = setTimeout(() => { if (S.vivo) confirmar(true); }, 450);
+      anotaMateria = setTimeout(() => { anotaMateria = 0; if (S.vivo) confirmar(); }, 450);
     }
   });
+  // Antes de deshacer o rehacer se anota lo que estuviera esperando: si no, se retrocederían dos pasos
+  const asentar = () => { if (anotaMateria) { clearTimeout(anotaMateria); anotaMateria = 0; confirmar(); } };
+  const retroceder = (d) => { asentar(); saltar(S.hi + d); };
 
   // Portada externa: una imagen terminada fuera del editor (en el modo avanzado) ocupa el lugar
   // de la portada. Mientras está puesta, la superficie Portada no tiene herramientas: se ve la
   // imagen y, en la bandeja, una nota con las acciones que da la página.
-  let externa = null;
   const imgExterna = document.createElement('img');
   imgExterna.className = 'ed-externa-img';
   imgExterna.alt = '';
@@ -1106,6 +1134,9 @@ export function crearEditor(op) {
   // ----- utilidades de estado -----
   // Con un retoque abierto se trabaja sobre su lista; la plantilla queda debajo, sin tocar
   const lista = () => (S.retoque ? (S.retoques[S.retoque] || (S.retoques[S.retoque] = [])) : S.datos[S.sup]);
+  // Sustituye la lista en uso (la del retoque abierto o la de la superficie). Nunca S.datos[S.sup] a mano:
+  // con un retoque abierto eso cambiaría la plantilla de todo el año por el contenido del retoque.
+  const ponerLista = (nueva) => { if (S.retoque) S.retoques[S.retoque] = nueva; else S.datos[S.sup] = nueva; };
   const retoquesLimpios = () => Object.fromEntries(Object.entries(S.retoques).filter(([, v]) => v.length));
   const porId = (id) => lista().find((e) => e.id === id);
   const seleccion = () => S.sel.map(porId).filter(Boolean);
@@ -1236,6 +1267,7 @@ export function crearEditor(op) {
 
   // ----- pintado -----
   function render() {
+    if (S.sel.length && fis.seleccion()) fis.deseleccionar();
     pintarArteSeccion();
     const conBase = !!S.retoque && !S.baseOculta[S.retoque];
     capaBase.hidden = !conBase;
@@ -1267,7 +1299,7 @@ export function crearEditor(op) {
       S.estrecho = estrecho;
       raiz.classList.toggle('ed-estrecho', estrecho);
       fis.ubicar(estrecho);
-      if (panel.childElementCount) pintarBandeja();
+      if (S.bandejaLista) pintarBandeja();
     }
     const m = estrecho ? 12 : 30;
     const hueco = fis.reservas();
@@ -1736,10 +1768,33 @@ export function crearEditor(op) {
     return el;
   }
 
+  // Un SVG es un dibujo sin tamaño fijo: se convierte en una imagen de 2400 px de lado mayor
+  async function svgAImagen(archivo) {
+    const url = URL.createObjectURL(archivo);
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      await img.decode();
+      const w0 = img.naturalWidth || 1200;
+      const h0 = img.naturalHeight || 1200;
+      const k = 2400 / Math.max(w0, h0);
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w0 * k));
+      c.height = Math.max(1, Math.round(h0 * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+      return blob ? new File([blob], 'dibujo.png', { type: 'image/png' }) : archivo;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   async function subir(archivos, donde) {
-    for (const a of archivos) {
+    for (let a of archivos) {
       if (!/^image\//.test(a.type)) continue;
       try {
+        if (/svg/.test(a.type)) a = await svgAImagen(a);
         // La copia ligera va en el diseño y se ve en pantalla; la maestra, a resolución de imprenta,
         // se guarda aparte en este navegador y viaja con el pedido por su assetId.
         const [r, maestra] = await Promise.all([reducirImagen(a), procesarImagenUsuario(a).catch(() => null)]);
@@ -1774,7 +1829,7 @@ export function crearEditor(op) {
   function borrar() {
     const ids = new Set(seleccion().filter((e) => !e.bloqueado).map((e) => e.id));
     if (!ids.size) return;
-    S.datos[S.sup] = lista().filter((e) => !ids.has(e.id));
+    ponerLista(lista().filter((e) => !ids.has(e.id)));
     S.sel = S.sel.filter((id) => !ids.has(id));
     S.pop = null;
     render();
@@ -1785,7 +1840,7 @@ export function crearEditor(op) {
     const ids = new Set(S.sel);
     const dentro = lista().filter((e) => ids.has(e.id));
     const fuera = lista().filter((e) => !ids.has(e.id));
-    S.datos[S.sup] = alFrente ? [...fuera, ...dentro] : [...dentro, ...fuera];
+    ponerLista(alFrente ? [...fuera, ...dentro] : [...dentro, ...fuera]);
     render();
     confirmar();
   }
@@ -1888,7 +1943,7 @@ export function crearEditor(op) {
         if (clave && op.alEditarLigado) op.alEditarLigado(clave, texto);
       }
       if (!texto.trim()) {
-        S.datos[S.sup] = lista().filter((e) => e.id !== id);
+        ponerLista(lista().filter((e) => e.id !== id));
         S.sel = [];
       }
       render();
@@ -1981,7 +2036,7 @@ export function crearEditor(op) {
     const p = [];
     const bt = (accion, etiqueta, dentro, extra = '') => `<button type="button" class="ed-bt" data-accion="${accion}" aria-label="${etiqueta}" title="${etiqueta}" ${extra}>${dentro}</button>`;
     if (!bloqueados) {
-      if (algunColor) {
+      if (algunColor && !ctx.estampa) {
         const ref = els.find((e) => e.tipo === 'forma') || els.find(conColor);
         const c = relleno(ref, ctx, ref.color === 'auto' ? autoDe(ref, lista(), ctx) : null);
         p.push(bt('color', 'Color', `<i class="ed-gota" style="background:${c.css}"></i>`));
@@ -2181,7 +2236,7 @@ export function crearEditor(op) {
       const orden = lista().slice().reverse();
       const [m] = orden.splice(i0, 1);
       orden.splice(destino, 0, m);
-      S.datos[S.sup] = orden.reverse();
+      ponerLista(orden.reverse());
       render();
       confirmar();
     });
@@ -2225,8 +2280,8 @@ export function crearEditor(op) {
   // ----- acciones -----
   function accion(nombre) {
     switch (nombre) {
-      case 'deshacer': saltar(S.hi - 1); break;
-      case 'rehacer': saltar(S.hi + 1); break;
+      case 'deshacer': retroceder(-1); break;
+      case 'rehacer': retroceder(1); break;
       case 'color': case 'letra': case 'mascara': alternarPop(nombre); break;
       case 'menor': aplicar((e) => { e.tam = Math.max(0.008, e.tam / 1.12); }, esTexto); break;
       case 'mayor': aplicar((e) => { e.tam = Math.min(0.6, e.tam * 1.12); }, esTexto); break;
@@ -2341,8 +2396,10 @@ export function crearEditor(op) {
     }
     const gota = barra.querySelector('.ed-gota');
     if (gota) gota.style.background = c.value;
+    clearTimeout(anotaColor);
+    anotaColor = setTimeout(() => { anotaColor = 0; if (S.vivo) confirmar(); }, 400);
   });
-  oir(barra, 'change', (ev) => { if (ev.target.closest('[data-color-libre]')) { render(); confirmar(); } });
+  oir(barra, 'change', (ev) => { if (ev.target.closest('[data-color-libre]')) { clearTimeout(anotaColor); anotaColor = 0; render(); confirmar(); } });
 
   // ----- punteros sobre la superficie -----
   let toque = { id: null, t: 0 };
@@ -2490,7 +2547,7 @@ export function crearEditor(op) {
       const j = i < 0 ? (ev.shiftKey ? us.length - 1 : 0) : i + (ev.shiftKey ? -1 : 1);
       if (j < 0 || j >= us.length) { if (hay) seleccionar([]); hecho = false; } else seleccionar(us[j].map((e) => e.id));
     } else if (mod && (k === 'z' || k === 'Z')) saltar(ev.shiftKey ? S.hi + 1 : S.hi - 1);
-    else if (mod && (k === 'y' || k === 'Y')) saltar(S.hi + 1);
+    else if (mod && (k === 'y' || k === 'Y')) retroceder(1);
     else if (mod && (k === 'd' || k === 'D') && hay) duplicar();
     else if (mod && (k === 'a' || k === 'A')) seleccionar(lista().filter((e) => !e.oculto).map((e) => e.id));
     else if (mod && (k === 'c' || k === 'C') && hay) S.portapapeles = clonar(seleccion());
@@ -2719,7 +2776,7 @@ export function crearEditor(op) {
     q('.ed-ayuda').hidden = admiteRetoque();
     retoqueNota.hidden = !S.retoque;
     if (!admiteRetoque()) return;
-    const marca = (k) => (S.retoques[k] && S.retoques[k].length ? ' •' : '');
+    const marca = (k) => ((S.retoques[k] && S.retoques[k].length) || S.baseOculta[k] ? ' •' : '');
     let h;
     if (S.sup === 'mes') {
       h = '<option value="">Todos los meses</option>' + MESES.map((m, i) => `<option value="m${i}">Solo ${m.toLowerCase()}${marca('m' + i)}</option>`).join('');
@@ -2796,6 +2853,7 @@ export function crearEditor(op) {
   pintarPropio();
   medir();
   pintarBandeja();
+  S.bandejaLista = true;
   render();
   confirmar(true);
   cargarArtes();
@@ -2834,13 +2892,19 @@ export function crearEditor(op) {
         S.sel = [];
         S.pop = null;
         if (S.ajustes) accion('ajustes');
+        // Una portada hecha fuera es una imagen impresa: no puede ir sobre tela ni cuero
+        if (materia.estampada()) materia.fijar({ materiales: { acabado: 'mate' } }, 'externa');
       }
       pintarExterna();
+      ctx = ctxVivo();
       render();
+      fis.refrescar();
     },
     aplicarPlantilla,
-    deshacer: () => saltar(S.hi - 1),
-    rehacer: () => saltar(S.hi + 1),
+    deshacer: () => retroceder(-1),
+    rehacer: () => retroceder(1),
+    /** Olvida el historial: lo que hay ahora pasa a ser el punto de partida (al empezar un diseño nuevo). */
+    olvidarHistorial() { asentar(); S.hist = [foto()]; S.hi = 0; pintarHistorial(); },
     seleccionar: (ids) => seleccionar(ids || []),
     anadir,
     anadirImagen,
@@ -2869,6 +2933,7 @@ export function crearEditor(op) {
     destruir() {
       S.vivo = false;
       clearTimeout(anotaMateria);
+      clearTimeout(anotaColor);
       for (const a of artes.values()) URL.revokeObjectURL(a.url);
       fis.destruir();
       ro.disconnect();
