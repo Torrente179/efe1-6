@@ -32,7 +32,7 @@ bucket; si no, a la carpeta `.datos/` de este equipo, que no se sube al reposito
 | En el bucket (`<prefijo>` es `R2_PREFIJO`, por defecto `paca`) | Contenido |
 |---|---|
 | `<prefijo>/pedidos/<id>/pedido.json` | La ficha del pedido: cliente, entrega, materiales, importe, estado y archivos apuntados. |
-| `<prefijo>/pedidos/<id>/archivos/<nombre>` | Archivos firmes del pedido. Solo los escribe el servidor. |
+| `<prefijo>/pedidos/<id>/archivos/<versión>/<nombre>` | Archivos firmes del pedido. Solo los escribe el servidor, cada vez en una versión nueva: nunca se pisa uno ya guardado. |
 | `<prefijo>/entrada/<id>/<nombre>` | Adonde sube el navegador. Lo confirmado sale de aquí; lo que queda es de pedidos abandonados a medias. |
 | `<prefijo>/correos/…`, `<prefijo>/datos/…` | Correos del modo de prueba y datos sueltos del servidor. |
 | `motor-avanzado/<revisión>/…` | El motor del modo avanzado (lo sube `npm run r2:motor`). |
@@ -50,6 +50,18 @@ bucket; si no, a la carpeta `.datos/` de este equipo, que no se sube al reposito
 Solo se aceptan esos nombres, con tope de tamaño y comprobación de formato, y de los dos últimos
 grupos solo los que el diseño guardado usa. Cada pedido admite como mucho 260 archivos y 1,5 GB.
 
+`diseno.json` lleva solo datos: cada imagen va en su archivo y la página de pedido la quita del
+diseño antes de enviarlo (también convierte en archivo las imágenes antiguas que iban incrustadas).
+Viaja al servidor en una sola petición, y las funciones de Vercel no admiten cuerpos de más de
+4,5 MB: si aun así pasa de 3,5 MB, la página se lo dice al cliente antes de crear el pedido.
+
+**Qué vale y cuándo.** Lo que un pedido tiene es lo que dice su ficha (`pedido.json`), que se
+escribe de forma condicionada: si otra petición la cambió entre medias, se vuelve a leer. Cada
+archivo se guarda primero, en una versión nueva, y solo cuenta cuando la ficha lo apunta; eso se
+decide con el pedido recién leído. Un envío que termina tarde, con el pedido ya cerrado o pagado,
+no se apunta y su versión se borra: lo que el pedido tenía apuntado no cambia. Al sustituir un
+archivo se borra la versión anterior, y al cerrar el pedido, cualquier versión suelta que quedara.
+
 ## Subida directa al almacén
 
 Las funciones de Vercel no aceptan cuerpos de más de 4,5 MB, así que con el almacén en R2 lo
@@ -61,15 +73,32 @@ pesado no pasa por el servidor (`src/pages/api/pedidos/[id]/subida.js`, `src/app
    tipo, el tamaño exacto y la huella van en la firma, y R2 los comprueba), una sola vez, a la
    carpeta de entrada del pedido, y que caduca a los 2 minutos.
 3. El navegador sube el archivo a R2 y avisa. El servidor comprueba lo que llegó (tamaño, huella
-   y formato), lo copia a los archivos firmes del pedido y apunta en el pedido su tamaño y sus
-   huellas. Desde ahí cada lectura vuelve a compararlos: un archivo cambiado después no se entrega.
+   y formato), lo copia a los archivos firmes del pedido y apunta en el pedido su versión, su
+   tamaño y sus huellas (el ETag que le da R2 y el SHA-256 del contenido).
+
+Lo apuntado se vuelve a comprobar al leer, de dos maneras:
+
+- Cuando el servidor lee el archivo entero (el diseño, al cerrar el pedido y al confirmar el
+  pago), compara el tamaño y vuelve a calcular el SHA-256.
+- Cuando solo lo pasa a quien descarga o da un enlace del bucket (el panel, la página de
+  imprenta), no lo relee: R2 solo lo entrega si su ETag es el apuntado, y se compara el tamaño.
+  Con el almacén en disco no hay ETag y se comprueba siempre el SHA-256.
+
+En los dos casos, un archivo cambiado después de apuntarlo no se entrega.
 
 **CORS del bucket.** El navegador solo puede subir a R2 si el bucket acepta peticiones del sitio.
 Esa regla (`cors-r2.js`) es del bucket y el token de objetos no puede ponerla: la pega una vez el
 dueño de la cuenta en el panel de Cloudflare. `node src/servidor/configurar-cors.mjs` la enseña
-lista para copiar, con los pasos, y dice si cada origen ya está aceptado. El dominio del sitio se
-pone en `PACA_ORIGENES_SITIO`. Mientras falte, `/pedido` avisa de que no puede recibir el pedido
-en vez de dejar que el envío falle a medias (`/api/tienda` lo comprueba: `subidaLista`).
+lista para copiar, con los pasos, y dice si cada origen ya está aceptado.
+
+El dominio del sitio tiene que estar en dos sitios: en la variable `PACA_ORIGENES_SITIO` del
+servidor y en la regla del bucket (que sale de esa misma lista, junto con los orígenes de
+desarrollo). El servidor solo le pregunta al bucket por los orígenes de la lista; una dirección
+que no está en ella cuenta como «no lista» sin preguntar. Mientras falte cualquiera de las dos,
+`/pedido` avisa de que no puede recibir el pedido en vez de dejar que el envío falle a medias.
+`/api/tienda` lo dice en `subidaLista` (`false`) y en `subidaMotivo`: `origen` si falta en la
+variable, `cors` si está en la variable pero el bucket no la acepta. `subidaLista` solo es `null`
+cuando la consulta al bucket falla; entonces la página deja pedir y avisa si el envío no llega.
 
 Con el almacén en disco no hay subida directa: todos los archivos van por
 `PUT /api/pedidos/<id>/archivos/<nombre>`.
@@ -81,15 +110,23 @@ la base de la encuadernación más los suplementos de acabado, papel y lámina d
 
 - Los materiales los elige el cliente y viajan en el diseño. Lo demás no se le pregunta al
   navegador: si la portada lleva lámina dorada se saca del diseño ya limpio que está guardado.
-- Lleva lámina un elemento de la portada de color oro o con el borde de oro, o el arte del fondo
-  con su lámina. Un degradado que termina en dorado se imprime y no cuenta. En tapas de tela o
-  cuero no hay lámina aparte: el estampado va en el precio del acabado.
-- Una portada hecha en el modo avanzado no lleva lámina, pero solo cuenta como tal si su archivo
-  (`portada.pdf` o `portada.png`) está apuntado en el pedido y sigue en el almacén. Si el diseño
-  lo dice y el archivo no está, se cobra y se fabrica como portada de la mesa, y el panel lo avisa.
+- Se cobra lo mismo que la imprenta estampa (`disenoLlevaOro` usa sus criterios): un elemento de
+  la portada de color oro y sin segundo color, un borde de oro con grosor, o el arte del fondo
+  con su lámina (el motivo y la lámina se toman del fondo del diseño y, si ahí no están, de su
+  estado). Un degradado, empiece o termine en dorado, se imprime y no cuenta. En tapas de tela
+  o cuero no hay lámina aparte: el estampado va en el precio del acabado.
+- Una portada es del modo avanzado solo si el diseño lo dice en `portada.origen`: es lo único
+  que miran el precio y la imprenta. No lleva lámina, pero solo cuenta como tal si su imagen
+  (`portada.png`, la que la imprenta pone en la tapa: un PNG con la forma de la página) está
+  apuntada en el pedido y sigue en el almacén. Mientras no llega, el importe provisional es el
+  de la portada de la mesa; y un pedido que dice «avanzado» y no trae esa imagen no se puede
+  cerrar ni pagar: le falta un archivo.
+- Las páginas de la ficha del pedido (y con ellas el lomo) salen de la misma cuenta que hace la
+  imprenta al componer la agenda, con el múltiplo de páginas de la encuadernación.
 - El importe se calcula al recibir el diseño, otra vez al cerrar el pedido y otra al confirmar el
-  pago. Si la pasarela dice haber cobrado otra cantidad, el pedido no se marca como pagado: queda
-  pendiente con la nota «Revisar pago» en el panel.
+  pago. Si llega un pago y el pedido no se puede dar por bueno (la pasarela dice haber cobrado
+  otra cantidad, falta el diseño o un archivo, o el diseño guardado no es el apuntado), no se
+  marca como pagado: queda pendiente con la nota «Revisar pago» en el panel y el motivo.
 
 ## Qué falta para vender
 
@@ -166,7 +203,10 @@ Límites conocidos:
 - El precio no depende de nada que diga el navegador salvo los materiales elegidos (ver «Precio»).
 - Una dirección de subida firmada solo sirve para un archivo concreto (nombre, tipo, tamaño y
   huella), una vez y durante 2 minutos, y nunca apunta a los archivos firmes del pedido. Lo
-  confirmado queda apuntado con su tamaño y sus huellas, y se vuelve a comprobar al leerlo.
+  confirmado queda apuntado con su versión, su tamaño y sus huellas, y se vuelve a comprobar al
+  leerlo (ver «Subida directa al almacén»).
+- Un archivo firme no se vuelve a escribir: un envío que termina con el pedido ya cerrado o
+  pagado no puede cambiar lo que ese pedido tiene.
 - Los enlaces de descarga del panel salen del bucket, caducan al minuto y entregan siempre el
   archivo como adjunto y con el tipo de su regla, no con el que dijo quien lo subió.
 - El panel usa una galleta firmada que los guiones de la página no pueden leer, caduca a las 12
@@ -176,6 +216,10 @@ Límites conocidos:
   al recibirlo (`src/comun/sanear-diseno.js`): solo quedan los datos que el editor sabe pintar, con
   números en rango, colores escritos como `#rrggbb` e imágenes incrustadas completas. La página de
   imprenta lo limpia otra vez al leerlo, y el editor valida colores e imágenes al pintar.
+  Limpiarlo cuesta un tiempo proporcional a su tamaño: no hay elementos de tipo «svg» (la mesa no
+  los crea; se descartan) ni ninguna comprobación que se dispare con un texto hecho a propósito.
+- Los cuerpos de las peticiones se cuentan mientras se leen y se cortan al pasar de su tope,
+  anuncien el tamaño que anuncien.
 - Las páginas del panel llevan una política de contenido que solo deja cargar archivos del propio
   sitio, imágenes incrustadas y las letras de Google Fonts: aunque algo se colara en un diseño, no
   podría pedir nada a otro sitio.

@@ -1,8 +1,8 @@
 // Descarga de un archivo de un pedido (requiere sesión). Siempre como descarga y con su tipo
 // declarado, para que nada de lo que subió un cliente se abra como página en este sitio.
 //
-// Solo se entregan archivos apuntados en el pedido y solo si el del almacén sigue siendo el que
-// se apuntó (mismo tamaño y misma huella). Con ?directa=1 y el almacén en R2 no pasan los bytes
+// Solo se entregan archivos apuntados en el pedido, en la versión apuntada, y solo si lo que hay
+// en el almacén sigue siendo aquello (mismo tamaño y mismo ETag; en disco, mismo SHA-256). Con ?directa=1 y el almacén en R2 no pasan los bytes
 // por el servidor: se responde con una redirección a un enlace del bucket que caduca enseguida.
 import { GALLETA, sesionValida } from '../../../../../../servidor/seguridad.js';
 import { leerPedido, abrirArchivo, estadoArchivo, subidaDirectaDisponible, urlDescargaDirecta } from '../../../../../../servidor/almacen.js';
@@ -27,7 +27,7 @@ export async function GET({ cookies, params, url }) {
     return new Response(null, {
       status: 302,
       headers: {
-        Location: urlDescargaDirecta(pedido.id, apuntado.nombre, regla.tipo),
+        Location: urlDescargaDirecta(pedido.id, apuntado.nombre, regla.tipo, apuntado),
         'Cache-Control': 'no-store',
         'Referrer-Policy': 'no-referrer'
       }

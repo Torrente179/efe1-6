@@ -144,6 +144,9 @@ export function calcularGeometria(materiales, totalPaginas = 144) {
 
 // ¿Lleva lámina dorada la portada de este diseño? (suma al precio)
 //
+// Usa los mismos criterios que la página de imprenta al sacar la máscara de lámina
+// (src/app/imprenta/imprenta.js y oro-arte.js): se cobra lo que se estampa y nada más.
+//
 // `portadaAvanzadaVerificada` dice si quien llama ha comprobado que la portada del modo avanzado
 // existe de verdad:
 //   true / false  el servidor, después de mirar el almacén. Con false, que el diseño diga venir
@@ -161,25 +164,29 @@ export function disenoLlevaOro(diseno, { portadaAvanzadaVerificada = null } = {}
   }
 
   // Portada del modo avanzado: llega como imagen y no lleva lámina. Lo que quede en la portada
-  // de la mesa (sus elementos, su fondo) ya no es lo que se fabrica y no se cobra.
-  const diceAvanzado = diseno.portada?.origen === 'avanzado' || !!diseno.artesAvanzados?.portada;
+  // de la mesa (sus elementos, su fondo) ya no es lo que se fabrica y no se cobra. Solo hay una
+  // forma de serlo, la misma que mira la imprenta: `portada.origen === 'avanzado'`.
+  const diceAvanzado = diseno.portada?.origen === 'avanzado';
   const esAvanzado = portadaAvanzadaVerificada === null ? diceAvanzado : (diceAvanzado && portadaAvanzadaVerificada === true);
   if (esAvanzado) return false;
 
-  // Va en lámina lo que es entero de oro: el color de un elemento o el de su borde. Un degradado
-  // que termina en dorado (`color2: 'oro'`) se imprime con las demás tintas: no es lámina.
+  // Va en lámina lo que es entero de oro: un elemento de color oro sin segundo color, o un borde
+  // de oro con grosor. Un degradado (cualquier `color2`) se imprime con las demás tintas.
   const portada = Array.isArray(diseno.modelo?.portada)
     ? diseno.modelo.portada
     : (Array.isArray(diseno.portada) ? diseno.portada : []);
-  const enLamina = (el) => !!el && typeof el === 'object' && !el.oculto && (el.color === 'oro' || el.borde?.color === 'oro');
+  const enLamina = (el) => !!el && typeof el === 'object' && !el.oculto &&
+    ((el.color === 'oro' && !el.color2) || (!!el.borde && el.borde.g > 0 && el.borde.color === 'oro'));
   if (portada.some(enLamina)) return true;
 
-  // El arte del fondo lleva su parte en oro salvo que sea liso o se le haya quitado la lámina
-  const fondo = diseno.contexto?.fondo || diseno.estado || null;
-  if (fondo && typeof fondo === 'object' && fondo.motivo && fondo.motivo !== 'liso' && fondo.lamina !== false) {
-    return true;
-  }
-  return false;
+  // El arte del fondo lleva su parte en oro salvo que sea liso o se le haya quitado la lámina.
+  // Cada dato se toma del fondo del diseño y, si ahí no está, del estado: un fondo vacío no tapa
+  // lo que dice el estado.
+  const f = diseno.contexto?.fondo && typeof diseno.contexto.fondo === 'object' ? diseno.contexto.fondo : {};
+  const e = diseno.estado && typeof diseno.estado === 'object' ? diseno.estado : {};
+  const motivo = f.motivo || e.motivo;
+  const lamina = (f.lamina ?? e.lamina) !== false;
+  return !!motivo && motivo !== 'liso' && lamina;
 }
 
 export function calcularImporte(materiales, llevaOro = false, tiendaOpcional = null) {

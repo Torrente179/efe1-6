@@ -5,16 +5,23 @@
 // El precio lo pone siempre el servidor y sale de lo que se va a fabricar: los materiales y el
 // diseño ya saneado que está guardado en el almacén. Del navegador no se acepta ni el importe ni
 // si la portada lleva lámina dorada, y que una portada venga del modo avanzado solo cuenta si
-// su archivo está de verdad en el almacén. El importe se recalcula al recibir el diseño, al
+// su imagen está de verdad en el almacén. El importe se recalcula al recibir el diseño, al
 // cerrar el pedido para pagar y otra vez al confirmar el pago.
+//
+// Lo que un pedido tiene es lo que dice su ficha (`pedido.json`), que se escribe de forma
+// condicionada (actualizarPedido). Los archivos se guardan antes, cada uno en una versión nueva,
+// y solo cuentan cuando la ficha los apunta: si entre tanto el pedido se cerró, no se apuntan.
 
 import tienda from '../contenido/tienda.json' with { type: 'json' };
 import departamentos from '../contenido/departamentos.json' with { type: 'json' };
+import agenda from '../contenido/agenda.json' with { type: 'json' };
 import {
   crearPedido,
   leerPedido,
   actualizarPedido,
   guardarArchivo,
+  borrarArchivoFirme,
+  limpiarVersionesSueltas,
   leerArchivo,
   estadoArchivo,
   urlSubidaDirecta,
@@ -26,6 +33,8 @@ import { nuevoId, nuevaFicha, iguales, resumen } from './seguridad.js';
 import { enviarCorreo } from './correo.js';
 import { correoPedidos } from './entorno.js';
 import { sanearDiseno } from '../comun/sanear-diseno.js';
+// La misma cuenta de páginas que hace la página de imprenta al componer la agenda
+import { componerAgenda } from '../app/imprenta/componer.js';
 import {
   normalizarMateriales,
   calcularGeometria,
@@ -44,7 +53,8 @@ const esWebp = (b) =>
   Boolean(b && b.byteLength >= 12 && empieza(b, [0x52, 0x49, 0x46, 0x46]) && empieza(b.subarray(8, 12), [0x57, 0x45, 0x42, 0x50]));
 
 const PATRON_ACTIVO_IMAGEN = /^activo-(img_[a-f0-9]{16,40})\.(jpg|png|webp)$/;
-const PATRON_ARTE_AVANZADO = /^avanzado-(portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.(png|pdf|designcraft)$/;
+// Artes de sección del interior. La portada del modo avanzado no va aquí: tiene sus nombres fijos.
+const PATRON_ARTE_AVANZADO = /^avanzado-(paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.(png|pdf|designcraft)$/;
 const SHA256_BASE64 = /^[A-Za-z0-9+/]{43}=$/;
 const SUPERFICIES = ['portada', 'paginas', 'mes', 'dia', 'notas'];
 
@@ -54,8 +64,20 @@ export const MAX_ARCHIVOS_PEDIDO = 260;
 export const MAX_BYTES_PEDIDO = 1536 * MB;
 // Veces que un mismo pedido puede recibir su diseno.json
 export const MAX_VECES_DISENO = 24;
-// Archivos que valen como arte de imprenta de una portada hecha en el modo avanzado
-const ARTES_DE_PORTADA = ['portada.pdf', 'avanzado-portada.pdf', 'portada.png', 'avanzado-portada.png'];
+// La imagen de una portada hecha en el modo avanzado: es lo que la imprenta pone en la tapa, y
+// lo único que hace que la portada cuente como «avanzada». Las portadas de la mesa no la traen.
+const IMAGEN_PORTADA_AVANZADA = 'portada.png';
+
+// Esa imagen es la página entera a 300 ppp: un PNG con las proporciones de la página. Se mira
+// en su cabecera (la firma y el bloque IHDR, que ocupan los primeros 24 bytes).
+const PROPORCION_PAGINA = (Number(agenda.anchoMm) || 148) / (Number(agenda.altoMm) || 210);
+function esPngDePagina(b) {
+  if (!esPng(b) || b.byteLength < 24 || !empieza(b.subarray(12, 16), [0x49, 0x48, 0x44, 0x52])) return false;
+  const vista = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const ancho = vista.getUint32(16);
+  const alto = vista.getUint32(20);
+  return ancho >= 1000 && ancho <= 12000 && alto >= 1000 && alto <= 17000 && Math.abs(ancho / alto - PROPORCION_PAGINA) <= 0.012;
+}
 
 const ARCHIVOS_FIJOS = {
   'diseno.json': {
@@ -71,7 +93,7 @@ const ARCHIVOS_FIJOS = {
     }
   },
   'portada.pdf': { tipo: 'application/pdf', max: 30 * MB, valido: esPdf },
-  'portada.png': { tipo: 'image/png', max: 15 * MB, valido: esPng },
+  'portada.png': { tipo: 'image/png', min: 1024, max: 15 * MB, valido: esPngDePagina },
   'portada-fondo.jpg': { tipo: 'image/jpeg', max: 15 * MB, valido: esJpeg },
   'portada.designcraft': { tipo: 'application/octet-stream', max: 40 * MB, valido: (b) => Boolean(b && b.byteLength > 0) }
 };
@@ -142,10 +164,22 @@ export function importe(materiales = null, llevaOro = false) {
   return calcularImporte(mat, Boolean(llevaOro), tienda);
 }
 
-function construirFichaMateriales(materialesEntrada, llevaOro, lomoTexto = '') {
+// Cuántas páginas tendrá la agenda de este diseño: la cuenta de la imprenta, con el múltiplo
+// de páginas que pide la encuadernación. undefined si no se puede componer.
+function paginasDelDiseno(diseno, materiales) {
+  try {
+    const multiplo = calcularGeometria(materiales).multiploPaginas;
+    return componerAgenda(diseno, { ...agenda, multiploDePaginas: multiplo }).resumen.total;
+  } catch {
+    return undefined;
+  }
+}
+
+// `totalPaginas` es el de la agenda ya compuesta; sin diseño todavía, se toma el habitual
+function construirFichaMateriales(materialesEntrada, llevaOro, lomoTexto = '', totalPaginas = undefined) {
   const materiales = normalizarMateriales(materialesEntrada);
   const info = infoMateriales(materiales);
-  const geo = calcularGeometria(materiales);
+  const geo = calcularGeometria(materiales, totalPaginas);
   return {
     materiales,
     resumenMateriales: info.resumenCorto,
@@ -279,7 +313,7 @@ export const FALLOS = {
   distinto: [409, 'Lo que llegó al almacén no es el archivo anunciado. Hay que enviarlo de nuevo.'],
   'sin-diseno': [409, 'Al pedido le falta el diseño. Vuelve a hacerlo desde tu agenda.'],
   'diseno-alterado': [409, 'No se pudo comprobar el diseño guardado. Vuelve a hacer el pedido desde tu agenda.'],
-  'faltan-archivos': [409, 'Faltan imágenes del diseño por enviar.'],
+  'faltan-archivos': [409, 'Faltan archivos del diseño por enviar.'],
   importe: [409, 'El total del pedido no coincide con el del pago. Revísalo antes de pagar.'],
   tamano: [413, 'El archivo pesa demasiado.'],
   demasiados: [413, 'El pedido ya tiene todos los archivos que admite.'],
@@ -323,24 +357,23 @@ export function archivoEsperado(pedido, nombre) {
   return false;
 }
 
-const declaraPortadaAvanzada = (diseno) => diseno?.portada?.origen === 'avanzado' || !!diseno?.artesAvanzados?.portada;
+// Una sola manera de que la portada sea del modo avanzado, la misma que miran la imprenta y el
+// precio: que el diseño lo diga en `portada.origen`.
+const declaraPortadaAvanzada = (diseno) => diseno?.portada?.origen === 'avanzado';
 
-// La portada solo cuenta como hecha en el modo avanzado si, además de decirlo el diseño, su arte
-// está apuntado en el pedido y sigue en el almacén tal como se apuntó. Que lo diga el navegador
-// no basta: con eso solo se ahorraría la lámina dorada sin dejar de recibirla.
+// Y solo cuenta si además su imagen está apuntada en el pedido y sigue en el almacén tal como
+// se apuntó. Que lo diga el navegador no basta: con eso solo se ahorraría la lámina dorada.
+// La imagen pasó al apuntarse la comprobación de su regla (un PNG con la forma de la página).
 async function portadaAvanzadaVerificada(pedido, diseno) {
   if (!declaraPortadaAvanzada(diseno)) return false;
-  for (const nombre of ARTES_DE_PORTADA) {
-    const apuntado = (pedido.archivos || []).find((a) => a.nombre === nombre);
-    if (apuntado && (await estadoArchivo(pedido.id, nombre, apuntado)) === 'ok') return true;
-  }
-  return false;
+  const apuntado = (pedido.archivos || []).find((a) => a.nombre === IMAGEN_PORTADA_AVANZADA);
+  return !!apuntado && (await estadoArchivo(pedido.id, IMAGEN_PORTADA_AVANZADA, apuntado)) === 'ok';
 }
 
 // Pone en el pedido lo que sale del diseño saneado: materiales, lomo, lámina dorada e importe
 function aplicarDiseno(p, diseno, avanzadaVerificada) {
   const oro = disenoLlevaOro(diseno, { portadaAvanzadaVerificada: avanzadaVerificada === true });
-  const fichaMat = construirFichaMateriales(diseno.materiales, oro, diseno.lomo || '');
+  const fichaMat = construirFichaMateriales(diseno.materiales, oro, diseno.lomo || '', paginasDelDiseno(diseno, diseno.materiales));
   p.materiales = fichaMat.materiales;
   p.importe = importe(fichaMat.materiales, fichaMat.llevaOro);
   p.diseno = {
@@ -366,20 +399,65 @@ const apuntar = (archivos, nuevos) => {
   return (archivos || []).filter((a) => !nombres.has(a.nombre)).concat(nuevos);
 };
 
+const abierto = (p) => p.estado === 'pendiente' && !p.cerrado;
+
+// ¿Puede este archivo entrar en el pedido tal como está AHORA? Se pregunta dos veces: antes de
+// guardar nada, con el pedido que leyó la ruta, y otra vez al apuntarlo, con el pedido recién
+// leído, que es la que vale. Devuelve el código del fallo o ''.
+function porQueNoEntra(p, nombre, bytes) {
+  if (!abierto(p)) return 'pedido-cerrado';
+  if (nombre === 'diseno.json') {
+    // El diseño se puede corregir y volver a enviar, pero no sin fin: cada envío cambia qué archivos se esperan
+    if ((Number(p.vecesDiseno) || 0) >= MAX_VECES_DISENO) return 'demasiados';
+  } else {
+    if (!p.esperados) return 'falta-diseno';
+    if (!archivoEsperado(p, nombre)) return 'archivo-no-esperado';
+  }
+  return cabeEnElPedido(p, nombre, bytes) ? '' : 'demasiados';
+}
+
+// Apunta en el pedido unos archivos ya guardados (cada uno en su versión nueva). Es el único
+// punto en que pasan a formar parte del pedido, y se decide con el pedido recién leído: si ya
+// no entran (se cerró, se pagó, cambió el diseño), no se apuntan y sus versiones se borran.
+// Lo que sustituyen también se borra. Devuelve { pedido } o { error, nombre }.
+async function apuntarArchivos(id, nuevos, alApuntar = null) {
+  let fallo = null;
+  let sustituidos = [];
+  const pedido = await actualizarPedido(id, (p) => {
+    fallo = null;
+    sustituidos = [];
+    for (const a of nuevos) {
+      const motivo = porQueNoEntra(p, a.nombre, a.bytes);
+      if (motivo) { fallo = { error: motivo, nombre: a.nombre }; return; }
+    }
+    sustituidos = (p.archivos || []).filter((a) => nuevos.some((n) => n.nombre === a.nombre && n.version !== a.version));
+    p.archivos = apuntar(p.archivos, nuevos);
+    if (alApuntar) alApuntar(p);
+  });
+  if (!pedido && !fallo) fallo = { error: 'no-encontrado' };
+  if (fallo) {
+    // Lo guardado no llegó a apuntarse: se retira, salvo que sea justo lo que el pedido ya tiene
+    const actual = pedido || (await leerPedido(id));
+    const apuntados = (actual && actual.archivos) || [];
+    for (const a of nuevos) {
+      if (!apuntados.some((x) => x.nombre === a.nombre && x.version === a.version)) await borrarArchivoFirme(id, a.nombre, a);
+    }
+    return fallo;
+  }
+  for (const a of sustituidos) await borrarArchivoFirme(id, a.nombre, a);
+  return { pedido };
+}
+
 // Archivo que llega entero al servidor (PUT /api/pedidos/<id>/archivos/<nombre>)
 export async function recibirArchivo(pedido, nombre, bytes) {
   const regla = reglaArchivo(nombre);
   if (!regla) return { error: 'archivo-no-admitido' };
-  if (pedido.estado !== 'pendiente' || pedido.cerrado) return { error: 'pedido-cerrado' };
   if (!bytes || bytes.byteLength === 0 || bytes.byteLength > regla.max) return { error: 'tamano' };
-  if (!regla.valido(bytes)) return { error: 'contenido' };
-  if (nombre !== 'diseno.json') {
-    if (!pedido.esperados) return { error: 'falta-diseno' };
-    if (!archivoEsperado(pedido, nombre)) return { error: 'archivo-no-esperado' };
-  }
-  if (!cabeEnElPedido(pedido, nombre, bytes.byteLength)) return { error: 'demasiados' };
-  // El diseño se puede corregir y volver a enviar, pero no sin fin: cada envío cambia qué archivos se esperan
-  if (nombre === 'diseno.json' && (Number(pedido.vecesDiseno) || 0) >= MAX_VECES_DISENO) return { error: 'demasiados' };
+  if (bytes.byteLength < (regla.min || 1) || !regla.valido(bytes)) return { error: 'contenido' };
+  // Primera mirada, con el pedido que leyó la ruta antes de recibir el cuerpo: evita el trabajo
+  // si ya se sabe que no entra. La que decide es la de apuntarArchivos.
+  const previo = porQueNoEntra(pedido, nombre, bytes.byteLength);
+  if (previo) return { error: previo };
 
   let disenoSaneado = null;
   // diseno.json siempre pasa por sanearDiseno en el servidor: lo que se guarda es lo saneado
@@ -392,17 +470,14 @@ export async function recibirArchivo(pedido, nombre, bytes) {
     bytes = new TextEncoder().encode(JSON.stringify(disenoSaneado));
   }
 
+  // Se guarda en una versión nueva: no toca lo que el pedido tenga apuntado con ese nombre
   const fijado = await guardarArchivo(pedido.id, nombre, bytes, regla.tipo);
-  // Al llegar el diseño todavía no suele estar el arte de la portada: se mira lo ya apuntado
+  // Al llegar el diseño todavía no suele estar la imagen de la portada: se mira lo ya apuntado
   const avanzada = disenoSaneado ? await portadaAvanzadaVerificada(pedido, disenoSaneado) : false;
-  let cerrado = false;
-  await actualizarPedido(pedido.id, (p) => {
-    cerrado = p.estado !== 'pendiente' || !!p.cerrado;
-    if (cerrado) return;
-    p.archivos = apuntar(p.archivos, [{ nombre, tipo: regla.tipo, ...fijado }]);
-    if (disenoSaneado) { aplicarDiseno(p, disenoSaneado, avanzada); p.vecesDiseno = (Number(p.vecesDiseno) || 0) + 1; }
-  });
-  if (cerrado) return { error: 'pedido-cerrado' };
+  const r = await apuntarArchivos(pedido.id, [{ nombre, tipo: regla.tipo, ...fijado }], disenoSaneado
+    ? (p) => { aplicarDiseno(p, disenoSaneado, avanzada); p.vecesDiseno = (Number(p.vecesDiseno) || 0) + 1; }
+    : null);
+  if (r.error) return { error: r.error };
   return { ok: true, bytes: bytes.byteLength };
 }
 
@@ -420,13 +495,14 @@ function revisarSubida(pedido, item) {
   if (!archivoEsperado(pedido, nombre)) return { error: 'archivo-no-esperado', nombre };
   const bytes = Number(item?.bytes);
   if (!Number.isInteger(bytes) || bytes <= 0 || bytes > regla.max) return { error: 'tamano', nombre };
+  if (bytes < (regla.min || 1)) return { error: 'contenido', nombre };
   const sha256 = String(item?.sha256 || '');
   if (!SHA256_BASE64.test(sha256)) return { error: 'huella', nombre };
   return { nombre, regla, bytes, sha256 };
 }
 
 export async function pedirSubida(pedido, items) {
-  if (pedido.estado !== 'pendiente' || pedido.cerrado) return { error: 'pedido-cerrado' };
+  if (!abierto(pedido)) return { error: 'pedido-cerrado' };
   if (!pedido.esperados) return { error: 'falta-diseno' };
   const pedidas = [];
   const vistos = new Set();
@@ -445,7 +521,8 @@ export async function pedirSubida(pedido, items) {
   // estrenar nombres. Se apunta el mayor tamaño pedido para cada nombre en toda la vida del pedido.
   let fallo = null;
   await actualizarPedido(pedido.id, (p) => {
-    if (p.estado !== 'pendiente' || p.cerrado) { fallo = { error: 'pedido-cerrado' }; return; }
+    fallo = null;
+    if (!abierto(p)) { fallo = { error: 'pedido-cerrado' }; return; }
     const emitidas = { ...(p.emitidas || {}) };
     for (const r of pedidas) emitidas[r.nombre] = Math.max(Number(emitidas[r.nombre]) || 0, r.bytes);
     const nombres = Object.keys(emitidas);
@@ -465,7 +542,7 @@ export async function pedirSubida(pedido, items) {
 }
 
 export async function confirmarSubida(pedido, items) {
-  if (pedido.estado !== 'pendiente' || pedido.cerrado) return { error: 'pedido-cerrado' };
+  if (!abierto(pedido)) return { error: 'pedido-cerrado' };
   if (!pedido.esperados) return { error: 'falta-diseno' };
   const revisados = [];
   const vistos = new Set();
@@ -475,43 +552,54 @@ export async function confirmarSubida(pedido, items) {
     if (!vistos.has(r.nombre)) { vistos.add(r.nombre); revisados.push(r); }
   }
 
-  const confirmados = [];
+  const yaEstaban = [];
+  const nuevos = [];
+  // Si algo falla a mitad, lo que ya se pasó a los archivos firmes en esta llamada se retira
+  const deshacer = async (fallo) => {
+    for (const a of nuevos) await borrarArchivoFirme(pedido.id, a.nombre, a);
+    return fallo;
+  };
   for (const { nombre, regla, bytes, sha256 } of revisados) {
     const info = await comprobarArchivoDirecto(pedido.id, nombre);
     if (!info) {
       // Sin nada en la entrada: vale si ese mismo contenido ya estaba confirmado
       const ya = (pedido.archivos || []).find((a) => a.nombre === nombre);
-      if (ya && ya.bytes === bytes && ya.sha256 === sha256) { confirmados.push(ya); continue; }
-      return { error: 'archivo-faltante', nombre };
+      if (ya && ya.bytes === bytes && ya.sha256 === sha256) { yaEstaban.push(ya); continue; }
+      return deshacer({ error: 'archivo-faltante', nombre });
     }
     // R2 solo guarda la huella SHA-256 si la comprobó al recibir el archivo: tiene que estar y
     // ser la que el navegador dice haber subido
     if (info.bytes !== bytes || !info.sha256 || info.sha256 !== sha256) {
       await descartarEntrada(pedido.id, nombre);
-      return { error: 'distinto', nombre };
+      return deshacer({ error: 'distinto', nombre });
     }
     if (!regla.valido(info.cabecera)) {
       await descartarEntrada(pedido.id, nombre);
-      return { error: 'contenido', nombre };
+      return deshacer({ error: 'contenido', nombre });
     }
-    if (!cabeEnElPedido({ archivos: apuntar(pedido.archivos, confirmados) }, nombre, bytes)) return { error: 'demasiados', nombre };
+    if (!cabeEnElPedido({ archivos: apuntar(pedido.archivos, nuevos) }, nombre, bytes)) return deshacer({ error: 'demasiados', nombre });
     const fijado = await fijarArchivoDirecto(pedido.id, nombre, { etag: info.etag, tipo: regla.tipo, sha256: info.sha256 });
-    confirmados.push({ nombre, tipo: regla.tipo, ...fijado });
+    nuevos.push({ nombre, tipo: regla.tipo, ...fijado });
   }
 
-  let cerrado = false;
-  const actualizado = await actualizarPedido(pedido.id, (p) => {
-    cerrado = p.estado !== 'pendiente' || !!p.cerrado;
-    if (!cerrado) p.archivos = apuntar(p.archivos, confirmados);
-  });
-  if (!actualizado || cerrado) return { error: 'pedido-cerrado' };
+  let actualizado = pedido;
+  if (nuevos.length) {
+    const r = await apuntarArchivos(pedido.id, nuevos);
+    if (r.error) return r;
+    actualizado = r.pedido;
+  }
+  const confirmados = [...yaEstaban, ...nuevos];
   return { confirmados: confirmados.map((a) => ({ nombre: a.nombre, tipo: a.tipo, bytes: a.bytes })), pedido: actualizado };
 }
 
 // ---------- Cierre e importe firme ----------
 
-// Lee el diseño guardado (comprobando que es el que se apuntó), mira en el almacén si la portada
-// del modo avanzado existe y devuelve lo necesario para poner el importe firme.
+// Lo que el pedido tiene apuntado, en una línea: sirve para saber si cambió entre dos lecturas
+const firmaDeArchivos = (p) => (p.archivos || []).map((a) => `${a.nombre}|${a.version || ''}|${a.sha256 || ''}|${a.bytes}`).sort().join('\n');
+
+// Lee el diseño guardado (comprobando que es el que se apuntó) y mira si el pedido tiene todo
+// lo que ese diseño necesita para fabricarse: las imágenes que nombra y, si la portada es del
+// modo avanzado, su imagen en el almacén. Devuelve lo necesario para poner el importe firme.
 async function revisarDisenoGuardado(pedido) {
   const apuntado = (pedido.archivos || []).find((a) => a.nombre === 'diseno.json');
   if (!apuntado) return { error: 'sin-diseno' };
@@ -528,23 +616,41 @@ async function revisarDisenoGuardado(pedido) {
     (id) => !(pedido.archivos || []).some((a) => PATRON_ACTIVO_IMAGEN.exec(a.nombre)?.[1] === id)
   );
   if (faltan.length) return { error: 'faltan-archivos', faltan: faltan.length };
-  return { diseno, avanzada: await portadaAvanzadaVerificada(pedido, diseno) };
+  const avanzada = await portadaAvanzadaVerificada(pedido, diseno);
+  // Una portada que dice ser del modo avanzado y no trae su imagen no se puede fabricar: la
+  // imprenta dejaría la tapa en blanco. No se cobra como si fuera de la mesa: se rechaza.
+  if (declaraPortadaAvanzada(diseno) && !avanzada) return { error: 'faltan-archivos', faltan: 1, falta: IMAGEN_PORTADA_AVANZADA };
+  return { diseno, avanzada };
 }
 
 // Cierra el pedido para pagarlo: desde aquí no admite más archivos y su importe es el que sale
 // del diseño guardado. Llamarlo otra vez vuelve a hacer la cuenta y no cambia nada más.
 export async function cerrarPedido(id) {
-  const pedido = await leerPedido(id);
-  if (!pedido) return { error: 'no-encontrado' };
-  if (pedido.estado !== 'pendiente') return { pedido };
-  const r = await revisarDisenoGuardado(pedido);
-  if (r.error) return { ...r, pedido };
-  const cerrado = await actualizarPedido(id, (p) => {
-    if (p.estado !== 'pendiente') return;
-    aplicarDiseno(p, r.diseno, r.avanzada);
-    p.cerrado = p.cerrado || new Date().toISOString();
-  });
-  return cerrado ? { pedido: cerrado } : { error: 'no-encontrado' };
+  for (let intento = 0; intento < 4; intento++) {
+    const pedido = await leerPedido(id);
+    if (!pedido) return { error: 'no-encontrado' };
+    if (pedido.estado !== 'pendiente') return { pedido };
+    const r = await revisarDisenoGuardado(pedido);
+    if (r.error) return { ...r, pedido };
+    const revisado = firmaDeArchivos(pedido);
+    const yaCerrado = !!pedido.cerrado;
+    let cambio = false;
+    const cerrado = await actualizarPedido(id, (p) => {
+      cambio = false;
+      if (p.estado !== 'pendiente') return;
+      // La cuenta vale para los archivos que se revisaron: si entre tanto llegó otro diseño u
+      // otro archivo, se vuelve a empezar con lo que hay ahora
+      if (firmaDeArchivos(p) !== revisado) { cambio = true; return; }
+      aplicarDiseno(p, r.diseno, r.avanzada);
+      p.cerrado = p.cerrado || new Date().toISOString();
+    });
+    if (!cerrado) return { error: 'no-encontrado' };
+    if (cambio) continue;
+    // Con el pedido recién cerrado ya no puede apuntarse nada más: se quitan las versiones sueltas
+    if (!yaCerrado && cerrado.estado === 'pendiente') await limpiarVersionesSueltas(id, cerrado.archivos);
+    return { pedido: cerrado };
+  }
+  return { error: 'pedido-cerrado' };
 }
 
 export function dinero(imp) {
@@ -597,7 +703,18 @@ function resumenMaterialesYDesgloseEnLineas(pedido) {
 // revisarlo a mano. Devuelve { pedido } o { error, pedido }.
 export async function marcarPagado(id, pago, origen) {
   const cierre = await cerrarPedido(id);
-  if (cierre.error) return cierre;
+  if (cierre.error) {
+    // Llegó un pago y el pedido no se puede dar por bueno (le falta el diseño o un archivo, o el
+    // diseño guardado no es el apuntado): si es un cobro de verdad, tiene que quedar a la vista
+    if (cierre.pedido && cierre.pedido.estado === 'pendiente') {
+      const revisado = await actualizarPedido(id, (p) => {
+        if (p.estado !== 'pendiente') return;
+        p.revisar = { motivo: cierre.error, cobrado: pago?.importe == null ? null : Number(pago.importe), pago, fecha: new Date().toISOString() };
+      });
+      return { ...cierre, pedido: revisado || cierre.pedido };
+    }
+    return cierre;
+  }
   if (cierre.pedido.estado !== 'pendiente') return { pedido: cierre.pedido };
   const debido = cierre.pedido.importe?.total ?? null;
   const cobrado = pago?.importe == null ? null : Number(pago.importe);

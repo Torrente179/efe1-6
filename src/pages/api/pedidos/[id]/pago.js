@@ -20,7 +20,7 @@ export async function POST({ params, request, url }) {
   if (!autorizado(pedido, ficha)) return fallo(404, 'no-encontrado', 'No encontramos ese pedido.');
 
   const r = await cerrarPedido(pedido.id);
-  if (r.error) return falloDe(FALLOS, r, r.faltan ? { faltan: r.faltan } : {});
+  if (r.error) return falloDe(FALLOS, r, r.faltan ? { faltan: r.faltan, falta: r.falta || '' } : {});
   // Con una pasarela de verdad no se puede cobrar sin precio
   if (r.pedido.importe?.total == null && !modoPrueba()) return fallo(503, 'sin-precio', 'Falta fijar el precio de la agenda.');
   return json({

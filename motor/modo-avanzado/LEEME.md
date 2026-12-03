@@ -46,8 +46,10 @@ con el resto del sitio en cada despliegue. Después de volver a compilarlo hay q
 carpeta como cualquier otro cambio.
 
 El binario se pide primero a `/api/motor-wasm`, que con R2 configurado redirige a la copia del
-bucket (`npm run r2:motor` la sube a `motor-avanzado/<revisión>/`), y si eso falla se usa el
-archivo que acompaña a la página. Para que el navegador pueda leerlo del bucket hace falta su
+bucket (`npm run r2:motor` la sube a `motor-avanzado/<revisión>/`; la revisión sale de
+`motor.json`), y si eso falla se usa el archivo que acompaña a la página. La dirección del bucket
+es la misma durante seis horas, para que el navegador guarde el binario y no vuelva a bajarlo en
+cada visita. Para que el navegador pueda leerlo del bucket hace falta su
 regla de CORS (ver `src/servidor/LEEME.md`); sin ella se usa siempre la copia del sitio.
 
 A tener en cuenta:
@@ -119,7 +121,8 @@ de la mesa, y cambiar allí el nombre o el versículo no cambia la portada del m
 cliente sale del modo avanzado o cambia de sección con cambios sin guardar, se le pregunta; si
 cierra la pestaña, se pierden. El PDF va sin marcas de corte: habrá que ajustarlo a lo que pida la
 imprenta. Una portada del modo avanzado no lleva lámina dorada, y en el pedido solo cuenta como
-tal si su archivo llega al almacén (ver `src/servidor/LEEME.md`).
+tal si su imagen (`portada.png`) llega al almacén; sin ella el pedido no se puede cerrar (ver
+`src/servidor/LEEME.md`).
 
 ## Mensajes entre la página y el motor
 

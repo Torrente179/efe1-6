@@ -4,7 +4,10 @@
 // que no es de fiar: quien lo manipule no debe poder colar nada en los estilos ni en el DOM.
 // Aquí se queda solo lo que el editor sabe pintar, con cada valor comprobado: números en rango,
 // identificadores limpios, colores #rrggbb o fichas de paleta, imágenes por assetId o data:,
-// vectores SVG geométricos puros sin scripts ni enlaces, materiales normalizados y retoques por fecha.
+// materiales normalizados y retoques por fecha.
+// No hay elementos de tipo «svg»: la mesa no los crea ni el editor los pinta (un SVG que sube el
+// cliente se guarda como imagen de píxeles), así que un elemento así se descarta sin mirarlo.
+// Todo el saneo es de coste lineal con el tamaño de lo que llega.
 // La parte física viaja con el diseño: `materiales` (objeto del catálogo), `lomo` (el texto del
 // lomo; '' = automático) y `contra` (color de la contratapa como ficha de la paleta).
 
@@ -21,17 +24,10 @@ const CLAVE_AVANZADO = /^(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))$/;
 const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
 const ARCHIVO_AVANZADO = /^avanzado-(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.(?:png|pdf|designcraft)$/;
 const SUPERFICIES = ['portada', 'paginas', 'mes', 'dia', 'notas'];
-const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo', 'svg'];
+const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo'];
 const MAX_ELEMENTOS = 600;
 const MAX_CLAVES_RETOQUE = 80;
 const MAX_IMAGEN = 14 * 1024 * 1024;
-const MAX_SVG_BYTES = 64 * 1024;
-
-const ETIQUETAS_SVG = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'g']);
-const ATRIBUTOS_NUM_SVG = new Set([
-  'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height',
-  'stroke-width', 'stroke-miterlimit', 'stroke-dashoffset', 'opacity', 'fill-opacity', 'stroke-opacity'
-]);
 
 const numero = (v, min, max) => {
   if (v == null || v === '' || typeof v === 'boolean') return undefined;
@@ -53,150 +49,6 @@ const NUMEROS = [
 ];
 const NOMBRES = ['id', 'forma', 'estilo', 'familia', 'peso', 'modulo', 'alin', 'mascara', 'grupo', 'ligado'];
 const LOGICOS = ['mayus', 'vx', 'vy', 'oculto', 'bloqueado'];
-
-function validarViewBox(vb) {
-  if (typeof vb !== 'string') return null;
-  const partes = vb.trim().split(/[\s,]+/).map(Number);
-  if (partes.length !== 4 || !partes.every(Number.isFinite)) return null;
-  const [x0, y0, w, h] = partes;
-  if (Math.abs(x0) > 100000 || Math.abs(y0) > 100000 || w <= 0 || h <= 0 || w > 100000 || h > 100000) return null;
-  const limpio = (n) => +n.toFixed(4);
-  return `${limpio(x0)} ${limpio(y0)} ${limpio(w)} ${limpio(h)}`;
-}
-
-function atributoSvgSeguro(clave, valorCrudo) {
-  const k = clave.toLowerCase();
-  if (k.startsWith('on') || k === 'style' || k === 'href' || k === 'xlink:href' || k.includes(':')) return null;
-  const v = valorCrudo.trim();
-  if (!v || /[<>"'`\u0000-\u001f]|url\s*\(|javascript:|data:|expression\s*\(/i.test(v)) return null;
-
-  if (ATRIBUTOS_NUM_SVG.has(k)) {
-    return /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?%?$/i.test(v) && v.length <= 32 ? [k, v] : null;
-  }
-  if (k === 'd') {
-    return v.length <= 32768 && /^[MmZzLlHhVvCcSsQqTtAa0-9eE.,+\-\s]+$/.test(v) ? ['d', v.replace(/\s+/g, ' ')] : null;
-  }
-  if (k === 'points') {
-    return v.length <= 16384 && /^[0-9eE.,+\-\s]+$/.test(v) ? ['points', v.replace(/\s+/g, ' ')] : null;
-  }
-  if (k === 'transform') {
-    return v.length <= 512 && /^(?:(?:matrix|translate|scale|rotate|skewX|skewY)\(\s*[-+0-9.eE,\s]+\)\s*)+$/.test(v)
-      ? ['transform', v.replace(/\s+/g, ' ')]
-      : null;
-  }
-  if (k === 'fill-rule' || k === 'clip-rule') {
-    return v === 'nonzero' || v === 'evenodd' ? [k, v] : null;
-  }
-  if (k === 'stroke-linecap') {
-    return v === 'butt' || v === 'round' || v === 'square' ? [k, v] : null;
-  }
-  if (k === 'stroke-linejoin') {
-    return v === 'miter' || v === 'round' || v === 'bevel' ? [k, v] : null;
-  }
-  if (k === 'stroke-dasharray') {
-    return v.length <= 120 && /^[0-9.,\s]+$/.test(v) ? [k, v.replace(/\s+/g, ' ')] : null;
-  }
-  if (k === 'fill' || k === 'stroke') {
-    if (/^none$/i.test(v)) return [k, 'none'];
-    if (/^(?:currentColor|black|#[0-9a-f]{3}|#[0-9a-f]{6})$/i.test(v)) return [k, '#000000'];
-    return null;
-  }
-  return null;
-}
-
-function limpiarCuerpoGeometricoSvg(cuerpo) {
-  // Elimina comentarios, declaraciones y bloques peligrosos completos con su contenido
-  const sinBloques = cuerpo
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '')
-    .replace(/<![^>]*>/g, '')
-    .replace(/<\?[\s\S]*?\?>/g, '')
-    .replace(/<(script|style|foreignObject|iframe|object|embed|image|use|text|defs|symbol|pattern|mask|clipPath|filter|linearGradient|radialGradient|a)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
-    .replace(/<(script|style|foreignObject|iframe|object|embed|image|use|text|a)\b[^>]*\/?>/gi, '');
-
-  const salida = [];
-  let gruposAbiertos = 0;
-  const reEtiqueta = /<(\/?)([A-Za-z][A-Za-z0-9:-]*)([^>]*?)(\/?)>/g;
-  let m;
-  while ((m = reEtiqueta.exec(sinBloques)) !== null) {
-    const esCierre = m[1] === '/';
-    const etiqueta = m[2].toLowerCase();
-    const crudoAtributos = m[3] || '';
-    const autoCierre = m[4] === '/';
-
-    if (!ETIQUETAS_SVG.has(etiqueta)) continue;
-
-    if (esCierre) {
-      if (etiqueta === 'g' && gruposAbiertos > 0) {
-        salida.push('</g>');
-        gruposAbiertos--;
-      }
-      continue;
-    }
-
-    const attrs = [];
-    const reAttr = /([A-Za-z_:][A-Za-z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
-    let ma;
-    while ((ma = reAttr.exec(crudoAtributos)) !== null) {
-      const val = ma[2] ?? ma[3] ?? ma[4] ?? '';
-      const par = atributoSvgSeguro(ma[1], val);
-      if (par) attrs.push(`${par[0]}="${par[1]}"`);
-    }
-    const sufijoAttr = attrs.length ? ' ' + attrs.join(' ') : '';
-
-    if (etiqueta === 'g') {
-      if (!autoCierre) {
-        salida.push(`<g${sufijoAttr}>`);
-        gruposAbiertos++;
-      }
-    } else if (attrs.length > 0) {
-      salida.push(`<${etiqueta}${sufijoAttr}/>`);
-    }
-  }
-  while (gruposAbiertos > 0) {
-    salida.push('</g>');
-    gruposAbiertos--;
-  }
-  return salida.join('');
-}
-
-export function extraerSvgSeguro(textoSvg, vbRespaldo = '') {
-  if (typeof textoSvg !== 'string' || !textoSvg || textoSvg.length > MAX_SVG_BYTES) return null;
-  let cuerpo = textoSvg;
-  let vbDetectado = '';
-
-  const mSvg = /<svg\b([^>]*)>([\s\S]*?)<\/svg\s*>/i.exec(textoSvg);
-  if (mSvg) {
-    cuerpo = mSvg[2];
-    const mVb = /\bviewBox\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(mSvg[1]);
-    if (mVb) {
-      vbDetectado = validarViewBox(mVb[1] ?? mVb[2] ?? '') || '';
-    }
-    if (!vbDetectado) {
-      const mW = /\bwidth\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(mSvg[1]);
-      const mH = /\bheight\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(mSvg[1]);
-      const w = mW ? parseFloat(mW[1] ?? mW[2]) : NaN;
-      const h = mH ? parseFloat(mH[1] ?? mH[2]) : NaN;
-      if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) {
-        vbDetectado = validarViewBox(`0 0 ${w} ${h}`) || '';
-      }
-    }
-  }
-
-  const vb = validarViewBox(vbRespaldo) || vbDetectado || '0 0 24 24';
-  const svg = limpiarCuerpoGeometricoSvg(cuerpo);
-  if (!svg || svg.length > MAX_SVG_BYTES) return null;
-  const [, , w, h] = vb.split(' ').map(Number);
-  return { vb, ar: +(w / h).toFixed(4), svg };
-}
-
-export function sanearSvgTexto(textoSvg) {
-  if (typeof textoSvg !== 'string' || !textoSvg || textoSvg.length > MAX_SVG_BYTES) return '';
-  const tieneRaiz = /<svg\b/i.test(textoSvg);
-  const res = extraerSvgSeguro(textoSvg);
-  if (!res) return '';
-  return tieneRaiz ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${res.vb}">${res.svg}</svg>` : res.svg;
-}
 
 function elemento(e) {
   if (!e || typeof e !== 'object' || !TIPOS.includes(e.tipo)) return null;
@@ -220,13 +72,6 @@ function elemento(e) {
     if (!tieneAsset && !tieneSrc) return null;
     if (tieneAsset) s.assetId = e.assetId;
     if (tieneSrc) s.src = e.src;
-  } else if (e.tipo === 'svg') {
-    const vbValido = validarViewBox(e.vb);
-    const limpio = extraerSvgSeguro(e.svg, vbValido || '');
-    if (!limpio || (!vbValido && !/<svg\b/i.test(String(e.svg || '')))) return null;
-    s.vb = vbValido || limpio.vb;
-    s.svg = limpio.svg;
-    if (s.ar === undefined) s.ar = limpio.ar;
   }
   return s;
 }
@@ -357,7 +202,9 @@ export function sanearDiseno(diseno) {
     },
     modelo,
     contexto: { paleta: paleta(c.paleta), nombre: texto(c.nombre, 60) || '', cita: texto(c.cita, 120) || '', fondo: fondo(c.fondo) },
-    portada: { origen: p.origen === 'avanzado' ? 'avanzado' : 'mesa', elementos: Array.isArray(p.elementos) ? datos(p.elementos) : null },
+    // De la portada solo se guarda de dónde sale. Su descripción para el modo avanzado
+    // (`elementos`, con cada foto incrustada) no la lee nadie fuera del navegador del cliente.
+    portada: { origen: p.origen === 'avanzado' ? 'avanzado' : 'mesa' },
     artesAvanzados: sanearArtesAvanzados(d.artesAvanzados)
   };
 }

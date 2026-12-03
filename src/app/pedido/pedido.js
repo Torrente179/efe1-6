@@ -3,9 +3,9 @@
 // servidor y lo pesado directamente al almacén), cierra el pedido y lleva al pago.
 
 import { leerPedidoLocal, leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
-import { recolectarActivosDiseno, leerBlobMaestro } from '../tres-pasos/imagenes.js';
+import { recolectarActivosDiseno, leerBlobMaestro, procesarImagenUsuario } from '../tres-pasos/imagenes.js';
 import { normalizarMateriales, calcularImporte, disenoLlevaOro, infoMateriales } from '../../comun/materiales.js';
-import { enviarArchivos, FalloEnvio, MENSAJES } from './envio.js';
+import { enviarArchivos, FalloEnvio, MENSAJES, avisoDeAlmacen } from './envio.js';
 
 const $ = (s) => document.querySelector(s);
 const formulario = $('#pd-form');
@@ -101,20 +101,25 @@ function pintarResumen(pedido, tienda, importe) {
 // ---------- Archivos del diseño ----------
 const bytesDeBase64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 
-// Imágenes que el diseño nombra por su identificador y no lleva incrustadas: sin su archivo
-// original no se pueden imprimir
-function activosSinCopia(pedido) {
-  const ids = new Set();
-  const modelo = pedido.modelo && typeof pedido.modelo === 'object' ? pedido.modelo : {};
-  const listas = [modelo.portada, modelo.paginas, modelo.mes, modelo.dia, modelo.notas, ...Object.values(modelo.retoques && typeof modelo.retoques === 'object' ? modelo.retoques : {})];
-  for (const lista of listas) {
-    for (const el of Array.isArray(lista) ? lista : []) if (el && el.assetId && !el.src) ids.add(el.assetId);
-  }
-  return ids;
+// diseno.json viaja al servidor en una sola petición, y en el sitio publicado las funciones no
+// admiten cuerpos de más de 4,5 MB. Por eso lleva solo datos: cada imagen va en su archivo.
+const MAX_DISENO_BYTES = 3.5 * 1048576;
+
+function blobDeImagenIncrustada(src) {
+  const m = /^data:(image\/[a-z0-9.+-]+);base64,/i.exec(src);
+  if (!m) return null;
+  try { return new Blob([bytesDeBase64(src.slice(m[0].length))], { type: m[1] }); } catch { return null; }
+}
+
+// Todas las listas de elementos de un modelo: las superficies y los retoques por mes y por semana
+function listasDe(modelo) {
+  const retoques = modelo.retoques && typeof modelo.retoques === 'object' && !Array.isArray(modelo.retoques) ? Object.values(modelo.retoques) : [];
+  return [modelo.portada, modelo.paginas, modelo.mes, modelo.dia, modelo.notas, ...retoques].filter(Array.isArray);
 }
 
 // Reúne todo lo que hay que enviar: diseno.json (el primero) y los archivos pesados.
-// `faltan` cuenta las imágenes cuyo original ya no está en este navegador.
+//   faltan     imágenes cuyo original ya no está en este navegador
+//   demasiado  bytes de diseno.json si pasa del tope (0 si cabe)
 async function prepararArchivos(pedido) {
   const { portada, ...resto } = pedido;
   const pesados = [];
@@ -126,13 +131,39 @@ async function prepararArchivos(pedido) {
     pesados.push({ nombre: 'portada-fondo.jpg', blob: portada.fondo });
   }
 
+  // El modelo que se envía es una copia: el diseño guardado en este navegador no se toca
+  const modelo = JSON.parse(JSON.stringify(pedido.modelo));
+  const imagenes = listasDe(modelo).flat().filter((el) => el && el.tipo === 'imagen');
+
+  // Imágenes de antes de que cada foto tuviera su archivo: van incrustadas en el diseño. Se
+  // pasan a archivo aquí; si alguna no se deja, se queda como estaba.
+  for (const el of imagenes) {
+    if (el.assetId || typeof el.src !== 'string') continue;
+    const incrustada = blobDeImagenIncrustada(el.src);
+    if (!incrustada) continue;
+    try {
+      el.assetId = (await procesarImagenUsuario(incrustada)).assetId;
+    } catch (e) {
+      console.warn('No se pudo pasar a archivo una imagen incrustada del diseño', e);
+    }
+  }
+
   // Imágenes del cliente a 300 ppp, guardadas en este navegador al colocarlas en la agenda
-  const imprescindibles = activosSinCopia(pedido);
-  let faltan = 0;
-  for (const assetId of recolectarActivosDiseno(pedido)) {
+  const subidas = new Set();
+  for (const assetId of recolectarActivosDiseno({ modelo })) {
     const maestra = await leerBlobMaestro(assetId).catch(() => null);
-    if (maestra && maestra.blob instanceof Blob) pesados.push({ nombre: maestra.nombreArchivo, blob: maestra.blob });
-    else if (imprescindibles.has(assetId)) faltan++;
+    if (maestra && maestra.blob instanceof Blob) {
+      pesados.push({ nombre: maestra.nombreArchivo, blob: maestra.blob });
+      subidas.add(assetId);
+    }
+  }
+  // La imagen que sube como archivo no viaja además dentro del diseño (ni su copia ligera). La
+  // que no tiene archivo ni copia no se puede imprimir.
+  const sinOriginal = new Set();
+  for (const el of imagenes) {
+    if (!el.assetId) continue;
+    if (subidas.has(el.assetId)) delete el.src;
+    else if (!el.src) sinOriginal.add(el.assetId);
   }
 
   // Artes del modo avanzado para las páginas interiores (la portada ya va arriba)
@@ -162,10 +193,16 @@ async function prepararArchivos(pedido) {
     };
   }
 
-  // diseno.json lleva todo lo necesario para rehacer la agenda; lo pesado va en archivos aparte
-  const diseno = { ...resto, portada: { origen: portada.origen, elementos: portada.elementos || null }, artesAvanzados: artes };
-  const archivos = [{ nombre: 'diseno.json', blob: new Blob([JSON.stringify(diseno)], { type: 'application/json' }) }, ...pesados];
-  return { archivos, faltan };
+  // diseno.json lleva todo lo necesario para rehacer la agenda; lo pesado va en archivos aparte.
+  // De la portada solo dice de dónde sale: su descripción para el modo avanzado (con cada foto
+  // incrustada) no la usa nadie fuera de este navegador.
+  const diseno = { ...resto, modelo, portada: { origen: portada.origen }, artesAvanzados: artes };
+  const json = new Blob([JSON.stringify(diseno)], { type: 'application/json' });
+  return {
+    archivos: [{ nombre: 'diseno.json', blob: json }, ...pesados],
+    faltan: sinOriginal.size,
+    demasiado: json.size > MAX_DISENO_BYTES ? json.size : 0
+  };
 }
 
 // ---------- Envío ----------
@@ -214,6 +251,9 @@ function pintarAvance({ enviados, total, hechos, cuantos }) {
   envioTexto.textContent = total > 1048576 ? `${archivos} · ${megas(enviados)} de ${megas(total)}` : archivos;
 }
 
+// Un fallo que ya le dice al cliente qué tiene que hacer: se enseña tal cual, sin «inténtalo de nuevo»
+const yaDicho = (mensaje) => Object.assign(new Error(mensaje), { completo: true });
+
 // Solo se va a una dirección de pago normal: una página de este sitio o una pasarela por https
 function destinoDePago(url) {
   try {
@@ -245,9 +285,10 @@ if (!pedido || !pedido.portada || !pedido.estado || !pedido.modelo) {
   if (!tienda || !tienda.disponible) {
     avisar('Todavía no recibimos pedidos.', 'Tu diseño queda guardado en este navegador; cuando abramos los pedidos podrás terminarlo aquí.');
   } else if (tienda.subidaDirecta && tienda.subidaLista === false) {
-    // El almacén está en R2 y su bucket no acepta subidas desde este sitio: se sabe antes de
-    // pedir ningún dato. Lo arregla quien administra el sitio (src/servidor/cors-r2.js).
-    console.error('[pedido] El bucket de R2 no acepta subidas desde este origen (falta su regla de CORS). Para verla lista para pegar en Cloudflare: node src/servidor/configurar-cors.mjs');
+    // El almacén está en R2 y su bucket no acepta subidas desde este sitio (o este sitio no
+    // está entre los orígenes configurados): se sabe antes de pedir ningún dato. Lo arregla
+    // quien administra el sitio (src/servidor/LEEME.md, «CORS del bucket»).
+    console.error(avisoDeAlmacen(tienda));
     avisar('Ahora mismo no podemos recibir tu pedido.', MENSAJES.almacen);
   } else {
     formulario.hidden = false;
@@ -283,9 +324,12 @@ if (!pedido || !pedido.portada || !pedido.estado || !pedido.modelo) {
         estado.textContent = 'Preparando tu diseño…';
         preparado = await prepararArchivos(pedido);
       }
+      if (preparado.demasiado) {
+        throw yaDicho(`El diseño de tu agenda pesa demasiado para enviarlo (${megas(preparado.demasiado)}; el máximo son ${megas(MAX_DISENO_BYTES)}). Suele deberse a imágenes guardadas dentro del propio diseño: vuelve a tu agenda, quítalas, colócalas de nuevo y repite el pedido.`);
+      }
       if (preparado.faltan) {
         const n = preparado.faltan;
-        throw new Error(`En este navegador ya no ${n === 1 ? 'está la imagen original de una foto' : `están las imágenes originales de ${n} fotos`} de tu agenda. Vuelve a tu agenda, ${n === 1 ? 'colócala' : 'colócalas'} otra vez y repite el pedido.`);
+        throw yaDicho(`En este navegador ya no ${n === 1 ? 'está la imagen original de una foto' : `están las imágenes originales de ${n} fotos`} de tu agenda. Vuelve a tu agenda, ${n === 1 ? 'colócala' : 'colócalas'} otra vez y repite el pedido.`);
       }
       if (!creado) {
         estado.textContent = 'Creando tu pedido…';
@@ -329,7 +373,7 @@ if (!pedido || !pedido.portada || !pedido.estado || !pedido.modelo) {
       } catch (e) {
         if (e instanceof FalloEnvio) console.warn(`[pedido] No se pudo enviar ${e.nombre || 'un archivo'} (${e.causa})`);
         envio.dataset.estado = 'fallo';
-        estado.textContent = e instanceof FalloEnvio ? e.message : `${e.message}${/[.!?]$/.test(e.message) ? '' : '.'} Inténtalo de nuevo.`;
+        estado.textContent = e instanceof FalloEnvio || e.completo ? e.message : `${e.message}${/[.!?]$/.test(e.message) ? '' : '.'} Inténtalo de nuevo.`;
         // Con el pedido ya creado, el botón reintenta el envío de lo que falte
         enviar.textContent = creado ? 'Reintentar el envío' : 'Ir a pagar';
         enviar.disabled = false;

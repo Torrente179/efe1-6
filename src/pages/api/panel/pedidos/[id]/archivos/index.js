@@ -17,8 +17,10 @@ export async function GET({ cookies, params }) {
   const apuntados = pedido.archivos || [];
   const base = `/api/panel/pedidos/${pedido.id}/archivos`;
 
+  // Cada archivo apuntado se busca en su versión: las demás versiones de ese nombre no cuentan
+  const esElApuntado = (f, a) => f.nombre === a.nombre && f.version === (a.version || '');
   const archivos = apuntados.map((a) => {
-    const guardado = real ? real.firmes.find((f) => f.nombre === a.nombre) : null;
+    const guardado = real ? real.firmes.find((f) => esElApuntado(f, a)) : null;
     let estado = 'ok';
     if (!real) estado = 'sin-comprobar';
     else if (!guardado) estado = 'falta';
@@ -33,10 +35,9 @@ export async function GET({ cookies, params }) {
     };
   });
 
-  const nombres = new Set(apuntados.map((a) => a.nombre));
   const sinApuntar = real
     ? [
-        ...real.firmes.filter((f) => !nombres.has(f.nombre)).map((f) => ({ nombre: f.nombre, bytes: f.bytes, lugar: 'archivos' })),
+        ...real.firmes.filter((f) => !apuntados.some((a) => esElApuntado(f, a))).map((f) => ({ nombre: f.nombre, bytes: f.bytes, lugar: 'archivos' })),
         ...real.entrada.map((f) => ({ nombre: f.nombre, bytes: f.bytes, lugar: 'entrada' }))
       ]
     : [];

@@ -72,11 +72,13 @@ export function r2Activo() {
 // Todo lo que se pase en `contentType`, `cabeceras` y `consulta` queda dentro de la firma: quien use
 // la URL tiene que enviar exactamente esas cabeceras con esos valores, o R2 la rechaza. Así se
 // atan el tipo, el tamaño (content-length) y la huella (x-amz-checksum-sha256) de una subida.
-export function firmarUrlR2({ metodo = 'GET', clave, expiraSegundos = 900, contentType = '', cabeceras = {}, consulta = [] } = {}) {
+// `desde` es el instante en que empieza a valer (por defecto, ahora). Con un instante redondeado,
+// la misma petición da la misma URL durante un rato, y el navegador puede reutilizar su caché.
+export function firmarUrlR2({ metodo = 'GET', clave, expiraSegundos = 900, contentType = '', cabeceras = {}, consulta = [], desde = null } = {}) {
   const cfg = exigirCredenciales();
   const verbo = String(metodo || 'GET').toUpperCase();
   const duracion = Math.max(1, Math.min(604800, Math.round(Number(expiraSegundos) || 900)));
-  const { amzDate, fechaCorta } = sellosTiempo();
+  const { amzDate, fechaCorta } = sellosTiempo(desde instanceof Date && !Number.isNaN(desde.getTime()) ? desde : new Date());
   const alcance = `${fechaCorta}/${REGION}/${SERVICIO}/aws4_request`;
   const { anfitrion, rutaCanonica, origen } = construirRutaYAnfitrion(cfg, clave);
 

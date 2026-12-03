@@ -15,12 +15,29 @@ export function falloDe(tabla, resultado, extra = {}) {
   return fallo(estado, resultado.error, mensaje, extra);
 }
 
-// Lee el cuerpo sin pasar de `max` bytes. Devuelve null si es demasiado grande.
+// Lee el cuerpo sin pasar de `max` bytes. Devuelve null si es demasiado grande. El tamaño
+// anunciado puede faltar o mentir, así que se cuenta mientras se lee y se corta al pasar del tope.
 export async function leerBytes(request, max) {
   const anunciado = Number(request.headers.get('content-length') || 0);
   if (anunciado > max) return null;
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  return bytes.byteLength > max ? null : bytes;
+  if (!request.body) return new Uint8Array(0);
+  const lector = request.body.getReader();
+  const trozos = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await lector.cancel().catch(() => {});
+      return null;
+    }
+    trozos.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let o = 0;
+  for (const t of trozos) { bytes.set(t, o); o += t.byteLength; }
+  return bytes;
 }
 
 export async function leerJson(request, max = 64 * 1024) {

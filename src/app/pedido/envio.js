@@ -29,6 +29,15 @@ export const MENSAJES = {
   otro: 'No se pudieron enviar todos los archivos de tu diseño. Vuelve a intentarlo.'
 };
 
+// Para quien administra el sitio (va a la consola, no al cliente): por qué el almacén no acepta
+// subidas desde esta página, según lo que dice /api/tienda
+export function avisoDeAlmacen(tienda) {
+  const origen = typeof location !== 'undefined' ? location.origin : 'este origen';
+  return tienda && tienda.subidaMotivo === 'origen'
+    ? `[pedido] ${origen} no está entre los orígenes del sitio (variable PACA_ORIGENES_SITIO), así que tampoco está en la regla de CORS del bucket de R2. Hay que ponerlo en la variable y en la regla: node src/servidor/configurar-cors.mjs`
+    : `[pedido] El bucket de R2 no acepta subidas desde ${origen} (falta su regla de CORS). Para verla lista para pegar en Cloudflare: node src/servidor/configurar-cors.mjs`;
+}
+
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---------- Huella SHA-256 en base64 ----------
@@ -131,7 +140,7 @@ async function porQueNoLlega() {
     if (!r.ok) return 'otro';
     const tienda = await r.json();
     if (tienda.subidaDirecta && tienda.subidaLista === false) {
-      console.error('[pedido] El bucket de R2 no acepta subidas desde este origen (falta su regla de CORS). Para verla lista para pegar en Cloudflare: node src/servidor/configurar-cors.mjs');
+      console.error(avisoDeAlmacen(tienda));
       return 'almacen';
     }
     return 'otro';

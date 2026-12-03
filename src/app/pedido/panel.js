@@ -45,6 +45,19 @@ const ESTADOS = {
   'sin-comprobar': 'No se pudo comprobar en el almacén'
 };
 
+// Llegó un pago y el pedido no se pudo dar por pagado: qué pasó, para mirarlo a mano
+const MOTIVOS_REVISION = {
+  'sin-diseno': 'al pedido le falta el diseño',
+  'faltan-archivos': 'al pedido le faltan archivos del diseño',
+  'diseno-alterado': 'el diseño guardado no es el que se apuntó'
+};
+function notaDeRevision(p) {
+  if (!p.revisar) return '';
+  const cobrado = p.revisar.cobrado == null ? 'un pago' : `un pago de ${dinero({ ...p.importe, total: p.revisar.cobrado })}`;
+  if (p.revisar.motivo === 'importe') return `Revisar: llegó ${cobrado} y el total es ${dinero({ ...p.importe, total: p.revisar.debido })}.`;
+  return `Revisar: llegó ${cobrado} y el pedido no se pudo dar por pagado: ${MOTIVOS_REVISION[p.revisar.motivo] || p.revisar.motivo}.`;
+}
+
 // Lista de archivos tal como están en el almacén, con su enlace de descarga
 async function listarArchivos(p, caja) {
   const ul = el('ul');
@@ -124,7 +137,7 @@ async function abrirPedido(id) {
       `Total: ${dinero(p.importe)}`,
       p.pago ? `Pago: ${p.pago.proveedor} · ${p.pago.referencia}` : '',
       // Un pago que no cuadra con el total no marca el pedido como pagado: hay que mirarlo a mano
-      p.revisar && p.revisar.motivo === 'importe' ? `Revisar: llegó un pago de ${dinero({ ...p.importe, total: p.revisar.cobrado })} y el total es ${dinero({ ...p.importe, total: p.revisar.debido })}.` : ''
+      notaDeRevision(p)
     ),
     bloque('Cliente', p.cliente.nombre, p.cliente.correo, p.cliente.celular),
     bloque('Entrega', [p.envio.direccion, p.envio.detalle].filter(Boolean).join(', '), `${p.envio.ciudad}, ${p.envio.departamento}`, p.envio.notas ? `Indicaciones: ${p.envio.notas}` : ''),

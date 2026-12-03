@@ -7,7 +7,8 @@
 //   pliegosDeNotas     pliegos de notas al final
 //   multiploDePaginas  el total se completa hasta este múltiplo (la imprenta suele pedir 4)
 
-import ajustes from '../../contenido/agenda.json';
+// Con el atributo, este módulo también lo puede cargar el servidor en Node sin pasar por Vite
+import ajustes from '../../contenido/agenda.json' with { type: 'json' };
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const iso = (f) => `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
