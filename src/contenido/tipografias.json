@@ -3,15 +3,47 @@
     "id": "archivo",
     "nombre": "Archivo",
     "pila": "\"Archivo\", system-ui, sans-serif",
-    "motor": { "fuente": "archivo.ttf", "ejes": { "wght": [100, 900], "wdth": [62, 125] } }
+    "motor": {
+      "fuente": "archivo.ttf",
+      "ejes": {
+        "wght": [
+          100,
+          900
+        ],
+        "wdth": [
+          62,
+          125
+        ]
+      }
+    }
   },
   {
     "id": "bricolage",
     "nombre": "Bricolage Grotesque",
     "google": "Bricolage+Grotesque:opsz,wght@12..96,200..800",
     "pila": "\"Bricolage Grotesque\", system-ui, sans-serif",
-    "motor": { "fuente": "bricolage.ttf", "ejes": { "opsz": [12, 96], "wght": [200, 800], "wdth": [75, 100] } },
-    "pesos": { "fino": 300, "normal": 500, "negro": 800 },
+    "motor": {
+      "fuente": "bricolage.ttf",
+      "ejes": {
+        "opsz": [
+          12,
+          96
+        ],
+        "wght": [
+          200,
+          800
+        ],
+        "wdth": [
+          75,
+          100
+        ]
+      }
+    },
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 800
+    },
     "tr": -0.02,
     "alto": 1.06
   },
@@ -20,8 +52,32 @@
     "nombre": "Fraunces",
     "google": "Fraunces:opsz,wght@9..144,100..900",
     "pila": "\"Fraunces\", Georgia, serif",
-    "motor": { "fuente": "fraunces.ttf", "ejes": { "opsz": [9, 144], "wght": [100, 900], "SOFT": [0, 100], "WONK": [0, 1] } },
-    "pesos": { "fino": 300, "normal": 500, "negro": 800 },
+    "motor": {
+      "fuente": "fraunces.ttf",
+      "ejes": {
+        "opsz": [
+          9,
+          144
+        ],
+        "wght": [
+          100,
+          900
+        ],
+        "SOFT": [
+          0,
+          100
+        ],
+        "WONK": [
+          0,
+          1
+        ]
+      }
+    },
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 800
+    },
     "tr": -0.015,
     "alto": 1.1
   },
@@ -30,8 +86,19 @@
     "nombre": "Playfair Display",
     "google": "Playfair+Display:wght@400..900",
     "pila": "\"Playfair Display\", Georgia, serif",
-    "motor": { "fuente": "playfair.ttf", "ejes": { "wght": [400, 900] } },
-    "pesos": { "normal": 400, "negro": 800 },
+    "motor": {
+      "fuente": "playfair.ttf",
+      "ejes": {
+        "wght": [
+          400,
+          900
+        ]
+      }
+    },
+    "pesos": {
+      "normal": 400,
+      "negro": 800
+    },
     "tr": -0.01,
     "alto": 1.12
   },
@@ -40,8 +107,12 @@
     "nombre": "DM Serif Display",
     "google": "DM+Serif+Display",
     "pila": "\"DM Serif Display\", Georgia, serif",
-    "motor": { "fuente": "dmserif.ttf" },
-    "pesos": { "normal": 400 },
+    "motor": {
+      "fuente": "dmserif.ttf"
+    },
+    "pesos": {
+      "normal": 400
+    },
     "tr": -0.005,
     "alto": 1.1
   },
@@ -50,8 +121,12 @@
     "nombre": "Bebas Neue",
     "google": "Bebas+Neue",
     "pila": "\"Bebas Neue\", Impact, sans-serif",
-    "motor": { "fuente": "bebas.ttf" },
-    "pesos": { "normal": 400 },
+    "motor": {
+      "fuente": "bebas.ttf"
+    },
+    "pesos": {
+      "normal": 400
+    },
     "tr": 0.01,
     "alto": 0.98
   },
@@ -60,8 +135,20 @@
     "nombre": "Nunito",
     "google": "Nunito:wght@200..1000",
     "pila": "\"Nunito\", system-ui, sans-serif",
-    "motor": { "fuente": "nunito.ttf", "ejes": { "wght": [200, 1000] } },
-    "pesos": { "fino": 300, "normal": 600, "negro": 900 },
+    "motor": {
+      "fuente": "nunito.ttf",
+      "ejes": {
+        "wght": [
+          200,
+          1000
+        ]
+      }
+    },
+    "pesos": {
+      "fino": 300,
+      "normal": 600,
+      "negro": 900
+    },
     "tr": -0.005,
     "alto": 1.16
   },
@@ -70,8 +157,21 @@
     "nombre": "JetBrains Mono",
     "google": "JetBrains+Mono:wght@100..800",
     "pila": "\"JetBrains Mono\", ui-monospace, monospace",
-    "motor": { "fuente": "jetbrains.ttf", "instancias": { "300": "Light", "400": "Regular", "500": "Medium", "700": "Bold", "800": "ExtraBold" } },
-    "pesos": { "fino": 300, "normal": 500, "negro": 800 },
+    "motor": {
+      "fuente": "jetbrains.ttf",
+      "instancias": {
+        "300": "Light",
+        "400": "Regular",
+        "500": "Medium",
+        "700": "Bold",
+        "800": "ExtraBold"
+      }
+    },
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 800
+    },
     "tr": -0.03,
     "alto": 1.18
   },
@@ -80,8 +180,19 @@
     "nombre": "Caveat",
     "google": "Caveat:wght@400..700",
     "pila": "\"Caveat\", cursive",
-    "motor": { "fuente": "caveat.ttf", "ejes": { "wght": [400, 700] } },
-    "pesos": { "normal": 500, "negro": 700 },
+    "motor": {
+      "fuente": "caveat.ttf",
+      "ejes": {
+        "wght": [
+          400,
+          700
+        ]
+      }
+    },
+    "pesos": {
+      "normal": 500,
+      "negro": 700
+    },
     "tr": 0,
     "alto": 1.04
   },
@@ -90,8 +201,157 @@
     "nombre": "Dancing Script",
     "google": "Dancing+Script:wght@400..700",
     "pila": "\"Dancing Script\", cursive",
-    "motor": { "fuente": "dancing.ttf", "ejes": { "wght": [400, 700] } },
-    "pesos": { "normal": 500, "negro": 700 },
+    "motor": {
+      "fuente": "dancing.ttf",
+      "ejes": {
+        "wght": [
+          400,
+          700
+        ]
+      }
+    },
+    "pesos": {
+      "normal": 500,
+      "negro": 700
+    },
+    "tr": 0,
+    "alto": 1.1
+  },
+  {
+    "id": "mona-sans",
+    "nombre": "Mona Sans",
+    "google": "Mona+Sans:wdth,wght@75..125,200..900",
+    "pila": "\"Mona Sans\", system-ui, sans-serif",
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 850
+    },
+    "tr": 0,
+    "alto": 1.05
+  },
+  {
+    "id": "hubot-sans",
+    "nombre": "Hubot Sans",
+    "google": "Hubot+Sans:wdth,wght@75..125,200..900",
+    "pila": "\"Hubot Sans\", system-ui, sans-serif",
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 850
+    },
+    "tr": 0,
+    "alto": 1.05
+  },
+  {
+    "id": "instrument-sans",
+    "nombre": "Instrument Sans",
+    "google": "Instrument+Sans:wdth,wght@75..100,400..700",
+    "pila": "\"Instrument Sans\", system-ui, sans-serif",
+    "pesos": {
+      "normal": 450,
+      "negro": 700
+    },
+    "tr": 0,
+    "alto": 1.08
+  },
+  {
+    "id": "anybody",
+    "nombre": "Anybody",
+    "google": "Anybody:wdth,wght@50..150,100..900",
+    "pila": "\"Anybody\", system-ui, sans-serif",
+    "pesos": {
+      "fino": 250,
+      "normal": 500,
+      "negro": 900
+    },
+    "tr": 0,
+    "alto": 1.0
+  },
+  {
+    "id": "unbounded",
+    "nombre": "Unbounded",
+    "google": "Unbounded:wght@200..900",
+    "pila": "\"Unbounded\", system-ui, sans-serif",
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 800
+    },
+    "tr": 0,
+    "alto": 1.05
+  },
+  {
+    "id": "syne",
+    "nombre": "Syne",
+    "google": "Syne:wght@400..800",
+    "pila": "\"Syne\", system-ui, sans-serif",
+    "pesos": {
+      "normal": 500,
+      "negro": 800
+    },
+    "tr": 0,
+    "alto": 1.05
+  },
+  {
+    "id": "big-shoulders-stencil",
+    "nombre": "Big Shoulders Stencil",
+    "google": "Big+Shoulders+Stencil:opsz,wght@10..72,100..900",
+    "pila": "\"Big Shoulders Stencil\", system-ui, sans-serif",
+    "pesos": {
+      "fino": 300,
+      "normal": 600,
+      "negro": 900
+    },
+    "tr": 0,
+    "alto": 1.0
+  },
+  {
+    "id": "boldonse",
+    "nombre": "Boldonse",
+    "google": "Boldonse",
+    "pila": "\"Boldonse\", system-ui, sans-serif",
+    "pesos": {
+      "normal": 400
+    },
+    "tr": 0,
+    "alto": 1.1
+  },
+  {
+    "id": "doto",
+    "nombre": "Doto",
+    "google": "Doto:ROND,wght@0..100,100..900",
+    "pila": "\"Doto\", ui-monospace, monospace",
+    "pesos": {
+      "fino": 300,
+      "normal": 600,
+      "negro": 900
+    },
+    "tr": 0,
+    "alto": 1.0
+  },
+  {
+    "id": "tektur",
+    "nombre": "Tektur",
+    "google": "Tektur:wdth,wght@75..100,400..900",
+    "pila": "\"Tektur\", system-ui, sans-serif",
+    "pesos": {
+      "normal": 500,
+      "negro": 800
+    },
+    "tr": 0,
+    "alto": 1.05
+  },
+  {
+    "id": "martian-mono",
+    "nombre": "Martian Mono",
+    "google": "Martian+Mono:wdth,wght@75..112.5,100..800",
+    "pila": "\"Martian Mono\", ui-monospace, monospace",
+    "pesos": {
+      "fino": 300,
+      "normal": 450,
+      "negro": 750
+    },
     "tr": 0,
     "alto": 1.1
   }

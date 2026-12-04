@@ -1,0 +1,220 @@
+{
+ "id": "c-ciencia-de-hoy-mapa-de-la-luna",
+ "nombre": "Mapa de la Luna",
+ "orden": 342,
+ "coleccion": "Ciencia de hoy",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "commons-unified-geologic-map-of-the-moon-200dpi",
+   "x": 0.9815,
+   "y": 0.0125,
+   "w": 2.4974,
+   "h": 3.5451,
+   "recorte": [
+    0.0722,
+    0,
+    0.5968,
+    1
+   ],
+   "filtro": {
+    "colores": [
+     "#1a141a",
+     "#c2456e",
+     "#f3e6e0"
+    ],
+    "contraste": 1.1
+   }
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.915,
+   "w": 0.9989,
+   "h": 0.2426,
+   "color": "#1a141a"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3605,
+   "y": 0.8901,
+   "w": 0.56,
+   "texto": "Sara",
+   "peso": 700,
+   "tam": 0.085,
+   "ancho": 116,
+   "espaciado": -0.02,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f4eee6",
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3905,
+   "y": 0.9486,
+   "w": 0.6176,
+   "texto": "MARE ORIENTALE · 1:5 000 000 · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#f4eee6",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-unified-geologic-map-of-the-moon-200dpi",
+     "x": 0.9815,
+     "y": 0.0125,
+     "w": 2.4974,
+     "h": 3.5451,
+     "recorte": [
+      0.0722,
+      0,
+      0.5968,
+      1
+     ],
+     "filtro": {
+      "colores": [
+       "#0e3b46",
+       "#5fb3a8",
+       "#eef3ea"
+      ],
+      "contraste": 1.1
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.915,
+     "w": 0.9989,
+     "h": 0.2426,
+     "color": "#0e3b46"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3605,
+     "y": 0.8901,
+     "w": 0.56,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.085,
+     "ancho": 116,
+     "espaciado": -0.02,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#e8f3f1",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3905,
+     "y": 0.9486,
+     "w": 0.6176,
+     "texto": "MARE ORIENTALE · 1:5 000 000 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#e8f3f1",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-unified-geologic-map-of-the-moon-200dpi",
+     "x": 0.9815,
+     "y": 0.0125,
+     "w": 2.4974,
+     "h": 3.5451,
+     "recorte": [
+      0.0722,
+      0,
+      0.5968,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.915,
+     "w": 0.9989,
+     "h": 0.2426,
+     "color": "#ffffff"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3605,
+     "y": 0.8901,
+     "w": 0.56,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.085,
+     "ancho": 116,
+     "espaciado": -0.02,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#1a141a",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3905,
+     "y": 0.9486,
+     "w": 0.6176,
+     "texto": "MARE ORIENTALE · 1:5 000 000 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1a141a",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

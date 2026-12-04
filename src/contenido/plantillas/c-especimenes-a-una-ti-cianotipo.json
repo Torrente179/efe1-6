@@ -1,0 +1,259 @@
+{
+ "id": "c-especimenes-a-una-ti-cianotipo",
+ "nombre": "Cianotipo",
+ "orden": 330,
+ "coleccion": "Especímenes a una tinta",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-ydnxs",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.1331,
+    0.055,
+    0.6538,
+    0.81
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8967,
+   "w": 0.58,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.052,
+   "ancho": 118,
+   "espaciado": 0.3,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#dfe8ea",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9446,
+   "w": 0.4758,
+   "texto": "POLYSIPHONIA FORMOSA · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#dfe8ea",
+   "opacidad": 0.85,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-ydnxs",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.1331,
+      0.055,
+      0.6538,
+      0.81
+     ],
+     "filtro": {
+      "colores": [
+       "#14110d",
+       "#d9b46a"
+      ],
+      "contraste": 1.15
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8967,
+     "w": 0.58,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.052,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#d9b46a",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9446,
+     "w": 0.4758,
+     "texto": "POLYSIPHONIA FORMOSA · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#d9b46a",
+     "opacidad": 0.85,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-ydnxs",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.1331,
+      0.055,
+      0.6538,
+      0.81
+     ],
+     "filtro": {
+      "colores": [
+       "#2b1d14",
+       "#efe3cc"
+      ],
+      "contraste": 1.15
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8967,
+     "w": 0.58,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.052,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#efe3cc",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9446,
+     "w": 0.4758,
+     "texto": "POLYSIPHONIA FORMOSA · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#efe3cc",
+     "opacidad": 0.85,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-ydnxs",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.1331,
+      0.055,
+      0.6538,
+      0.81
+     ],
+     "filtro": {
+      "colores": [
+       "#0d2a24",
+       "#cfe4d6"
+      ],
+      "contraste": 1.15
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8967,
+     "w": 0.58,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.052,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#cfe4d6",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9446,
+     "w": 0.4758,
+     "texto": "POLYSIPHONIA FORMOSA · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#cfe4d6",
+     "opacidad": 0.85,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

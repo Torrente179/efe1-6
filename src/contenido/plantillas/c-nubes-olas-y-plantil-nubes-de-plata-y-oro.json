@@ -1,0 +1,205 @@
+{
+ "id": "c-nubes-olas-y-plantil-nubes-de-plata-y-oro",
+ "nombre": "Nubes de plata y oro",
+ "orden": 320,
+ "coleccion": "Nubes, olas y plantillas de Meiji",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "ia-unkashuyv1furu-0013",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.0686,
+    0.2243,
+    0.369,
+    0.657
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3154,
+   "y": 0.4652,
+   "w": 0.46,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.1,
+   "ancho": 112,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#ece6dc",
+   "halo": {
+    "color": "#00000073",
+    "r": 0.022
+   },
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2721,
+   "y": 0.5334,
+   "w": 0.3719,
+   "texto": "UNKASHŪ · 1903 · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#ece6dc",
+   "opacidad": 0.85,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-unkashuyv1furu-0013",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.0686,
+      0.2243,
+      0.369,
+      0.657
+     ],
+     "filtro": {
+      "colores": [
+       "#13202e",
+       "#7d8c9c",
+       "#e8edf1"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3154,
+     "y": 0.4652,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.1,
+     "ancho": 112,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f1e2b8",
+     "halo": {
+      "color": "#00000073",
+      "r": 0.022
+     },
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2721,
+     "y": 0.5334,
+     "w": 0.3719,
+     "texto": "UNKASHŪ · 1903 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#f1e2b8",
+     "opacidad": 0.85,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-unkashuyv1furu-0013",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.0686,
+      0.2243,
+      0.369,
+      0.657
+     ],
+     "filtro": {
+      "colores": [
+       "#1d2a22",
+       "#8a9a7a",
+       "#efe8d4"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3154,
+     "y": 0.4652,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.1,
+     "ancho": 112,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f3e7d2",
+     "halo": {
+      "color": "#00000073",
+      "r": 0.022
+     },
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2721,
+     "y": 0.5334,
+     "w": 0.3719,
+     "texto": "UNKASHŪ · 1903 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#f3e7d2",
+     "opacidad": 0.85,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

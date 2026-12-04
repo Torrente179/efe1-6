@@ -1,0 +1,243 @@
+{
+ "id": "c-acuarela-inglesa-de-con-franja",
+ "nombre": "Con franja",
+ "orden": 281,
+ "coleccion": "Acuarela inglesa de planos",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#e3d8cc"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "ycba-28f0237f-6ad2-4d68-980d-19ad794cc632",
+   "x": 0.5,
+   "y": 0.38,
+   "w": 0.9989,
+   "h": 1.0777,
+   "recorte": [
+    0.1,
+    0.1349,
+    0.4402,
+    0.7302
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5025,
+   "y": 0.8759,
+   "w": 0.8351,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.0855,
+   "ancho": 108,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#463d34",
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2986,
+   "y": 0.9426,
+   "w": 0.4223,
+   "texto": "INTERLAKEN · COZENS 1776",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#463d34",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8797,
+   "y": 0.9426,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#463d34",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece0d2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ycba-f8dbf87a-bf15-41d1-a44e-a24b8249dd41",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.3,
+      0.1349,
+      0.3991,
+      0.7302
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5025,
+     "y": 0.8759,
+     "w": 0.8351,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.0855,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#4f453d",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2986,
+     "y": 0.9426,
+     "w": 0.4223,
+     "texto": "HOLT HEATH · COTMAN 1818",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#4f453d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#4f453d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#e6e2d2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ycba-427f12c6-7b08-480b-b225-8f180877d795",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.18,
+      0.1349,
+      0.6524,
+      0.7302
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5025,
+     "y": 0.8759,
+     "w": 0.8351,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.0855,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#40382f",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.184,
+     "y": 0.9426,
+     "w": 0.1954,
+     "texto": "RIN · TOWNE",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#40382f",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#40382f",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

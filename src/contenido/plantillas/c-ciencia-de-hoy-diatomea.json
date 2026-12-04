@@ -1,0 +1,65 @@
+{
+ "id": "c-ciencia-de-hoy-diatomea",
+ "nombre": "Diatomea",
+ "orden": 341,
+ "coleccion": "Ciencia de hoy",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "wellcome-b0007598",
+   "x": 0.5,
+   "y": 0.4557,
+   "w": 0.9989,
+   "h": 0.9989,
+   "ajustes": {
+    "brillo": 1.05,
+    "contraste": 1.04
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8683,
+   "w": 0.5,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.09,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#083333",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9326,
+   "w": 0.2647,
+   "texto": "DIATOMEA · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#245655",
+   "familia": "martian-mono"
+  }
+ ]
+}

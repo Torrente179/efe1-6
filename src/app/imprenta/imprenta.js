@@ -498,8 +498,9 @@ async function componer(origen) {
   const sinMaestra = pedidos.filter((id) => !activos[id]).length;
   if (sinMaestra) avisos.push(`${sinMaestra} ${sinMaestra === 1 ? 'imagen no tiene' : 'imágenes no tienen'} su copia a resolución de imprenta: ${sinMaestra === 1 ? 'sale' : 'salen'} con la copia ligera del diseño.`);
   const conActivos = [];
+  // Las obras del catálogo salen a resolución de imprenta (calidad «maestra»)
   const pintar = (destino, elementos, ctx) => {
-    pintarElementos(destino, elementos, ctx);
+    pintarElementos(destino, elementos, typeof ctx === 'function' ? () => ({ ...ctx(), calidadArte: 'maestra' }) : { ...ctx, calidadArte: 'maestra' });
     if (elementos.some((el) => el && el.tipo === 'imagen' && el.assetId && activos[el.assetId])) conActivos.push([destino, elementos]);
   };
 
@@ -719,6 +720,10 @@ async function componer(origen) {
   }
   if (usados.size) avisos.push(`Arte del modo avanzado en: ${[...usados].join(', ')}. Va en las páginas de esa sección, a pliego entero, con el calendario del cliente encima.`);
 
+  // Las obras del catálogo son fondos CSS: se espera a que lleguen todas antes de dar la agenda por lista
+  const sinObra = await esperarObras();
+  if (sinObra) alertas.push(`${sinObra} ${sinObra === 1 ? 'obra de una plantilla no llegó' : 'obras de plantillas no llegaron'} a tiempo: revisa la portada antes de imprimir.`);
+
   // Las tipografías que faltaban repintan sus textos al llegar: se espera a que estén todas
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   await new Promise((r) => setTimeout(r, 300));
@@ -732,6 +737,26 @@ async function componer(origen) {
   if (!lamina.lleva) delete medidas.lamina;
   if (!conPortadaSuelta) delete medidas.portada;
   return { resumen, medidas, avisos, alertas, artesQueFaltan, avanzada, info, tapa, lamina, registro, estampada: !!estampa, conPortadaSuelta, portadaLista: origen.portadaLista };
+}
+
+// Descarga (o espera) cada imagen /arte/… usada como fondo en la página. Devuelve cuántas fallaron.
+async function esperarObras(limiteMs = 90000) {
+  const urls = new Set();
+  for (const n of document.querySelectorAll('.ed-relleno, .ed-t')) {
+    const m = /url\("?(\/arte\/[^")]+)"?\)/.exec(n.style.backgroundImage || n.style.background || '');
+    if (m) urls.add(m[1]);
+  }
+  if (!urls.size) return 0;
+  const una = (u) => new Promise((ok) => {
+    const img = new Image();
+    const fin = (bien) => { clearTimeout(t); ok(bien); };
+    const t = setTimeout(() => fin(false), limiteMs);
+    img.onload = () => (img.decode ? img.decode().then(() => fin(true), () => fin(true)) : fin(true));
+    img.onerror = () => fin(false);
+    img.src = u;
+  });
+  const res = await Promise.all([...urls].map(una));
+  return res.filter((b) => !b).length;
 }
 
 // ---------- Guardar en PDF ----------

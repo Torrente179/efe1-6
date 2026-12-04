@@ -1,0 +1,64 @@
+{
+ "id": "c-ciencia-de-hoy-webb",
+ "nombre": "Webb",
+ "orden": 340,
+ "coleccion": "Ciencia de hoy",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "webb-weic2322a",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.2153,
+    0,
+    0.5753,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3795,
+   "y": 0.8812,
+   "w": 0.6,
+   "texto": "Sara",
+   "peso": 700,
+   "tam": 0.11,
+   "ancho": 118,
+   "espaciado": -0.025,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f2d3de",
+   "halo": {
+    "color": "#00000080",
+    "r": 0.022
+   },
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2583,
+   "y": 0.9466,
+   "w": 0.3529,
+   "texto": "HH 211 · JWST · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#e2a6b9",
+   "familia": "martian-mono"
+  }
+ ]
+}

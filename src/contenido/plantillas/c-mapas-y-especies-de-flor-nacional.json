@@ -1,0 +1,204 @@
+{
+ "id": "c-mapas-y-especies-de-flor-nacional",
+ "nombre": "Flor nacional",
+ "orden": 292,
+ "coleccion": "Mapas y especies de Colombia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#344213"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "ia-lindenia00linda-0144",
+   "x": 0.5,
+   "y": 0.405,
+   "w": 0.9989,
+   "h": 1.1493,
+   "recorte": [
+    0.0675,
+    0.0834,
+    0.8765,
+    0.7195
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8884,
+   "w": 0.52,
+   "texto": "Sara",
+   "peso": 560,
+   "tam": 0.05,
+   "ancho": 118,
+   "espaciado": 0.26,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f6ecd8",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9386,
+   "w": 0.4065,
+   "texto": "CATTLEYA TRIANAE · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#f6ecd8",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#fdf3e8"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ia-lindenia00linda-0144",
+     "x": 0.5,
+     "y": 0.405,
+     "w": 0.9989,
+     "h": 1.1493,
+     "recorte": [
+      0.0675,
+      0.0834,
+      0.8765,
+      0.7195
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8884,
+     "w": 0.52,
+     "texto": "Sara",
+     "peso": 560,
+     "tam": 0.05,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#344213",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9386,
+     "w": 0.4065,
+     "texto": "CATTLEYA TRIANAE · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#344213",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#5b2a3a"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ia-lindenia00linda-0144",
+     "x": 0.5,
+     "y": 0.405,
+     "w": 0.9989,
+     "h": 1.1493,
+     "recorte": [
+      0.0675,
+      0.0834,
+      0.8765,
+      0.7195
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8884,
+     "w": 0.52,
+     "texto": "Sara",
+     "peso": 560,
+     "tam": 0.05,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#fbeee4",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9386,
+     "w": 0.4065,
+     "texto": "CATTLEYA TRIANAE · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#fbeee4",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

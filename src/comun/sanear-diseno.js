@@ -28,6 +28,11 @@ const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo'];
 const MAX_ELEMENTOS = 600;
 const MAX_CLAVES_RETOQUE = 80;
 const MAX_IMAGEN = 14 * 1024 * 1024;
+// Obras del catálogo (src/contenido/arte/obras.json) y sus ajustes
+const ID_ARTE = /^[a-z0-9-]{3,48}$/;
+const HEX_ALFA = /^#[0-9a-f]{8}$/i;
+const MEZCLAS = ['multiply', 'screen', 'overlay', 'soft-light', 'hard-light', 'darken', 'lighten', 'luminosity', 'color'];
+const AJUSTES = [['brillo', 0, 3], ['contraste', 0, 3], ['gris', 0, 1], ['invertir', 0, 1], ['sepia', 0, 1], ['tono', -360, 360], ['saturacion', 0, 3]];
 
 const numero = (v, min, max) => {
   if (v == null || v === '' || typeof v === 'boolean') return undefined;
@@ -45,10 +50,40 @@ const logico = (v) => (typeof v === 'boolean' ? v : undefined);
 const NUMEROS = [
   ['x', -3, 4], ['y', -3, 4], ['w', 0, 6], ['h', 0, 9], ['rot', -3600, 3600], ['z', 0, 100000], ['tam', 0, 3],
   ['radio', 0, 3], ['trazo', 0, 1], ['opacidad', 0, 1], ['sombra', 0, 1], ['interlinea', 0, 6], ['espaciado', -1, 3],
-  ['ang', -3600, 3600], ['ajMin', 0, 20], ['ajMax', 0, 20], ['ar', 0.02, 50], ['anchoPx', 1, 20000], ['altoPx', 1, 20000]
+  ['ang', -3600, 3600], ['ajMin', 0, 20], ['ajMax', 0, 20], ['ar', 0.02, 50], ['anchoPx', 1, 20000], ['altoPx', 1, 20000],
+  ['mosaico', 0, 2], ['ancho', 25, 200]
 ];
 const NOMBRES = ['id', 'forma', 'estilo', 'familia', 'peso', 'modulo', 'alin', 'mascara', 'grupo', 'ligado'];
 const LOGICOS = ['mayus', 'vx', 'vy', 'oculto', 'bloqueado'];
+
+const fracciones = (v, n) => (Array.isArray(v) && v.length === n && v.every((x) => typeof x === 'number' && Number.isFinite(x)) ? v.map((x) => Math.min(1, Math.max(0, x))) : undefined);
+const idArte = (v) => (typeof v === 'string' && ID_ARTE.test(v) ? v : undefined);
+
+function filtro(f) {
+  if (!f || typeof f !== 'object' || !Array.isArray(f.colores)) return undefined;
+  const colores = f.colores.slice(0, 5).map(hex).filter(Boolean);
+  if (colores.length < 2) return undefined;
+  return { colores, contraste: numero(f.contraste, 0.2, 4) ?? 1 };
+}
+
+function ajustes(a) {
+  if (!a || typeof a !== 'object') return undefined;
+  const s = {};
+  for (const [k, min, max] of AJUSTES) { const v = numero(a[k], min, max); if (v !== undefined) s[k] = v; }
+  return Object.keys(s).length ? s : undefined;
+}
+
+function rellenoArte(r) {
+  if (!r || typeof r !== 'object' || !idArte(r.arte)) return undefined;
+  const s = { arte: r.arte };
+  const rec = fracciones(r.recorte, 4);
+  if (rec) s.recorte = rec;
+  const enc = fracciones(r.encuadre, 2);
+  if (enc) s.encuadre = enc;
+  const esc = numero(r.escala, 0.2, 8);
+  if (esc !== undefined) s.escala = esc;
+  return s;
+}
 
 function elemento(e) {
   if (!e || typeof e !== 'object' || !TIPOS.includes(e.tipo)) return null;
@@ -61,6 +96,15 @@ function elemento(e) {
   pon('ref', texto(e.ref, 160));
   pon('color', color(e.color));
   pon('color2', color(e.color2));
+  // El peso de un texto de plantilla puede ser un número (100–1000)
+  if (typeof e.peso === 'number') pon('peso', numero(e.peso, 100, 1000));
+  if (MEZCLAS.includes(e.mezcla)) s.mezcla = e.mezcla;
+  if (e.halo && typeof e.halo === 'object') {
+    const r = numero(e.halo.r, 0, 0.5);
+    const c = color(e.halo.color) || (typeof e.halo.color === 'string' && HEX_ALFA.test(e.halo.color) ? e.halo.color : undefined);
+    if (r !== undefined && c) s.halo = { color: c, r };
+  }
+  pon('rellenoArte', rellenoArte(e.rellenoArte));
   if (e.ajustar === true || e.ajustar === 'llenar') s.ajustar = e.ajustar;
   if (e.borde && typeof e.borde === 'object') {
     const g = numero(e.borde.g, 0, 1);
@@ -69,9 +113,17 @@ function elemento(e) {
   if (e.tipo === 'imagen') {
     const tieneAsset = typeof e.assetId === 'string' && ASSET_ID.test(e.assetId);
     const tieneSrc = typeof e.src === 'string' && e.src.length <= MAX_IMAGEN && IMAGEN.test(e.src);
-    if (!tieneAsset && !tieneSrc) return null;
+    const arte = idArte(e.arte);
+    if (!tieneAsset && !tieneSrc && !arte) return null;
     if (tieneAsset) s.assetId = e.assetId;
     if (tieneSrc) s.src = e.src;
+    if (arte) {
+      s.arte = arte;
+      pon('recorte', fracciones(e.recorte, 4));
+      pon('encuadre', fracciones(e.encuadre, 2));
+      pon('filtro', filtro(e.filtro));
+      pon('ajustes', ajustes(e.ajustes));
+    }
   }
   return s;
 }

@@ -1,0 +1,227 @@
+{
+ "id": "c-tejidos-y-papeles-de-papel-domino",
+ "nombre": "Papel dominó",
+ "orden": 312,
+ "coleccion": "Tejidos y papeles de autor",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "si-chsdm-f537624538d62-000001",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181,
+   "recorte": [
+    0.1046,
+    0.0586,
+    0.7909,
+    0.8789
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.496,
+   "w": 0.4601,
+   "h": 0.1985,
+   "color": "#efe4c6",
+   "radio": 0.1576,
+   "borde": {
+    "g": 0.005,
+    "color": "#efe4c6"
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.48,
+   "w": 0.32,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.08,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#3f372d",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.53,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#3f372d",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "si-chsdm-f537624538d62-000001",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.1046,
+      0.0586,
+      0.7909,
+      0.8789
+     ],
+     "filtro": {
+      "colores": [
+       "#20304a",
+       "#efe6d0"
+      ],
+      "contraste": 1.15
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.496,
+     "w": 0.4601,
+     "h": 0.1985,
+     "color": "#f3ecdb",
+     "radio": 0.1576,
+     "borde": {
+      "g": 0.005,
+      "color": "#f3ecdb"
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.48,
+     "w": 0.32,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#20304a",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.53,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#20304a",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "si-chsdm-f537624538d62-000001",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.1046,
+      0.0586,
+      0.7909,
+      0.8789
+     ],
+     "filtro": {
+      "colores": [
+       "#4a2620",
+       "#f0dcc2"
+      ],
+      "contraste": 1.15
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.496,
+     "w": 0.4601,
+     "h": 0.1985,
+     "color": "#f6ead8",
+     "radio": 0.1576,
+     "borde": {
+      "g": 0.005,
+      "color": "#f6ead8"
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.48,
+     "w": 0.32,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#4a2620",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.53,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#4a2620",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

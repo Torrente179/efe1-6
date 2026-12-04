@@ -1,0 +1,168 @@
+{
+ "id": "c-estudios-al-oleo-fin-a-sangre",
+ "nombre": "A sangre",
+ "orden": 270,
+ "coleccion": "Estudios al óleo finlandeses",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "fng-1293313",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.489,
+   "recorte": [
+    0.0451,
+    0,
+    0.9098,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.0967,
+   "w": 0.84,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.09,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#2a1a14",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1639,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#2a1a14",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "fng-2201852",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0589,
+     "h": 1.5032,
+     "recorte": [
+      0.0886,
+      0,
+      0.7048,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.0967,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.09,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#282823",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1639,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#282823",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "fng-3533712",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0489,
+     "h": 1.489,
+     "recorte": [
+      0,
+      0.0065,
+      1,
+      0.9838
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.0967,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.09,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#31291f",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1639,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#31291f",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

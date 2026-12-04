@@ -1,0 +1,295 @@
+{
+ "id": "c-nubes-olas-y-plantil-olas-en-plantilla",
+ "nombre": "Olas en plantilla",
+ "orden": 321,
+ "coleccion": "Nubes, olas y plantillas de Meiji",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-zbugr",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181,
+   "recorte": [
+    0.208,
+    0.1501,
+    0.599,
+    0.6187
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.925,
+   "w": 0.9989,
+   "h": 0.2143,
+   "color": "#2e2420"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3546,
+   "y": 0.919,
+   "w": 0.54,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.054,
+   "ancho": 118,
+   "espaciado": 0.22,
+   "interlinea": 1,
+   "mayus": true,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f0d9cc",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.7828,
+   "y": 0.9266,
+   "w": 0.2647,
+   "texto": "KATAGAMI · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#f0d9cc",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-zbugr",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.208,
+      0.1501,
+      0.599,
+      0.6187
+     ],
+     "filtro": {
+      "colores": [
+       "#16213b",
+       "#c9a24b"
+      ],
+      "contraste": 1.35
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.925,
+     "w": 0.9989,
+     "h": 0.2143,
+     "color": "#16213b"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3546,
+     "y": 0.919,
+     "w": 0.54,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.054,
+     "ancho": 118,
+     "espaciado": 0.22,
+     "interlinea": 1,
+     "mayus": true,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f2e3bd",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7828,
+     "y": 0.9266,
+     "w": 0.2647,
+     "texto": "KATAGAMI · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#f2e3bd",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-zbugr",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.208,
+      0.1501,
+      0.599,
+      0.6187
+     ],
+     "filtro": {
+      "colores": [
+       "#1f2e2b",
+       "#e9e1cf"
+      ],
+      "contraste": 1.35
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.925,
+     "w": 0.9989,
+     "h": 0.2143,
+     "color": "#1f2e2b"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3546,
+     "y": 0.919,
+     "w": 0.54,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.054,
+     "ancho": 118,
+     "espaciado": 0.22,
+     "interlinea": 1,
+     "mayus": true,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#e9e1cf",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7828,
+     "y": 0.9266,
+     "w": 0.2647,
+     "texto": "KATAGAMI · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#e9e1cf",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-zbugr",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.208,
+      0.1501,
+      0.599,
+      0.6187
+     ],
+     "filtro": {
+      "colores": [
+       "#3b1220",
+       "#e8b8a8"
+      ],
+      "contraste": 1.35
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.925,
+     "w": 0.9989,
+     "h": 0.2143,
+     "color": "#3b1220"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3546,
+     "y": 0.919,
+     "w": 0.54,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.054,
+     "ancho": 118,
+     "espaciado": 0.22,
+     "interlinea": 1,
+     "mayus": true,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f6dfd6",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7828,
+     "y": 0.9266,
+     "w": 0.2647,
+     "texto": "KATAGAMI · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#f6dfd6",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

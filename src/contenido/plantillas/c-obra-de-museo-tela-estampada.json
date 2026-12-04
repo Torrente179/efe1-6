@@ -1,0 +1,214 @@
+{
+ "id": "c-obra-de-museo-tela-estampada",
+ "nombre": "Tela estampada",
+ "orden": 102,
+ "coleccion": "Obra de museo",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "cma-1937-696",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.1788,
+   "h": 1.6733,
+   "recorte": [
+    0.1857,
+    0,
+    0.6285,
+    1
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.15,
+   "y": 0.5,
+   "w": 0.2994,
+   "h": 1.4181,
+   "color": "#14243a"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.156,
+   "y": 0.5,
+   "w": 1.28,
+   "rot": -90,
+   "texto": "Sara",
+   "peso": 800,
+   "tam": 0.24,
+   "espaciado": 0.01,
+   "interlinea": 1,
+   "mayus": true,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f2d9b8",
+   "familia": "big-shoulders-stencil"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1937-698",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1788,
+     "h": 1.6733,
+     "recorte": [
+      0.176,
+      0,
+      0.6481,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.15,
+     "y": 0.5,
+     "w": 0.2994,
+     "h": 1.4181,
+     "color": "#141c2b"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.156,
+     "y": 0.5,
+     "w": 1.28,
+     "rot": -90,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.24,
+     "espaciado": 0.01,
+     "interlinea": 1,
+     "mayus": true,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#e7cf93",
+     "familia": "big-shoulders-stencil"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1937-697",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1788,
+     "h": 1.6733,
+     "recorte": [
+      0.1685,
+      0,
+      0.663,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.15,
+     "y": 0.5,
+     "w": 0.2994,
+     "h": 1.4181,
+     "color": "#7a1f2a"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.156,
+     "y": 0.5,
+     "w": 1.28,
+     "rot": -90,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.24,
+     "espaciado": 0.01,
+     "interlinea": 1,
+     "mayus": true,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f7dcd0",
+     "familia": "big-shoulders-stencil"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1937-695",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1788,
+     "h": 1.6733,
+     "recorte": [
+      0.1994,
+      0,
+      0.6011,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.15,
+     "y": 0.5,
+     "w": 0.2994,
+     "h": 1.4181,
+     "color": "#20304a"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.156,
+     "y": 0.5,
+     "w": 1.28,
+     "rot": -90,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.24,
+     "espaciado": 0.01,
+     "interlinea": 1,
+     "mayus": true,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f0cfc0",
+     "familia": "big-shoulders-stencil"
+    }
+   ]
+  }
+ ]
+}

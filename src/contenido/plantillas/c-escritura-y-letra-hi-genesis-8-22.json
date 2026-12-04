@@ -1,0 +1,302 @@
+{
+ "id": "c-escritura-y-letra-hi-genesis-8-22",
+ "nombre": "Génesis 8:22",
+ "orden": 300,
+ "coleccion": "Escritura y letra histórica",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#efe6d3"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "ia-cu31924020596601-0008",
+   "x": 0.5,
+   "y": 0.4541,
+   "w": 0.8792,
+   "h": 0.4656,
+   "recorte": [
+    0.0756,
+    0.4953,
+    0.8688,
+    0.3494
+   ],
+   "filtro": {
+    "colores": [
+     "#1b1915",
+     "#efe6d3"
+    ],
+    "contraste": 1.3
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8864,
+   "w": 0.5,
+   "texto": "SARA",
+   "peso": 600,
+   "tam": 0.05,
+   "ancho": 118,
+   "espaciado": 0.3,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#1b1915",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9366,
+   "w": 0.334,
+   "texto": "GÉNESIS 8:22 · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#1b1915",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#1d2a3a"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ia-cu31924020596601-0008",
+     "x": 0.5,
+     "y": 0.4541,
+     "w": 0.8792,
+     "h": 0.4656,
+     "recorte": [
+      0.0756,
+      0.4953,
+      0.8688,
+      0.3494
+     ],
+     "filtro": {
+      "colores": [
+       "#eadfc8",
+       "#1d2a3a"
+      ],
+      "contraste": 1.3
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8864,
+     "w": 0.5,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.05,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#eadfc8",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9366,
+     "w": 0.334,
+     "texto": "GÉNESIS 8:22 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#eadfc8",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe6d3"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ia-cu31924020596601-0008",
+     "x": 0.5,
+     "y": 0.4161,
+     "w": 0.8193,
+     "h": 0.9821,
+     "recorte": [
+      0.0709,
+      0.0404,
+      0.8831,
+      0.8041
+     ],
+     "filtro": {
+      "colores": [
+       "#1b1915",
+       "#efe6d3"
+      ],
+      "contraste": 1.3
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8864,
+     "w": 0.5,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.05,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#1b1915",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9366,
+     "w": 0.334,
+     "texto": "GÉNESIS 8:22 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1b1915",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#7a2e26"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ia-cu31924020596601-0008",
+     "x": 0.5,
+     "y": 0.4541,
+     "w": 0.8792,
+     "h": 0.4656,
+     "recorte": [
+      0.0756,
+      0.4953,
+      0.8688,
+      0.3494
+     ],
+     "filtro": {
+      "colores": [
+       "#f4e7d3",
+       "#7a2e26"
+      ],
+      "contraste": 1.3
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8864,
+     "w": 0.5,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.05,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f4e7d3",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9366,
+     "w": 0.334,
+     "texto": "GÉNESIS 8:22 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#f4e7d3",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

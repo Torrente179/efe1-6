@@ -1,0 +1,246 @@
+{
+ "id": "c-costa-y-niebla-del-n-con-franja",
+ "nombre": "Con franja",
+ "orden": 261,
+ "coleccion": "Costa y niebla del norte",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#d4cfc1"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "nm-ng-m-00521-publisering",
+   "x": 0.5,
+   "y": 0.38,
+   "w": 0.9989,
+   "h": 1.0777,
+   "recorte": [
+    0.08,
+    0.1275,
+    0.8151,
+    0.7449
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5025,
+   "y": 0.8889,
+   "w": 0.835,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.0486,
+   "ancho": 118,
+   "espaciado": 0.28,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#2a2820",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2721,
+   "y": 0.9426,
+   "w": 0.3718,
+   "texto": "JÆREN · KIELLAND 1882",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#2a2820",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8797,
+   "y": 0.9426,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#2a2820",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ddd3bb"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "nm-ng-m-02447-20240725",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.015,
+      0.1313,
+      0.5246,
+      0.7373
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5025,
+     "y": 0.8889,
+     "w": 0.835,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.28,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#3a3030",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2368,
+     "y": 0.9426,
+     "w": 0.2994,
+     "texto": "FIORDO · FEARNLEY",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#3a3030",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#3a3030",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#d8d2c5"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "nm-113346",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.02,
+      0.1243,
+      0.8507,
+      0.7515
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5025,
+     "y": 0.8889,
+     "w": 0.835,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.28,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#282118",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2633,
+     "y": 0.9426,
+     "w": 0.3529,
+     "texto": "STETIND · BALKE 1864",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#282118",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#282118",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

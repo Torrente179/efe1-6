@@ -1,0 +1,67 @@
+{
+ "id": "c-oleo-danes-montana",
+ "nombre": "Montaña",
+ "orden": 172,
+ "coleccion": "Óleo danés",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "smk-sb397c34b-kms838-tif-reconstructed",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0589,
+   "h": 1.5031,
+   "recorte": [
+    0.221,
+    0,
+    0.4475,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3847,
+   "y": 0.9151,
+   "w": 0.6,
+   "texto": "Sara",
+   "peso": 650,
+   "tam": 0.085,
+   "ancho": 115,
+   "espaciado": -0.02,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f3eee4",
+   "halo": {
+    "color": "#00000059",
+    "r": 0.02
+   },
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8777,
+   "y": 0.9274,
+   "w": 0.0756,
+   "texto": "2027",
+   "peso": 450,
+   "tam": 0.03,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#f3eee4",
+   "halo": {
+    "color": "#00000059",
+    "r": 0.02
+   },
+   "familia": "hubot-sans"
+  }
+ ]
+}

@@ -1,0 +1,174 @@
+{
+ "id": "c-costa-y-niebla-del-n-a-sangre",
+ "nombre": "A sangre",
+ "orden": 260,
+ "coleccion": "Costa y niebla del norte",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "nm-113346",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.0203,
+    0.006,
+    0.85,
+    0.988
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.084,
+   "w": 0.84,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.054,
+   "ancho": 118,
+   "espaciado": 0.28,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#282118",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1369,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#282118",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nm-ng-m-00521-publisering",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.0801,
+      0.01,
+      0.815,
+      0.98
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.084,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.054,
+     "ancho": 118,
+     "espaciado": 0.28,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#2a2820",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1369,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2a2820",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nm-ng-m-02447-20240725",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.015,
+      0.015,
+      0.5245,
+      0.97
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5022,
+     "y": 0.084,
+     "w": 0.8357,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.054,
+     "ancho": 118,
+     "espaciado": 0.28,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#3a3030",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1222,
+     "y": 0.1369,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#3a3030",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

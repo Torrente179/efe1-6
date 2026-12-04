@@ -1,0 +1,239 @@
+{
+ "id": "c-tejidos-y-papeles-de-tela-a-sangre",
+ "nombre": "Tela a sangre",
+ "orden": 311,
+ "coleccion": "Tejidos y papeles de autor",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-mlzzy",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181,
+   "recorte": [
+    0.1874,
+    0.05,
+    0.625,
+    0.88
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.11,
+   "y": 0.5,
+   "w": 0.2206,
+   "h": 1.4181,
+   "color": "#2f3222"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.11,
+   "y": 0.5,
+   "w": 1.2,
+   "rot": -90,
+   "texto": "SARA",
+   "peso": 600,
+   "tam": 0.09,
+   "ancho": 118,
+   "espaciado": 0.24,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#e6dfcc",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-mlzzy",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.1874,
+      0.05,
+      0.625,
+      0.88
+     ],
+     "filtro": {
+      "colores": [
+       "#1d2b4a",
+       "#e9e2d0"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.11,
+     "y": 0.5,
+     "w": 0.2206,
+     "h": 1.4181,
+     "color": "#1d2b4a"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.11,
+     "y": 0.5,
+     "w": 1.2,
+     "rot": -90,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.09,
+     "ancho": 118,
+     "espaciado": 0.24,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#e9e2d0",
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-mlzzy",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.1874,
+      0.05,
+      0.625,
+      0.88
+     ],
+     "filtro": {
+      "colores": [
+       "#5a1f24",
+       "#f0e2cf"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.11,
+     "y": 0.5,
+     "w": 0.2206,
+     "h": 1.4181,
+     "color": "#5a1f24"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.11,
+     "y": 0.5,
+     "w": 1.2,
+     "rot": -90,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.09,
+     "ancho": 118,
+     "espaciado": 0.24,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f0e2cf",
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-mlzzy",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.1874,
+      0.05,
+      0.625,
+      0.88
+     ],
+     "filtro": {
+      "colores": [
+       "#1f3a33",
+       "#d9c58e"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.11,
+     "y": 0.5,
+     "w": 0.2206,
+     "h": 1.4181,
+     "color": "#1f3a33"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.11,
+     "y": 0.5,
+     "w": 1.2,
+     "rot": -90,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.09,
+     "ancho": 118,
+     "espaciado": 0.24,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#efe6cf",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,202 @@
+{
+ "id": "c-nubes-olas-y-plantil-agua",
+ "nombre": "Agua",
+ "orden": 322,
+ "coleccion": "Nubes, olas y plantillas de Meiji",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "ia-unkashuyv2furu-0010",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181,
+   "recorte": [
+    0.5147,
+    0.2249,
+    0.382,
+    0.6731
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8323,
+   "w": 0.44,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.09,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f1ece2",
+   "halo": {
+    "color": "#0000004d",
+    "r": 0.022
+   },
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8966,
+   "w": 0.3718,
+   "texto": "UNKASHŪ · 1903 · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#f1ece2",
+   "opacidad": 0.85,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-unkashuyv2furu-0010",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.5147,
+      0.2249,
+      0.382,
+      0.6731
+     ],
+     "filtro": {
+      "colores": [
+       "#1b2540",
+       "#5a6f96",
+       "#d9c08a"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8323,
+     "w": 0.44,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.09,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f4e4c2",
+     "halo": {
+      "color": "#0000004d",
+      "r": 0.022
+     },
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8966,
+     "w": 0.3718,
+     "texto": "UNKASHŪ · 1903 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#f4e4c2",
+     "opacidad": 0.85,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-unkashuyv2furu-0010",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.5147,
+      0.2249,
+      0.382,
+      0.6731
+     ],
+     "filtro": {
+      "colores": [
+       "#16302c",
+       "#4c7a6e",
+       "#cfd8c4"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8323,
+     "w": 0.44,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.09,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#eef0e8",
+     "halo": {
+      "color": "#0000004d",
+      "r": 0.022
+     },
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8966,
+     "w": 0.3718,
+     "texto": "UNKASHŪ · 1903 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#eef0e8",
+     "opacidad": 0.85,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

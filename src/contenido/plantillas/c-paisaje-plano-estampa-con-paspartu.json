@@ -1,0 +1,138 @@
+{
+ "id": "c-paisaje-plano-estampa-con-paspartu",
+ "nombre": "Estampa con paspartú",
+ "orden": 180,
+ "coleccion": "Paisaje plano",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#efe8d9"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "cma-2016-1",
+   "x": 0.5,
+   "y": 0.42,
+   "w": 0.7595,
+   "h": 0.9359,
+   "recorte": [
+    0.2866,
+    0,
+    0.5058,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8248,
+   "w": 0.52,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.042,
+   "ancho": 118,
+   "espaciado": 0.26,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#3a352c",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8784,
+   "w": 0.2427,
+   "texto": "AGENDA 2027",
+   "peso": 430,
+   "tam": 0.024,
+   "espaciado": 0.3,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#7a7264",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#e9e5dc"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "cma-1999-324",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.7595,
+     "h": 0.9359,
+     "recorte": [
+      0.2726,
+      0,
+      0.5043,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8248,
+     "w": 0.52,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.042,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#3a352c",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8784,
+     "w": 0.2427,
+     "texto": "AGENDA 2027",
+     "peso": 430,
+     "tam": 0.024,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#7a7264",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

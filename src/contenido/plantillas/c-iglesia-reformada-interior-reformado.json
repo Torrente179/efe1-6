@@ -1,0 +1,126 @@
+{
+ "id": "c-iglesia-reformada-interior-reformado",
+ "nombre": "Interior reformado",
+ "orden": 220,
+ "coleccion": "Iglesia reformada",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-demkt",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0789,
+   "h": 1.5315,
+   "recorte": [
+    0.0515,
+    0,
+    0.897,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9073,
+   "w": 0.84,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.036,
+   "ancho": 118,
+   "espaciado": 0.3,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#f1ebdf",
+   "halo": {
+    "color": "#00000059",
+    "r": 0.02
+   },
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9448,
+   "w": 0.0914,
+   "texto": "2027",
+   "peso": 430,
+   "tam": 0.026,
+   "espaciado": 0.3,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#f1ebdf",
+   "halo": {
+    "color": "#00000059",
+    "r": 0.02
+   },
+   "opacidad": 0.8,
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-fjtng",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0389,
+     "h": 1.4748,
+     "recorte": [
+      0.3572,
+      0,
+      0.4587,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9073,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.036,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#2b261d",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9448,
+     "w": 0.0914,
+     "texto": "2027",
+     "peso": 430,
+     "tam": 0.026,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2b261d",
+     "opacidad": 0.8,
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

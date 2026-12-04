@@ -1,0 +1,302 @@
+{
+ "id": "c-especimenes-a-una-ti-planta",
+ "nombre": "Planta",
+ "orden": 331,
+ "coleccion": "Especímenes a una tinta",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-ilzgl",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181,
+   "recorte": [
+    0.1384,
+    0.095,
+    0.6652,
+    0.76
+   ],
+   "ajustes": {
+    "contraste": 1.08
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3196,
+   "y": 0.9078,
+   "w": 0.46,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.08,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#2f302b",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.7954,
+   "y": 0.0594,
+   "w": 0.23,
+   "texto": "URFORMEN · 47",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#2f302b",
+   "familia": "martian-mono"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8748,
+   "y": 0.9236,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#2f302b",
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-ilzgl",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.1384,
+      0.095,
+      0.6652,
+      0.76
+     ],
+     "filtro": {
+      "colores": [
+       "#1f2b1c",
+       "#dfe3cf"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3196,
+     "y": 0.9078,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#1f2b1c",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7954,
+     "y": 0.0594,
+     "w": 0.23,
+     "texto": "URFORMEN · 47",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1f2b1c",
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8748,
+     "y": 0.9236,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1f2b1c",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-ilzgl",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.1384,
+      0.095,
+      0.6652,
+      0.76
+     ],
+     "filtro": {
+      "colores": [
+       "#3a1418",
+       "#f1ddd2"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3196,
+     "y": 0.9078,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#3a1418",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7954,
+     "y": 0.0594,
+     "w": 0.23,
+     "texto": "URFORMEN · 47",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#3a1418",
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8748,
+     "y": 0.9236,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#3a1418",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-ilzgl",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.1384,
+      0.095,
+      0.6652,
+      0.76
+     ],
+     "filtro": {
+      "colores": [
+       "#14203a",
+       "#e4e6ea"
+      ],
+      "contraste": 1.2
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3196,
+     "y": 0.9078,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#14203a",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7954,
+     "y": 0.0594,
+     "w": 0.23,
+     "texto": "URFORMEN · 47",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#14203a",
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8748,
+     "y": 0.9236,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#14203a",
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

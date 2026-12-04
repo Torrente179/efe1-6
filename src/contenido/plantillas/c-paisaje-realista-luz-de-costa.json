@@ -1,0 +1,189 @@
+{
+ "id": "c-paisaje-realista-luz-de-costa",
+ "nombre": "Luz de costa",
+ "orden": 232,
+ "coleccion": "Paisaje realista",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "cma-1970-161",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.489,
+   "recorte": [
+    0.3651,
+    0,
+    0.3915,
+    1
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.88,
+   "w": 0.9989,
+   "h": 0.3403,
+   "color": "#000000"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.505,
+   "y": 0.9174,
+   "w": 0.83,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.05,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#f1ece2",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8756,
+   "y": 0.9194,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 400,
+   "tam": 0.03,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#f1ece2",
+   "opacidad": 0.85,
+   "familia": "instrument-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1915-697",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0489,
+     "h": 1.489,
+     "recorte": [
+      0.2608,
+      0,
+      0.348,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.88,
+     "w": 0.9989,
+     "h": 0.3403,
+     "color": "#000000"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.505,
+     "y": 0.9174,
+     "w": 0.83,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.05,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#f1ece2",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8756,
+     "y": 0.9194,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 400,
+     "tam": 0.03,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#f1ece2",
+     "opacidad": 0.85,
+     "familia": "instrument-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1915-691",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0489,
+     "h": 1.489,
+     "recorte": [
+      0.0751,
+      0,
+      0.8499,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.88,
+     "w": 0.9989,
+     "h": 0.3403,
+     "color": "#000000"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.505,
+     "y": 0.9174,
+     "w": 0.83,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.05,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#f1ece2",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8756,
+     "y": 0.9194,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 400,
+     "tam": 0.03,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#f1ece2",
+     "opacidad": 0.85,
+     "familia": "instrument-sans"
+    }
+   ]
+  }
+ ]
+}

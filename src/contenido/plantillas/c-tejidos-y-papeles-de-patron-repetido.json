@@ -1,0 +1,318 @@
+{
+ "id": "c-tejidos-y-papeles-de-patron-repetido",
+ "nombre": "Patrón repetido",
+ "orden": 310,
+ "coleccion": "Tejidos y papeles de autor",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-mlzzy",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "mosaico": 0.25,
+   "recorte": [
+    0.5027,
+    0.5028,
+    0.1174,
+    0.1107
+   ],
+   "filtro": {
+    "colores": [
+     "#1d2b4a",
+     "#e9e2d0"
+    ],
+    "contraste": 1.25
+   }
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.6208,
+   "h": 0.271,
+   "color": "#e9e2d0",
+   "borde": {
+    "g": 0.006,
+    "color": "#e9e2d0"
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.464,
+   "w": 0.48,
+   "texto": "Sara",
+   "peso": 650,
+   "tam": 0.1,
+   "ancho": 112,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#1d2b4a",
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.546,
+   "w": 0.23,
+   "texto": "LEBEAU · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#1d2b4a",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-mlzzy",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "mosaico": 0.25,
+     "recorte": [
+      0.5027,
+      0.5028,
+      0.1174,
+      0.1107
+     ],
+     "filtro": {
+      "colores": [
+       "#5a1f24",
+       "#f0e2cf"
+      ],
+      "contraste": 1.25
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.6208,
+     "h": 0.271,
+     "color": "#f0e2cf",
+     "borde": {
+      "g": 0.006,
+      "color": "#f0e2cf"
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.464,
+     "w": 0.48,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.1,
+     "ancho": 112,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#5a1f24",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.546,
+     "w": 0.23,
+     "texto": "LEBEAU · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#5a1f24",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-mlzzy",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "mosaico": 0.25,
+     "recorte": [
+      0.5027,
+      0.5028,
+      0.1174,
+      0.1107
+     ],
+     "filtro": {
+      "colores": [
+       "#1f3a33",
+       "#d9c58e"
+      ],
+      "contraste": 1.25
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.6208,
+     "h": 0.271,
+     "color": "#efe6cf",
+     "borde": {
+      "g": 0.006,
+      "color": "#efe6cf"
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.464,
+     "w": 0.48,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.1,
+     "ancho": 112,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#1f3a33",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.546,
+     "w": 0.23,
+     "texto": "LEBEAU · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1f3a33",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-mlzzy",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "mosaico": 0.25,
+     "recorte": [
+      0.5027,
+      0.5028,
+      0.1174,
+      0.1107
+     ],
+     "filtro": {
+      "colores": [
+       "#2a2a2c",
+       "#c9a75c"
+      ],
+      "contraste": 1.25
+     }
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.6208,
+     "h": 0.271,
+     "color": "#efe4cc",
+     "borde": {
+      "g": 0.006,
+      "color": "#efe4cc"
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.464,
+     "w": 0.48,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.1,
+     "ancho": 112,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#2a2a2c",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.546,
+     "w": 0.23,
+     "texto": "LEBEAU · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2a2a2c",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "id": "c-aves-de-koson-garzas",
+ "nombre": "Garzas",
+ "orden": 191,
+ "coleccion": "Aves de Koson",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-azira",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.1788,
+   "h": 1.6733,
+   "recorte": [
+    0,
+    0.0081,
+    1,
+    0.982
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9173,
+   "w": 0.84,
+   "texto": "SARA",
+   "peso": 500,
+   "tam": 0.036,
+   "ancho": 118,
+   "espaciado": 0.3,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#2b3a2b",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-wmlow",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1588,
+     "h": 1.6449,
+     "recorte": [
+      0,
+      0.0265,
+      1,
+      0.9469
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9173,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 500,
+     "tam": 0.036,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#1d2733",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

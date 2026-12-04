@@ -1,0 +1,79 @@
+// Imagen de una obra del catálogo (src/contenido/arte/obras.json): /arte/<id>/<calidad>.
+//
+// Nunca pasan los bytes por aquí (las funciones de Vercel no admiten cuerpos de más de 4,5 MB):
+// se responde con una redirección. Si el almacén (R2) tiene la copia, a una dirección firmada del
+// bucket; si no, a la imagen del museo.
+//
+// La dirección firmada lleva dentro la hora de la firma. Para que sea la misma toda la semana (y el
+// navegador reutilice lo que ya bajó) se firma con el lunes a las 00:00 UTC y vale 7 días.
+import { OBRAS, CALIDADES, claveR2, urlFuente } from '../../../comun/arte.js';
+import { configR2 } from '../../../servidor/entorno.js';
+import { r2Activo, r2Cabeza, firmarUrlR2 } from '../../../servidor/r2.js';
+
+export const prerender = false;
+
+const SEMANA_S = 7 * 24 * 3600;
+const DIA_S = 24 * 3600;
+const RECUERDO_MS = 10 * 60 * 1000;
+
+// Si una copia está o no en el almacén se recuerda 10 minutos en esta instancia
+const existencias = new Map();
+async function enAlmacen(clave) {
+  const ahora = Date.now();
+  const sabido = existencias.get(clave);
+  if (sabido && sabido.hasta > ahora) return sabido.existe;
+  let existe = false;
+  try {
+    existe = !!(await r2Cabeza(clave));
+  } catch {
+    // Con el almacén caído se va al museo, y se vuelve a preguntar en un minuto
+    existencias.set(clave, { existe: false, hasta: ahora + 60 * 1000 });
+    return false;
+  }
+  if (existencias.size > 2000) existencias.clear();
+  existencias.set(clave, { existe, hasta: ahora + RECUERDO_MS });
+  return existe;
+}
+
+// Lunes de esta semana a las 00:00 UTC
+function inicioSemana(ahora = new Date()) {
+  const dia = (ahora.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate() - dia));
+}
+
+const noEncontrado = () => new Response('No existe esa imagen.', {
+  status: 404,
+  headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' }
+});
+
+const redirigir = (destino, segundos) => new Response(null, {
+  status: 302,
+  headers: { Location: destino, 'Cache-Control': `public, max-age=${Math.max(0, Math.floor(segundos))}`, 'Referrer-Policy': 'no-referrer' }
+});
+
+export async function GET({ params }) {
+  const obra = typeof params.id === 'string' && Object.hasOwn(OBRAS, params.id) ? OBRAS[params.id] : null;
+  const calidad = CALIDADES.includes(params.calidad) ? params.calidad : null;
+  if (!obra || !calidad) return noEncontrado();
+
+  if (r2Activo()) {
+    const clave = `${configR2().prefijo}/${claveR2(obra.id, calidad)}`;
+    if (await enAlmacen(clave)) {
+      try {
+        const desde = inicioSemana();
+        const url = firmarUrlR2({ metodo: 'GET', clave, expiraSegundos: SEMANA_S, desde });
+        // La redirección no se guarda más allá de lo que le queda a la firma (con una hora de margen)
+        const quedan = (desde.getTime() + SEMANA_S * 1000 - Date.now()) / 1000 - 3600;
+        return redirigir(url, Math.min(DIA_S, quedan));
+      } catch {
+        // Sin datos de firma válidos se cae al museo
+      }
+    }
+  }
+  const destino = urlFuente(obra, calidad);
+  return destino ? redirigir(destino, 3600) : noEncontrado();
+}
+
+export function HEAD(contexto) {
+  return GET(contexto);
+}

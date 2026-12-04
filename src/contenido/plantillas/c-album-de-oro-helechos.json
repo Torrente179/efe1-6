@@ -1,0 +1,112 @@
+{
+ "id": "c-album-de-oro-helechos",
+ "nombre": "Helechos",
+ "orden": 201,
+ "coleccion": "Álbum de oro",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "cma-1990-130-b",
+   "x": 0.4076,
+   "y": 0.3992,
+   "w": 1.4185,
+   "h": 2.0136,
+   "recorte": [
+    0.1021,
+    0,
+    0.8353,
+    1
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.122,
+   "y": 0.29,
+   "w": 0.0851,
+   "h": 0.6523,
+   "color": "#f3ead6",
+   "sombra": 0.06,
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5084,
+   "y": 0.29,
+   "w": 0.8232,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.034,
+   "ancho": 112,
+   "espaciado": 0.2,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#2b2414",
+   "grupo": "placa-2",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1990-130-c",
+     "x": 0.4076,
+     "y": 0.3992,
+     "w": 1.4185,
+     "h": 2.0136,
+     "recorte": [
+      0.098,
+      0,
+      0.842,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.122,
+     "y": 0.29,
+     "w": 0.0851,
+     "h": 0.6523,
+     "color": "#f3ead6",
+     "sombra": 0.06,
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5084,
+     "y": 0.29,
+     "w": 0.8232,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.034,
+     "ancho": 112,
+     "espaciado": 0.2,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#2b2414",
+     "grupo": "placa-2",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

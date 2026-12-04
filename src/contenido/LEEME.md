@@ -68,6 +68,36 @@ dentro. Lo más rápido es copiar una plantilla parecida y cambiarla.
 
 El resto de propiedades está descrito al principio de `src/app/tres-pasos/editor.js`, y las plantillas que ya hay sirven de ejemplo.
 
+### Colecciones, versiones y obras de arte
+
+- `coleccion`: nombre del grupo en la bandeja. Las plantillas sin colección salen al final, en «Básicas».
+- `variantes`: otras versiones de la misma portada, cada una `{ "fondo"?: {…}, "elementos": [ … ] }`. En la bandeja salen como puntos bajo la miniatura.
+- `credito`: líneas de texto que se añaden al crédito de la plantilla (por ejemplo, la herramienta de un dibujo generado).
+- Al elegir una plantilla, la bandeja muestra la obra, el autor, el año y la institución de cada obra que usa. No se imprime en la agenda.
+
+Una imagen de una obra del catálogo (`arte/obras.json`) se escribe así:
+
+```json
+{ "tipo": "imagen", "arte": "cma-1958-206-1", "recorte": [0.26, 0, 0.32, 1], "encuadre": [0.5, 0.5], "x": 0.5, "y": 0.5, "w": 1, "h": 1.419 }
+```
+
+- `recorte`: región de la obra entera, `[x, y, ancho, alto]` en fracciones de 0 a 1. La región cubre la caja del elemento; `encuadre` la coloca como `object-position`.
+- `filtro`: `{ "colores": ["#…", …], "contraste": 1.5 }` recolorea la obra de lo oscuro a lo claro con esos colores (de 2 a 5).
+- `ajustes`: `brillo`, `contraste`, `saturacion` (0–3), `gris`, `invertir`, `sepia` (0–1) y `tono` (grados).
+- `mezcla`: modo de fusión con lo que hay debajo (`multiply`, `screen`, `overlay`, `soft-light`, `hard-light`, `darken`, `lighten`, `luminosity`, `color`).
+- `mosaico`: la región se repite como tesela de ese ancho (fracción del ancho de la portada).
+
+En un texto, `peso` puede ser un número (100–1000), `ancho` es el ancho de la letra en % (en las familias que lo admiten), `halo` es `{ "color", "r" }` (un resplandor de radio `r`) y `rellenoArte` (`{ "arte", "encuadre"?, "escala"? }`) rellena las letras con una obra.
+
+## El catálogo de obras
+
+`arte/obras.json` es una lista de obras. Cada una lleva `id` (letras minúsculas, cifras y guiones), `obra`, `autor`, `anio`, `institucion`, `licencia`, `creditoExigido` (la línea que pide la licencia, si pide alguna), `px` (`[ancho, alto]` del original) y `fuente`:
+
+- `{ "tipo": "iiif", "iiif": "https://…" }`: la dirección base IIIF de la obra, sin `/info.json`.
+- `{ "tipo": "url", "mini"?: "…", "pantalla": "…", "maestra": "…" }`: direcciones directas.
+
+El sitio siempre pide la imagen a `/arte/<id>/<calidad>` (`mini`, `pantalla` o `maestra`). Esa ruta redirige a la copia del almacén R2 (`arte/<id>/<calidad>.jpg` dentro del prefijo configurado) si existe, y si no, al museo. La página de imprenta usa `maestra`.
+
 ## Añadir un versículo
 
 Añade una línea al final de la lista de `versiculos.json`, con la referencia y el texto copiado de la fuente:

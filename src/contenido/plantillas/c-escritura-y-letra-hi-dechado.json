@@ -1,0 +1,171 @@
+{
+ "id": "c-escritura-y-letra-hi-dechado",
+ "nombre": "Dechado",
+ "orden": 302,
+ "coleccion": "Escritura y letra histórica",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "si-chsdm-63ab565670e22-000001",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181,
+   "recorte": [
+    0.03,
+    0.022,
+    0.935,
+    0.9459
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.825,
+   "w": 0.8004,
+   "h": 0.1576,
+   "color": "#c6b994",
+   "borde": {
+    "g": 0.005,
+    "color": "#0000000f"
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8155,
+   "w": 0.44,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.064,
+   "ancho": 110,
+   "espaciado": 0.02,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#374943",
+   "familia": "hubot-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "si-chsdm-63ab565670e22-000001",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.03,
+      0.022,
+      0.935,
+      0.9459
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.825,
+     "w": 0.8004,
+     "h": 0.1576,
+     "color": "#374943",
+     "borde": {
+      "g": 0.005,
+      "color": "#0000000f"
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8155,
+     "w": 0.44,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.064,
+     "ancho": 110,
+     "espaciado": 0.02,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#e6dcc0",
+     "familia": "hubot-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "si-chsdm-63ab565670e22-000001",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.03,
+      0.022,
+      0.935,
+      0.9459
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.825,
+     "w": 0.8004,
+     "h": 0.1576,
+     "color": "#e4dac2",
+     "borde": {
+      "g": 0.005,
+      "color": "#0000000f"
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8155,
+     "w": 0.44,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.064,
+     "ancho": 110,
+     "espaciado": 0.02,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#6a5939",
+     "familia": "hubot-sans"
+    }
+   ]
+  }
+ ]
+}

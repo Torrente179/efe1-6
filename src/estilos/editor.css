@@ -460,6 +460,35 @@
 
 .ed-mini-plantilla canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
+/* Plantilla con versiones: la miniatura y, debajo, un punto por versión */
+.ed-plantilla { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.ed-plantilla > .ed-item-plantilla { width: 100%; }
+.ed-versiones { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
+.ed-version {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.ed-version::before {
+  content: "";
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: auto;
+  border-radius: 50%;
+  border: 1.5px solid var(--tinta-3, #8f8d86);
+}
+.ed-version[aria-pressed="true"]::before { background: var(--tinta, #151517); border-color: var(--tinta, #151517); }
+.ed-version:focus-visible { outline: 2px solid var(--tinta, #151517); outline-offset: 1px; }
+
+/* Obra y autor de la plantilla elegida (no se imprime) */
+.ed-credito { grid-column: 1 / -1; display: grid; gap: 2px; margin: 0 2px 4px; font-size: 12px; line-height: 1.35; color: var(--tinta-2, #55544f); }
+.ed-credito b { font-weight: 650; color: var(--tinta, #151517); }
+
 .ed-subir {
   grid-column: 1 / -1;
   display: flex;
@@ -1028,6 +1057,9 @@
 .ed-estrecho .ed-item-mod { width: 122px; padding: 8px; gap: 5px; }
 .ed-estrecho .ed-item-mod .ed-mini { max-height: 52px; }
 .ed-estrecho .ed-item-mod em { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ed-estrecho .ed-plantilla { flex: none; display: flex; align-items: center; gap: 2px; }
+.ed-estrecho .ed-versiones { flex-direction: column; }
+.ed-estrecho .ed-credito { display: none; }
 .ed-estrecho .ed-item-plantilla { display: flex; align-items: center; gap: 8px; width: 150px; padding: 6px 10px 6px 6px; }
 .ed-estrecho .ed-item-plantilla .ed-mini-plantilla { flex: none; height: 100%; }
 .ed-estrecho .ed-subir { width: 130px; min-height: 0; flex: none; flex-direction: column; gap: 4px; font-size: 13px; }

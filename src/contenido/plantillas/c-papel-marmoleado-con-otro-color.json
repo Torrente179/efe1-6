@@ -1,0 +1,294 @@
+{
+ "id": "c-papel-marmoleado-con-otro-color",
+ "nombre": "Con otro color",
+ "orden": 111,
+ "coleccion": "Papel marmoleado",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-hyaam",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181,
+   "recorte": [
+    0.08,
+    0.0852,
+    0.8,
+    0.8296
+   ],
+   "filtro": {
+    "colores": [
+     "#06231f",
+     "#0e4a43",
+     "#2f8f7a",
+     "#bfe3c8",
+     "#f7f3e3"
+    ],
+    "contraste": 1.5
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.84,
+   "texto": "Sara",
+   "peso": 800,
+   "tam": 0.3,
+   "espaciado": -0.045,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f7f3e3",
+   "halo": {
+    "color": "#06231faa",
+    "r": 0.05
+   },
+   "familia": "unbounded"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.928,
+   "w": 0.1103,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.034,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#f7f3e3",
+   "halo": {
+    "color": "#06231f",
+    "r": 0.02
+   },
+   "familia": "unbounded"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-pidhs",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.1,
+      0.139,
+      0.78,
+      0.7021
+     ],
+     "filtro": {
+      "colores": [
+       "#160f2e",
+       "#3a2a8c",
+       "#e2583e",
+       "#ffc3a0",
+       "#fff3e6"
+      ],
+      "contraste": 1.5
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.3,
+     "espaciado": -0.045,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#fff3e6",
+     "halo": {
+      "color": "#160f2eaa",
+      "r": 0.05
+     },
+     "familia": "unbounded"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.928,
+     "w": 0.1103,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.034,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#fff3e6",
+     "halo": {
+      "color": "#160f2e",
+      "r": 0.02
+     },
+     "familia": "unbounded"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-opstz",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.2848,
+      0.1,
+      0.4103,
+      0.76
+     ],
+     "filtro": {
+      "colores": [
+       "#101418",
+       "#27364a",
+       "#8a98a8",
+       "#dfe3e2",
+       "#ffffff"
+      ],
+      "contraste": 1.5
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.3,
+     "espaciado": -0.045,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "halo": {
+      "color": "#101418aa",
+      "r": 0.05
+     },
+     "familia": "unbounded"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.928,
+     "w": 0.1103,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.034,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#ffffff",
+     "halo": {
+      "color": "#101418",
+      "r": 0.02
+     },
+     "familia": "unbounded"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-dkdqj",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.2917,
+      0.08,
+      0.3966,
+      0.74
+     ],
+     "filtro": {
+      "colores": [
+       "#2a0712",
+       "#7c1230",
+       "#d8476a",
+       "#ffc4c9",
+       "#fff6f2"
+      ],
+      "contraste": 1.5
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.3,
+     "espaciado": -0.045,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#fff6f2",
+     "halo": {
+      "color": "#2a0712aa",
+      "r": 0.05
+     },
+     "familia": "unbounded"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.928,
+     "w": 0.1103,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.034,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#fff6f2",
+     "halo": {
+      "color": "#2a0712",
+      "r": 0.02
+     },
+     "familia": "unbounded"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+ "id": "c-oleo-danes-silencio",
+ "nombre": "Silencio",
+ "orden": 171,
+ "coleccion": "Óleo danés",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "smk-nz806436n-kms9202",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.489,
+   "recorte": [
+    0.2395,
+    0,
+    0.501,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.505,
+   "y": 0.9178,
+   "w": 0.83,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.046,
+   "espaciado": -0.005,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#f1ece2",
+   "halo": {
+    "color": "#00000059",
+    "r": 0.014
+   },
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8756,
+   "y": 0.9204,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 400,
+   "tam": 0.03,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#f1ece2",
+   "halo": {
+    "color": "#00000059",
+    "r": 0.014
+   },
+   "opacidad": 0.85,
+   "familia": "instrument-sans"
+  }
+ ]
+}

@@ -1,0 +1,118 @@
+{
+ "id": "c-oleo-danes-paisaje",
+ "nombre": "Paisaje",
+ "orden": 170,
+ "coleccion": "Óleo danés",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "smk-tt44pr26k-kms6449",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0389,
+   "h": 1.4748,
+   "recorte": [
+    0.3017,
+    0,
+    0.5134,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1841,
+   "w": 0.84,
+   "texto": "SARA",
+   "peso": 500,
+   "tam": 0.04,
+   "ancho": 118,
+   "espaciado": 0.32,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#26251f",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.2312,
+   "w": 0.0914,
+   "texto": "2027",
+   "peso": 400,
+   "tam": 0.026,
+   "espaciado": 0.3,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#26251f",
+   "opacidad": 0.75,
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "smk-sb397c34b-kms838-tif-reconstructed",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0789,
+     "h": 1.5315,
+     "recorte": [
+      0.232,
+      0,
+      0.4475,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.0841,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 500,
+     "tam": 0.04,
+     "ancho": 118,
+     "espaciado": 0.32,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#f4efe2",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1312,
+     "w": 0.0914,
+     "texto": "2027",
+     "peso": 400,
+     "tam": 0.026,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#f4efe2",
+     "opacidad": 0.75,
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

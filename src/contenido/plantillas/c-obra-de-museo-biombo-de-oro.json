@@ -1,0 +1,174 @@
+{
+ "id": "c-obra-de-museo-biombo-de-oro",
+ "nombre": "Biombo de oro",
+ "orden": 101,
+ "coleccion": "Obra de museo",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "cma-1958-206-1",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.1987,
+   "h": 1.7017,
+   "recorte": [
+    0.2592,
+    0,
+    0.3178,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.0802,
+   "w": 0.84,
+   "texto": "Sara",
+   "peso": 300,
+   "tam": 0.046,
+   "ancho": 125,
+   "espaciado": 0.34,
+   "interlinea": 1,
+   "mayus": true,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#1c1a14",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1166,
+   "w": 0.1292,
+   "texto": "2027",
+   "peso": 300,
+   "tam": 0.03,
+   "ancho": 125,
+   "espaciado": 0.34,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#1c1a14",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1958-206-2",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1987,
+     "h": 1.7017,
+     "recorte": [
+      0.4004,
+      0,
+      0.3327,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.0802,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 300,
+     "tam": 0.046,
+     "ancho": 125,
+     "espaciado": 0.34,
+     "interlinea": 1,
+     "mayus": true,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#1c1a14",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1166,
+     "w": 0.1292,
+     "texto": "2027",
+     "peso": 300,
+     "tam": 0.03,
+     "ancho": 125,
+     "espaciado": 0.34,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1c1a14",
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1958-206-1",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1987,
+     "h": 1.7017,
+     "recorte": [
+      0.5321,
+      0,
+      0.3178,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.0802,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 300,
+     "tam": 0.046,
+     "ancho": 125,
+     "espaciado": 0.34,
+     "interlinea": 1,
+     "mayus": true,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#1c1a14",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1166,
+     "w": 0.1292,
+     "texto": "2027",
+     "peso": 300,
+     "tam": 0.03,
+     "ancho": 125,
+     "espaciado": 0.34,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1c1a14",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

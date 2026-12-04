@@ -1,0 +1,88 @@
+{
+ "id": "c-aves-de-koson-golondrinas",
+ "nombre": "Golondrinas",
+ "orden": 192,
+ "coleccion": "Aves de Koson",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-sjriq",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.1588,
+   "h": 1.6449,
+   "recorte": [
+    0,
+    0.0948,
+    1,
+    0.8025
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5023,
+   "y": 0.9223,
+   "w": 0.8355,
+   "texto": "SARA",
+   "peso": 540,
+   "tam": 0.036,
+   "ancho": 118,
+   "espaciado": 0.3,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#2a2a22",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-dgjem",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1588,
+     "h": 1.6449,
+     "recorte": [
+      0,
+      0.0361,
+      1,
+      0.9277
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5023,
+     "y": 0.9223,
+     "w": 0.8355,
+     "texto": "SARA",
+     "peso": 540,
+     "tam": 0.036,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#2a2a22",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

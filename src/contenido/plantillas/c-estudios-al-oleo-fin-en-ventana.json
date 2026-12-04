@@ -1,0 +1,195 @@
+{
+ "id": "c-estudios-al-oleo-fin-en-ventana",
+ "nombre": "En ventana",
+ "orden": 272,
+ "coleccion": "Estudios al óleo finlandeses",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#d6e3dc"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "fng-3533712",
+   "x": 0.5,
+   "y": 0.42,
+   "w": 0.78,
+   "h": 0.9365,
+   "recorte": [
+    0.0247,
+    0.0875,
+    0.9505,
+    0.7909
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8646,
+   "w": 0.84,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.072,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#31291f",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9286,
+   "w": 0.4223,
+   "texto": "MYLLYKYLÄ · HALONEN 1896",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#31291f",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#d9d3cf"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "fng-1293313",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9365,
+     "recorte": [
+      0.0247,
+      0.0582,
+      0.9505,
+      0.8837
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#2a1a14",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.5294,
+     "texto": "ILTA-AURINKO · WESTERHOLM 1887",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2a1a14",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#d5d9dc"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "fng-2201852",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9365,
+     "recorte": [
+      0.0738,
+      0.028,
+      0.7866,
+      0.9439
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#282823",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4569,
+     "texto": "SYYSPILVIÄ · LINDHOLM 1890",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#282823",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

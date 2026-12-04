@@ -1,0 +1,188 @@
+{
+ "id": "c-iglesia-reformada-biblia-del-cantaro",
+ "nombre": "Biblia del Cántaro",
+ "orden": 222,
+ "coleccion": "Iglesia reformada",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "ia-labibliaqueeslos00vale-0003",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0589,
+   "h": 1.5031,
+   "recorte": [
+    0,
+    0.0595,
+    1,
+    0.8811
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.44,
+   "w": 0.5798,
+   "h": 0.7153,
+   "color": "#efe3c8",
+   "radio": 0.1576,
+   "borde": {
+    "g": 0.014,
+    "color": "#efe3c8"
+   },
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "ia-labibliaqueeslos00vale-0009",
+   "x": 0.5,
+   "y": 0.44,
+   "w": 0.58,
+   "h": 0.7141,
+   "recorte": [
+    0.3282,
+    0.4728,
+    0.2756,
+    0.2204
+   ],
+   "ajustes": {
+    "sepia": 0.25,
+    "contraste": 1.08
+   }
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.905,
+   "w": 0.9989,
+   "h": 0.271,
+   "color": "#efe6d3"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8845,
+   "w": 0.6,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.044,
+   "ancho": 118,
+   "espaciado": 0.28,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#3a3125",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9392,
+   "w": 0.6365,
+   "texto": "La palabra de Dios permanece para siempre · Isaías 40:8",
+   "peso": 450,
+   "tam": 0.025,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#5b4f3e",
+   "familia": "instrument-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe6d3"
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.44,
+     "w": 0.5798,
+     "h": 0.7153,
+     "color": "#efe3c8",
+     "radio": 0.1576,
+     "borde": {
+      "g": 0.014,
+      "color": "#3a3125"
+     },
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ia-labibliaqueeslos00vale-0009",
+     "x": 0.5,
+     "y": 0.44,
+     "w": 0.58,
+     "h": 0.7141,
+     "recorte": [
+      0.3282,
+      0.4728,
+      0.2756,
+      0.2204
+     ],
+     "ajustes": {
+      "sepia": 0.25,
+      "contraste": 1.08
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8845,
+     "w": 0.6,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.044,
+     "ancho": 118,
+     "espaciado": 0.28,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#3a3125",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9392,
+     "w": 0.6365,
+     "texto": "La palabra de Dios permanece para siempre · Isaías 40:8",
+     "peso": 450,
+     "tam": 0.025,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#5b4f3e",
+     "familia": "instrument-sans"
+    }
+   ]
+  }
+ ]
+}

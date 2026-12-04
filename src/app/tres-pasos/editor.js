@@ -22,6 +22,7 @@ import { procesarImagenUsuario } from './imagenes.js';
 import { leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
 import { materia } from './materia.js';
 import { disenoLlevaOro } from '../../comun/materiales.js';
+import { OBRAS, urlArte, creditoObra, artesDe } from '../../comun/arte.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
 const archivosForma = import.meta.glob('../../contenido/formas/*.svg', { query: '?raw', import: 'default', eager: true });
@@ -206,14 +207,18 @@ function cargarFamilia(id) {
   document.head.append(enlace);
 }
 
+// Un texto de plantilla puede traer el peso como número (100–1000) y el ancho de la letra (font-stretch)
+const pesoNumero = (el) => (typeof el.peso === 'number' && el.peso >= 100 && el.peso <= 1000 ? el.peso : 0);
+const anchoNumero = (el) => (typeof el.ancho === 'number' && el.ancho >= 25 && el.ancho <= 200 ? el.ancho : 0);
+
 function tipografia(el) {
   const fam = el.familia && el.familia !== 'archivo' ? FAMILIAS[el.familia] : null;
   if (!fam) {
     const e = ESTILOS[el.estilo] || ESTILOS.normal;
-    return { id: 'archivo', nombre: e.nombre, pila: PILA_ARCHIVO, peso: e.peso, ancho: e.ancho, tr: e.tr, alto: e.alto, contorno: !!e.contorno };
+    return { id: 'archivo', nombre: e.nombre, pila: PILA_ARCHIVO, peso: pesoNumero(el) || e.peso, ancho: anchoNumero(el) || e.ancho, tr: e.tr, alto: e.alto, contorno: !!e.contorno };
   }
-  const peso = fam.pesos[el.peso] || fam.pesos.normal || Object.values(fam.pesos)[0];
-  return { id: el.familia, nombre: fam.nombre, pila: fam.pila, peso, ancho: 100, tr: fam.tr || 0, alto: fam.alto || 1.1, contorno: false };
+  const peso = pesoNumero(el) || fam.pesos[el.peso] || fam.pesos.normal || Object.values(fam.pesos)[0];
+  return { id: el.familia, nombre: fam.nombre, pila: fam.pila, peso, ancho: anchoNumero(el) || 100, tr: fam.tr || 0, alto: fam.alto || 1.1, contorno: false };
 }
 
 // Versículos (src/contenido/versiculos.json). Solo estos textos (Reina-Valera 1909 con ortografía actual)
@@ -406,14 +411,20 @@ export function inicialesPliego(id) {
 // Un archivo .json por plantilla: { id, nombre, orden, fondo, elementos }.
 const TIPOS_ELEMENTO = ['forma', 'texto', 'versiculo', 'modulo', 'imagen'];
 
+const elementoMalo = (lista) => lista.findIndex((e) => !hayObjeto(e) || !TIPOS_ELEMENTO.includes(e.tipo) || !hayNumero(e.x) || !hayNumero(e.y) || !hayNumero(e.w)
+  || (e.tipo === 'imagen' && e.arte != null && !Object.hasOwn(OBRAS, e.arte)));
+
 function falloPlantilla(p) {
   if (!hayObjeto(p)) return 'no es un objeto';
   if (!hayTexto(p.id)) return 'le falta id';
   if (!hayTexto(p.nombre)) return 'le falta nombre';
   if (!hayObjeto(p.fondo)) return 'le falta fondo';
   if (!Array.isArray(p.elementos)) return 'le falta elementos';
-  const malo = p.elementos.findIndex((e) => !hayObjeto(e) || !TIPOS_ELEMENTO.includes(e.tipo) || !hayNumero(e.x) || !hayNumero(e.y) || !hayNumero(e.w));
-  return malo < 0 ? '' : `el elemento n.º ${malo + 1} necesita tipo, x, y y w`;
+  const malo = elementoMalo(p.elementos);
+  if (malo >= 0) return `el elemento n.º ${malo + 1} necesita tipo, x, y y w (y, si es una obra, que esté en arte/obras.json)`;
+  if (p.variantes != null && !Array.isArray(p.variantes)) return 'variantes tiene que ser una lista';
+  const mala = (p.variantes || []).findIndex((v) => !hayObjeto(v) || !Array.isArray(v.elementos) || elementoMalo(v.elementos) >= 0);
+  return mala < 0 ? '' : `la variante n.º ${mala + 1} tiene un elemento mal escrito`;
 }
 
 function leerPlantillas(archivos) {
@@ -426,13 +437,28 @@ function leerPlantillas(archivos) {
     buenas.push(p);
   }
   // Cada elemento recibe su id y su capa (z) según el lugar que ocupa en la lista
+  const conId = (pref, lista) => lista.map((e, i) => ({ id: `${pref}-${i}`, z: i, ...e }));
   return buenas.sort(porOrden).map((p) => ({
     id: p.id, nombre: p.nombre, fondo: p.fondo,
-    elementos: p.elementos.map((e, i) => ({ id: `${p.id}-${i}`, z: i, ...e }))
+    coleccion: hayTexto(p.coleccion) ? p.coleccion.trim() : '',
+    credito: Array.isArray(p.credito) ? p.credito.filter(hayTexto) : [],
+    elementos: conId(p.id, p.elementos),
+    // Otras versiones de la misma portada (otra obra, otro encuadre, otros colores)
+    variantes: (p.variantes || []).map((v, k) => ({ fondo: hayObjeto(v.fondo) ? v.fondo : p.fondo, elementos: conId(`${p.id}-v${k + 1}`, v.elementos) }))
   }));
 }
 
 export const PLANTILLAS = leerPlantillas(archivosPlantilla);
+
+// Versión k de una plantilla: 0 es la propia, 1… sus variantes
+const versionPlantilla = (P, k) => (k > 0 && P.variantes[k - 1]) || P;
+
+/** Líneas de crédito de una plantilla: cada obra que usa (autor, año, institución) y las que trae escritas. */
+export function creditoPlantilla(P, k = 0) {
+  if (!P) return [];
+  const V = versionPlantilla(P, k);
+  return [...artesDe(V.elementos).map((id) => creditoObra(OBRAS[id])).filter(Boolean), ...P.credito];
+}
 
 // ---------- Contexto y color ----------
 function colorPlano(fondo, P) {
@@ -450,7 +476,8 @@ function normalizar(c) {
     tonos: (Array.isArray(p.tonos) && p.tonos.length === 5 && p.tonos.every(esHex) ? p.tonos : PALETA_BASE.tonos).slice(),
     acento: esHex(p.acento) ? p.acento : PALETA_BASE.acento
   };
-  return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null, estampa: estampaValida(c && c.estampa) };
+  const calidadArte = c && ['mini', 'pantalla', 'maestra'].includes(c.calidadArte) ? c.calidadArte : 'pantalla';
+  return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null, estampa: estampaValida(c && c.estampa), calidadArte };
 }
 
 // Estampado de una tapa de tela o cuero: { plano, degradado? }. Acaba dentro de los estilos,
@@ -461,7 +488,7 @@ function estampaValida(e) {
   return { plano: e.plano, degradado };
 }
 
-const firmaCtx = (c) => c.paleta.fondo + c.paleta.tonos.join('') + c.paleta.acento + '|' + c.nombre + '|' + c.cita + '|' + (c.base || '') + '|' + (c.fecha ? c.fecha.clave || JSON.stringify(c.fecha) : '') + '|' + (c.estampa ? c.estampa.plano + (c.estampa.degradado ? 'd' : '') : '');
+const firmaCtx = (c) => c.paleta.fondo + c.paleta.tonos.join('') + c.paleta.acento + '|' + c.nombre + '|' + c.cita + '|' + (c.base || '') + '|' + (c.fecha ? c.fecha.clave || JSON.stringify(c.fecha) : '') + '|' + (c.estampa ? c.estampa.plano + (c.estampa.degradado ? 'd' : '') : '') + '|' + c.calidadArte;
 
 function luz(hex) {
   const h = String(hex).replace('#', '');
@@ -564,6 +591,149 @@ const desempaquetar = (t) => JSON.parse(t, (c, v) => (c === 'src' && typeof v ==
 // La imagen entera tiene que ser una dirección data: en base64; nada más puede ir dentro de url("…")
 const srcValido = (s) => typeof s === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
 
+
+// ---------- Obras de arte (src/contenido/arte/obras.json) ----------
+// Una imagen con `arte` muestra una región (`recorte`, fracciones de la obra entera) que cubre la
+// caja del elemento, encuadrada con `encuadre` como object-position. Se pinta como fondo del relleno:
+// tamaño y posición se calculan en cqw a partir del tamaño en píxeles de la obra.
+const MEZCLAS = ['multiply', 'screen', 'overlay', 'soft-light', 'hard-light', 'darken', 'lighten', 'luminosity', 'color'];
+const fraccion = (v, d) => (hayNumero(v) ? limitar(v, 0, 1) : d);
+function recorteDe(r) {
+  if (!Array.isArray(r) || r.length !== 4 || !r.every(hayNumero)) return [0, 0, 1, 1];
+  const x = limitar(r[0], 0, 1);
+  const y = limitar(r[1], 0, 1);
+  return [x, y, limitar(r[2], 0.001, 1 - x) || 0.001, limitar(r[3], 0.001, 1 - y) || 0.001];
+}
+const encuadreDe = (e) => (Array.isArray(e) && e.length === 2 ? [fraccion(e[0], 0.5), fraccion(e[1], 0.5)] : [0.5, 0.5]);
+
+// Tamaño y posición del fondo (en cqw) para que la región de la obra cubra una caja de W × H cqw
+function geometriaArte(obra, recorte, encuadre, W, H) {
+  const [IW, IH] = obra.px;
+  const r = recorteDe(recorte);
+  const [px, py] = encuadreDe(encuadre);
+  const rw = r[2] * IW;
+  const rh = r[3] * IH;
+  const k = Math.max(W / rw, H / rh);
+  const n = (v) => +v.toFixed(3);
+  return {
+    tam: `${n(IW * k)}cqw ${n(IH * k)}cqw`,
+    pos: `${n((W - rw * k) * px - r[0] * IW * k)}cqw ${n((H - rh * k) * py - r[1] * IH * k)}cqw`
+  };
+}
+
+// Recoloreado: mapa de degradado de lo oscuro a lo claro de la obra hacia una lista de colores.
+// Cada filtro distinto se escribe una vez como <filter> SVG en el documento.
+const filtrosArte = new Map();
+const SVG_NS = 'http://www.w3.org/2000/svg';
+function filtroRecolor(f) {
+  if (!hayObjeto(f) || !Array.isArray(f.colores) || typeof document === 'undefined') return '';
+  const cols = f.colores.filter(esHex).slice(0, 5);
+  if (cols.length < 2) return '';
+  const contraste = hayNumero(f.contraste) ? limitar(f.contraste, 0.2, 4) : 1;
+  const clave = cols.join('') + '|' + contraste;
+  if (filtrosArte.has(clave)) return filtrosArte.get(clave);
+  let defs = document.getElementById('ed-filtros-arte');
+  if (!defs) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    defs = document.createElementNS(SVG_NS, 'defs');
+    defs.id = 'ed-filtros-arte';
+    svg.append(defs);
+    document.body.append(svg);
+  }
+  const id = 'ed-arte-f' + (filtrosArte.size + 1);
+  const canal = (i) => cols.map((c) => (parseInt(c.slice(1 + i * 2, 3 + i * 2), 16) / 255).toFixed(3)).join(' ');
+  const b = (0.5 - 0.5 * contraste).toFixed(3);
+  const filtro = document.createElementNS(SVG_NS, 'filter');
+  filtro.id = id;
+  filtro.setAttribute('color-interpolation-filters', 'sRGB');
+  filtro.innerHTML = '<feColorMatrix values=".3 .59 .11 0 0 .3 .59 .11 0 0 .3 .59 .11 0 0 0 0 0 1 0"/>'
+    + `<feComponentTransfer><feFuncR type="linear" slope="${contraste}" intercept="${b}"/><feFuncG type="linear" slope="${contraste}" intercept="${b}"/><feFuncB type="linear" slope="${contraste}" intercept="${b}"/></feComponentTransfer>`
+    + `<feComponentTransfer><feFuncR type="table" tableValues="${canal(0)}"/><feFuncG type="table" tableValues="${canal(1)}"/><feFuncB type="table" tableValues="${canal(2)}"/></feComponentTransfer>`;
+  defs.append(filtro);
+  filtrosArte.set(clave, `url(#${id})`);
+  return filtrosArte.get(clave);
+}
+
+// Cadena de filtros de una obra: recoloreado y ajustes, en el orden de las portadas de muestra
+const AJUSTES = [['brillo', 'brightness', 0, 3, ''], ['contraste', 'contrast', 0, 3, ''], ['gris', 'grayscale', 0, 1, ''], ['invertir', 'invert', 0, 1, ''],
+  ['sepia', 'sepia', 0, 1, ''], ['tono', 'hue-rotate', -360, 360, 'deg'], ['saturacion', 'saturate', 0, 3, '']];
+function filtroArte(el) {
+  const partes = [];
+  const r = filtroRecolor(el.filtro);
+  if (r) partes.push(r);
+  if (hayObjeto(el.ajustes)) for (const [k, css, a, b, u] of AJUSTES) if (hayNumero(el.ajustes[k])) partes.push(`${css}(${limitar(el.ajustes[k], a, b)}${u})`);
+  return partes.join(' ');
+}
+
+// Un módulo que se repite (papel o tela): la región se recorta una vez en un canvas y se usa de tesela
+const teselas = new Map();
+function teselaArte(obra, recorte, calidad) {
+  const clave = obra.id + '|' + recorteDe(recorte).join(',') + '|' + calidad;
+  if (!teselas.has(clave)) {
+    teselas.set(clave, new Promise((ok) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const r = recorteDe(recorte);
+          const sx = r[0] * img.naturalWidth;
+          const sy = r[1] * img.naturalHeight;
+          const sw = r[2] * img.naturalWidth;
+          const sh = r[3] * img.naturalHeight;
+          const lado = Math.min(1, 1200 / Math.max(sw, sh));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(sw * lado));
+          c.height = Math.max(1, Math.round(sh * lado));
+          c.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+          c.toBlob((b) => ok(b ? URL.createObjectURL(b) : ''), 'image/jpeg', 0.92);
+        } catch { ok(''); }
+      };
+      img.onerror = () => ok('');
+      img.src = urlArte(obra.id, calidad);
+    }));
+  }
+  return teselas.get(clave);
+}
+
+function pintarArte(n, r, el, ctx) {
+  const obra = OBRAS[el.arte];
+  const s = r.style;
+  if (!obra) return;
+  const W = el.w * 100;
+  const H = (el.h != null ? el.h : el.w) * 100;
+  if (hayNumero(el.mosaico) && el.mosaico > 0) {
+    const rc = recorteDe(el.recorte);
+    const tw = limitar(el.mosaico, 0.01, 2) * 100;
+    const th = tw * ((rc[3] * obra.px[1]) / (rc[2] * obra.px[0]));
+    s.backgroundSize = `${tw.toFixed(3)}cqw ${th.toFixed(3)}cqw`;
+    s.backgroundRepeat = 'repeat';
+    s.backgroundPosition = '0 0';
+    const firma = n._firma;
+    teselaArte(obra, el.recorte, ctx.calidadArte === 'mini' ? 'pantalla' : ctx.calidadArte).then((url) => {
+      if (url && n._firma === firma) s.backgroundImage = `url("${url}")`;
+    });
+    return;
+  }
+  const g = geometriaArte(obra, el.recorte, el.encuadre, W, H);
+  s.backgroundImage = `url("${urlArte(obra.id, ctx.calidadArte)}")`;
+  s.backgroundSize = g.tam;
+  s.backgroundPosition = g.pos;
+  s.backgroundRepeat = 'no-repeat';
+}
+
+// Texto relleno con una obra (background-clip: text)
+function rellenoArteDe(el, ctx) {
+  const ra = el.rellenoArte;
+  if (!hayObjeto(ra) || !Object.hasOwn(OBRAS, ra.arte)) return '';
+  const [px, py] = encuadreDe(ra.encuadre);
+  const escala = hayNumero(ra.escala) ? limitar(ra.escala, 0.2, 8) : 1;
+  return `url("${urlArte(ra.arte, ctx.calidadArte)}") ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}% / ${(escala * 100).toFixed(1)}% auto`;
+}
+
 // ---------- Pintado de elementos (compartido por el editor y por pintarElementos) ----------
 function nodoNuevo(el) {
   const n = document.createElement('div');
@@ -611,7 +781,14 @@ function vestirTexto(t, el, ctx, enEdicion, lista) {
   s.backgroundClip = '';
   s.webkitTextStroke = '';
   s.paintOrder = '';
-  if (f.contorno) {
+  s.textShadow = hayObjeto(el.halo) && hayNumero(el.halo.r) ? `0 0 ${(limitar(el.halo.r, 0, 0.5) * 100).toFixed(3)}cqw ${color(el.halo.color, ctx).plano}` : '';
+  const conArte = !ctx.estampa ? rellenoArteDe(el, ctx) : '';
+  if (conArte) {
+    s.background = conArte;
+    s.webkitBackgroundClip = 'text';
+    s.backgroundClip = 'text';
+    s.color = 'transparent';
+  } else if (f.contorno) {
     s.color = 'transparent';
     s.webkitTextStroke = `0.022em ${r.plano}`;
   } else if (r.mixto) {
@@ -650,7 +827,8 @@ function contenido(n, el, ctx, u, lista) {
   const auto = el.color === 'auto' ? autoDe(el, lista, ctx) : '';
   const muda = formaMuda(el, lista, ctx);
   const firma = JSON.stringify([el.tipo, el.forma, el.color, el.color2, el.ang, el.texto, el.estilo, el.familia, el.peso, el.tam, el.mayus, el.alin, el.ligado, el.ref, el.modulo,
-    el.radio, el.w, el.h, el.ajustar, el.ajMin, el.ajMax, el.borde, el.sombra, el.interlinea, el.espaciado, el.mascara, el.trazo, el.src ? claveImg(el.src) : 0])
+    el.radio, el.w, el.h, el.ajustar, el.ajMin, el.ajMax, el.borde, el.sombra, el.interlinea, el.espaciado, el.mascara, el.trazo, el.src ? claveImg(el.src) : 0,
+    el.arte, el.recorte, el.encuadre, el.filtro, el.ajustes, el.mezcla, el.mosaico, el.ancho, el.halo, el.rellenoArte])
     + firmaCtx(ctx) + (u || '') + auto + (muda ? 'm' : '') + (fuentes.get(el.familia) || '');
   if (n._firma === firma) return;
   n._firma = firma;
@@ -664,9 +842,11 @@ function contenido(n, el, ctx, u, lista) {
     r.removeAttribute('data-clase');
     r.removeAttribute('data-oro');
     if (el.tipo === 'imagen') {
-      if (srcValido(el.src)) s.backgroundImage = `url("${el.src}")`;
+      if (el.arte && Object.hasOwn(OBRAS, el.arte)) pintarArte(n, r, el, ctx);
+      else if (srcValido(el.src)) s.backgroundImage = `url("${el.src}")`;
       // Sobre tela o cuero no se imprimen fotos: se ve apagada en la mesa, en el libro y en el pedido por igual
       if (ctx.estampa) s.filter = 'grayscale(1) opacity(0.16)';
+      else if (el.arte) s.filter = filtroArte(el);
       const m = el.mascara || 'rect';
       s.borderRadius = m === 'circulo' ? '50%' : m === 'arco' ? '999cqw 999cqw 0 0' : m === 'redondo' ? (el.radio || 0.03) * 100 + 'cqw' : (el.radio || 0) * 100 + 'cqw';
       if (borde) s.boxShadow = `0 0 0 ${borde.g}cqw ${borde.c}`;
@@ -717,6 +897,7 @@ function contenido(n, el, ctx, u, lista) {
   }
   if (el.sombra > 0) filtros.push(`drop-shadow(${el.sombra * 35}cqw ${el.sombra * 100}cqw ${el.sombra * 130}cqw rgba(40, 28, 8, 0.4))`);
   n.style.filter = filtros.join(' ');
+  n.style.mixBlendMode = MEZCLAS.includes(el.mezcla) && !ctx.estampa ? el.mezcla : '';
 }
 
 const capasVivas = new Set();
@@ -1954,13 +2135,15 @@ export function crearEditor(op) {
   }
 
   // ----- plantillas y fondo -----
-  function aplicarPlantilla(id) {
+  function aplicarPlantilla(id, k = 0) {
     const P = PLANTILLAS.find((p) => p.id === id);
     if (!P) return;
+    const V = versionPlantilla(P, k);
     terminarEdicion();
     confirmar(true);
     const grupos = new Map();
-    S.datos.portada = P.elementos.map((e, i) => {
+    S.creditoPlantilla = { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, k) };
+    S.datos.portada = V.elementos.map((e, i) => {
       const c = clonar(e);
       c.id = uid();
       c.z = i;
@@ -1969,7 +2152,7 @@ export function crearEditor(op) {
     });
     S.sel = [];
     S.pop = null;
-    const f = { ...P.fondo };
+    const f = { ...V.fondo };
     if (op.alAplicarFondo) { S.saltando = true; try { op.alAplicarFondo(f); } finally { S.saltando = false; } } else { S.fondoPropio = f; S.propio = true; pintarPropio(); }
     ctx = ctxVivo();
     if (S.sup !== 'portada') cambiarSuperficie('portada'); else render();
@@ -1977,6 +2160,16 @@ export function crearEditor(op) {
     void cajaSup.offsetWidth;
     cajaSup.classList.add('ed-cambia');
     confirmar();
+    pintarCredito();
+  }
+
+  // Autor y obra de la plantilla elegida: se ven en la bandeja, no se imprimen en la agenda
+  function pintarCredito() {
+    const caja = panel.querySelector('.ed-credito');
+    if (!caja) return;
+    const c = S.creditoPlantilla;
+    caja.hidden = !c || !c.lineas.length;
+    caja.innerHTML = c && c.lineas.length ? `<b>${esc(c.nombre)}</b>` + c.lineas.map((l) => `<span>${esc(l)}</span>`).join('') : '';
   }
 
   // ----- barra contextual -----
@@ -2359,7 +2552,8 @@ export function crearEditor(op) {
     else if ((n = de('[data-color2]'))) aplicar((e) => { if (n.dataset.color2) e.color2 = n.dataset.color2; else { delete e.color2; delete e.ang; } }, conColor);
     else if ((n = de('[data-ojo]'))) { const e = porId(n.dataset.ojo); if (e) { if (e.oculto) delete e.oculto; else e.oculto = true; render(); confirmar(); } }
     else if ((n = de('[data-cand]'))) { const e = porId(n.dataset.cand); if (e) { if (e.bloqueado) delete e.bloqueado; else e.bloqueado = true; render(); confirmar(); } }
-    else if ((n = de('[data-plantilla]'))) aplicarPlantilla(n.dataset.plantilla);
+    else if ((n = de('[data-version]'))) elegirVersion(n);
+    else if ((n = de('[data-plantilla]'))) aplicarPlantilla(n.dataset.plantilla, +n.dataset.k || 0);
     else if ((n = de('[data-pliego]'))) cambiarSuperficie(n.dataset.pliego);
     else if ((n = de('[data-modo]'))) cambiarSuperficie(n.dataset.modo === 'portada' ? 'portada' : S.pliego);
     else if ((n = de('[data-accion]'))) { const estaba = !menu.hidden && menu.contains(n); accion(n.dataset.accion); if (estaba) cerrarMenu(); }
@@ -2613,7 +2807,23 @@ export function crearEditor(op) {
     if (actual.contenido) { panel.replaceChildren(actual.contenido); return; }
     let h = '';
     if (actual.id === 'plantillas') {
-      h = PLANTILLAS.map((p) => `<button type="button" class="ed-item ed-item-plantilla" data-plantilla="${p.id}" aria-label="Plantilla ${p.nombre}"><span class="ed-mini-plantilla" data-mini="${p.id}"><canvas width="296" height="420"></canvas></span><em>${p.nombre}</em></button>`).join('');
+      // Agrupadas por colección, en el orden de su primera plantilla; las que no tienen colección, al final
+      const grupos = [];
+      for (const p of PLANTILLAS) {
+        const g = p.coleccion || 'Básicas';
+        let G = grupos.find((x) => x.g === g);
+        if (!G) grupos.push((G = { g, ps: [] }));
+        G.ps.push(p);
+      }
+      grupos.sort((a, b) => (a.g === 'Básicas') - (b.g === 'Básicas'));
+      const item = (p) => {
+        const autores = creditoPlantilla(p).join(' · ');
+        const versiones = p.variantes.length
+          ? `<span class="ed-versiones" role="group" aria-label="Versiones de ${esc(p.nombre)}">${[0, ...p.variantes.map((_, k) => k + 1)].map((k) => `<button type="button" class="ed-version" data-version="${p.id}" data-k="${k}" aria-label="Versión ${k + 1}" aria-pressed="${k === 0}"></button>`).join('')}</span>`
+          : '';
+        return `<div class="ed-plantilla"><button type="button" class="ed-item ed-item-plantilla" data-plantilla="${p.id}" data-k="0" aria-label="Plantilla ${esc(p.nombre)}${autores ? '. ' + esc(autores) : ''}"${autores ? ` title="${esc(autores)}"` : ''}><span class="ed-mini-plantilla" data-mini="${p.id}" data-k="0"><canvas width="296" height="420"></canvas></span><em>${esc(p.nombre)}</em></button>${versiones}</div>`;
+      };
+      h = '<p class="ed-credito" hidden></p>' + grupos.map((G) => `<h4 class="ed-rotulo">${esc(G.g)}</h4>` + G.ps.map(item).join('')).join('');
     } else if (actual.id === 'formas') {
       h = GRUPOS_FORMA.map((g) => `<h4 class="ed-rotulo">${g}</h4>` + Object.entries(FORMAS).filter(([, f]) => f.g === g)
         .map(([k, f]) => `<button type="button" class="ed-item ed-item-forma" data-clase="forma" data-clave="${k}" aria-label="${f.nombre}" title="${f.nombre}">${miniForma(k, f)}</button>`).join('')).join('');
@@ -2636,16 +2846,36 @@ export function crearEditor(op) {
         + S.imagenes.map((m, i) => `<button type="button" class="ed-item ed-item-img" data-clase="imagen" data-clave="${i}" aria-label="Imagen ${i + 1}" style="background-image:url('${m.src}')"></button>`).join('');
     }
     panel.innerHTML = h;
-    if (actual.id === 'plantillas') pintarMinisPlantilla();
+    if (actual.id === 'plantillas') { pintarMinisPlantilla(); pintarCredito(); }
   }
 
+  // Las miniaturas se pintan cuando entran en la bandeja visible: con muchas colecciones, pintarlas
+  // todas de golpe pediría decenas de imágenes que nadie ha visto todavía
+  let vigiaMinis = null;
+  function pintarMini(mini) {
+    const P = PLANTILLAS.find((p) => p.id === mini.dataset.mini);
+    if (!P) return;
+    const V = versionPlantilla(P, +mini.dataset.k || 0);
+    pintarSeguro(mini.querySelector('canvas'), V.fondo);
+    pintarElementos(mini, V.elementos, { paleta: PALETAS[V.fondo.paleta], nombre: ctx.nombre, cita: ctx.cita, fondo: V.fondo, calidadArte: 'mini' });
+  }
   function pintarMinisPlantilla() {
-    for (const mini of panel.querySelectorAll('[data-mini]')) {
-      const P = PLANTILLAS.find((p) => p.id === mini.dataset.mini);
-      if (!P) continue;
-      pintarSeguro(mini.querySelector('canvas'), P.fondo);
-      pintarElementos(mini, P.elementos, { paleta: PALETAS[P.fondo.paleta], nombre: ctx.nombre, cita: ctx.cita, fondo: P.fondo });
-    }
+    if (vigiaMinis) vigiaMinis.disconnect();
+    const minis = [...panel.querySelectorAll('[data-mini]')];
+    if (typeof IntersectionObserver === 'undefined') { minis.forEach(pintarMini); return; }
+    vigiaMinis = new IntersectionObserver((vistas) => {
+      for (const v of vistas) if (v.isIntersecting) { vigiaMinis.unobserve(v.target); pintarMini(v.target); }
+    }, { root: panel, rootMargin: '300px' });
+    minis.forEach((m) => vigiaMinis.observe(m));
+  }
+  function elegirVersion(b) {
+    const caja = b.closest('.ed-plantilla');
+    const k = +b.dataset.k || 0;
+    caja.querySelectorAll('.ed-version').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    caja.querySelector('[data-plantilla]').dataset.k = String(k);
+    const mini = caja.querySelector('[data-mini]');
+    mini.dataset.k = String(k);
+    pintarMini(mini);
   }
 
   oir(pestanasEl, 'click', (ev) => {

@@ -1,0 +1,255 @@
+{
+ "id": "c-mapas-y-especies-de-mapa",
+ "nombre": "Mapa",
+ "orden": 290,
+ "coleccion": "Mapas y especies de Colombia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "yale-32335531",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.1453,
+    0.12,
+    0.3908,
+    0.77
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.32,
+   "y": 0.865,
+   "w": 0.5011,
+   "h": 0.2143,
+   "color": "#efe3cc",
+   "borde": {
+    "g": 0.0045,
+    "color": "#efe3cc"
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3099,
+   "y": 0.8378,
+   "w": 0.4,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.08,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#362718",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3148,
+   "y": 0.8906,
+   "w": 0.4065,
+   "texto": "COLOMBIA · CODAZZI 1889",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#362718",
+   "familia": "martian-mono"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.1473,
+   "y": 0.9146,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#362718",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "yale-32335531",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.1453,
+      0.12,
+      0.3908,
+      0.77
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.32,
+     "y": 0.865,
+     "w": 0.5011,
+     "h": 0.2143,
+     "color": "#8f4a36",
+     "borde": {
+      "g": 0.0045,
+      "color": "#8f4a36"
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3099,
+     "y": 0.8378,
+     "w": 0.4,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.08,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f3e6cf",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3148,
+     "y": 0.8906,
+     "w": 0.4065,
+     "texto": "COLOMBIA · CODAZZI 1889",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#f3e6cf",
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1473,
+     "y": 0.9146,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#f3e6cf",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "yale-32335531",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.1453,
+      0.12,
+      0.3908,
+      0.77
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.32,
+     "y": 0.865,
+     "w": 0.5011,
+     "h": 0.2143,
+     "color": "#1f3a4a",
+     "borde": {
+      "g": 0.0045,
+      "color": "#1f3a4a"
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3099,
+     "y": 0.8378,
+     "w": 0.4,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.08,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#efe6d2",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3148,
+     "y": 0.8906,
+     "w": 0.4065,
+     "texto": "COLOMBIA · CODAZZI 1889",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#efe6d2",
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1473,
+     "y": 0.9146,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#efe6d2",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

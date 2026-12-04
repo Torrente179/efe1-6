@@ -1,0 +1,262 @@
+{
+ "id": "c-escritura-y-letra-hi-bay-psalm-book",
+ "nombre": "Bay Psalm Book",
+ "orden": 301,
+ "coleccion": "Escritura y letra histórica",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#2b3340"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "yale-1226177",
+   "x": 0.5,
+   "y": 0.43,
+   "w": 0.5848,
+   "h": 1.0494,
+   "recorte": [
+    0.1108,
+    0.0608,
+    0.7434,
+    0.8534
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8778,
+   "w": 0.46,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.08,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#e9dcc6",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9386,
+   "w": 0.3718,
+   "texto": "CAMBRIDGE 1640 · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#e9dcc6",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#e7dccb"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "yale-1226177",
+     "x": 0.5,
+     "y": 0.43,
+     "w": 0.5848,
+     "h": 1.0494,
+     "recorte": [
+      0.1108,
+      0.0608,
+      0.7434,
+      0.8534
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8778,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#3e3022",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9386,
+     "w": 0.3718,
+     "texto": "CAMBRIDGE 1640 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#3e3022",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#4a2620"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "yale-1226177",
+     "x": 0.5,
+     "y": 0.43,
+     "w": 0.5848,
+     "h": 1.0494,
+     "recorte": [
+      0.1108,
+      0.0608,
+      0.7434,
+      0.8534
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8778,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f0e0c8",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9386,
+     "w": 0.3718,
+     "texto": "CAMBRIDGE 1640 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#f0e0c8",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#2f3b2e"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "yale-1226177",
+     "x": 0.5,
+     "y": 0.43,
+     "w": 0.5848,
+     "h": 1.0494,
+     "recorte": [
+      0.1108,
+      0.0608,
+      0.7434,
+      0.8534
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8778,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#e8dcc4",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9386,
+     "w": 0.3718,
+     "texto": "CAMBRIDGE 1640 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#e8dcc4",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

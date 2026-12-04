@@ -1,0 +1,211 @@
+{
+ "id": "c-ornamento-de-autor-trama",
+ "nombre": "Trama",
+ "orden": 212,
+ "coleccion": "Ornamento de autor",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#0f2a2a"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "smk-c821gq664-kks1965-132",
+   "x": 0.5,
+   "y": 0.596,
+   "w": 1.2986,
+   "h": 1.8435,
+   "recorte": [
+    0,
+    0.0114,
+    1,
+    0.9369
+   ],
+   "ajustes": {
+    "brillo": 1.08,
+    "contraste": 1.6,
+    "gris": 1,
+    "invertir": 1,
+    "sepia": 1,
+    "tono": 120,
+    "saturacion": 0.7
+   },
+   "mezcla": "screen"
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.174,
+   "y": 0.8589,
+   "w": 0.3466,
+   "h": 0.145,
+   "color": "#efe7d6",
+   "grupo": "placa-3"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5028,
+   "y": 0.8547,
+   "w": 0.8344,
+   "texto": "Sara",
+   "peso": 750,
+   "tam": 0.08,
+   "ancho": 115,
+   "espaciado": -0.025,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#0f2a2a",
+   "grupo": "placa-3",
+   "familia": "hubot-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#2a1310"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "smk-c821gq664-kks1965-132",
+     "x": 0.5,
+     "y": 0.596,
+     "w": 1.2986,
+     "h": 1.8435,
+     "recorte": [
+      0,
+      0.0114,
+      1,
+      0.9369
+     ],
+     "ajustes": {
+      "brillo": 1.08,
+      "contraste": 1.6,
+      "gris": 1,
+      "invertir": 1,
+      "sepia": 1,
+      "tono": -20,
+      "saturacion": 1.2
+     },
+     "mezcla": "screen"
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.174,
+     "y": 0.8589,
+     "w": 0.3466,
+     "h": 0.145,
+     "color": "#efe7d6",
+     "grupo": "placa-3"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5028,
+     "y": 0.8547,
+     "w": 0.8344,
+     "texto": "Sara",
+     "peso": 750,
+     "tam": 0.08,
+     "ancho": 115,
+     "espaciado": -0.025,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#2a1310",
+     "grupo": "placa-3",
+     "familia": "hubot-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe7d6"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "smk-c821gq664-kks1965-132",
+     "x": 0.5,
+     "y": 0.596,
+     "w": 1.2986,
+     "h": 1.8435,
+     "recorte": [
+      0,
+      0.0114,
+      1,
+      0.9369
+     ],
+     "ajustes": {
+      "contraste": 1.35,
+      "gris": 1
+     },
+     "mezcla": "multiply"
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.174,
+     "y": 0.8589,
+     "w": 0.3466,
+     "h": 0.145,
+     "color": "#191714",
+     "grupo": "placa-3"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5028,
+     "y": 0.8547,
+     "w": 0.8344,
+     "texto": "Sara",
+     "peso": 750,
+     "tam": 0.08,
+     "ancho": 115,
+     "espaciado": -0.025,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#efe7d6",
+     "grupo": "placa-3",
+     "familia": "hubot-sans"
+    }
+   ]
+  }
+ ]
+}

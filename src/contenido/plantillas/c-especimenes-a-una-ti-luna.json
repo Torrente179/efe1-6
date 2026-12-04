@@ -1,0 +1,188 @@
+{
+ "id": "c-especimenes-a-una-ti-luna",
+ "nombre": "Luna",
+ "orden": 332,
+ "coleccion": "Especímenes a una tinta",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "commons-trouvelot-mare-humorum-1875",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.2107,
+   "h": 1.7187,
+   "recorte": [
+    0.4406,
+    0,
+    0.5439,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.7006,
+   "y": 0.0999,
+   "w": 0.44,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.085,
+   "ancho": 112,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "der",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#d8d2c2",
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.7525,
+   "y": 0.1514,
+   "w": 0.334,
+   "texto": "MARE HUMORUM · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#d8d2c2",
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-trouvelot-mare-humorum-1875",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.2107,
+     "h": 1.7187,
+     "recorte": [
+      0.4406,
+      0,
+      0.5439,
+      1
+     ],
+     "filtro": {
+      "colores": [
+       "#0b1020",
+       "#b9c7e6"
+      ],
+      "contraste": 1.1
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7006,
+     "y": 0.0999,
+     "w": 0.44,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.085,
+     "ancho": 112,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "der",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#b9c7e6",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7525,
+     "y": 0.1514,
+     "w": 0.334,
+     "texto": "MARE HUMORUM · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#b9c7e6",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-trouvelot-mare-humorum-1875",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.2107,
+     "h": 1.7187,
+     "recorte": [
+      0.4406,
+      0,
+      0.5439,
+      1
+     ],
+     "filtro": {
+      "colores": [
+       "#120d08",
+       "#e9c98a"
+      ],
+      "contraste": 1.1
+     }
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7006,
+     "y": 0.0999,
+     "w": 0.44,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.085,
+     "ancho": 112,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "der",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#e9c98a",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.7525,
+     "y": 0.1514,
+     "w": 0.334,
+     "texto": "MARE HUMORUM · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#e9c98a",
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

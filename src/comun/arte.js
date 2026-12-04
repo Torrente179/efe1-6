@@ -1,0 +1,127 @@
+// Catálogo de obras de arte (src/contenido/arte/obras.json) y direcciones de sus imágenes.
+//
+// Las plantillas y los diseños nombran una obra por su id (`arte: "cma-1958-206-1"`). La imagen
+// siempre se pide al propio sitio, a /arte/<id>/<calidad>, y esa ruta redirige a la copia del
+// almacén (R2) o, si todavía no está, al museo. Así el diseño no guarda direcciones de fuera.
+//
+// Calidades: `mini` (lado mayor 600 px, miniaturas de la bandeja), `pantalla` (2400 px, la mesa
+// y el libro) y `maestra` (la imagen entera, con el lado mayor como mucho de 10 000 px; imprenta).
+//
+// Este archivo lo usan el navegador y el servidor: no toca el DOM ni lee el entorno.
+
+import datosObras from '../contenido/arte/obras.json';
+
+export const ID_ARTE = /^[a-z0-9-]{3,48}$/;
+export const CALIDADES = ['mini', 'pantalla', 'maestra'];
+export const LADO_ARTE = { mini: 600, pantalla: 2400, maestra: 10000 };
+
+const hayTexto = (v) => typeof v === 'string' && v.trim() !== '';
+const esTexto = (v) => typeof v === 'string';
+// Una dirección de museo va a una cabecera Location: https y sin espacios ni comillas
+const URL_SEGURA = /^https:\/\/[A-Za-z0-9.-]+(?::\d+)?\/[^\s"'<>()\\]*$/;
+const esUrl = (v) => typeof v === 'string' && URL_SEGURA.test(v);
+const esPx = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n > 0 && n < 1e6);
+
+function falloObra(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return 'no es un objeto';
+  if (!hayTexto(o.id) || !ID_ARTE.test(o.id)) return 'su id tiene que ser de 3 a 48 letras minúsculas, cifras o guiones';
+  if (!hayTexto(o.obra)) return 'le falta obra';
+  if (!esTexto(o.autor) || !esTexto(o.anio)) return 'autor y anio tienen que ser textos (vacíos si no se saben)';
+  if (!hayTexto(o.institucion)) return 'le falta institucion';
+  if (!hayTexto(o.licencia)) return 'le falta licencia';
+  if (o.creditoExigido != null && !esTexto(o.creditoExigido)) return 'creditoExigido tiene que ser un texto';
+  if (!esPx(o.px)) return 'px tiene que ser [ancho, alto] en píxeles';
+  const f = o.fuente;
+  if (!f || typeof f !== 'object') return 'le falta fuente';
+  if (f.tipo === 'iiif') {
+    if (!esUrl(f.iiif) || /\/info\.json$/.test(f.iiif)) return 'fuente.iiif tiene que ser una dirección https, sin /info.json';
+  } else if (f.tipo === 'url') {
+    if (!esUrl(f.pantalla) || !esUrl(f.maestra)) return 'fuente.pantalla y fuente.maestra tienen que ser direcciones https';
+  } else return 'fuente.tipo tiene que ser iiif o url';
+  return '';
+}
+
+function leerObras(datos) {
+  const obras = {};
+  if (!Array.isArray(datos)) {
+    console.warn('[contenido] arte/obras.json: tiene que ser una lista. No se carga.');
+    return obras;
+  }
+  datos.forEach((o, i) => {
+    const fallo = falloObra(o) || (Object.hasOwn(obras, o.id) ? 'su id está repetido' : '');
+    if (fallo) {
+      const cual = o && typeof o === 'object' && hayTexto(o.id) ? `«${o.id}»` : `n.º ${i + 1}`;
+      console.warn(`[contenido] arte/obras.json, obra ${cual}: ${fallo}. No se carga.`);
+      return;
+    }
+    const fuente = o.fuente.tipo === 'iiif'
+      ? { tipo: 'iiif', iiif: o.fuente.iiif.replace(/\/+$/, '') }
+      : { tipo: 'url', mini: esUrl(o.fuente.mini) ? o.fuente.mini : '', pantalla: o.fuente.pantalla, maestra: o.fuente.maestra };
+    obras[o.id] = Object.freeze({
+      id: o.id, obra: o.obra.trim(), autor: o.autor.trim(), anio: o.anio.trim(), institucion: o.institucion.trim(),
+      licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
+    });
+  });
+  return obras;
+}
+
+/** Obras del catálogo por id. Las entradas mal escritas se avisan en la consola y no se cargan. */
+export const OBRAS = Object.freeze(leerObras(datosObras));
+
+const calidadValida = (c) => (CALIDADES.includes(c) ? c : 'pantalla');
+
+/** Dirección del propio sitio para la imagen de una obra: /arte/<id>/<calidad>. '' si el id no vale. */
+export function urlArte(id, calidad = 'pantalla') {
+  if (typeof id !== 'string' || !ID_ARTE.test(id)) return '';
+  return `/arte/${id}/${calidadValida(calidad)}`;
+}
+
+/** Dirección del museo para esa calidad (la que se usa mientras el almacén no tiene la copia). */
+export function urlFuente(obra, calidad = 'pantalla') {
+  if (!obra || !obra.fuente) return '';
+  const c = calidadValida(calidad);
+  const f = obra.fuente;
+  if (f.tipo === 'iiif') {
+    if (c === 'maestra') {
+      const lado = LADO_ARTE.maestra;
+      return Math.max(obra.px[0], obra.px[1]) > lado ? `${f.iiif}/full/!${lado},${lado}/0/default.jpg` : `${f.iiif}/full/max/0/default.jpg`;
+    }
+    const lado = LADO_ARTE[c];
+    return `${f.iiif}/full/!${lado},${lado}/0/default.jpg`;
+  }
+  return c === 'maestra' ? f.maestra : c === 'mini' && f.mini ? f.mini : f.pantalla;
+}
+
+/** Clave de la copia en el almacén, dentro del prefijo configurado: arte/<id>/<calidad>.jpg */
+export function claveR2(id, calidad) {
+  if (typeof id !== 'string' || !ID_ARTE.test(id) || !CALIDADES.includes(calidad)) throw new Error('Obra o calidad no válida');
+  return `arte/${id}/${calidad}.jpg`;
+}
+
+/** «Obra: <obra>, <autor>, <año> · <institución>», con el crédito que pida la licencia si lo hay. */
+export function creditoObra(obra) {
+  if (!obra) return '';
+  const linea = `Obra: ${[obra.obra, obra.autor, obra.anio].filter(Boolean).join(', ')} · ${obra.institucion}`;
+  return obra.creditoExigido ? `${linea} · ${obra.creditoExigido}` : linea;
+}
+
+// Ids de obra que usa un elemento: la imagen (`arte`), el relleno de un texto (`rellenoArte.arte`)
+// y las imágenes dentro de la receta de un lienzo o de unas letras (`{ arte, recorte }`).
+function buscarEnReceta(v, salida, nivel = 0) {
+  if (!v || typeof v !== 'object' || nivel > 6) return;
+  if (Array.isArray(v)) { for (const x of v) buscarEnReceta(x, salida, nivel + 1); return; }
+  if (typeof v.arte === 'string' && ID_ARTE.test(v.arte)) salida.add(v.arte);
+  for (const x of Object.values(v)) if (x && typeof x === 'object') buscarEnReceta(x, salida, nivel + 1);
+}
+
+/** Ids de obra que usa una lista de elementos, en el orden en que aparecen. */
+export function artesDe(elementos) {
+  const salida = new Set();
+  for (const el of Array.isArray(elementos) ? elementos : [elementos]) {
+    if (!el || typeof el !== 'object') continue;
+    if (typeof el.arte === 'string' && ID_ARTE.test(el.arte)) salida.add(el.arte);
+    if (el.rellenoArte && typeof el.rellenoArte.arte === 'string' && ID_ARTE.test(el.rellenoArte.arte)) salida.add(el.rellenoArte.arte);
+    if (el.receta) buscarEnReceta(el.receta, salida);
+  }
+  return [...salida];
+}

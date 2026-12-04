@@ -1,0 +1,112 @@
+{
+ "id": "c-album-de-oro-aves-en-la-nieve",
+ "nombre": "Aves en la nieve",
+ "orden": 200,
+ "coleccion": "Álbum de oro",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "cma-1990-130-k",
+   "x": 0.5,
+   "y": 0.4076,
+   "w": 1.4185,
+   "h": 2.0137,
+   "recorte": [
+    0.0818,
+    0,
+    0.8364,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5049,
+   "y": 0.0862,
+   "w": 0.8302,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.046,
+   "espaciado": 0.01,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#3b2a12",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.1264,
+   "y": 0.1406,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 400,
+   "tam": 0.03,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#3b2a12",
+   "opacidad": 0.7,
+   "familia": "instrument-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1990-130-c",
+     "x": 0.5,
+     "y": 0.4076,
+     "w": 1.4185,
+     "h": 2.0137,
+     "recorte": [
+      0.079,
+      0,
+      0.842,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5049,
+     "y": 0.0862,
+     "w": 0.8302,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.046,
+     "espaciado": 0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#3b2a12",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1264,
+     "y": 0.1406,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 400,
+     "tam": 0.03,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#3b2a12",
+     "opacidad": 0.7,
+     "familia": "instrument-sans"
+    }
+   ]
+  }
+ ]
+}

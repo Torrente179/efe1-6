@@ -1,0 +1,262 @@
+{
+ "id": "c-papel-marmoleado-original",
+ "nombre": "Original",
+ "orden": 110,
+ "coleccion": "Papel marmoleado",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-xtibv",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.2505,
+    0.08,
+    0.479,
+    0.82
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.865,
+   "w": 0.999,
+   "h": 0.3845,
+   "color": "#17181b"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4003,
+   "y": 0.8451,
+   "w": 0.62,
+   "texto": "Sara",
+   "peso": 700,
+   "tam": 0.17,
+   "ancho": 120,
+   "espaciado": -0.04,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f3e2c8",
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.1905,
+   "y": 0.9371,
+   "w": 0.1922,
+   "texto": "Agenda 2027",
+   "peso": 450,
+   "tam": 0.031,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#f3e2c8",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-esmmb",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.3087,
+      0.08,
+      0.3627,
+      0.8
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.865,
+     "w": 0.999,
+     "h": 0.3845,
+     "color": "#17181b"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4003,
+     "y": 0.8451,
+     "w": 0.62,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.17,
+     "ancho": 120,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f6dcd6",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1905,
+     "y": 0.9371,
+     "w": 0.1922,
+     "texto": "Agenda 2027",
+     "peso": 450,
+     "tam": 0.031,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#f6dcd6",
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-dkdqj",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2917,
+      0.08,
+      0.3966,
+      0.74
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.865,
+     "w": 0.999,
+     "h": 0.3845,
+     "color": "#17181b"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4003,
+     "y": 0.8451,
+     "w": 0.62,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.17,
+     "ancho": 120,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#efe7d8",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1905,
+     "y": 0.9371,
+     "w": 0.1922,
+     "texto": "Agenda 2027",
+     "peso": 450,
+     "tam": 0.031,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#efe7d8",
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-gugpv",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2172,
+      0.08,
+      0.5657,
+      0.8
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.865,
+     "w": 0.999,
+     "h": 0.3845,
+     "color": "#17181b"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4003,
+     "y": 0.8451,
+     "w": 0.62,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.17,
+     "ancho": 120,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1905,
+     "y": 0.9371,
+     "w": 0.1922,
+     "texto": "Agenda 2027",
+     "peso": 450,
+     "tam": 0.031,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#ffffff",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

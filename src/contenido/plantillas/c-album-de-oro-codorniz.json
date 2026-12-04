@@ -1,0 +1,88 @@
+{
+ "id": "c-album-de-oro-codorniz",
+ "nombre": "Codorniz",
+ "orden": 202,
+ "coleccion": "Álbum de oro",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "cma-1990-130-h",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.3586,
+   "h": 1.9286,
+   "recorte": [
+    0.0915,
+    0,
+    0.817,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5027,
+   "y": 0.083,
+   "w": 0.8347,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.037,
+   "ancho": 118,
+   "espaciado": 0.28,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#33250f",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1990-130-b",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.3586,
+     "h": 1.9286,
+     "recorte": [
+      0.0823,
+      0,
+      0.8353,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5027,
+     "y": 0.083,
+     "w": 0.8347,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.037,
+     "ancho": 118,
+     "espaciado": 0.28,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#33250f",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

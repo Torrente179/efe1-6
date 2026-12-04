@@ -1,0 +1,267 @@
+{
+ "id": "c-letra-sobreimpresion",
+ "nombre": "Sobreimpresión",
+ "orden": 141,
+ "coleccion": "Letra",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#f4f0e6"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.268,
+   "y": 0.2388,
+   "w": 0.4349,
+   "texto": "S",
+   "peso": 900,
+   "tam": 0.92,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#ff3d2e",
+   "mezcla": "multiply",
+   "familia": "big-shoulders-stencil"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.6503,
+   "y": 0.403,
+   "w": 0.3813,
+   "texto": "A",
+   "peso": 900,
+   "tam": 0.78,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#0a5cff",
+   "mezcla": "multiply",
+   "familia": "big-shoulders-stencil"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.6354,
+   "y": 0.6521,
+   "w": 0.4506,
+   "texto": "R",
+   "peso": 900,
+   "tam": 0.92,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#ffc400",
+   "mezcla": "multiply",
+   "familia": "big-shoulders-stencil"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5503,
+   "y": 0.8164,
+   "w": 0.3813,
+   "texto": "A",
+   "peso": 900,
+   "tam": 0.78,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#ff3d2e",
+   "mezcla": "multiply",
+   "familia": "big-shoulders-stencil"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8554,
+   "y": 0.0622,
+   "w": 0.1481,
+   "texto": "2027",
+   "peso": 700,
+   "tam": 0.08,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#111111",
+   "familia": "big-shoulders-stencil"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f2efe9"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.268,
+     "y": 0.2388,
+     "w": 0.4349,
+     "texto": "S",
+     "peso": 900,
+     "tam": 0.92,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#00a37a",
+     "mezcla": "multiply",
+     "familia": "big-shoulders-stencil"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.6503,
+     "y": 0.403,
+     "w": 0.3813,
+     "texto": "A",
+     "peso": 900,
+     "tam": 0.78,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#ff5aa5",
+     "mezcla": "multiply",
+     "familia": "big-shoulders-stencil"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.6354,
+     "y": 0.6521,
+     "w": 0.4506,
+     "texto": "R",
+     "peso": 900,
+     "tam": 0.92,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2b2bff",
+     "mezcla": "multiply",
+     "familia": "big-shoulders-stencil"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5503,
+     "y": 0.8164,
+     "w": 0.3813,
+     "texto": "A",
+     "peso": 900,
+     "tam": 0.78,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#00a37a",
+     "mezcla": "multiply",
+     "familia": "big-shoulders-stencil"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8554,
+     "y": 0.0622,
+     "w": 0.1481,
+     "texto": "2027",
+     "peso": 700,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#111111",
+     "familia": "big-shoulders-stencil"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe9dc"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.268,
+     "y": 0.2388,
+     "w": 0.4349,
+     "texto": "S",
+     "peso": 900,
+     "tam": 0.92,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#e85d04",
+     "mezcla": "multiply",
+     "familia": "big-shoulders-stencil"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.6503,
+     "y": 0.403,
+     "w": 0.3813,
+     "texto": "A",
+     "peso": 900,
+     "tam": 0.78,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#3a0ca3",
+     "mezcla": "multiply",
+     "familia": "big-shoulders-stencil"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.6354,
+     "y": 0.6521,
+     "w": 0.4506,
+     "texto": "R",
+     "peso": 900,
+     "tam": 0.92,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#06b6a4",
+     "mezcla": "multiply",
+     "familia": "big-shoulders-stencil"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5503,
+     "y": 0.8164,
+     "w": 0.3813,
+     "texto": "A",
+     "peso": 900,
+     "tam": 0.78,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#e85d04",
+     "mezcla": "multiply",
+     "familia": "big-shoulders-stencil"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8554,
+     "y": 0.0622,
+     "w": 0.1481,
+     "texto": "2027",
+     "peso": 700,
+     "tam": 0.08,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#111111",
+     "familia": "big-shoulders-stencil"
+    }
+   ]
+  }
+ ]
+}

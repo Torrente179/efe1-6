@@ -1,0 +1,165 @@
+{
+ "id": "c-aves-de-koson-grulla",
+ "nombre": "Grulla",
+ "orden": 190,
+ "coleccion": "Aves de Koson",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-yoqxn",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.1388,
+   "h": 1.6166,
+   "recorte": [
+    0,
+    0.0867,
+    1,
+    0.7833
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.112,
+   "y": 0.29,
+   "w": 0.0851,
+   "h": 0.6523,
+   "color": "#efe6d2",
+   "sombra": 0.06,
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5034,
+   "y": 0.29,
+   "w": 0.8332,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.034,
+   "ancho": 112,
+   "espaciado": 0.2,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#2a2318",
+   "grupo": "placa-2",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-ezjmj",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1588,
+     "h": 1.645,
+     "recorte": [
+      0,
+      0.0742,
+      1,
+      0.835
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.888,
+     "y": 0.29,
+     "w": 0.0851,
+     "h": 0.6523,
+     "color": "#efe6d2",
+     "sombra": 0.06,
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8914,
+     "y": 0.29,
+     "w": 0.0572,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.034,
+     "ancho": 112,
+     "espaciado": 0.2,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#2a2318",
+     "grupo": "placa-2",
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "rijks-dgjem",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1588,
+     "h": 1.645,
+     "recorte": [
+      0,
+      0.0361,
+      1,
+      0.9277
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.112,
+     "y": 0.29,
+     "w": 0.0851,
+     "h": 0.6523,
+     "color": "#efe6d2",
+     "sombra": 0.06,
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5034,
+     "y": 0.29,
+     "w": 0.8332,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.034,
+     "ancho": 112,
+     "espaciado": 0.2,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#2a2318",
+     "grupo": "placa-2",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

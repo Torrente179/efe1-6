@@ -1,0 +1,171 @@
+{
+ "id": "c-acuarela-inglesa-de-a-sangre",
+ "nombre": "A sangre",
+ "orden": 280,
+ "coleccion": "Acuarela inglesa de planos",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "ycba-427f12c6-7b08-480b-b225-8f180877d795",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.1803,
+    0.02,
+    0.6519,
+    0.96
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5026,
+   "y": 0.0985,
+   "w": 0.8349,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.095,
+   "ancho": 108,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#40382f",
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.1222,
+   "y": 0.1676,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#40382f",
+   "opacidad": 0.8,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ycba-28f0237f-6ad2-4d68-980d-19ad794cc632",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.1002,
+      0.02,
+      0.4399,
+      0.96
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.0985,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.095,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#463d34",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1676,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#463d34",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ycba-f8dbf87a-bf15-41d1-a44e-a24b8249dd41",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.3002,
+      0.02,
+      0.3988,
+      0.96
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.0985,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.095,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#4f453d",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1676,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#4f453d",
+     "opacidad": 0.8,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

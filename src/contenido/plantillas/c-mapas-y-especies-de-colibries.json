@@ -1,0 +1,195 @@
+{
+ "id": "c-mapas-y-especies-de-colibries",
+ "nombre": "Colibríes",
+ "orden": 291,
+ "coleccion": "Mapas y especies de Colombia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "ia-monographtrochi2goul-0286",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181,
+   "recorte": [
+    0.0208,
+    0.04,
+    0.9584,
+    0.846
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.305,
+   "y": 0.9233,
+   "w": 0.44,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.07,
+   "ancho": 110,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#455d34",
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.6946,
+   "y": 0.9326,
+   "w": 0.4412,
+   "texto": "PANOPLITES JARDINI · 2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#455d34",
+   "opacidad": 0.85,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-monographtrochi2goul-0286",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.0208,
+      0.04,
+      0.9584,
+      0.846
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.925,
+     "w": 0.9989,
+     "h": 0.2143,
+     "color": "#455d34"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.305,
+     "y": 0.9233,
+     "w": 0.44,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.07,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f3e9d8",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.6946,
+     "y": 0.9326,
+     "w": 0.4412,
+     "texto": "PANOPLITES JARDINI · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#f3e9d8",
+     "opacidad": 0.85,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-monographtrochi2goul-0286",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181,
+     "recorte": [
+      0.0208,
+      0.04,
+      0.9584,
+      0.846
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.925,
+     "w": 0.9989,
+     "h": 0.2143,
+     "color": "#8e3636"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.305,
+     "y": 0.9233,
+     "w": 0.44,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.07,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f6ead9",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.6946,
+     "y": 0.9326,
+     "w": 0.4412,
+     "texto": "PANOPLITES JARDINI · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#f6ead9",
+     "opacidad": 0.85,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "id": "c-arte-moderno-puntillismo",
+ "nombre": "Puntillismo",
+ "orden": 240,
+ "coleccion": "Arte moderno",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "cma-2020-106",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0389,
+   "h": 1.4748,
+   "recorte": [
+    0.2318,
+    0,
+    0.6262,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4045,
+   "y": 0.0987,
+   "w": 0.64,
+   "texto": "Sara",
+   "peso": 700,
+   "tam": 0.11,
+   "ancho": 118,
+   "espaciado": -0.025,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#2b2340",
+   "familia": "hubot-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1953-346",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0389,
+     "h": 1.4748,
+     "recorte": [
+      0.0277,
+      0,
+      0.9445,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4045,
+     "y": 0.0987,
+     "w": 0.64,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.11,
+     "ancho": 118,
+     "espaciado": -0.025,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#24323d",
+     "familia": "hubot-sans"
+    }
+   ]
+  }
+ ]
+}

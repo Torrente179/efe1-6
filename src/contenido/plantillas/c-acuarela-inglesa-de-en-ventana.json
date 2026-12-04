@@ -1,0 +1,198 @@
+{
+ "id": "c-acuarela-inglesa-de-en-ventana",
+ "nombre": "En ventana",
+ "orden": 282,
+ "coleccion": "Acuarela inglesa de planos",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#ece0d2"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "ycba-f8dbf87a-bf15-41d1-a44e-a24b8249dd41",
+   "x": 0.5,
+   "y": 0.42,
+   "w": 0.78,
+   "h": 0.9359,
+   "recorte": [
+    0.3004,
+    0.0947,
+    0.3983,
+    0.8105
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8632,
+   "w": 0.84,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.076,
+   "ancho": 108,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#4f453d",
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9286,
+   "w": 0.4223,
+   "texto": "HOLT HEATH · COTMAN 1818",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#4f453d",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#e6e2d2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ycba-427f12c6-7b08-480b-b225-8f180877d795",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.1806,
+      0.0947,
+      0.6512,
+      0.8105
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8632,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.076,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#40382f",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.1954,
+     "texto": "RIN · TOWNE",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#40382f",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#e3d8cc"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ycba-28f0237f-6ad2-4d68-980d-19ad794cc632",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.1004,
+      0.0947,
+      0.4394,
+      0.8105
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8632,
+     "w": 0.84,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.076,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#463d34",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4223,
+     "texto": "INTERLAKEN · COZENS 1776",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#463d34",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}
