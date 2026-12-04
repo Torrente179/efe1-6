@@ -1,0 +1,246 @@
+{
+ "id": "c-diseno-actual-satelite",
+ "nombre": "Satélite",
+ "orden": 250,
+ "coleccion": "Diseño actual",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "nasa-gsfc-20171208-archive-e001942",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0389,
+   "h": 1.4748,
+   "recorte": [
+    0.1466,
+    0,
+    0.7068,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3994,
+   "y": 0.0952,
+   "w": 0.64,
+   "texto": "Sara",
+   "peso": 700,
+   "tam": 0.1,
+   "ancho": 118,
+   "espaciado": -0.025,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#f6f2ea",
+   "halo": {
+    "color": "#0000008c",
+    "r": 0.024
+   },
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2328,
+   "y": 0.9369,
+   "w": 0.3025,
+   "texto": "SÁHARA · ARGELIA",
+   "peso": 600,
+   "tam": 0.023,
+   "espaciado": 0.12,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#1d1b18",
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nasa-gsfc-20171208-archive-e002160",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0389,
+     "h": 1.4748,
+     "recorte": [
+      0.0887,
+      0,
+      0.7044,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3994,
+     "y": 0.0952,
+     "w": 0.64,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.1,
+     "ancho": 118,
+     "espaciado": -0.025,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f3f0e8",
+     "halo": {
+      "color": "#0000008c",
+      "r": 0.024
+     },
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3082,
+     "y": 0.9369,
+     "w": 0.4538,
+     "texto": "DELTA DEL LENA · SIBERIA",
+     "peso": 600,
+     "tam": 0.023,
+     "espaciado": 0.12,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1b1530",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nasa-gsfc-20171208-archive-e002161",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0389,
+     "h": 1.4748,
+     "recorte": [
+      0.1471,
+      0,
+      0.7058,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3994,
+     "y": 0.0952,
+     "w": 0.64,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.1,
+     "ancho": 118,
+     "espaciado": -0.025,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#14262b",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3365,
+     "y": 0.9369,
+     "w": 0.5105,
+     "texto": "GLACIAR LAMBERT · ANTÁRTIDA",
+     "peso": 600,
+     "tam": 0.023,
+     "espaciado": 0.12,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#14262b",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nasa-gsfc-20171208-archive-e001883",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0389,
+     "h": 1.4748,
+     "recorte": [
+      0.1981,
+      0,
+      0.5283,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3994,
+     "y": 0.0952,
+     "w": 0.64,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.1,
+     "ancho": 118,
+     "espaciado": -0.025,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f3f0e8",
+     "halo": {
+      "color": "#0000008c",
+      "r": 0.024
+     },
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2234,
+     "y": 0.9369,
+     "w": 0.2836,
+     "texto": "NUEVA CALEDONIA",
+     "peso": 600,
+     "tam": 0.023,
+     "espaciado": 0.12,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#f3f0e8",
+     "halo": {
+      "color": "#0000008c",
+      "r": 0.024
+     },
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

@@ -14,7 +14,7 @@
 // «nombre · año») y `contra` (color de la contratapa como ficha de la paleta; por defecto tono4).
 
 import { leerPedidoLocal, leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
-import { pintarElementos, FORMAS, PALETAS } from '../tres-pasos/editor.js';
+import { pintarElementos, FORMAS, PALETAS, esperarGenerados } from '../tres-pasos/editor.js';
 import { cargarMapaActivos, recolectarActivosDiseno } from '../tres-pasos/imagenes.js';
 import { instantanea } from '../anio/motor.js';
 import { componerAgenda } from './componer.js';
@@ -721,6 +721,8 @@ async function componer(origen) {
   if (usados.size) avisos.push(`Arte del modo avanzado en: ${[...usados].join(', ')}. Va en las páginas de esa sección, a pliego entero, con el calendario del cliente encima.`);
 
   // Las obras del catálogo son fondos CSS: se espera a que lleguen todas antes de dar la agenda por lista
+  // Los lienzos y las letras generadas se pintan a 300 ppp; también se espera a que terminen
+  await esperarGenerados();
   const sinObra = await esperarObras();
   if (sinObra) alertas.push(`${sinObra} ${sinObra === 1 ? 'obra de una plantilla no llegó' : 'obras de plantillas no llegaron'} a tiempo: revisa la portada antes de imprimir.`);
 

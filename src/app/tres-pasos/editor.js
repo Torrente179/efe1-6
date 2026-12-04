@@ -409,7 +409,7 @@ export function inicialesPliego(id) {
 
 // ---------- Plantillas de portada (src/contenido/plantillas/) ----------
 // Un archivo .json por plantilla: { id, nombre, orden, fondo, elementos }.
-const TIPOS_ELEMENTO = ['forma', 'texto', 'versiculo', 'modulo', 'imagen'];
+const TIPOS_ELEMENTO = ['forma', 'texto', 'versiculo', 'modulo', 'imagen', 'lienzo', 'letras'];
 
 const elementoMalo = (lista) => lista.findIndex((e) => !hayObjeto(e) || !TIPOS_ELEMENTO.includes(e.tipo) || !hayNumero(e.x) || !hayNumero(e.y) || !hayNumero(e.w)
   || (e.tipo === 'imagen' && e.arte != null && !Object.hasOwn(OBRAS, e.arte)));
@@ -734,6 +734,56 @@ function rellenoArteDe(el, ctx) {
   return `url("${urlArte(ra.arte, ctx.calidadArte)}") ${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}% / ${(escala * 100).toFixed(1)}% auto`;
 }
 
+
+// ---------- Portadas generadas (src/app/generativa/portadas/) ----------
+// `lienzo`: dibujo generado en un canvas a partir de { motor, receta, semilla }.
+// `letras`: el nombre del cliente armado letra por letra (DOM), con { motor, receta, semilla }.
+// Los motores se cargan solo cuando una portada los usa. En imprenta se pintan a 300 ppp.
+const modulosPortadas = import.meta.glob('../generativa/portadas/{registro,letras}.js');
+const cargarPortadas = (nombre) => {
+  const k = `../generativa/portadas/${nombre}.js`;
+  return modulosPortadas[k] ? modulosPortadas[k]() : Promise.reject(new Error(`falta ${k}`));
+};
+const generandose = new Set();
+/** Espera a que terminen los lienzos y las letras que se están pintando (la imprenta lo usa antes de imprimir). */
+export async function esperarGenerados() {
+  while (generandose.size) await Promise.allSettled([...generandose]);
+}
+// Píxeles por ancho completo de la superficie: miniatura, pantalla o imprenta (148 mm a 300 ppp ≈ 1750 px; 1800 con margen)
+function pxPorAncho(n, el, ctx) {
+  if (ctx.calidadArte === 'maestra') return 1800;
+  if (ctx.calidadArte === 'mini') return 300;
+  const r = n.getBoundingClientRect();
+  const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+  return limitar(((r.width || 300) / Math.max(0.05, el.w)) * dpr, 600, 1600 / Math.max(1, (el.h || el.w) / 1));
+}
+function generar(n, tarea) {
+  const firma = n._firma;
+  const p = new Promise((ok) => requestAnimationFrame(() => ok())).then(() => (n._firma === firma ? tarea() : null)).catch((e) => console.warn('[portadas]', e && e.message));
+  generandose.add(p);
+  p.finally(() => generandose.delete(p));
+}
+function pintarLienzoEn(n, el, ctx) {
+  let c = n.querySelector(':scope > canvas');
+  if (!c) { c = document.createElement('canvas'); c.className = 'ed-lienzo'; n.append(c); }
+  c.style.background = ctx.paleta.fondo;
+  generar(n, async () => {
+    const k = pxPorAncho(n, el, ctx);
+    const anchoPx = Math.max(16, Math.round(el.w * k));
+    const altoPx = Math.max(16, Math.round((el.h != null ? el.h : el.w) * k));
+    const m = await cargarPortadas('registro');
+    await m.pintarLienzo(c, { motor: el.motor, receta: el.receta || {}, semilla: el.semilla >>> 0 }, { anchoPx, altoPx, urlArte, calidadArte: ctx.calidadArte });
+  });
+}
+function pintarLetrasEn(n, el, ctx) {
+  let caja = n.querySelector(':scope > .ed-letras');
+  if (!caja) { caja = document.createElement('div'); caja.className = 'ed-letras'; n.append(caja); }
+  generar(n, async () => {
+    const m = await cargarPortadas('letras');
+    await m.pintarLetras(caja, { motor: el.motor, receta: el.receta || {}, semilla: el.semilla >>> 0 }, { nombre: ctx.nombre || 'Tu nombre', urlArte, calidadArte: ctx.calidadArte });
+  });
+}
+
 // ---------- Pintado de elementos (compartido por el editor y por pintarElementos) ----------
 function nodoNuevo(el) {
   const n = document.createElement('div');
@@ -828,7 +878,7 @@ function contenido(n, el, ctx, u, lista) {
   const muda = formaMuda(el, lista, ctx);
   const firma = JSON.stringify([el.tipo, el.forma, el.color, el.color2, el.ang, el.texto, el.estilo, el.familia, el.peso, el.tam, el.mayus, el.alin, el.ligado, el.ref, el.modulo,
     el.radio, el.w, el.h, el.ajustar, el.ajMin, el.ajMax, el.borde, el.sombra, el.interlinea, el.espaciado, el.mascara, el.trazo, el.src ? claveImg(el.src) : 0,
-    el.arte, el.recorte, el.encuadre, el.filtro, el.ajustes, el.mezcla, el.mosaico, el.ancho, el.halo, el.rellenoArte])
+    el.arte, el.recorte, el.encuadre, el.filtro, el.ajustes, el.mezcla, el.mosaico, el.ancho, el.halo, el.rellenoArte, el.motor, el.receta, el.semilla])
     + firmaCtx(ctx) + (u || '') + auto + (muda ? 'm' : '') + (fuentes.get(el.familia) || '');
   if (n._firma === firma) return;
   n._firma = firma;
@@ -890,6 +940,10 @@ function contenido(n, el, ctx, u, lista) {
     vestirTexto(t, el, ctx, false, lista);
     vestirTexto(r, { ...el, familia: null, estilo: 'normal', mayus: false, tam: (el.tam || 0.04) * 0.52, interlinea: 0, espaciado: 0, borde: null }, ctx, false, lista);
     r.style.fontWeight = 600;
+  } else if (el.tipo === 'lienzo') {
+    pintarLienzoEn(n, el, ctx);
+  } else if (el.tipo === 'letras') {
+    pintarLetrasEn(n, el, ctx);
   } else if (el.tipo === 'modulo') {
     const m = MODULOS[el.modulo] || MODULOS['notas-renglones'];
     const escala = u || 1;

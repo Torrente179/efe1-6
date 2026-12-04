@@ -24,7 +24,8 @@ const CLAVE_AVANZADO = /^(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))$/;
 const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
 const ARCHIVO_AVANZADO = /^avanzado-(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.(?:png|pdf|designcraft)$/;
 const SUPERFICIES = ['portada', 'paginas', 'mes', 'dia', 'notas'];
-const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo'];
+const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo', 'lienzo', 'letras'];
+const MOTOR = /^[a-z]+(?:\.[a-z]+)?$/;
 const MAX_ELEMENTOS = 600;
 const MAX_CLAVES_RETOQUE = 80;
 const MAX_IMAGEN = 14 * 1024 * 1024;
@@ -105,6 +106,13 @@ function elemento(e) {
     if (r !== undefined && c) s.halo = { color: c, r };
   }
   pon('rellenoArte', rellenoArte(e.rellenoArte));
+  if (e.tipo === 'lienzo' || e.tipo === 'letras') {
+    // Portada generada: el motor, su receta (datos acotados) y la semilla
+    if (typeof e.motor !== 'string' || !MOTOR.test(e.motor)) return null;
+    s.motor = e.motor;
+    s.receta = e.receta && typeof e.receta === 'object' && !Array.isArray(e.receta) ? datos(e.receta) : {};
+    s.semilla = Math.round(numero(e.semilla, 0, 4294967295) || 0);
+  }
   if (e.ajustar === true || e.ajustar === 'llenar') s.ajustar = e.ajustar;
   if (e.borde && typeof e.borde === 'object') {
     const g = numero(e.borde.g, 0, 1);

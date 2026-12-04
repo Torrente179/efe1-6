@@ -40,7 +40,7 @@
  {
   "id": "cma-1936-19",
   "obra": "The Pigeon Tower at Bellevue",
-  "autor": "Paul Cezanne",
+  "autor": "Paul Cézanne",
   "anio": "1890",
   "institucion": "Cleveland Museum of Art",
   "licencia": "CC0",
@@ -153,7 +153,7 @@
  },
  {
   "id": "cma-1953-346",
-  "obra": "Saint-Tropez:  The Port",
+  "obra": "Saint-Tropez: The Port",
   "autor": "Paul Signac",
   "anio": "1897–98",
   "institucion": "Cleveland Museum of Art",
@@ -173,7 +173,7 @@
  {
   "id": "cma-1958-20",
   "obra": "The Brook",
-  "autor": "Paul Cezanne",
+  "autor": "Paul Cézanne",
   "anio": "c. 1895–1900",
   "institucion": "Cleveland Museum of Art",
   "licencia": "CC0",
@@ -230,7 +230,7 @@
  {
   "id": "cma-1958-21",
   "obra": "Mount Sainte-Victoire",
-  "autor": "Paul Cezanne",
+  "autor": "Paul Cézanne",
   "anio": "c. 1904",
   "institucion": "Cleveland Museum of Art",
   "licencia": "CC0",
@@ -286,7 +286,7 @@
  },
  {
   "id": "cma-1988-23-1-1",
-  "obra": "Flowers of a Hundred Worlds (Momoyogusa): Chrysanthemums (Momoyogusa)",
+  "obra": "Momoyogusa: Chrysanthemums (Momoyogusa)",
   "autor": "Kamisaka Sekka",
   "anio": "1909–10",
   "institucion": "Cleveland Museum of Art",
@@ -305,7 +305,7 @@
  },
  {
   "id": "cma-1988-23-2-16",
-  "obra": "Flowers of a Hundred Worlds (Momoyogusa): Wisteria (Fuji)",
+  "obra": "Momoyogusa: Wisteria (Fuji)",
   "autor": "Kamisaka Sekka",
   "anio": "1909–10",
   "institucion": "Cleveland Museum of Art",
@@ -324,7 +324,7 @@
  },
  {
   "id": "cma-1988-23-2-2",
-  "obra": "Flowers of a Hundred Worlds (Momoyogusa): Willow and Cherry (Yanagizakura)",
+  "obra": "Momoyogusa: Willow and Cherry (Yanagizakura)",
   "autor": "Kamisaka Sekka",
   "anio": "1909–10",
   "institucion": "Cleveland Museum of Art",
@@ -343,7 +343,7 @@
  },
  {
   "id": "cma-1990-130-b",
-  "obra": "New Ferns from Album of Paintings by the Venerable Zeshin",
+  "obra": "New Ferns",
   "autor": "Shibata Zeshin",
   "anio": "1847",
   "institucion": "Cleveland Museum of Art",
@@ -362,7 +362,7 @@
  },
  {
   "id": "cma-1990-130-c",
-  "obra": "Moths from Album of Paintings by the Venerable Zeshin",
+  "obra": "Moths",
   "autor": "Shibata Zeshin",
   "anio": "1847",
   "institucion": "Cleveland Museum of Art",
@@ -381,7 +381,7 @@
  },
  {
   "id": "cma-1990-130-h",
-  "obra": "Quail in Grass from Album of Paintings by the Venerable Zeshin",
+  "obra": "Quail in Grass",
   "autor": "Shibata Zeshin",
   "anio": "1847",
   "institucion": "Cleveland Museum of Art",
@@ -400,7 +400,7 @@
  },
  {
   "id": "cma-1990-130-k",
-  "obra": "Birds in Snow from Album of Paintings by the Venerable Zeshin",
+  "obra": "Birds in Snow",
   "autor": "Shibata Zeshin",
   "anio": "1847",
   "institucion": "Cleveland Museum of Art",
@@ -743,6 +743,82 @@
   "fuente": {
    "tipo": "iiif",
    "iiif": "https://iiif.archive.org/image/iiif/3/unkashuyv2furu%2funkashuyv2furu_jp2.zip%2funkashuyv2furu_jp2%2funkashuyv2furu_0010.jp2"
+  }
+ },
+ {
+  "id": "nasa-gsfc-20171208-archive-e001883",
+  "obra": "Lagoons and Reefs of New Caledonia",
+  "autor": "",
+  "anio": "2017",
+  "institucion": "NASA / USGS (Landsat)",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   4000,
+   3000
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001883/GSFC_20171208_Archive_e001883~small.jpg",
+   "pantalla": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001883/GSFC_20171208_Archive_e001883~large.jpg",
+   "maestra": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001883/GSFC_20171208_Archive_e001883~orig.jpg"
+  }
+ },
+ {
+  "id": "nasa-gsfc-20171208-archive-e001942",
+  "obra": "Algerian Abstract",
+  "autor": "",
+  "anio": "2017",
+  "institucion": "NASA / USGS (Landsat)",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   7104,
+   7128
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001942/GSFC_20171208_Archive_e001942~small.jpg",
+   "pantalla": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001942/GSFC_20171208_Archive_e001942~large.jpg",
+   "maestra": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e001942/GSFC_20171208_Archive_e001942~orig.jpg"
+  }
+ },
+ {
+  "id": "nasa-gsfc-20171208-archive-e002160",
+  "obra": "Lena Delta",
+  "autor": "",
+  "anio": "2017",
+  "institucion": "NASA / USGS (Landsat)",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   3150,
+   3150
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002160/GSFC_20171208_Archive_e002160~small.jpg",
+   "pantalla": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002160/GSFC_20171208_Archive_e002160~large.jpg",
+   "maestra": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002160/GSFC_20171208_Archive_e002160~orig.jpg"
+  }
+ },
+ {
+  "id": "nasa-gsfc-20171208-archive-e002161",
+  "obra": "Icefall, Lambert Glacier, Antarctica",
+  "autor": "",
+  "anio": "2017",
+  "institucion": "NASA / USGS (Landsat)",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   3138,
+   3144
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002161/GSFC_20171208_Archive_e002161~small.jpg",
+   "pantalla": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002161/GSFC_20171208_Archive_e002161~large.jpg",
+   "maestra": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002161/GSFC_20171208_Archive_e002161~orig.jpg"
   }
  },
  {
@@ -1155,8 +1231,8 @@
  },
  {
   "id": "smk-8g84ms26m-kks1965-145",
-  "obra": "Obra sin título",
-  "autor": "",
+  "obra": "Boceto de ornamento",
+  "autor": "Thorvald Bindesbøll",
   "anio": "",
   "institucion": "SMK – Statens Museum for Kunst, Copenhague",
   "licencia": "Dominio público",
@@ -1172,8 +1248,8 @@
  },
  {
   "id": "smk-9306t413c-kks1965-146",
-  "obra": "Obra sin título",
-  "autor": "",
+  "obra": "Boceto de ornamento",
+  "autor": "Thorvald Bindesbøll",
   "anio": "",
   "institucion": "SMK – Statens Museum for Kunst, Copenhague",
   "licencia": "Dominio público",
@@ -1189,8 +1265,8 @@
  },
  {
   "id": "smk-9593v077x-kms9066",
-  "obra": "Obra sin título",
-  "autor": "",
+  "obra": "Iglesia de Melby",
+  "autor": "L.A. Ring",
   "anio": "",
   "institucion": "SMK – Statens Museum for Kunst, Copenhague",
   "licencia": "Dominio público",
@@ -1206,8 +1282,8 @@
  },
  {
   "id": "smk-c821gq664-kks1965-132",
-  "obra": "Obra sin título",
-  "autor": "",
+  "obra": "Boceto de ornamento",
+  "autor": "Thorvald Bindesbøll",
   "anio": "",
   "institucion": "SMK – Statens Museum for Kunst, Copenhague",
   "licencia": "Dominio público",
@@ -1240,9 +1316,9 @@
  },
  {
   "id": "smk-sb397c34b-kms838-tif-reconstructed",
-  "obra": "Obra sin título",
-  "autor": "",
-  "anio": "",
+  "obra": "Etschdalen ved Roveredo",
+  "autor": "J.C. Dahl",
+  "anio": "1824",
   "institucion": "SMK – Statens Museum for Kunst, Copenhague",
   "licencia": "Dominio público",
   "creditoExigido": "",
@@ -1257,9 +1333,9 @@
  },
  {
   "id": "smk-tt44pr26k-kms6449",
-  "obra": "Obra sin título",
-  "autor": "",
-  "anio": "",
+  "obra": "En rugmark ved landsbyen Ring",
+  "autor": "L.A. Ring",
+  "anio": "1887",
   "institucion": "SMK – Statens Museum for Kunst, Copenhague",
   "licencia": "Dominio público",
   "creditoExigido": "",

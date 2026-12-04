@@ -1,4 +1,4 @@
-// Catálogo de obras de arte (src/contenido/arte/obras.json) y direcciones de sus imágenes.
+// Catálogo de obras de arte (src/contenido/arte/*.json) y direcciones de sus imágenes.
 //
 // Las plantillas y los diseños nombran una obra por su id (`arte: "cma-1958-206-1"`). La imagen
 // siempre se pide al propio sitio, a /arte/<id>/<calidad>, y esa ruta redirige a la copia del
@@ -9,7 +9,9 @@
 //
 // Este archivo lo usan el navegador y el servidor: no toca el DOM ni lee el entorno.
 
-import datosObras from '../contenido/arte/obras.json';
+// Todas las listas de src/contenido/arte/*.json se juntan en un solo catálogo (obras.json, piezas.json…)
+const archivosObras = import.meta.glob('../contenido/arte/*.json', { eager: true, import: 'default' });
+const datosObras = Object.keys(archivosObras).sort().flatMap((k) => (Array.isArray(archivosObras[k]) ? archivosObras[k] : []));
 
 export const ID_ARTE = /^[a-z0-9-]{3,48}$/;
 export const CALIDADES = ['mini', 'pantalla', 'maestra'];
