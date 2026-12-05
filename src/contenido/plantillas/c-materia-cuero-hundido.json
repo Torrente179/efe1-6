@@ -1,0 +1,162 @@
+{
+ "id": "c-materia-cuero-hundido",
+ "nombre": "Cuero, hundido",
+ "orden": 150,
+ "coleccion": "Materia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "materia",
+   "receta": {
+    "textura": "fabric_leather_01",
+    "color": "#7b3a1e",
+    "rep": 0.7,
+    "prof": 0.75,
+    "brillo": 0.16,
+    "fuerza": 1,
+    "desplazar": [
+     0.27,
+     0
+    ],
+    "dibujo": [
+     {
+      "t": "texto",
+      "texto": "Sara",
+      "familia": "Mona Sans",
+      "peso": 800,
+      "tam": 170,
+      "x": 380,
+      "y": 525,
+      "alin": "center",
+      "espacio": -4,
+      "ligado": "nombre"
+     },
+     {
+      "t": "marco",
+      "x": 74,
+      "y": 62,
+      "w": 608,
+      "h": 926,
+      "grosor": 5
+     }
+    ]
+   },
+   "semilla": 0,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "materia",
+     "receta": {
+      "textura": "leather_white",
+      "color": "#1f3d35",
+      "rep": 0.7,
+      "prof": 0.75,
+      "brillo": 0.16,
+      "fuerza": 1,
+      "desplazar": [
+       0.27,
+       0
+      ],
+      "dibujo": [
+       {
+        "t": "texto",
+        "texto": "Sara",
+        "familia": "Mona Sans",
+        "peso": 800,
+        "tam": 170,
+        "x": 380,
+        "y": 525,
+        "alin": "center",
+        "espacio": -4,
+        "ligado": "nombre"
+       },
+       {
+        "t": "marco",
+        "x": 74,
+        "y": 62,
+        "w": 608,
+        "h": 926,
+        "grosor": 5
+       }
+      ]
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "materia",
+     "receta": {
+      "textura": "fabric_leather_01",
+      "color": "#40454e",
+      "rep": 0.7,
+      "prof": 0.75,
+      "brillo": 0.16,
+      "fuerza": 1,
+      "desplazar": [
+       0.27,
+       0
+      ],
+      "dibujo": [
+       {
+        "t": "texto",
+        "texto": "Sara",
+        "familia": "Mona Sans",
+        "peso": 800,
+        "tam": 170,
+        "x": 380,
+        "y": 525,
+        "alin": "center",
+        "espacio": -4,
+        "ligado": "nombre"
+       },
+       {
+        "t": "marco",
+        "x": 74,
+        "y": 62,
+        "w": 608,
+        "h": 926,
+        "grosor": 5
+       }
+      ]
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    }
+   ]
+  }
+ ]
+}

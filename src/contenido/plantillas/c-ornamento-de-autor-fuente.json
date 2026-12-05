@@ -67,5 +67,74 @@
    "opacidad": 0.7,
    "familia": "mona-sans"
   }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#1b2430"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "smk-d217qv85q-kks1965-134",
+     "x": 0.5,
+     "y": 0.3719,
+     "w": 0.8,
+     "h": 0.8,
+     "recorte": [
+      0.1553,
+      0.2437,
+      0.6893,
+      0.3917
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8355,
+     "w": 0.56,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.044,
+     "ancho": 118,
+     "espaciado": 0.28,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#efe6d4",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8891,
+     "w": 0.0914,
+     "texto": "2027",
+     "peso": 430,
+     "tam": 0.026,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#efe6d4",
+     "opacidad": 0.7,
+     "familia": "mona-sans"
+    }
+   ]
+  }
  ]
 }

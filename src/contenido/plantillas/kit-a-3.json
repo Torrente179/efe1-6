@@ -1,0 +1,73 @@
+{
+ "id": "kit-a-3",
+ "nombre": "Padre nuestro",
+ "orden": 902,
+ "coleccion": "Taller de imprenta",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "bosque",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "kit.tela",
+   "receta": {
+    "base": "#24342c"
+   },
+   "semilla": 11,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189
+  },
+  {
+   "tipo": "imagen",
+   "arte": "ia-to0e010643-oratio-dominica-0203",
+   "recorte": [
+    0.09,
+    0.06,
+    0.82,
+    0.86
+   ],
+   "x": 0.5,
+   "y": 0.41,
+   "w": 0.58,
+   "h": 0.873,
+   "sombra": 0.01
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.845,
+   "w": 0.7,
+   "texto": "Sara",
+   "familia": "bodoni-moda",
+   "peso": "normal",
+   "tam": 0.044,
+   "alin": "centro",
+   "mayus": true,
+   "estilo": "normal",
+   "color": "#f2ead8",
+   "ligado": "nombre",
+   "ajustar": true,
+   "espaciado": 0.3
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.895,
+   "w": 0.4,
+   "texto": "2027",
+   "familia": "bodoni-moda",
+   "peso": "normal",
+   "tam": 0.022,
+   "alin": "centro",
+   "mayus": true,
+   "estilo": "normal",
+   "color": "#f2ead8",
+   "espaciado": 0.3,
+   "opacidad": 0.8
+  }
+ ]
+}

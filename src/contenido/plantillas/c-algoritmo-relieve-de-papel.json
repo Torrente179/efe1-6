@@ -1,0 +1,210 @@
+{
+ "id": "c-algoritmo-relieve-de-papel",
+ "nombre": "Relieve de papel",
+ "orden": 160,
+ "coleccion": "Algoritmo",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "algoritmo.relieve",
+   "receta": {
+    "colores": [
+     "#0c2b36",
+     "#145a63",
+     "#3b9a8f",
+     "#a8d5ba",
+     "#f6efd9",
+     "#f2a65a"
+    ]
+   },
+   "semilla": 2078193974,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3654,
+   "y": 0.8992,
+   "w": 0.56,
+   "texto": "Sara",
+   "peso": 700,
+   "tam": 0.13,
+   "ancho": 120,
+   "espaciado": -0.04,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#ffffff",
+   "halo": {
+    "color": "#00000073",
+    "r": 0.016
+   },
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "algoritmo.relieve",
+     "receta": {
+      "colores": [
+       "#2a0f2e",
+       "#6a1b4d",
+       "#c23b5a",
+       "#f28b66",
+       "#fbd9a5",
+       "#fff6e6"
+      ]
+     },
+     "semilla": 2094971593,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3654,
+     "y": 0.8992,
+     "w": 0.56,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.13,
+     "ancho": 120,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "halo": {
+      "color": "#00000073",
+      "r": 0.016
+     },
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "algoritmo.relieve",
+     "receta": {
+      "colores": [
+       "#101418",
+       "#2a3138",
+       "#58616a",
+       "#9aa2a8",
+       "#d7dbdc",
+       "#ffffff"
+      ]
+     },
+     "semilla": 2044638736,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3654,
+     "y": 0.8992,
+     "w": 0.56,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.13,
+     "ancho": 120,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "halo": {
+      "color": "#00000073",
+      "r": 0.016
+     },
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "algoritmo.relieve",
+     "receta": {
+      "colores": [
+       "#0b1e4b",
+       "#1c4fa8",
+       "#5aa0e6",
+       "#bfe0f5",
+       "#fff4dc",
+       "#ffb84d"
+      ]
+     },
+     "semilla": 2061416355,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3654,
+     "y": 0.8992,
+     "w": 0.56,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.13,
+     "ancho": 120,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "halo": {
+      "color": "#00000073",
+      "r": 0.016
+     },
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

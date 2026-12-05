@@ -60,5 +60,78 @@
    "color": "#e2a6b9",
    "familia": "martian-mono"
   }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "trama",
+     "receta": {
+      "imagen": {
+       "arte": "webb-weic2322a"
+      },
+      "tintas": [
+       "#1b2a6b",
+       "#e4477a",
+       "#f3eee4"
+      ],
+      "pos": [
+       0.507,
+       0.5
+      ],
+      "esc": 1,
+      "punto": 2.6,
+      "contraste": 1.5,
+      "brillo": 0.12,
+      "invertir": false,
+      "contener": false
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3792,
+     "y": 0.8777,
+     "w": 0.6,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.11,
+     "ancho": 120,
+     "espaciado": -0.035,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f3eee4",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1966,
+     "y": 0.9466,
+     "w": 0.23,
+     "texto": "HH 211 · 2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#f3eee4",
+     "familia": "martian-mono"
+    }
+   ]
+  }
  ]
 }

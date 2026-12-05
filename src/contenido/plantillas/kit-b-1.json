@@ -1,0 +1,91 @@
+{
+ "id": "kit-b-1",
+ "nombre": "Lámina y etiqueta",
+ "orden": 910,
+ "coleccion": "Gabinete natural",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "salvia",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "kit.papel",
+   "receta": {
+    "base": "#dfe1d1"
+   },
+   "semilla": 11,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189
+  },
+  {
+   "tipo": "imagen",
+   "arte": "ia-nouvelleseytude00tria-0123",
+   "x": 0.5,
+   "y": 0.395,
+   "w": 0.6,
+   "h": 0.892,
+   "borde": {
+    "g": 0.0025,
+    "color": "#5a4632"
+   },
+   "sombra": 0.008
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.83,
+   "w": 0.58,
+   "h": 0.2668,
+   "color": "#f6f1e4",
+   "radio": 0,
+   "grupo": "etiqueta"
+  },
+  {
+   "tipo": "forma",
+   "forma": "kit-etiqueta",
+   "x": 0.5,
+   "y": 0.83,
+   "w": 0.58,
+   "h": 0.2668,
+   "color": "#5a4632",
+   "grupo": "etiqueta"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.792,
+   "w": 0.48,
+   "texto": "Sara",
+   "familia": "piazzolla",
+   "peso": "normal",
+   "tam": 0.064,
+   "alin": "centro",
+   "mayus": false,
+   "estilo": "normal",
+   "color": "#20301f",
+   "ligado": "nombre",
+   "ajustar": true,
+   "grupo": "etiqueta"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.845,
+   "w": 0.5,
+   "texto": "Cinchona cordifolia · 2027",
+   "familia": "piazzolla",
+   "peso": "normal",
+   "tam": 0.023,
+   "alin": "centro",
+   "mayus": false,
+   "estilo": "normal",
+   "color": "#5a4632",
+   "grupo": "etiqueta"
+  }
+ ]
+}

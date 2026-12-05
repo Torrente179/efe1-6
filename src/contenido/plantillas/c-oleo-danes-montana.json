@@ -63,5 +63,133 @@
    },
    "familia": "hubot-sans"
   }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "smk-rf55zc131-kms6331-cropped",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0389,
+     "h": 1.4748,
+     "recorte": [
+      0.1272,
+      0,
+      0.7457,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3847,
+     "y": 0.9151,
+     "w": 0.6,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.085,
+     "ancho": 115,
+     "espaciado": -0.02,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#f3eee4",
+     "halo": {
+      "color": "#00000059",
+      "r": 0.02
+     },
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8777,
+     "y": 0.9274,
+     "w": 0.0756,
+     "texto": "2027",
+     "peso": 450,
+     "tam": 0.03,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#f3eee4",
+     "halo": {
+      "color": "#00000059",
+      "r": 0.02
+     },
+     "familia": "hubot-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "smk-xd07gw81q-kms8405-tif-reconstructed",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0589,
+     "h": 1.5031,
+     "recorte": [
+      0.2895,
+      0,
+      0.4736,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3847,
+     "y": 0.9151,
+     "w": 0.6,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.085,
+     "ancho": 115,
+     "espaciado": -0.02,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#efe9dd",
+     "halo": {
+      "color": "#00000059",
+      "r": 0.02
+     },
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8777,
+     "y": 0.9274,
+     "w": 0.0756,
+     "texto": "2027",
+     "peso": 450,
+     "tam": 0.03,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#efe9dd",
+     "halo": {
+      "color": "#00000059",
+      "r": 0.02
+     },
+     "familia": "hubot-sans"
+    }
+   ]
+  }
  ]
 }

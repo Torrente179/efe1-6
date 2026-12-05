@@ -1,0 +1,242 @@
+{
+ "id": "c-diseno-actual-risografia",
+ "nombre": "Risografía",
+ "orden": 252,
+ "coleccion": "Diseño actual",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "riso",
+   "receta": {
+    "tintas": [
+     "#2f5fb3",
+     "#e4472f"
+    ],
+    "papel": "#f1ece2"
+   },
+   "semilla": 2329899712,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4553,
+   "y": 0.1093,
+   "w": 0.76,
+   "texto": "Sara",
+   "peso": 800,
+   "tam": 0.14,
+   "ancho": 120,
+   "espaciado": -0.035,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#1b1a18",
+   "mezcla": "multiply",
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8834,
+   "y": 0.9458,
+   "w": 0.0819,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.026,
+   "espaciado": 0.1,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#1b1a18",
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "riso",
+     "receta": {
+      "tintas": [
+       "#0e7c73",
+       "#f2a818"
+      ],
+      "papel": "#f1ece2"
+     },
+     "semilla": 2346677331,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4553,
+     "y": 0.1093,
+     "w": 0.76,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.14,
+     "ancho": 120,
+     "espaciado": -0.035,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#1b1a18",
+     "mezcla": "multiply",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8834,
+     "y": 0.9458,
+     "w": 0.0819,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.026,
+     "espaciado": 0.1,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1b1a18",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "riso",
+     "receta": {
+      "tintas": [
+       "#3b2f8f",
+       "#e86a92"
+      ],
+      "papel": "#f1ece2"
+     },
+     "semilla": 2363454950,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4553,
+     "y": 0.1093,
+     "w": 0.76,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.14,
+     "ancho": 120,
+     "espaciado": -0.035,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#1b1a18",
+     "mezcla": "multiply",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8834,
+     "y": 0.9458,
+     "w": 0.0819,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.026,
+     "espaciado": 0.1,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1b1a18",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "riso",
+     "receta": {
+      "tintas": [
+       "#1e1e1e",
+       "#e4472f"
+      ],
+      "papel": "#f1ece2"
+     },
+     "semilla": 2380232569,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4553,
+     "y": 0.1093,
+     "w": 0.76,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.14,
+     "ancho": 120,
+     "espaciado": -0.035,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#1b1a18",
+     "mezcla": "multiply",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8834,
+     "y": 0.9458,
+     "w": 0.0819,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.026,
+     "espaciado": 0.1,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1b1a18",
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

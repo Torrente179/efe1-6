@@ -1,0 +1,177 @@
+{
+ "id": "c-tinta-y-acuarela-retazos",
+ "nombre": "Retazos",
+ "orden": 131,
+ "coleccion": "Tinta y acuarela",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "tinta.retazos",
+   "receta": {
+    "fondo": "#f7f3ea",
+    "capas": [
+     "#1d3fbb",
+     "#e8452c",
+     "#f3b61f",
+     "#0d7a5f",
+     "#111111",
+     "#f08bb0"
+    ]
+   },
+   "semilla": 2969057074,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.1986,
+   "y": 0.8267,
+   "w": 0.3971,
+   "h": 0.1796,
+   "color": "#f7f3ea",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5047,
+   "y": 0.8236,
+   "w": 0.8306,
+   "texto": "Sara",
+   "peso": 800,
+   "tam": 0.11,
+   "ancho": 112,
+   "espaciado": -0.04,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#14161c",
+   "grupo": "placa-2",
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "tinta.retazos",
+     "receta": {
+      "fondo": "#14161c",
+      "capas": [
+       "#f4efe2",
+       "#ff6b4a",
+       "#ffd166",
+       "#7fd1c7",
+       "#9aa7ff",
+       "#f4efe2"
+      ]
+     },
+     "semilla": 2985834693,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.1986,
+     "y": 0.8267,
+     "w": 0.3971,
+     "h": 0.1796,
+     "color": "#14161c",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5047,
+     "y": 0.8236,
+     "w": 0.8306,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.11,
+     "ancho": 112,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#f4efe2",
+     "grupo": "placa-2",
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "tinta.retazos",
+     "receta": {
+      "fondo": "#efe6d6",
+      "capas": [
+       "#3b2a20",
+       "#a8492f",
+       "#d99a4e",
+       "#6b7a4b",
+       "#274a52",
+       "#c9b79a"
+      ]
+     },
+     "semilla": 2935501836,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.1986,
+     "y": 0.8267,
+     "w": 0.3971,
+     "h": 0.1796,
+     "color": "#efe6d6",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5047,
+     "y": 0.8236,
+     "w": 0.8306,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.11,
+     "ancho": 112,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#14161c",
+     "grupo": "placa-2",
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

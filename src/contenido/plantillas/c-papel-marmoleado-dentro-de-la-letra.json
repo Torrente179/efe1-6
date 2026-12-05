@@ -1,0 +1,158 @@
+{
+ "id": "c-papel-marmoleado-dentro-de-la-letra",
+ "nombre": "Dentro de la letra",
+ "orden": 112,
+ "coleccion": "Papel marmoleado",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#f3efe6"
+  },
+  {
+   "tipo": "letras",
+   "motor": "letra.apilada",
+   "receta": {
+    "imagen": {
+     "arte": "rijks-gugpv",
+     "recorte": [
+      0.08,
+      0.08,
+      0.84,
+      0.8
+     ]
+    }
+   },
+   "semilla": 4148457365,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe6df"
+    },
+    {
+     "tipo": "letras",
+     "motor": "letra.apilada",
+     "receta": {
+      "imagen": {
+       "arte": "rijks-esmmb",
+       "recorte": [
+        0.06,
+        0.08,
+        0.86,
+        0.8
+       ]
+      }
+     },
+     "semilla": 4131679746,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f0ece2"
+    },
+    {
+     "tipo": "letras",
+     "motor": "letra.apilada",
+     "receta": {
+      "imagen": {
+       "arte": "rijks-xtibv",
+       "recorte": [
+        0.05,
+        0.08,
+        0.88,
+        0.82
+       ]
+      }
+     },
+     "semilla": 4114902127,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#1b1a1e"
+    },
+    {
+     "tipo": "letras",
+     "motor": "letra.apilada",
+     "receta": {
+      "imagen": {
+       "arte": "rijks-opstz",
+       "recorte": [
+        0.06,
+        0.1,
+        0.86,
+        0.76
+       ]
+      }
+     },
+     "semilla": 4098124508,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    }
+   ]
+  }
+ ]
+}

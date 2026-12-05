@@ -1449,3 +1449,19 @@
 /* Portadas generadas: el canvas y las letras ocupan la caja del elemento */
 .ed-lienzo { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .ed-letras { position: absolute; inset: 0; overflow: hidden; container-type: inline-size; }
+
+/* Pestaña «Piezas» (kits para armar por partes): mismas fichas que «Formas»; los textos, a lo ancho */
+.ed-panel-piezas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ed-panel-piezas .ed-item-texto { grid-column: 1 / -1; }
+.ed-mini-kit { position: absolute; inset: 8%; display: block; pointer-events: none; }
+.ed-mini-kit-fondo {
+  inset: 9% auto;
+  left: 50%;
+  height: 82%;
+  aspect-ratio: 148 / 210;
+  transform: translateX(-50%);
+  overflow: hidden;
+  border-radius: 2px 5px 5px 2px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(60, 42, 12, 0.18), 0 6px 12px -8px rgba(60, 42, 12, 0.45);
+}

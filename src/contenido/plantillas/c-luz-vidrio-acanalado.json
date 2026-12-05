@@ -1,0 +1,204 @@
+{
+ "id": "c-luz-vidrio-acanalado",
+ "nombre": "Vidrio acanalado",
+ "orden": 121,
+ "coleccion": "Luz",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "luz.vidrio",
+   "receta": {
+    "imagen": {
+     "arte": "rijks-opstz",
+     "recorte": [
+      0.06,
+      0.1,
+      0.86,
+      0.76
+     ]
+    },
+    "tamano": 0.72,
+    "angulo": 0,
+    "dist": 0.85,
+    "perfil": "prism",
+    "trama": "lines",
+    "sombras": 0.35,
+    "blur": 0.12,
+    "estira": 0.2,
+    "tam": {
+     "u_scale": 1.25
+    }
+   },
+   "semilla": 0,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 0.2836,
+   "color": "#121115"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4853,
+   "y": 0.5,
+   "w": 0.8,
+   "texto": "Sara",
+   "peso": 400,
+   "tam": 0.15,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#ffffff",
+   "familia": "boldonse"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "luz.vidrio",
+     "receta": {
+      "imagen": {
+       "arte": "rijks-gugpv",
+       "recorte": [
+        0.08,
+        0.08,
+        0.84,
+        0.8
+       ]
+      },
+      "tamano": 0.72,
+      "angulo": 90,
+      "dist": 0.85,
+      "perfil": "lens",
+      "trama": "lines",
+      "sombras": 0.35,
+      "blur": 0.12,
+      "estira": 0.2,
+      "tam": {
+       "u_scale": 1.25
+      }
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 0.2836,
+     "color": "#121115"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4853,
+     "y": 0.5,
+     "w": 0.8,
+     "texto": "Sara",
+     "peso": 400,
+     "tam": 0.15,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "familia": "boldonse"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "luz.vidrio",
+     "receta": {
+      "imagen": {
+       "arte": "rijks-pidhs",
+       "recorte": [
+        0.1,
+        0.05,
+        0.78,
+        0.88
+       ]
+      },
+      "tamano": 0.72,
+      "angulo": 30,
+      "dist": 0.85,
+      "perfil": "contour",
+      "trama": "wave",
+      "sombras": 0.35,
+      "blur": 0.12,
+      "estira": 0.2,
+      "tam": {
+       "u_scale": 1.25
+      }
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 0.2836,
+     "color": "#121115"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4853,
+     "y": 0.5,
+     "w": 0.8,
+     "texto": "Sara",
+     "peso": 400,
+     "tam": 0.15,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "familia": "boldonse"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,370 @@
+{
+ "id": "c-materia-lino-con-lamina",
+ "nombre": "Lino con lámina",
+ "orden": 151,
+ "coleccion": "Materia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "materia",
+   "receta": {
+    "textura": "rough_linen",
+    "color": "#1d3a5f",
+    "foil": "#f0d9b0",
+    "rep": 2.2,
+    "prof": 0.2,
+    "brillo": 0.05,
+    "fuerza": 1.2,
+    "desplazar": [
+     0,
+     0
+    ],
+    "dibujo": [
+     {
+      "t": "marco",
+      "x": 70,
+      "y": 70,
+      "w": 620,
+      "h": 910,
+      "grosor": 4
+     },
+     {
+      "t": "marco",
+      "x": 86,
+      "y": 86,
+      "w": 588,
+      "h": 878,
+      "grosor": 1.6
+     },
+     {
+      "t": "texto",
+      "texto": "S",
+      "familia": "Unbounded",
+      "peso": 600,
+      "tam": 150,
+      "x": 380,
+      "y": 420,
+      "alin": "center",
+      "espacio": 0,
+      "ligado": "inicial"
+     },
+     {
+      "t": "caja",
+      "x": 340,
+      "y": 556.5,
+      "w": 80,
+      "h": 3
+     },
+     {
+      "t": "texto",
+      "texto": "Sara",
+      "familia": "Unbounded",
+      "peso": 600,
+      "tam": 52,
+      "x": 380,
+      "y": 840,
+      "alin": "center",
+      "espacio": 0,
+      "ligado": "nombre"
+     },
+     {
+      "t": "texto",
+      "texto": "2027",
+      "familia": "Unbounded",
+      "peso": 400,
+      "tam": 24,
+      "x": 380,
+      "y": 897.75,
+      "alin": "center",
+      "espacio": 6
+     }
+    ]
+   },
+   "semilla": 0,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "materia",
+     "receta": {
+      "textura": "rough_linen",
+      "color": "#7d2233",
+      "foil": "#e8c9b8",
+      "rep": 2.2,
+      "prof": 0.2,
+      "brillo": 0.05,
+      "fuerza": 1.2,
+      "desplazar": [
+       0,
+       0
+      ],
+      "dibujo": [
+       {
+        "t": "marco",
+        "x": 70,
+        "y": 70,
+        "w": 620,
+        "h": 910,
+        "grosor": 4
+       },
+       {
+        "t": "marco",
+        "x": 86,
+        "y": 86,
+        "w": 588,
+        "h": 878,
+        "grosor": 1.6
+       },
+       {
+        "t": "texto",
+        "texto": "S",
+        "familia": "Unbounded",
+        "peso": 600,
+        "tam": 150,
+        "x": 380,
+        "y": 420,
+        "alin": "center",
+        "espacio": 0,
+        "ligado": "inicial"
+       },
+       {
+        "t": "caja",
+        "x": 340,
+        "y": 556.5,
+        "w": 80,
+        "h": 3
+       },
+       {
+        "t": "texto",
+        "texto": "Sara",
+        "familia": "Unbounded",
+        "peso": 600,
+        "tam": 52,
+        "x": 380,
+        "y": 840,
+        "alin": "center",
+        "espacio": 0,
+        "ligado": "nombre"
+       },
+       {
+        "t": "texto",
+        "texto": "2027",
+        "familia": "Unbounded",
+        "peso": 400,
+        "tam": 24,
+        "x": 380,
+        "y": 897.75,
+        "alin": "center",
+        "espacio": 6
+       }
+      ]
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "materia",
+     "receta": {
+      "textura": "rough_linen",
+      "color": "#efe7d6",
+      "foil": "#22506b",
+      "rep": 2.2,
+      "prof": 0.2,
+      "brillo": 0.05,
+      "fuerza": 1.2,
+      "desplazar": [
+       0,
+       0
+      ],
+      "dibujo": [
+       {
+        "t": "marco",
+        "x": 70,
+        "y": 70,
+        "w": 620,
+        "h": 910,
+        "grosor": 4
+       },
+       {
+        "t": "marco",
+        "x": 86,
+        "y": 86,
+        "w": 588,
+        "h": 878,
+        "grosor": 1.6
+       },
+       {
+        "t": "texto",
+        "texto": "S",
+        "familia": "Unbounded",
+        "peso": 600,
+        "tam": 150,
+        "x": 380,
+        "y": 420,
+        "alin": "center",
+        "espacio": 0,
+        "ligado": "inicial"
+       },
+       {
+        "t": "caja",
+        "x": 340,
+        "y": 556.5,
+        "w": 80,
+        "h": 3
+       },
+       {
+        "t": "texto",
+        "texto": "Sara",
+        "familia": "Unbounded",
+        "peso": 600,
+        "tam": 52,
+        "x": 380,
+        "y": 840,
+        "alin": "center",
+        "espacio": 0,
+        "ligado": "nombre"
+       },
+       {
+        "t": "texto",
+        "texto": "2027",
+        "familia": "Unbounded",
+        "peso": 400,
+        "tam": 24,
+        "x": 380,
+        "y": 897.75,
+        "alin": "center",
+        "espacio": 6
+       }
+      ]
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "materia",
+     "receta": {
+      "textura": "rough_linen",
+      "color": "#2f4a3a",
+      "foil": "#d9e0c8",
+      "rep": 2.2,
+      "prof": 0.2,
+      "brillo": 0.05,
+      "fuerza": 1.2,
+      "desplazar": [
+       0,
+       0
+      ],
+      "dibujo": [
+       {
+        "t": "marco",
+        "x": 70,
+        "y": 70,
+        "w": 620,
+        "h": 910,
+        "grosor": 4
+       },
+       {
+        "t": "marco",
+        "x": 86,
+        "y": 86,
+        "w": 588,
+        "h": 878,
+        "grosor": 1.6
+       },
+       {
+        "t": "texto",
+        "texto": "S",
+        "familia": "Unbounded",
+        "peso": 600,
+        "tam": 150,
+        "x": 380,
+        "y": 420,
+        "alin": "center",
+        "espacio": 0,
+        "ligado": "inicial"
+       },
+       {
+        "t": "caja",
+        "x": 340,
+        "y": 556.5,
+        "w": 80,
+        "h": 3
+       },
+       {
+        "t": "texto",
+        "texto": "Sara",
+        "familia": "Unbounded",
+        "peso": 600,
+        "tam": 52,
+        "x": 380,
+        "y": 840,
+        "alin": "center",
+        "espacio": 0,
+        "ligado": "nombre"
+       },
+       {
+        "t": "texto",
+        "texto": "2027",
+        "familia": "Unbounded",
+        "peso": 400,
+        "tam": 24,
+        "x": 380,
+        "y": 897.75,
+        "alin": "center",
+        "espacio": 6
+       }
+      ]
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    }
+   ]
+  }
+ ]
+}

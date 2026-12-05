@@ -1,0 +1,133 @@
+[
+  {
+    "id": "imprenta",
+    "letra": "A",
+    "nombre": "Taller de imprenta",
+    "fondos": [
+      { "id": "marmol-azul", "nombre": "Marmoleado azul", "elemento": { "tipo": "imagen", "arte": "rijks-xtibv", "recorte": [0.2505, 0.08, 0.479, 0.82] } },
+      { "id": "marmol-rosa", "nombre": "Marmoleado rosa", "elemento": { "tipo": "imagen", "arte": "rijks-esmmb", "recorte": [0.3087, 0.08, 0.3627, 0.8] } },
+      { "id": "marmol-moteado", "nombre": "Marmoleado moteado", "elemento": { "tipo": "imagen", "arte": "rijks-gugpv", "recorte": [0.2172, 0.08, 0.5657, 0.8] } },
+      { "id": "verjurado", "nombre": "Papel verjurado", "elemento": { "tipo": "lienzo", "motor": "kit.verjurado", "receta": { "base": "#efe5cf" } } },
+      { "id": "tela-verde", "nombre": "Tela verde", "elemento": { "tipo": "lienzo", "motor": "kit.tela", "receta": { "base": "#24342c" } } },
+      { "id": "tela-vino", "nombre": "Tela vino", "elemento": { "tipo": "lienzo", "motor": "kit.tela", "receta": { "base": "#4a1d22" } } }
+    ],
+    "piezas": [
+      { "id": "floron", "nombre": "Florón", "elementos": [{ "tipo": "forma", "forma": "kit-floron", "w": 0.09, "color": "#6e1f1f" }] },
+      { "id": "floron-vuelto", "nombre": "Florón vuelto", "elementos": [{ "tipo": "forma", "forma": "kit-floron-vuelto", "w": 0.11, "color": "#6e1f1f" }] },
+      { "id": "hoja", "nombre": "Hoja de imprenta", "elementos": [{ "tipo": "forma", "forma": "kit-floron-hoja", "w": 0.09, "color": "#6e1f1f" }] },
+      { "id": "filete", "nombre": "Filete doble", "elementos": [{ "tipo": "forma", "forma": "kit-filete", "w": 0.3, "color": "#1c1a17" }] },
+      { "id": "filete-rombo", "nombre": "Filete con rombo", "elementos": [{ "tipo": "forma", "forma": "kit-filete-rombo", "w": 0.36, "color": "#1c1a17" }] },
+      { "id": "orla", "nombre": "Orla", "soloPortada": true, "elementos": [{ "tipo": "forma", "forma": "kit-orla", "x": 0.5, "y": 0.5, "w": 1, "h": 1.4189, "color": "#6e1f1f" }] },
+      { "id": "esquinas", "nombre": "Esquinas de imprenta", "soloPortada": true, "elementos": [{ "tipo": "forma", "forma": "kit-esquinas", "x": 0.5, "y": 0.5, "w": 1, "h": 1.4189, "color": "#1c1a17" }] },
+      {
+        "id": "cartela", "nombre": "Cartela",
+        "elementos": [
+          { "tipo": "forma", "forma": "caja", "w": 0.64, "h": 0.2688, "radio": 0, "color": "#f3ead6" },
+          { "tipo": "forma", "forma": "kit-cartela", "w": 0.64, "h": 0.2688, "color": "#1c1a17" }
+        ]
+      },
+      { "id": "ovalo", "nombre": "Óvalo", "elementos": [{ "tipo": "forma", "forma": "kit-ovalo", "w": 0.6, "h": 0.372, "color": "#1c1a17" }] },
+      {
+        "id": "monograma", "nombre": "Monograma",
+        "elementos": [
+          { "tipo": "forma", "forma": "kit-monograma", "w": 0.3, "h": 0.3, "color": "#6e1f1f" },
+          { "tipo": "texto", "texto": "S", "inicial": true, "familia": "bodoni-moda", "peso": "normal", "tam": 0.16, "w": 0.26, "alin": "centro", "mayus": false, "estilo": "normal", "interlinea": 1, "color": "#6e1f1f" }
+        ]
+      },
+      { "id": "padre-nuestro", "nombre": "Padre nuestro (Bodoni, 1806)", "elementos": [{ "tipo": "imagen", "arte": "ia-to0e010643-oratio-dominica-0203", "recorte": [0.09, 0.06, 0.82, 0.86], "w": 0.58, "h": 0.873, "sombra": 0.01 }] },
+      { "id": "genesis", "nombre": "Génesis 8:22 (Johnston, 1909)", "elementos": [{ "tipo": "imagen", "arte": "ia-cu31924020596601-0008", "recorte": [0.075, 0.495, 0.87, 0.35], "w": 0.84, "h": 0.4447, "mezcla": "multiply" }] }
+    ],
+    "textos": [
+      { "id": "nombre", "nombre": "Tu nombre", "elementos": [{ "tipo": "texto", "texto": "Tu nombre", "ligado": "nombre", "ajustar": true, "familia": "bodoni-moda", "peso": "normal", "tam": 0.095, "w": 0.62, "alin": "centro", "mayus": false, "estilo": "normal", "color": "#1c1a17" }] },
+      { "id": "anio", "nombre": "2027", "elementos": [{ "tipo": "texto", "texto": "2027", "familia": "ibarra-real-nova", "peso": "normal", "tam": 0.026, "espaciado": 0.3, "w": 0.4, "alin": "centro", "mayus": true, "estilo": "normal", "color": "#1c1a17" }] },
+      {
+        "id": "machado", "nombre": "Caminante, no hay camino",
+        "elementos": [
+          { "tipo": "texto", "texto": "Caminante, no hay camino,\nse hace camino al andar.", "familia": "im-fell-english", "peso": "normal", "tam": 0.042, "w": 0.72, "interlinea": 1.3, "alin": "centro", "mayus": false, "estilo": "normal", "color": "#1c1a17" },
+          { "tipo": "texto", "texto": "Antonio Machado", "dy": 0.058, "familia": "ibarra-real-nova", "peso": "normal", "tam": 0.02, "espaciado": 0.25, "w": 0.5, "alin": "centro", "mayus": true, "estilo": "normal", "color": "#6e1f1f" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "gabinete",
+    "letra": "B",
+    "nombre": "Gabinete natural",
+    "fondos": [
+      { "id": "salvia", "nombre": "Papel salvia", "elemento": { "tipo": "lienzo", "motor": "kit.papel", "receta": { "base": "#dfe1d1" } } },
+      { "id": "crema", "nombre": "Papel crema", "elemento": { "tipo": "lienzo", "motor": "kit.papel", "receta": { "base": "#efe8d8" } } },
+      { "id": "curvas", "nombre": "Curvas de nivel", "elemento": { "tipo": "lienzo", "motor": "kit.curvas", "receta": { "papel": "#ece6d6", "tinta": "#7a5f40" } } },
+      { "id": "curvas-pizarra", "nombre": "Curvas en pizarra", "elemento": { "tipo": "lienzo", "motor": "kit.curvas", "receta": { "papel": "#232b28", "tinta": "#c9c2a6" } } },
+      { "id": "cianotipo", "nombre": "Cianotipo de Atkins", "elemento": { "tipo": "imagen", "arte": "rijks-ydnxs", "recorte": [0.133, 0.055, 0.654, 0.81] } },
+      { "id": "pizarra", "nombre": "Pizarra", "elemento": { "tipo": "lienzo", "motor": "kit.papel", "receta": { "base": "#2a3234", "fuerza": 0.6 } } }
+    ],
+    "piezas": [
+      { "id": "quina", "nombre": "Quina (Triana y Mutis)", "elementos": [{ "tipo": "imagen", "arte": "ia-nouvelleseytude00tria-0123", "w": 0.6, "h": 0.892, "borde": { "g": 0.0025, "color": "#5a4632" }, "sombra": 0.008 }] },
+      { "id": "colibries", "nombre": "Colibríes (Gould)", "elementos": [{ "tipo": "imagen", "arte": "ia-monographtrochi2goul-0286", "recorte": [0.02, 0.04, 0.96, 0.846], "w": 0.56, "h": 0.794, "borde": { "g": 0.0025, "color": "#5a4632" } }] },
+      { "id": "orquidea", "nombre": "Orquídea (Linden)", "elementos": [{ "tipo": "imagen", "arte": "ia-cat11052204-0019", "recorte": [0.06, 0.04, 0.88, 0.9], "w": 0.54, "h": 0.718, "mezcla": "multiply" }] },
+      { "id": "planta", "nombre": "Planta (Blossfeldt)", "elementos": [{ "tipo": "imagen", "arte": "rijks-ilzgl", "recorte": [0.138, 0.095, 0.666, 0.76], "w": 0.52, "h": 0.737, "mezcla": "multiply" }] },
+      {
+        "id": "etiqueta", "nombre": "Etiqueta de espécimen",
+        "elementos": [
+          { "tipo": "forma", "forma": "caja", "w": 0.56, "h": 0.2576, "radio": 0, "color": "#f6f1e4" },
+          { "tipo": "forma", "forma": "kit-etiqueta", "w": 0.56, "h": 0.2576, "color": "#5a4632" }
+        ]
+      },
+      { "id": "ovalo", "nombre": "Óvalo", "elementos": [{ "tipo": "forma", "forma": "kit-ovalo", "w": 0.5, "h": 0.31, "color": "#20301f" }] },
+      { "id": "hoja", "nombre": "Hoja fina", "elementos": [{ "tipo": "forma", "forma": "ph-leaf", "w": 0.09, "color": "#20301f" }] },
+      { "id": "planta-icono", "nombre": "Planta", "elementos": [{ "tipo": "forma", "forma": "ph-plant", "w": 0.09, "color": "#20301f" }] },
+      { "id": "arbol", "nombre": "Árbol", "elementos": [{ "tipo": "forma", "forma": "ph-tree", "w": 0.09, "color": "#20301f" }] },
+      { "id": "pajaro", "nombre": "Pájaro", "elementos": [{ "tipo": "forma", "forma": "ph-bird", "w": 0.09, "color": "#20301f" }] },
+      { "id": "pluma", "nombre": "Pluma", "elementos": [{ "tipo": "forma", "forma": "ph-feather", "w": 0.09, "color": "#8a3b2e" }] },
+      { "id": "tulipan", "nombre": "Tulipán", "elementos": [{ "tipo": "forma", "forma": "ph-flower-tulip", "w": 0.09, "color": "#20301f" }] },
+      { "id": "mariposa", "nombre": "Mariposa", "elementos": [{ "tipo": "forma", "forma": "ph-butterfly", "w": 0.09, "color": "#20301f" }] },
+      { "id": "gota", "nombre": "Gota", "elementos": [{ "tipo": "forma", "forma": "ph-drop", "w": 0.09, "color": "#2c4a5c" }] },
+      { "id": "montanas", "nombre": "Montañas", "elementos": [{ "tipo": "forma", "forma": "ph-mountains", "w": 0.09, "color": "#20301f" }] },
+      { "id": "amanecer", "nombre": "Amanecer", "elementos": [{ "tipo": "forma", "forma": "ph-sun-horizon", "w": 0.09, "color": "#20301f" }] }
+    ],
+    "textos": [
+      { "id": "nombre", "nombre": "Tu nombre", "elementos": [{ "tipo": "texto", "texto": "Tu nombre", "ligado": "nombre", "ajustar": true, "familia": "literata", "peso": "normal", "tam": 0.085, "w": 0.6, "alin": "centro", "mayus": false, "estilo": "normal", "color": "#20301f" }] },
+      { "id": "nombre-mano", "nombre": "Tu nombre a mano", "elementos": [{ "tipo": "texto", "texto": "Tu nombre", "ligado": "nombre", "ajustar": true, "familia": "mr-de-haviland", "peso": "normal", "tam": 0.13, "w": 0.66, "alin": "centro", "mayus": false, "estilo": "normal", "color": "#20301f" }] },
+      { "id": "anio", "nombre": "2027", "elementos": [{ "tipo": "texto", "texto": "2027", "familia": "piazzolla", "peso": "normal", "tam": 0.024, "espaciado": 0.3, "w": 0.4, "alin": "centro", "mayus": true, "estilo": "normal", "color": "#5a4632" }] },
+      {
+        "id": "machado", "nombre": "Caminante, no hay camino",
+        "elementos": [
+          { "tipo": "texto", "texto": "Caminante, no hay camino,\nse hace camino al andar.", "familia": "piazzolla", "peso": "normal", "tam": 0.038, "w": 0.72, "interlinea": 1.32, "alin": "centro", "mayus": false, "estilo": "normal", "color": "#20301f" },
+          { "tipo": "texto", "texto": "Antonio Machado", "dy": 0.055, "familia": "piazzolla", "peso": "normal", "tam": 0.019, "espaciado": 0.25, "w": 0.5, "alin": "centro", "mayus": true, "estilo": "normal", "color": "#5a4632" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pigmento",
+    "letra": "D",
+    "nombre": "Pigmento y papel",
+    "fondos": [
+      { "id": "acuarela-azul", "nombre": "Acuarela azul", "elemento": { "tipo": "lienzo", "motor": "kit.acuarela", "receta": { "papel": "#f4eee1", "colores": ["#8fb0cf", "#2f4a6d", "#b7cbdb"] } } },
+      { "id": "acuarela-tierra", "nombre": "Acuarela tierra", "elemento": { "tipo": "lienzo", "motor": "kit.acuarela", "receta": { "papel": "#f6efe2", "colores": ["#c0563f", "#d9a441", "#e2c29b"] } } },
+      { "id": "marmol-anil", "nombre": "Marmoleado añil", "elemento": { "tipo": "lienzo", "motor": "kit.marmoleado", "receta": { "colores": ["#e9dfc8", "#1f3150", "#3d5d86", "#e9dfc8", "#b4552f", "#1f3150", "#d9c9a3"], "veta": "#0f1520" } } },
+      { "id": "marmol-piedra", "nombre": "Marmoleado piedra", "elemento": { "tipo": "lienzo", "motor": "kit.marmoleado", "receta": { "colores": ["#d8cbb0", "#3f5e4a", "#efe6d2", "#8a2f2a", "#3f5e4a", "#c9b98f"], "veta": "#1b1a16", "gotas": 230 } } },
+      { "id": "grano", "nombre": "Grano", "elemento": { "tipo": "lienzo", "motor": "kit.grano", "receta": { "fondo": "#f1e9da", "colores": ["#c0563f", "#d9a441", "#2f4a6d"] } } },
+      { "id": "algodon", "nombre": "Papel de algodón", "elemento": { "tipo": "lienzo", "motor": "kit.papel", "receta": { "base": "#f6f0e2" } } }
+    ],
+    "piezas": [
+      { "id": "pincel", "nombre": "Trazo de pincel", "elementos": [{ "tipo": "lienzo", "motor": "kit.pincel", "receta": { "color": "#2f4a6d", "transparente": true }, "w": 0.7, "h": 0.154 }] },
+      { "id": "pincel-teja", "nombre": "Trazo de pincel teja", "elementos": [{ "tipo": "lienzo", "motor": "kit.pincel", "receta": { "color": "#c0563f", "transparente": true }, "w": 0.7, "h": 0.154 }] },
+      { "id": "rasgado", "nombre": "Papel rasgado", "elementos": [{ "tipo": "lienzo", "motor": "kit.rasgado", "receta": { "color": "#f6f0e2", "transparente": true }, "w": 0.62, "h": 0.372 }] },
+      { "id": "mancha", "nombre": "Mancha de tinta", "elementos": [{ "tipo": "lienzo", "motor": "kit.mancha", "receta": { "color": "#1d2533", "transparente": true }, "w": 0.4, "h": 0.4 }] },
+      { "id": "mancha-azul", "nombre": "Mancha azul", "elementos": [{ "tipo": "lienzo", "motor": "kit.mancha", "receta": { "color": "#2f4a6d", "transparente": true }, "w": 0.4, "h": 0.4 }] }
+    ],
+    "textos": [
+      { "id": "nombre", "nombre": "Tu nombre", "elementos": [{ "tipo": "texto", "texto": "Tu nombre", "ligado": "nombre", "ajustar": true, "familia": "kalnia", "peso": "normal", "tam": 0.09, "w": 0.58, "alin": "centro", "mayus": false, "estilo": "normal", "color": "#1d2533" }] },
+      { "id": "nombre-ballet", "nombre": "Tu nombre en cursiva", "elementos": [{ "tipo": "texto", "texto": "Tu nombre", "ligado": "nombre", "ajustar": true, "familia": "ballet", "peso": "normal", "tam": 0.15, "w": 0.78, "alin": "centro", "mayus": false, "estilo": "normal", "color": "#1d2533" }] },
+      { "id": "anio", "nombre": "2027", "elementos": [{ "tipo": "texto", "texto": "2027", "familia": "ysabeau", "peso": "normal", "tam": 0.025, "espaciado": 0.3, "w": 0.4, "alin": "centro", "mayus": true, "estilo": "normal", "color": "#2f4a6d" }] },
+      {
+        "id": "machado", "nombre": "Caminante, no hay camino",
+        "elementos": [
+          { "tipo": "texto", "texto": "Caminante, no hay camino,\nse hace camino al andar.", "familia": "imbue", "peso": "normal", "tam": 0.045, "w": 0.72, "interlinea": 1.2, "alin": "centro", "mayus": false, "estilo": "normal", "color": "#1d2533" },
+          { "tipo": "texto", "texto": "Antonio Machado", "dy": 0.06, "familia": "ysabeau", "peso": "normal", "tam": 0.019, "espaciado": 0.25, "w": 0.5, "alin": "centro", "mayus": true, "estilo": "normal", "color": "#2f4a6d" }
+        ]
+      }
+    ]
+  }
+]

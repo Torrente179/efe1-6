@@ -1,0 +1,59 @@
+{
+ "id": "kit-b-2",
+ "nombre": "Cianotipo",
+ "orden": 911,
+ "coleccion": "Gabinete natural",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "mar",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-ydnxs",
+   "recorte": [
+    0.133,
+    0.055,
+    0.654,
+    0.81
+   ],
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.855,
+   "w": 0.66,
+   "texto": "Sara",
+   "familia": "mr-de-haviland",
+   "peso": "normal",
+   "tam": 0.13,
+   "alin": "centro",
+   "mayus": false,
+   "estilo": "normal",
+   "color": "#f4efe2",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.925,
+   "w": 0.4,
+   "texto": "2027",
+   "familia": "literata",
+   "peso": "normal",
+   "tam": 0.022,
+   "alin": "centro",
+   "mayus": true,
+   "estilo": "normal",
+   "color": "#f4efe2",
+   "espaciado": 0.3,
+   "opacidad": 0.85
+  }
+ ]
+}

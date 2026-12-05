@@ -13,6 +13,10 @@
   "dependencies": {
     "@astrojs/node": "^11.1.14",
     "@astrojs/vercel": "^11.0.22",
-    "astro": "^7.4.13"
+    "@paper-design/shaders": "0.0.83",
+    "astro": "^7.4.13",
+    "d3-contour": "4.0.3",
+    "d3-delaunay": "6.0.6",
+    "p5.brush": "3.3.2"
   }
 }

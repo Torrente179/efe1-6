@@ -1,0 +1,53 @@
+[
+ {
+  "id": "ia-to0e010643-oratio-dominica-0203",
+  "obra": "Oratio Dominica, «Hispanice» (lám. CXIX)",
+  "autor": "Giambattista Bodoni (impresor)",
+  "anio": "1806",
+  "institucion": "Internet Archive",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   3618,
+   5193
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iiif.archive.org/image/iiif/3/to0e010643_to0240_290947_0000000%2fOratio_Dominica_jp2.zip%2fOratio_Dominica_jp2%2fOratio_Dominica_0203.jp2"
+  }
+ },
+ {
+  "id": "ia-nouvelleseytude00tria-0123",
+  "obra": "Cinchona cordifolia (Quinologie de Mutis, icon. XX)",
+  "autor": "José Jerónimo Triana, según la Expedición Botánica de Mutis",
+  "anio": "1872",
+  "institucion": "Jardín Botánico de Nueva York (LuEsther T. Mertz Library), vía Internet Archive",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   3918,
+   5826
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iiif.archive.org/image/iiif/3/NouvelleseYtude00Tria%2fNouvelleseYtude00Tria_jp2.zip%2fNouvelleseYtude00Tria_jp2%2fNouvelleseYtude00Tria_0123.jp2"
+  }
+ },
+ {
+  "id": "ia-cat11052204-0019",
+  "obra": "Uropedium lindenii (Pescatorea, vol. 1)",
+  "autor": "Jean Linden (editor)",
+  "anio": "1860",
+  "institucion": "Biblioteca Nacional de Agricultura de EE. UU., vía Internet Archive",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   7594,
+   9878
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iiif.archive.org/image/iiif/3/CAT11052204%2fCAT11052204_jp2.zip%2fCAT11052204_jp2%2fCAT11052204_0019.jp2"
+  }
+ }
+]

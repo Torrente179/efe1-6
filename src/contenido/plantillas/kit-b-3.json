@@ -1,0 +1,89 @@
+{
+ "id": "kit-b-3",
+ "nombre": "Curvas y colibríes",
+ "orden": 912,
+ "coleccion": "Gabinete natural",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "kit.curvas",
+   "receta": {
+    "papel": "#ece6d6",
+    "tinta": "#7a5f40"
+   },
+   "semilla": 11,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189
+  },
+  {
+   "tipo": "imagen",
+   "arte": "ia-monographtrochi2goul-0286",
+   "recorte": [
+    0.02,
+    0.04,
+    0.96,
+    0.846
+   ],
+   "x": 0.5,
+   "y": 0.41,
+   "w": 0.58,
+   "h": 0.823,
+   "borde": {
+    "g": 0.0025,
+    "color": "#5a4632"
+   },
+   "sombra": 0.008
+  },
+  {
+   "tipo": "forma",
+   "forma": "ph-feather",
+   "x": 0.5,
+   "y": 0.765,
+   "w": 0.05,
+   "h": 0.05,
+   "color": "#8a3b2e"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.835,
+   "w": 0.6,
+   "texto": "Sara",
+   "familia": "ancizar-serif",
+   "peso": "normal",
+   "tam": 0.075,
+   "alin": "centro",
+   "mayus": false,
+   "estilo": "normal",
+   "color": "#20301f",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.89,
+   "w": 0.4,
+   "texto": "2027",
+   "familia": "ancizar-serif",
+   "peso": "normal",
+   "tam": 0.023,
+   "alin": "centro",
+   "mayus": true,
+   "estilo": "normal",
+   "color": "#5a4632",
+   "espaciado": 0.3
+  }
+ ],
+ "credito": [
+  "Curvas de nivel generadas con d3-contour (ISC)",
+  "Ícono de Phosphor (MIT)"
+ ]
+}

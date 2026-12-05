@@ -1,0 +1,174 @@
+{
+ "id": "c-tinta-y-acuarela-corriente-de-pastel",
+ "nombre": "Corriente de pastel",
+ "orden": 132,
+ "coleccion": "Tinta y acuarela",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "tinta.corriente",
+   "receta": {
+    "fondo": "#12203a",
+    "capas": [
+     "#f2e4c9",
+     "#e76f51",
+     "#8ecae6",
+     "#2a9d8f",
+     "#f4a261"
+    ]
+   },
+   "semilla": 3220886127,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.79,
+   "w": 0.9989,
+   "h": 0.2269,
+   "color": "#12203a"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4342,
+   "y": 0.79,
+   "w": 0.7,
+   "texto": "Sara",
+   "peso": 800,
+   "tam": 0.125,
+   "ancho": 118,
+   "espaciado": -0.035,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#ffffff",
+   "familia": "hubot-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "tinta.corriente",
+     "receta": {
+      "fondo": "#f4eee2",
+      "capas": [
+       "#15324a",
+       "#c8452f",
+       "#e9a23b",
+       "#7a9e9f",
+       "#2c2c2c"
+      ]
+     },
+     "semilla": 3204108508,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.79,
+     "w": 0.9989,
+     "h": 0.2269,
+     "color": "#f4eee2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4342,
+     "y": 0.79,
+     "w": 0.7,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.125,
+     "ancho": 118,
+     "espaciado": -0.035,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#15324a",
+     "familia": "hubot-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "tinta.corriente",
+     "receta": {
+      "fondo": "#2b0f1f",
+      "capas": [
+       "#ffccd5",
+       "#ff758f",
+       "#ffd6a5",
+       "#a0c4ff",
+       "#c9184a"
+      ]
+     },
+     "semilla": 3254441365,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.79,
+     "w": 0.9989,
+     "h": 0.2269,
+     "color": "#2b0f1f"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4342,
+     "y": 0.79,
+     "w": 0.7,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.125,
+     "ancho": 118,
+     "espaciado": -0.035,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "familia": "hubot-sans"
+    }
+   ]
+  }
+ ]
+}

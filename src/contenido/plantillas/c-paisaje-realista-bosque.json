@@ -1,0 +1,141 @@
+{
+ "id": "c-paisaje-realista-bosque",
+ "nombre": "Bosque",
+ "orden": 230,
+ "coleccion": "Paisaje realista",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "smk-q524js79h-kms831",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.489,
+   "recorte": [
+    0.21,
+    0,
+    0.4749,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9166,
+   "w": 0.84,
+   "texto": "SARA",
+   "peso": 540,
+   "tam": 0.038,
+   "ancho": 118,
+   "espaciado": 0.3,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": true,
+   "color": "#f4efe4",
+   "halo": {
+    "color": "#00000059",
+    "r": 0.02
+   },
+   "familia": "mona-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "smk-h128nh95t-kms1714-tif-reconstructed",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0489,
+     "h": 1.489,
+     "recorte": [
+      0.2497,
+      0,
+      0.445,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9166,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 540,
+     "tam": 0.038,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#f4efe4",
+     "halo": {
+      "color": "#00000059",
+      "r": 0.02
+     },
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "smk-ns0649980-kms539",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0489,
+     "h": 1.489,
+     "recorte": [
+      0.2612,
+      0,
+      0.525,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9166,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 540,
+     "tam": 0.038,
+     "ancho": 118,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#f4efe4",
+     "halo": {
+      "color": "#00000059",
+      "r": 0.02
+     },
+     "familia": "mona-sans"
+    }
+   ]
+  }
+ ]
+}

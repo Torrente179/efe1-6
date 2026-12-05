@@ -1230,6 +1230,57 @@
   }
  },
  {
+  "id": "smk-37720j15h-kms4017",
+  "obra": "Nature Morte",
+  "autor": "Karl Isakson",
+  "anio": "1915",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   4814,
+   6329
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/37720j15h_kms4017.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-6t053k202-kmskms7709-crop",
+  "obra": "Tøbrud",
+  "autor": "L.A. Ring",
+  "anio": "1901",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   5983,
+   3821
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/6t053k202_KMSKMS7709-crop.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-7d278z593-kks1965-135",
+  "obra": "Boceto de ornamento",
+  "autor": "Thorvald Bindesbøll",
+  "anio": "",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   4702,
+   6177
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/7d278z593_kks1965_135.tif.jp2"
+  }
+ },
+ {
   "id": "smk-8g84ms26m-kks1965-145",
   "obra": "Boceto de ornamento",
   "autor": "Thorvald Bindesbøll",
@@ -1298,10 +1349,112 @@
   }
  },
  {
-  "id": "smk-nz806436n-kms9202",
-  "obra": "Obra sin título",
-  "autor": "",
+  "id": "smk-cj82kc917-kms1128",
+  "obra": "Mariager Fjord",
+  "autor": "Godfred Christensen",
+  "anio": "1880",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   9866,
+   6664
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/cj82kc917_kms1128.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-d217qv85q-kks1965-134",
+  "obra": "Boceto de ornamento",
+  "autor": "Thorvald Bindesbøll",
   "anio": "",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   4426,
+   7788
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/d217qv85q_kks1965_134.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-d504rp385-kms7246-tif-reconstructed",
+  "obra": "Interiør. Den gamle bilæggerovn",
+  "autor": "Vilhelm Hammershøi",
+  "anio": "1888",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   5054,
+   6177
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/d504rp385_KMS7246.tif.reconstructed.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-h128nh95t-kms1714-tif-reconstructed",
+  "obra": "Ellebuske ved Almind Sø",
+  "autor": "Janus la Cour",
+  "anio": "1873",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   5619,
+   3550
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/h128nh95t_kms1714.tif.reconstructed.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-h989r636m-kms6606-tif-reconstructed",
+  "obra": "Gadekæret i Ring",
+  "autor": "L.A. Ring",
+  "anio": "1890",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   7635,
+   4566
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/h989r636m_KMS6606.tif.reconstructed.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-ns0649980-kms539",
+  "obra": "Landskab ved Nordskoven, Jægerspris",
+  "autor": "Vilhelm Kyhn",
+  "anio": "1848",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   5082,
+   3788
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/ns0649980_kms539.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-nz806436n-kms9202",
+  "obra": "Robles jóvenes (Unge ege)",
+  "autor": "Vilhelm Hammershøi",
+  "anio": "1907",
   "institucion": "SMK – Statens Museum for Kunst, Copenhague",
   "licencia": "Dominio público",
   "creditoExigido": "",
@@ -1312,6 +1465,74 @@
   "fuente": {
    "tipo": "iiif",
    "iiif": "https://iip.smk.dk/iiif/jp2/nz806436n_kms9202.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-p8418t268-kms9093",
+  "obra": "Parte del bosque (Skovparti)",
+  "autor": "Edvard Weie",
+  "anio": "",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   6307,
+   5272
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/p8418t268_kms9093.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-q524js79h-kms831",
+  "obra": "I udkanten af en egeskov en tidlig forårsmorgen",
+  "autor": "Janus la Cour",
+  "anio": "1863",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   11683,
+   7878
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/q524js79h_kms831.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-rf55zc131-kms6331-cropped",
+  "obra": "Landskab med et stort træ",
+  "autor": "J.C. Dahl",
+  "anio": "1814",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   3763,
+   3982
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/rf55zc131_KMS6331-cropped.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-rx913s91d-kms7444-tif-reconstructed",
+  "obra": "Interiør med kunstnerens staffeli",
+  "autor": "Vilhelm Hammershøi",
+  "anio": "1910",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   5524,
+   6735
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/rx913s91d_KMS7444.tif.reconstructed.tif.jp2"
   }
  },
  {
@@ -1346,6 +1567,23 @@
   "fuente": {
    "tipo": "iiif",
    "iiif": "https://iip.smk.dk/iiif/jp2/tt44pr26k_kms6449.tif.jp2"
+  }
+ },
+ {
+  "id": "smk-xd07gw81q-kms8405-tif-reconstructed",
+  "obra": "Måneskin over havet",
+  "autor": "J.C. Dahl",
+  "anio": "1820",
+  "institucion": "SMK – Statens Museum for Kunst, Copenhague",
+  "licencia": "Dominio público",
+  "creditoExigido": "",
+  "px": [
+   3463,
+   2329
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iip.smk.dk/iiif/jp2/xd07gw81q_KMS8405.tif.reconstructed.tif.jp2"
   }
  },
  {

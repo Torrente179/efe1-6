@@ -19,60 +19,21 @@
    "color": "#f4f0e6"
   },
   {
-   "tipo": "texto",
-   "x": 0.268,
-   "y": 0.2388,
-   "w": 0.4349,
-   "texto": "S",
-   "peso": 900,
-   "tam": 0.92,
-   "interlinea": 1,
-   "alin": "izq",
-   "color": "#ff3d2e",
-   "mezcla": "multiply",
-   "familia": "big-shoulders-stencil"
-  },
-  {
-   "tipo": "texto",
-   "x": 0.6503,
-   "y": 0.403,
-   "w": 0.3813,
-   "texto": "A",
-   "peso": 900,
-   "tam": 0.78,
-   "interlinea": 1,
-   "alin": "izq",
-   "color": "#0a5cff",
-   "mezcla": "multiply",
-   "familia": "big-shoulders-stencil"
-  },
-  {
-   "tipo": "texto",
-   "x": 0.6354,
-   "y": 0.6521,
-   "w": 0.4506,
-   "texto": "R",
-   "peso": 900,
-   "tam": 0.92,
-   "interlinea": 1,
-   "alin": "izq",
-   "color": "#ffc400",
-   "mezcla": "multiply",
-   "familia": "big-shoulders-stencil"
-  },
-  {
-   "tipo": "texto",
-   "x": 0.5503,
-   "y": 0.8164,
-   "w": 0.3813,
-   "texto": "A",
-   "peso": 900,
-   "tam": 0.78,
-   "interlinea": 1,
-   "alin": "izq",
-   "color": "#ff3d2e",
-   "mezcla": "multiply",
-   "familia": "big-shoulders-stencil"
+   "tipo": "letras",
+   "motor": "letra.sobreimpresion",
+   "receta": {
+    "fondo": "#f4f0e6",
+    "colores": [
+     "#ff3d2e",
+     "#0a5cff",
+     "#ffc400"
+    ]
+   },
+   "semilla": 1605960603,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
   },
   {
    "tipo": "texto",
@@ -106,60 +67,21 @@
      "color": "#f2efe9"
     },
     {
-     "tipo": "texto",
-     "x": 0.268,
-     "y": 0.2388,
-     "w": 0.4349,
-     "texto": "S",
-     "peso": 900,
-     "tam": 0.92,
-     "interlinea": 1,
-     "alin": "izq",
-     "color": "#00a37a",
-     "mezcla": "multiply",
-     "familia": "big-shoulders-stencil"
-    },
-    {
-     "tipo": "texto",
-     "x": 0.6503,
-     "y": 0.403,
-     "w": 0.3813,
-     "texto": "A",
-     "peso": 900,
-     "tam": 0.78,
-     "interlinea": 1,
-     "alin": "izq",
-     "color": "#ff5aa5",
-     "mezcla": "multiply",
-     "familia": "big-shoulders-stencil"
-    },
-    {
-     "tipo": "texto",
-     "x": 0.6354,
-     "y": 0.6521,
-     "w": 0.4506,
-     "texto": "R",
-     "peso": 900,
-     "tam": 0.92,
-     "interlinea": 1,
-     "alin": "izq",
-     "color": "#2b2bff",
-     "mezcla": "multiply",
-     "familia": "big-shoulders-stencil"
-    },
-    {
-     "tipo": "texto",
-     "x": 0.5503,
-     "y": 0.8164,
-     "w": 0.3813,
-     "texto": "A",
-     "peso": 900,
-     "tam": 0.78,
-     "interlinea": 1,
-     "alin": "izq",
-     "color": "#00a37a",
-     "mezcla": "multiply",
-     "familia": "big-shoulders-stencil"
+     "tipo": "letras",
+     "motor": "letra.sobreimpresion",
+     "receta": {
+      "fondo": "#f2efe9",
+      "colores": [
+       "#00a37a",
+       "#ff5aa5",
+       "#2b2bff"
+      ]
+     },
+     "semilla": 1589182984,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
     },
     {
      "tipo": "texto",
@@ -193,60 +115,21 @@
      "color": "#efe9dc"
     },
     {
-     "tipo": "texto",
-     "x": 0.268,
-     "y": 0.2388,
-     "w": 0.4349,
-     "texto": "S",
-     "peso": 900,
-     "tam": 0.92,
-     "interlinea": 1,
-     "alin": "izq",
-     "color": "#e85d04",
-     "mezcla": "multiply",
-     "familia": "big-shoulders-stencil"
-    },
-    {
-     "tipo": "texto",
-     "x": 0.6503,
-     "y": 0.403,
-     "w": 0.3813,
-     "texto": "A",
-     "peso": 900,
-     "tam": 0.78,
-     "interlinea": 1,
-     "alin": "izq",
-     "color": "#3a0ca3",
-     "mezcla": "multiply",
-     "familia": "big-shoulders-stencil"
-    },
-    {
-     "tipo": "texto",
-     "x": 0.6354,
-     "y": 0.6521,
-     "w": 0.4506,
-     "texto": "R",
-     "peso": 900,
-     "tam": 0.92,
-     "interlinea": 1,
-     "alin": "izq",
-     "color": "#06b6a4",
-     "mezcla": "multiply",
-     "familia": "big-shoulders-stencil"
-    },
-    {
-     "tipo": "texto",
-     "x": 0.5503,
-     "y": 0.8164,
-     "w": 0.3813,
-     "texto": "A",
-     "peso": 900,
-     "tam": 0.78,
-     "interlinea": 1,
-     "alin": "izq",
-     "color": "#e85d04",
-     "mezcla": "multiply",
-     "familia": "big-shoulders-stencil"
+     "tipo": "letras",
+     "motor": "letra.sobreimpresion",
+     "receta": {
+      "fondo": "#efe9dc",
+      "colores": [
+       "#e85d04",
+       "#3a0ca3",
+       "#06b6a4"
+      ]
+     },
+     "semilla": 1639515841,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
     },
     {
      "tipo": "texto",

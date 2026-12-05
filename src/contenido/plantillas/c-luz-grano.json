@@ -1,0 +1,270 @@
+{
+ "id": "c-luz-grano",
+ "nombre": "Grano",
+ "orden": 120,
+ "coleccion": "Luz",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "luz.grano",
+   "receta": {
+    "fondo": "#0b0b12",
+    "colores": [
+     "#ff5a1f",
+     "#ff9d5c",
+     "#ffd9b0",
+     "#5b2bff"
+    ],
+    "forma": "sphere",
+    "suave": 0.55,
+    "inten": 0.35,
+    "ruido": 0.42,
+    "tam": {
+     "u_scale": 0.94,
+     "u_offsetY": 0.05
+    },
+    "cuadro": 79058
+   },
+   "semilla": 0,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3803,
+   "y": 0.8992,
+   "w": 0.6,
+   "texto": "Sara",
+   "peso": 700,
+   "tam": 0.13,
+   "espaciado": -0.04,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#ffe3c8",
+   "familia": "syne"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8769,
+   "y": 0.0691,
+   "w": 0.0851,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.04,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#ffe3c8",
+   "familia": "syne"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "luz.grano",
+     "receta": {
+      "fondo": "#0a1712",
+      "colores": [
+       "#0f7a55",
+       "#8fe0a8",
+       "#f2ffd9"
+      ],
+      "forma": "ripple",
+      "suave": 0.7,
+      "inten": 0.5,
+      "ruido": 0.4,
+      "tam": {
+       "u_scale": 1
+      },
+      "cuadro": 26677
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3803,
+     "y": 0.8992,
+     "w": 0.6,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.13,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#0a1712",
+     "familia": "syne"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8769,
+     "y": 0.0691,
+     "w": 0.0851,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.04,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#0a1712",
+     "familia": "syne"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "luz.grano",
+     "receta": {
+      "fondo": "#150a18",
+      "colores": [
+       "#c3195d",
+       "#ff7aa2",
+       "#ffe0d6",
+       "#2a1aff"
+      ],
+      "forma": "corners",
+      "suave": 0.6,
+      "inten": 0.6,
+      "ruido": 0.45,
+      "tam": {
+       "u_scale": 1
+      },
+      "cuadro": 3820
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3803,
+     "y": 0.8992,
+     "w": 0.6,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.13,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffe9e4",
+     "familia": "syne"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8769,
+     "y": 0.0691,
+     "w": 0.0851,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.04,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#ffe9e4",
+     "familia": "syne"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "luz.grano",
+     "receta": {
+      "fondo": "#07101f",
+      "colores": [
+       "#0b4bd6",
+       "#6ab8ff",
+       "#f0f8ff"
+      ],
+      "forma": "wave",
+      "suave": 0.8,
+      "inten": 0.35,
+      "ruido": 0.45,
+      "tam": {
+       "u_scale": 1.1,
+       "u_rotation": 90
+      },
+      "cuadro": 41439
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3803,
+     "y": 0.8992,
+     "w": 0.6,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.13,
+     "espaciado": -0.04,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#e8f3ff",
+     "familia": "syne"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8769,
+     "y": 0.0691,
+     "w": 0.0851,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.04,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#e8f3ff",
+     "familia": "syne"
+    }
+   ]
+  }
+ ]
+}

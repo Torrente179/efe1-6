@@ -23,6 +23,7 @@ import { leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
 import { materia } from './materia.js';
 import { disenoLlevaOro } from '../../comun/materiales.js';
 import { OBRAS, urlArte, creditoObra, artesDe } from '../../comun/arte.js';
+import { KITS, FAMILIAS_KIT, elementosKit, miniKit, esFondoKit } from './piezas-kit.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
 const archivosForma = import.meta.glob('../../contenido/formas/*.svg', { query: '?raw', import: 'default', eager: true });
@@ -757,25 +758,53 @@ function pxPorAncho(n, el, ctx) {
   const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
   return limitar(((r.width || 300) / Math.max(0.05, el.w)) * dpr, 600, 1600 / Math.max(1, (el.h || el.w) / 1));
 }
+// Las letras de Google que nombra una receta (o que un motor usa por defecto) se piden antes de pintar;
+// al llegar, alCargarFuente repinta las capas
+const FUENTES_MOTOR = { 'letra.ancho': ['anybody'], 'letra.apilada': ['anybody'], 'letra.sobreimpresion': ['big-shoulders-stencil'], 'letra.rejilla': ['tektur'], materia: ['syne'] };
+function pedirFuentes(el) {
+  const ids = new Set(FUENTES_MOTOR[el.motor] || []);
+  const nombres = new Map(Object.entries(FAMILIAS).map(([k, f]) => [f.nombre.toLowerCase(), k]));
+  const buscar = (v, nivel = 0) => {
+    if (typeof v === 'string') { const k = nombres.get(v.replace(/["']/g, '').split(',')[0].trim().toLowerCase()); if (k) ids.add(k); }
+    else if (v && typeof v === 'object' && nivel < 6) for (const x of Object.values(v)) buscar(x, nivel + 1);
+  };
+  buscar(el.receta);
+  ids.forEach(cargarFamilia);
+}
 function generar(n, tarea) {
   const firma = n._firma;
   const p = new Promise((ok) => requestAnimationFrame(() => ok())).then(() => (n._firma === firma ? tarea() : null)).catch((e) => console.warn('[portadas]', e && e.message));
   generandose.add(p);
   p.finally(() => generandose.delete(p));
 }
+// En una receta, un objeto con `ligado: 'nombre'` (el texto grabado de una tapa de material) lleva el nombre del cliente
+function recetaConNombre(v, nombre, nivel = 0) {
+  if (Array.isArray(v)) return v.map((x) => recetaConNombre(x, nombre, nivel + 1));
+  if (!hayObjeto(v) || nivel > 6) return v;
+  const s = {};
+  for (const [k, x] of Object.entries(v)) s[k] = recetaConNombre(x, nombre, nivel + 1);
+  if (v.ligado === 'nombre') s.texto = v.mayus ? nombre.toLocaleUpperCase('es') : nombre;
+  if (v.ligado === 'inicial') s.texto = [...nombre.trim()][0]?.toLocaleUpperCase('es') || '';
+  return s;
+}
+// En una pieza generada (receta.transparente) el color que se elige en la mesa manda sobre el de la receta
+const recetaPieza = (el, ctx) => (el.receta && el.receta.transparente && el.color ? { ...el.receta, color: color(el.color, ctx).plano } : el.receta || {});
 function pintarLienzoEn(n, el, ctx) {
+  pedirFuentes(el);
   let c = n.querySelector(':scope > canvas');
   if (!c) { c = document.createElement('canvas'); c.className = 'ed-lienzo'; n.append(c); }
-  c.style.background = ctx.paleta.fondo;
+  // Las piezas generadas (receta.transparente) dejan ver lo de debajo
+  c.style.background = el.receta && el.receta.transparente ? 'transparent' : ctx.paleta.fondo;
   generar(n, async () => {
     const k = pxPorAncho(n, el, ctx);
     const anchoPx = Math.max(16, Math.round(el.w * k));
     const altoPx = Math.max(16, Math.round((el.h != null ? el.h : el.w) * k));
     const m = await cargarPortadas('registro');
-    await m.pintarLienzo(c, { motor: el.motor, receta: el.receta || {}, semilla: el.semilla >>> 0 }, { anchoPx, altoPx, urlArte, calidadArte: ctx.calidadArte });
+    await m.pintarLienzo(c, { motor: el.motor, receta: recetaConNombre(recetaPieza(el, ctx), ctx.nombre || 'Tu nombre'), semilla: el.semilla >>> 0 }, { anchoPx, altoPx, urlArte, calidadArte: ctx.calidadArte });
   });
 }
 function pintarLetrasEn(n, el, ctx) {
+  pedirFuentes(el);
   let caja = n.querySelector(':scope > .ed-letras');
   if (!caja) { caja = document.createElement('div'); caja.className = 'ed-letras'; n.append(caja); }
   generar(n, async () => {
@@ -1976,7 +2005,32 @@ export function crearEditor(op) {
     return null;
   }
 
+  // Pieza de un kit: uno o varios elementos (agrupados). Un fondo va a sangre debajo de todo y
+  // sustituye a los fondos a sangre que ya hubiera abajo (lienzo, obra o caja de color); cada vez
+  // sale con otra semilla.
+  function anadirKit(clave, donde) {
+    terminarEdicion();
+    const r = elementosKit(clave, { donde, pagina: S.sup !== 'portada', nombre: ctx.nombre, nuevoId: uid, proporcion: proporcionForma });
+    if (!r) return null;
+    if (r.fondo) {
+      const l = lista();
+      let i = 0;
+      while (i < l.length && esFondoKit(l[i])) i++;
+      ponerLista([...r.elementos, ...l.slice(i)]);
+    } else lista().push(...r.elementos);
+    S.sel = r.elementos.map((e) => e.id);
+    S.pop = null;
+    render();
+    for (const e of r.elementos) {
+      const n = nodos.get(e.id);
+      if (n) { n.classList.add('ed-entra'); setTimeout(() => n.classList.remove('ed-entra'), 520); }
+    }
+    confirmar();
+    return r.elementos[0];
+  }
+
   function anadir(clase, clave, donde) {
+    if (clase === 'kit') return anadirKit(clave, donde);
     terminarEdicion();
     const el = nuevoDesde(clase, clave, donde);
     if (!el) return null;
@@ -2841,8 +2895,8 @@ export function crearEditor(op) {
     const extra = (op.pestanas || []).map((p) => ({ id: 'x-' + p.id, titulo: p.titulo, contenido: p.contenido }));
     const fisico = S.estrecho ? [{ id: 'x-materia', titulo: 'Materiales', contenido: fis.nodoPanel }] : [];
     return S.sup === 'portada'
-      ? [{ id: 'plantillas', titulo: 'Plantillas' }, { id: 'formas', titulo: 'Formas' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'imagenes', titulo: 'Imágenes' }, ...extra, ...fisico]
-      : [{ id: 'modulos', titulo: 'Módulos' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'formas', titulo: 'Formas' }, { id: 'imagenes', titulo: 'Imágenes' }, ...fisico];
+      ? [{ id: 'plantillas', titulo: 'Plantillas' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'imagenes', titulo: 'Imágenes' }, ...extra, ...fisico]
+      : [{ id: 'modulos', titulo: 'Módulos' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, { id: 'imagenes', titulo: 'Imágenes' }, ...fisico];
   }
 
   const miniForma = (k, f) => (f.libre
@@ -2888,6 +2942,8 @@ export function crearEditor(op) {
         + `<button type="button" class="ed-item ed-item-texto ed-item-ligado" data-clase="texto" data-clave="agenda"><span>Agenda de ${esc(ctx.nombre || 'tu nombre')}</span></button>`
         + '<h4 class="ed-rotulo">Otras letras</h4>'
         + Object.entries(FAMILIAS).filter(([k]) => k !== 'archivo').map(([k, f]) => `<button type="button" class="ed-item ed-item-texto" data-clase="texto" data-clave="f:${k}"><span style="font-family:${f.pila.replace(/"/g, "'")};font-weight:${f.pesos.normal}">${f.nombre}</span></button>`).join('');
+    } else if (actual.id === 'piezas') {
+      h = htmlPiezas();
     } else if (actual.id === 'versiculos') {
       h = VERSICULOS.map((v, i) => `<button type="button" class="ed-item ed-item-vers" data-clase="versiculo" data-clave="${i}"><b>${v.ref}</b><span>${v.texto}</span></button>`).join('');
     } else if (actual.id === 'modulos') {
@@ -2901,6 +2957,7 @@ export function crearEditor(op) {
     }
     panel.innerHTML = h;
     if (actual.id === 'plantillas') { pintarMinisPlantilla(); pintarCredito(); }
+    if (actual.id === 'piezas') pintarMinisKit();
   }
 
   // Las miniaturas se pintan cuando entran en la bandeja visible: con muchas colecciones, pintarlas
@@ -2930,6 +2987,46 @@ export function crearEditor(op) {
     const mini = caja.querySelector('[data-mini]');
     mini.dataset.k = String(k);
     pintarMini(mini);
+  }
+
+  // ----- pestaña «Piezas»: kits para armar por partes (piezas-kit.js, src/contenido/kits.json) -----
+  const proporcionForma = (f) => (FORMAS[f] && FORMAS[f].ar) || 1;
+  const NOMBRE_SECCION = { fondos: 'Fondos', piezas: 'Piezas', textos: 'Textos' };
+  function htmlPiezas() {
+    const pg = S.sup !== 'portada';
+    FAMILIAS_KIT.forEach(cargarFamilia);
+    return KITS.map((kit) => Object.keys(NOMBRE_SECCION).map((sec) => {
+      const items = kit[sec].filter((p) => !(pg && p.soloPortada));
+      if (!items.length) return '';
+      return `<h4 class="ed-rotulo">${esc(kit.nombre)} · ${NOMBRE_SECCION[sec]}</h4>` + items.map((p) => {
+        const e = p.elementos[0];
+        const a = `data-clase="kit" data-clave="${esc(`${kit.id}/${sec}/${p.id}`)}" aria-label="${esc(p.nombre)}" title="${esc(p.nombre)}"`;
+        const tinta = esHex(e.color) ? ` style="color:${e.color}"` : '';
+        if (sec === 'textos') {
+          const f = FAMILIAS[e.familia];
+          const muestra = e.ligado === 'nombre' ? ctx.nombre || 'Tu nombre' : String(e.texto).split('\n')[0];
+          return `<button type="button" class="ed-item ed-item-texto" ${a}><span${e.ligado === 'nombre' ? ' data-kit-nombre' : ''} style="${f ? `font-family:${f.pila.replace(/"/g, "'")};font-weight:${f.pesos.normal}` : ''}">${esc(muestra)}</span></button>`;
+        }
+        // Una forma sola se enseña con su dibujo, como en «Formas»; lo demás se pinta en pequeño
+        if (p.elementos.length === 1 && e.tipo === 'forma' && FORMAS[e.forma]) return `<button type="button" class="ed-item ed-item-forma" ${a}${tinta}>${miniForma(e.forma, FORMAS[e.forma])}</button>`;
+        return `<button type="button" class="ed-item ed-item-forma" ${a}><span class="ed-mini-kit${sec === 'fondos' ? ' ed-mini-kit-fondo' : ''}" data-kit-mini="${esc(`${kit.id}/${sec}/${p.id}`)}"></span></button>`;
+      }).join('');
+    }).join('')).join('');
+  }
+  // Las miniaturas (lienzos, obras) se pintan al entrar en la bandeja visible, como las de plantillas
+  let vigiaKit = null;
+  function pintarMiniKit(m) {
+    const els = miniKit(m.dataset.kitMini, proporcionForma);
+    if (els) pintarElementos(m, els, { paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, calidadArte: 'mini' });
+  }
+  function pintarMinisKit() {
+    if (vigiaKit) vigiaKit.disconnect();
+    const minis = [...panel.querySelectorAll('[data-kit-mini]')];
+    if (typeof IntersectionObserver === 'undefined') { minis.forEach(pintarMiniKit); return; }
+    vigiaKit = new IntersectionObserver((vistas) => {
+      for (const v of vistas) if (v.isIntersecting) { vigiaKit.unobserve(v.target); pintarMiniKit(v.target); }
+    }, { root: panel, rootMargin: '300px' });
+    minis.forEach((m) => vigiaKit.observe(m));
   }
 
   oir(pestanasEl, 'click', (ev) => {
@@ -3161,6 +3258,7 @@ export function crearEditor(op) {
       pintarTira();
       const p = S.pestana[clavePestana()];
       if (p === 'texto') pintarBandeja(); else if (p === 'plantillas' && S.sup === 'portada') pintarMinisPlantilla();
+      else if (p === 'piezas') panel.querySelectorAll('[data-kit-nombre]').forEach((s) => { s.textContent = ctx.nombre || 'Tu nombre'; });
       if (!S.saltando && S.hist[S.hi] && JSON.stringify(leerFondo()) !== S.hist[S.hi].f) confirmar(true);
     },
     superficie: cambiarSuperficie,

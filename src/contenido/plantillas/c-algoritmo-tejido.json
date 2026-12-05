@@ -1,0 +1,168 @@
+{
+ "id": "c-algoritmo-tejido",
+ "nombre": "Tejido",
+ "orden": 162,
+ "coleccion": "Algoritmo",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "algoritmo.tejido",
+   "receta": {
+    "colores": [
+     "#f3e9d6",
+     "#d94f30",
+     "#17365c",
+     "#e7a93a",
+     "#17365c",
+     "#f3e9d6"
+    ]
+   },
+   "semilla": 2932064296,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.8311,
+   "y": 0.1747,
+   "w": 0.3372,
+   "h": 0.1544,
+   "color": "#111111",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8161,
+   "y": 0.1722,
+   "w": 0.208,
+   "texto": "Sara",
+   "peso": 700,
+   "tam": 0.09,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#ffffff",
+   "grupo": "placa-2",
+   "familia": "tektur"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "algoritmo.tejido",
+     "receta": {
+      "colores": [
+       "#101a16",
+       "#2f6b4f",
+       "#cfe3b4",
+       "#101a16",
+       "#e8c65a",
+       "#f5f3e4"
+      ]
+     },
+     "semilla": 2948841915,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.8311,
+     "y": 0.1747,
+     "w": 0.3372,
+     "h": 0.1544,
+     "color": "#111111",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8161,
+     "y": 0.1722,
+     "w": 0.208,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.09,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#ffffff",
+     "grupo": "placa-2",
+     "familia": "tektur"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "algoritmo.tejido",
+     "receta": {
+      "colores": [
+       "#f6d9dd",
+       "#c2185b",
+       "#4a0d2e",
+       "#f29ca8",
+       "#fff4ee",
+       "#4a0d2e"
+      ]
+     },
+     "semilla": 2965619534,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.8311,
+     "y": 0.1747,
+     "w": 0.3372,
+     "h": 0.1544,
+     "color": "#111111",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8161,
+     "y": 0.1722,
+     "w": 0.208,
+     "texto": "Sara",
+     "peso": 700,
+     "tam": 0.09,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#ffffff",
+     "grupo": "placa-2",
+     "familia": "tektur"
+    }
+   ]
+  }
+ ]
+}

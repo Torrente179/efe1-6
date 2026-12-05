@@ -1,0 +1,189 @@
+{
+ "id": "c-tinta-y-acuarela-montes-en-acuarela",
+ "nombre": "Montes en acuarela",
+ "orden": 130,
+ "coleccion": "Tinta y acuarela",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "tinta.montes",
+   "receta": {
+    "fondo": "#f6f1e6",
+    "sol": "#e8663c",
+    "capas": [
+     "#8fb7c4",
+     "#5d93a8",
+     "#3a6f8a",
+     "#27506d",
+     "#1c3850",
+     "#122636"
+    ]
+   },
+   "semilla": 528219253,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3198,
+   "y": 0.899,
+   "w": 0.46,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.105,
+   "espaciado": -0.03,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#fbf7ee",
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8783,
+   "y": 0.9173,
+   "w": 0.0819,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.036,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#fbf7ee",
+   "familia": "instrument-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "tinta.montes",
+     "receta": {
+      "fondo": "#f7efe8",
+      "sol": "#f2b23a",
+      "capas": [
+       "#e7b7a8",
+       "#d98b86",
+       "#b75c70",
+       "#8a3d63",
+       "#5b2a52",
+       "#341a3a"
+      ]
+     },
+     "semilla": 511441634,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3198,
+     "y": 0.899,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.105,
+     "espaciado": -0.03,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#fbf7ee",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8783,
+     "y": 0.9173,
+     "w": 0.0819,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.036,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#fbf7ee",
+     "familia": "instrument-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "tinta.montes",
+     "receta": {
+      "fondo": "#f2f2e8",
+      "sol": "#f0d25a",
+      "capas": [
+       "#b9c9a0",
+       "#8fae7c",
+       "#5f8f64",
+       "#3d6f55",
+       "#275144",
+       "#163430"
+      ]
+     },
+     "semilla": 494664015,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3198,
+     "y": 0.899,
+     "w": 0.46,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.105,
+     "espaciado": -0.03,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#fbf7ee",
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8783,
+     "y": 0.9173,
+     "w": 0.0819,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.036,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#fbf7ee",
+     "familia": "instrument-sans"
+    }
+   ]
+  }
+ ]
+}

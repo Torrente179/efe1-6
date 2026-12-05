@@ -1,0 +1,222 @@
+{
+ "id": "c-luz-malla-de-color",
+ "nombre": "Malla de color",
+ "orden": 122,
+ "coleccion": "Luz",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "luz.malla",
+   "receta": {
+    "colores": [
+     "#f4ead9",
+     "#ff7b54",
+     "#2d3bff",
+     "#ffd1e0",
+     "#111133"
+    ],
+    "dist": 0.9,
+    "giro": 0.35,
+    "mezcla": 0.15,
+    "grano": 0.22,
+    "tam": {
+     "u_scale": 1.2
+    },
+    "cuadro": 45084
+   },
+   "semilla": 0,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5007,
+   "y": 0.8484,
+   "w": 0.84,
+   "texto": "SARA",
+   "peso": 900,
+   "tam": 0.26,
+   "espaciado": -0.02,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#ffffff",
+   "familia": "doto"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "luz.malla",
+     "receta": {
+      "colores": [
+       "#eef3e6",
+       "#0a8f6b",
+       "#ffd23f",
+       "#063b2f",
+       "#ff9a76"
+      ],
+      "dist": 0.9,
+      "giro": 0.35,
+      "mezcla": 0.15,
+      "grano": 0.22,
+      "tam": {
+       "u_scale": 1.2
+      },
+      "cuadro": 82703
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5007,
+     "y": 0.8484,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 900,
+     "tam": 0.26,
+     "espaciado": -0.02,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#06261f",
+     "familia": "doto"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "luz.malla",
+     "receta": {
+      "colores": [
+       "#fff2f0",
+       "#b61743",
+       "#ffb199",
+       "#33091d",
+       "#f46a4e"
+      ],
+      "dist": 0.9,
+      "giro": 0.35,
+      "mezcla": 0.15,
+      "grano": 0.22,
+      "tam": {
+       "u_scale": 1.2
+      },
+      "cuadro": 30322
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5007,
+     "y": 0.8484,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 900,
+     "tam": 0.26,
+     "espaciado": -0.02,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "familia": "doto"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "luz.malla",
+     "receta": {
+      "colores": [
+       "#f4ead9",
+       "#ff7b54",
+       "#2d3bff",
+       "#ffd1e0",
+       "#111133"
+      ],
+      "dist": 0.9,
+      "giro": 0.35,
+      "mezcla": 0.15,
+      "grano": 0.22,
+      "tam": {
+       "u_scale": 1.2
+      },
+      "cuadro": 67941
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5007,
+     "y": 0.8484,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 900,
+     "tam": 0.26,
+     "espaciado": -0.02,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "familia": "doto"
+    }
+   ]
+  }
+ ]
+}

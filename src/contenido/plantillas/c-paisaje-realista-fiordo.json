@@ -11,15 +11,15 @@
  "elementos": [
   {
    "tipo": "imagen",
-   "arte": "cma-2011-43",
+   "arte": "smk-cj82kc917-kms1128",
    "x": 0.5,
    "y": 0.5,
    "w": 1.0489,
    "h": 1.489,
    "recorte": [
-    0.2338,
+    0.2202,
     0,
-    0.3319,
+    0.4757,
     1
    ]
   },
@@ -39,7 +39,7 @@
    "ajustar": "llenar",
    "ajMin": 0.1,
    "ajMax": 1,
-   "color": "#2c2a26",
+   "color": "#26302e",
    "familia": "hubot-sans"
   },
   {
@@ -52,12 +52,68 @@
    "tam": 0.03,
    "interlinea": 1,
    "alin": "izq",
-   "color": "#2c2a26",
+   "color": "#26302e",
    "opacidad": 0.8,
    "familia": "hubot-sans"
   }
  ],
  "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-2011-43",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0489,
+     "h": 1.489,
+     "recorte": [
+      0.2338,
+      0,
+      0.3319,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3945,
+     "y": 0.1017,
+     "w": 0.62,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.09,
+     "ancho": 115,
+     "espaciado": -0.02,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#2c2a26",
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1243,
+     "y": 0.1446,
+     "w": 0.0756,
+     "texto": "2027",
+     "peso": 450,
+     "tam": 0.03,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2c2a26",
+     "opacidad": 0.8,
+     "familia": "hubot-sans"
+    }
+   ]
+  },
   {
    "fondo": {
     "motivo": "liso",

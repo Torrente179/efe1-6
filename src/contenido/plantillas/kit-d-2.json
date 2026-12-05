@@ -1,0 +1,81 @@
+{
+ "id": "kit-d-2",
+ "nombre": "Marmoleado y papel rasgado",
+ "orden": 921,
+ "coleccion": "Pigmento y papel",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "kit.marmoleado",
+   "receta": {
+    "colores": [
+     "#e9dfc8",
+     "#1f3150",
+     "#3d5d86",
+     "#e9dfc8",
+     "#b4552f",
+     "#1f3150",
+     "#d9c9a3"
+    ],
+    "veta": "#0f1520"
+   },
+   "semilla": 11,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189
+  },
+  {
+   "tipo": "lienzo",
+   "motor": "kit.rasgado",
+   "receta": {
+    "color": "#f6f0e2",
+    "transparente": true
+   },
+   "semilla": 5,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.66,
+   "h": 0.396,
+   "grupo": "rotulo"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.48,
+   "w": 0.52,
+   "texto": "Sara",
+   "familia": "imbue",
+   "peso": "normal",
+   "tam": 0.095,
+   "alin": "centro",
+   "mayus": false,
+   "estilo": "normal",
+   "color": "#1d2533",
+   "ligado": "nombre",
+   "ajustar": true,
+   "grupo": "rotulo"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.552,
+   "w": 0.4,
+   "texto": "2027",
+   "familia": "ysabeau",
+   "peso": "normal",
+   "tam": 0.023,
+   "alin": "centro",
+   "mayus": true,
+   "estilo": "normal",
+   "color": "#1d2533",
+   "espaciado": 0.3,
+   "grupo": "rotulo"
+  }
+ ]
+}

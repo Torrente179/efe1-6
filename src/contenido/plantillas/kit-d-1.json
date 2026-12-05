@@ -1,0 +1,77 @@
+{
+ "id": "kit-d-1",
+ "nombre": "Acuarela",
+ "orden": 920,
+ "coleccion": "Pigmento y papel",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "mar",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "kit.acuarela",
+   "receta": {
+    "papel": "#f4eee1",
+    "colores": [
+     "#8fb0cf",
+     "#2f4a6d",
+     "#b7cbdb"
+    ]
+   },
+   "semilla": 11,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189
+  },
+  {
+   "tipo": "lienzo",
+   "motor": "kit.pincel",
+   "receta": {
+    "color": "#2f4a6d",
+    "transparente": true
+   },
+   "semilla": 3,
+   "x": 0.5,
+   "y": 0.8,
+   "w": 0.74,
+   "h": 0.1628
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.795,
+   "w": 0.58,
+   "texto": "Sara",
+   "familia": "kalnia",
+   "peso": "normal",
+   "tam": 0.09,
+   "alin": "centro",
+   "mayus": false,
+   "estilo": "normal",
+   "color": "#f6f0e2",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.88,
+   "w": 0.4,
+   "texto": "2027",
+   "familia": "ysabeau",
+   "peso": "normal",
+   "tam": 0.025,
+   "alin": "centro",
+   "mayus": true,
+   "estilo": "normal",
+   "color": "#2f4a6d",
+   "espaciado": 0.3
+  }
+ ],
+ "credito": [
+  "Acuarela generada con p5.brush (MIT)"
+ ]
+}

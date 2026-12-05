@@ -11,6 +11,8 @@ falta tocar el código. Después, ejecuta `npm run build` (o `npm run dev` para 
 | `paletas.json` | Las paletas de color. |
 | `tipografias.json` | Las letras que se pueden elegir. |
 | `formas/formas.json` y `formas/<id>.svg` | La lista de formas y el dibujo de cada una. |
+| `kits.json` | Los kits de la pestaña «Piezas»: fondos, piezas y textos para armar una portada. |
+| `arte/*.json` | El catálogo de obras de arte (`obras.json`, `piezas.json`…). |
 | `agenda.json` | La estructura de la agenda impresa. |
 | `tienda.json`, `departamentos.json` | Datos del pedido: precio, país y departamentos. |
 
@@ -96,6 +98,8 @@ En un texto, `peso` puede ser un número (100–1000), `ancho` es el ancho de la
 - `{ "tipo": "iiif", "iiif": "https://…" }`: la dirección base IIIF de la obra, sin `/info.json`.
 - `{ "tipo": "url", "mini"?: "…", "pantalla": "…", "maestra": "…" }`: direcciones directas.
 
+El catálogo junta todos los archivos de `arte/`. `arte/piezas.json` lleva las láminas de los kits que no estaban en `obras.json`; una obra que ya está en otro archivo no se repite.
+
 El sitio siempre pide la imagen a `/arte/<id>/<calidad>` (`mini`, `pantalla` o `maestra`). Esa ruta redirige a la copia del almacén R2 (`arte/<id>/<calidad>.jpg` dentro del prefijo configurado) si existe, y si no, al museo. La página de imprenta usa `maestra`.
 
 ## Añadir un versículo
@@ -172,3 +176,42 @@ Añade un objeto a la lista de `tipografias.json`. La letra tiene que estar en G
 - `orden`: igual que en las plantillas. Los grupos salen en el orden de su primera forma.
 - Las formas con `"libre": true` (banda, línea, caja, marcos y tramas) no tienen `.svg`: el editor las pinta con CSS. Para añadir una de ese tipo hay que tocar también `src/estilos/editor.css`.
 - `circulo` es la forma que se pinta cuando un diseño guardado nombra una que ya no existe.
+- Los íconos `ph-*` son de Phosphor (licencia MIT, en `formas/LICENCIA-PHOSPHOR.txt`). Los florones
+  `kit-floron*` son contornos de glifos de Noto Sans Symbols 2 (SIL Open Font License).
+
+## Kits de piezas (pestaña «Piezas»)
+
+`kits.json` es una lista de kits. Cada uno lleva `id`, `nombre`, `letra` y tres listas: `fondos`,
+`piezas` y `textos`. Cada entrada lleva `id` y `nombre` (el que se ve al pasar el ratón):
+
+```json
+{ "id": "verjurado", "nombre": "Papel verjurado", "elemento": { "tipo": "lienzo", "motor": "kit.verjurado", "receta": { "base": "#efe5cf" } } }
+{ "id": "cartela", "nombre": "Cartela", "elementos": [
+  { "tipo": "forma", "forma": "caja", "w": 0.64, "h": 0.2688, "color": "#f3ead6" },
+  { "tipo": "forma", "forma": "kit-cartela", "w": 0.64, "h": 0.2688, "color": "#1c1a17" }
+] }
+```
+
+- Un fondo tiene un solo `elemento` (una obra del catálogo o un `lienzo`). Va a sangre debajo de todo y
+  sustituye a los fondos a sangre que ya hubiera abajo. No sale en las páginas.
+- Una pieza o un texto tiene `elementos`, con el mismo formato que en las plantillas pero sin `x` ni
+  `y`: van donde se suelta la pieza (o al centro). Si son varios, se agrupan. `dx` y `dy` los apartan
+  del centro (en fracción del ancho y del alto de la portada). Con `x` e `y` la pieza va siempre ahí.
+- `"soloPortada": true` quita la pieza de la bandeja de las páginas (por ejemplo, una orla a la medida
+  de la portada). En las páginas, las demás salen al 60 % de su tamaño.
+- En un texto, `"inicial": true` pone las iniciales del nombre del cliente (el monograma).
+- Cada vez que se pone un `lienzo` sale con una semilla nueva; la miniatura usa siempre la misma.
+
+Los motores `kit.…` (`src/app/generativa/portadas/kits.js`) son:
+
+| Motor | Receta |
+|---|---|
+| `kit.verjurado`, `kit.tela`, `kit.papel` | `base` (color del papel o de la tela); `kit.papel` admite `fuerza` del grano (0–3) |
+| `kit.curvas` | `papel`, `tinta`, `n` (número de curvas de nivel, 8–60) |
+| `kit.marmoleado` | `colores` (el primero es el baño), `veta`, `gotas`, `peine` (`true` para peinarlo) |
+| `kit.acuarela` | `papel`, `colores` (de 1 a 6) |
+| `kit.grano` | `fondo`, `colores`, `forma`, `suave`, `inten`, `ruido`, `cuadro` (sin `cuadro`, la semilla elige el fotograma) |
+| `kit.pincel`, `kit.rasgado`, `kit.mancha` | `color` y, en las piezas, `"transparente": true` para que el lienzo no lleve color de fondo |
+
+El color de un lienzo va en su receta. En las piezas con `"transparente": true`, el color que se elige
+en la mesa (el `color` del elemento) manda sobre el de la receta; los fondos generados no se recolorean.

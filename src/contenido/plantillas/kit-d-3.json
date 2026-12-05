@@ -1,0 +1,78 @@
+{
+ "id": "kit-d-3",
+ "nombre": "Grano y tinta",
+ "orden": 922,
+ "coleccion": "Pigmento y papel",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "kit.grano",
+   "receta": {
+    "fondo": "#f1e9da",
+    "colores": [
+     "#c0563f",
+     "#d9a441",
+     "#2f4a6d"
+    ],
+    "cuadro": 0
+   },
+   "semilla": 11,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189
+  },
+  {
+   "tipo": "lienzo",
+   "motor": "kit.mancha",
+   "receta": {
+    "color": "#2f4a6d",
+    "transparente": true
+   },
+   "semilla": 2,
+   "x": 0.5,
+   "y": 0.36,
+   "w": 0.48,
+   "h": 0.48
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.72,
+   "w": 0.78,
+   "texto": "Sara",
+   "familia": "ballet",
+   "peso": "normal",
+   "tam": 0.15,
+   "alin": "centro",
+   "mayus": false,
+   "estilo": "normal",
+   "color": "#1d2533",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.84,
+   "w": 0.62,
+   "texto": "Nuevas son cada mañana; grande es tu fidelidad.",
+   "familia": "ysabeau",
+   "peso": "normal",
+   "tam": 0.028,
+   "alin": "centro",
+   "mayus": false,
+   "estilo": "normal",
+   "color": "#1d2533",
+   "interlinea": 1.35
+  }
+ ],
+ "credito": [
+  "Grano con Paper Shaders (Apache 2.0)"
+ ]
+}

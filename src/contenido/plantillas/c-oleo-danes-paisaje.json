@@ -61,6 +61,62 @@
   {
    "fondo": {
     "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "smk-6t053k202-kmskms7709-crop",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0589,
+     "h": 1.5032,
+     "recorte": [
+      0.385,
+      0,
+      0.45,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1041,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 500,
+     "tam": 0.04,
+     "ancho": 118,
+     "espaciado": 0.32,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#2f3337",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1511,
+     "w": 0.0914,
+     "texto": "2027",
+     "peso": 400,
+     "tam": 0.026,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2f3337",
+     "opacidad": 0.75,
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
     "paleta": "noche",
     "liso": 0
    },
@@ -109,6 +165,62 @@
      "interlinea": 1,
      "alin": "centro",
      "color": "#f4efe2",
+     "opacidad": 0.75,
+     "familia": "mona-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "smk-h989r636m-kms6606-tif-reconstructed",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0489,
+     "h": 1.489,
+     "recorte": [
+      0.1736,
+      0,
+      0.4214,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.0941,
+     "w": 0.84,
+     "texto": "SARA",
+     "peso": 500,
+     "tam": 0.04,
+     "ancho": 118,
+     "espaciado": 0.32,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": true,
+     "color": "#2e3134",
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.1412,
+     "w": 0.0914,
+     "texto": "2027",
+     "peso": 400,
+     "tam": 0.026,
+     "espaciado": 0.3,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2e3134",
      "opacidad": 0.75,
      "familia": "mona-sans"
     }

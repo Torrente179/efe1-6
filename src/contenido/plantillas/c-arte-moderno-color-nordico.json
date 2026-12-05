@@ -1,0 +1,108 @@
+{
+ "id": "c-arte-moderno-color-nordico",
+ "nombre": "Color nórdico",
+ "orden": 242,
+ "coleccion": "Arte moderno",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "smk-p8418t268-kms9093",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.489,
+   "recorte": [
+    0.185,
+    0,
+    0.5888,
+    1
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.1689,
+   "y": 0.8709,
+   "w": 0.3372,
+   "h": 0.1387,
+   "color": "#1b1a1d",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5027,
+   "y": 0.8667,
+   "w": 0.8347,
+   "texto": "Sara",
+   "peso": 750,
+   "tam": 0.076,
+   "ancho": 115,
+   "espaciado": -0.025,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": true,
+   "color": "#fbf3e6",
+   "grupo": "placa-2",
+   "familia": "hubot-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "smk-37720j15h-kms4017",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0489,
+     "h": 1.489,
+     "recorte": [
+      0.0369,
+      0,
+      0.9262,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.1689,
+     "y": 0.8709,
+     "w": 0.3372,
+     "h": 0.1387,
+     "color": "#1b1a1d",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5027,
+     "y": 0.8667,
+     "w": 0.8347,
+     "texto": "Sara",
+     "peso": 750,
+     "tam": 0.076,
+     "ancho": 115,
+     "espaciado": -0.025,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": true,
+     "color": "#fbf3e6",
+     "grupo": "placa-2",
+     "familia": "hubot-sans"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+{
+ "id": "kit-a-1",
+ "nombre": "Marmoleado y cartela",
+ "orden": 900,
+ "coleccion": "Taller de imprenta",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-xtibv",
+   "recorte": [
+    0.2505,
+    0.08,
+    0.479,
+    0.82
+   ],
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.66,
+   "h": 0.2772,
+   "color": "#f3ead6",
+   "radio": 0,
+   "grupo": "cartela"
+  },
+  {
+   "tipo": "forma",
+   "forma": "kit-cartela",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.66,
+   "h": 0.2772,
+   "color": "#1c1a17",
+   "grupo": "cartela"
+  },
+  {
+   "tipo": "forma",
+   "forma": "kit-floron-hoja",
+   "x": 0.5,
+   "y": 0.432,
+   "w": 0.0385,
+   "h": 0.032,
+   "color": "#6e1f1f",
+   "grupo": "cartela"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.49,
+   "w": 0.54,
+   "texto": "Sara",
+   "familia": "bodoni-moda",
+   "peso": "normal",
+   "tam": 0.095,
+   "alin": "centro",
+   "mayus": false,
+   "estilo": "normal",
+   "color": "#1c1a17",
+   "ligado": "nombre",
+   "ajustar": true,
+   "grupo": "cartela"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.553,
+   "w": 0.4,
+   "texto": "2027",
+   "familia": "bodoni-moda",
+   "peso": "normal",
+   "tam": 0.024,
+   "alin": "centro",
+   "mayus": true,
+   "estilo": "normal",
+   "color": "#1c1a17",
+   "espaciado": 0.3,
+   "grupo": "cartela"
+  }
+ ],
+ "credito": [
+  "Florón de Noto Sans Symbols 2 (SIL Open Font License)"
+ ]
+}

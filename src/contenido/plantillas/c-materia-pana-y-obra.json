@@ -1,0 +1,189 @@
+{
+ "id": "c-materia-pana-y-obra",
+ "nombre": "Pana y obra",
+ "orden": 152,
+ "coleccion": "Materia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "materia",
+   "receta": {
+    "textura": "ribbed_corduroy",
+    "color": "#b8592f",
+    "foil": "#fff1d8",
+    "rep": 1.6,
+    "prof": 0.12,
+    "brillo": 0.05,
+    "fuerza": 1,
+    "desplazar": [
+     0,
+     0
+    ],
+    "dibujo": [
+     {
+      "t": "texto",
+      "texto": "Sara",
+      "familia": "Syne",
+      "peso": 700,
+      "tam": 84,
+      "x": 380,
+      "y": 887.25,
+      "alin": "center",
+      "espacio": 0,
+      "ligado": "nombre"
+     }
+    ]
+   },
+   "semilla": 0,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  },
+  {
+   "tipo": "imagen",
+   "arte": "rijks-xtibv",
+   "x": 0.51,
+   "y": 0.4,
+   "w": 0.6712,
+   "h": 0.8508,
+   "recorte": [
+    0.2218,
+    0.08,
+    0.5364,
+    0.82
+   ],
+   "mascara": "arco",
+   "sombra": 0.12
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "materia",
+     "receta": {
+      "textura": "velour_velvet",
+      "color": "#3b1c4a",
+      "foil": "#ffe9c9",
+      "rep": 1.4,
+      "prof": 0.12,
+      "brillo": 0.05,
+      "fuerza": 1,
+      "desplazar": [
+       0,
+       0
+      ],
+      "dibujo": [
+       {
+        "t": "texto",
+        "texto": "Sara",
+        "familia": "Syne",
+        "peso": 700,
+        "tam": 84,
+        "x": 380,
+        "y": 887.25,
+        "alin": "center",
+        "espacio": 0,
+        "ligado": "nombre"
+       }
+      ]
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "imagen",
+     "arte": "rijks-gugpv",
+     "x": 0.51,
+     "y": 0.4,
+     "w": 0.6712,
+     "h": 0.8508,
+     "recorte": [
+      0.1832,
+      0.08,
+      0.6335,
+      0.8
+     ],
+     "mascara": "arco",
+     "sombra": 0.12
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "materia",
+     "receta": {
+      "textura": "poly_wool_herringbone",
+      "color": "#3c4a4f",
+      "foil": "#f2e4c8",
+      "rep": 1.4,
+      "prof": 0.12,
+      "brillo": 0.05,
+      "fuerza": 1,
+      "desplazar": [
+       0,
+       0
+      ],
+      "dibujo": [
+       {
+        "t": "texto",
+        "texto": "Sara",
+        "familia": "Syne",
+        "peso": 700,
+        "tam": 84,
+        "x": 380,
+        "y": 887.25,
+        "alin": "center",
+        "espacio": 0,
+        "ligado": "nombre"
+       }
+      ]
+     },
+     "semilla": 0,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "imagen",
+     "arte": "rijks-opstz",
+     "x": 0.51,
+     "y": 0.4,
+     "w": 0.6712,
+     "h": 0.8508,
+     "recorte": [
+      0.2602,
+      0.1,
+      0.4595,
+      0.76
+     ],
+     "mascara": "arco",
+     "sombra": 0.12
+    }
+   ]
+  }
+ ]
+}

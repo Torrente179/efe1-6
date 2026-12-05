@@ -354,5 +354,152 @@
     },
     "tr": 0,
     "alto": 1.1
+  },
+  {
+    "id": "bodoni-moda",
+    "nombre": "Bodoni Moda",
+    "google": "Bodoni+Moda:opsz,wght@6..96,400..900",
+    "pila": "\"Bodoni Moda\", Didot, Georgia, serif",
+    "pesos": {
+      "normal": 500,
+      "negro": 800
+    },
+    "tr": 0,
+    "alto": 1.08
+  },
+  {
+    "id": "ibarra-real-nova",
+    "nombre": "Ibarra Real Nova",
+    "google": "Ibarra+Real+Nova:wght@400..700",
+    "pila": "\"Ibarra Real Nova\", Georgia, serif",
+    "pesos": {
+      "normal": 500,
+      "negro": 700
+    },
+    "tr": 0,
+    "alto": 1.12
+  },
+  {
+    "id": "libre-caslon-condensed",
+    "nombre": "Libre Caslon Condensed",
+    "google": "Libre+Caslon+Condensed:wght@400..700",
+    "pila": "\"Libre Caslon Condensed\", Georgia, serif",
+    "pesos": {
+      "normal": 500,
+      "negro": 700
+    },
+    "tr": 0,
+    "alto": 1.08
+  },
+  {
+    "id": "im-fell-english",
+    "nombre": "IM Fell English",
+    "google": "IM+Fell+English",
+    "pila": "\"IM Fell English\", Georgia, serif",
+    "pesos": {
+      "normal": 400
+    },
+    "tr": 0,
+    "alto": 1.12
+  },
+  {
+    "id": "literata",
+    "nombre": "Literata",
+    "google": "Literata:opsz,wght@7..72,200..900",
+    "pila": "\"Literata\", Georgia, serif",
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 800
+    },
+    "tr": 0,
+    "alto": 1.12
+  },
+  {
+    "id": "piazzolla",
+    "nombre": "Piazzolla",
+    "google": "Piazzolla:opsz,wght@8..30,100..900",
+    "pila": "\"Piazzolla\", Georgia, serif",
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 800
+    },
+    "tr": 0,
+    "alto": 1.12
+  },
+  {
+    "id": "ancizar-serif",
+    "nombre": "Ancizar Serif",
+    "google": "Ancizar+Serif:wght@300..900",
+    "pila": "\"Ancizar Serif\", Georgia, serif",
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 800
+    },
+    "tr": 0,
+    "alto": 1.12
+  },
+  {
+    "id": "mr-de-haviland",
+    "nombre": "Mr De Haviland",
+    "google": "Mr+De+Haviland",
+    "pila": "\"Mr De Haviland\", cursive",
+    "pesos": {
+      "normal": 400
+    },
+    "tr": 0,
+    "alto": 1.2
+  },
+  {
+    "id": "kalnia",
+    "nombre": "Kalnia",
+    "google": "Kalnia:wdth,wght@100..125,100..700",
+    "pila": "\"Kalnia\", Georgia, serif",
+    "pesos": {
+      "fino": 200,
+      "normal": 500,
+      "negro": 700
+    },
+    "tr": 0,
+    "alto": 1.08
+  },
+  {
+    "id": "imbue",
+    "nombre": "Imbue",
+    "google": "Imbue:opsz,wght@10..100,100..900",
+    "pila": "\"Imbue\", Georgia, serif",
+    "pesos": {
+      "fino": 200,
+      "normal": 500,
+      "negro": 800
+    },
+    "tr": 0,
+    "alto": 1.04
+  },
+  {
+    "id": "ballet",
+    "nombre": "Ballet",
+    "google": "Ballet:opsz@16..72",
+    "pila": "\"Ballet\", cursive",
+    "pesos": {
+      "normal": 400
+    },
+    "tr": 0,
+    "alto": 1.3
+  },
+  {
+    "id": "ysabeau",
+    "nombre": "Ysabeau",
+    "google": "Ysabeau:wght@1..1000",
+    "pila": "\"Ysabeau\", system-ui, sans-serif",
+    "pesos": {
+      "fino": 300,
+      "normal": 500,
+      "negro": 800
+    },
+    "tr": 0,
+    "alto": 1.12
   }
 ]

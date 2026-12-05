@@ -1,0 +1,4 @@
+<!-- Filete partido por un rombo pequeño. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 12">
+<line x1="0" y1="6" x2="88" y2="6" fill="none" stroke="currentColor" stroke-width=".8"/><line x1="112" y1="6" x2="200" y2="6" fill="none" stroke="currentColor" stroke-width=".8"/><path d="M100 1.6L104.4 6L100 10.4L95.6 6Z" fill="currentColor"/><circle cx="91.5" cy="6" r="1.1" fill="currentColor"/><circle cx="108.5" cy="6" r="1.1" fill="currentColor"/>
+</svg>

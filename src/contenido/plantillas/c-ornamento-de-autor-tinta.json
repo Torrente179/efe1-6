@@ -51,5 +51,58 @@
    "color": "#191714",
    "familia": "hubot-sans"
   }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "smk-7d278z593-kks1965-135",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.1188,
+     "h": 1.5883,
+     "recorte": [
+      0.0373,
+      0,
+      0.9255,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.915,
+     "w": 0.999,
+     "h": 0.2427,
+     "color": "#efe7d6"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4344,
+     "y": 0.9128,
+     "w": 0.7,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.1,
+     "ancho": 120,
+     "espaciado": -0.03,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#191714",
+     "familia": "hubot-sans"
+    }
+   ]
+  }
  ]
 }

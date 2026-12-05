@@ -1,0 +1,4 @@
+<!-- Cartela: filete grueso y fino. El papel de dentro es una caja aparte. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 42">
+<rect x="1" y="1" width="98" height="40" fill="none" stroke="currentColor" stroke-width=".9"/><rect x="3.2" y="3.2" width="93.6" height="35.6" fill="none" stroke="currentColor" stroke-width=".3"/>
+</svg>

@@ -1,0 +1,4 @@
+<!-- Filete doble: grueso y fino. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 8">
+<line x1="0" y1="2" x2="200" y2="2" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="0" y1="6" x2="200" y2="6" fill="none" stroke="currentColor" stroke-width=".45"/>
+</svg>

@@ -1,0 +1,165 @@
+{
+ "id": "c-algoritmo-mosaico",
+ "nombre": "Mosaico",
+ "orden": 161,
+ "coleccion": "Algoritmo",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "lienzo",
+   "motor": "algoritmo.vitral",
+   "receta": {
+    "plomo": "#0d0d12",
+    "vidrios": [
+     "#fff3c4",
+     "#ffc24d",
+     "#f2762e",
+     "#c92a3a",
+     "#6a1f6b",
+     "#1c2a7a",
+     "#0c1440"
+    ]
+   },
+   "semilla": 1784788217,
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.9989,
+   "h": 1.4181
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3645,
+   "y": 0.8992,
+   "w": 0.56,
+   "texto": "Sara",
+   "peso": 800,
+   "tam": 0.13,
+   "ancho": 120,
+   "espaciado": -0.03,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "color": "#ffffff",
+   "halo": {
+    "color": "#000000cc",
+    "r": 0.022
+   },
+   "familia": "hubot-sans"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "algoritmo.vitral",
+     "receta": {
+      "plomo": "#0a1012",
+      "vidrios": [
+       "#f7ffe0",
+       "#bfe38a",
+       "#4fb58a",
+       "#1f8aa0",
+       "#1c5a9c",
+       "#152a66",
+       "#0a1130"
+      ]
+     },
+     "semilla": 1768010598,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3645,
+     "y": 0.8992,
+     "w": 0.56,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.13,
+     "ancho": 120,
+     "espaciado": -0.03,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "halo": {
+      "color": "#000000cc",
+      "r": 0.022
+     },
+     "familia": "hubot-sans"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "noche",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "lienzo",
+     "motor": "algoritmo.vitral",
+     "receta": {
+      "plomo": "#120a10",
+      "vidrios": [
+       "#ffffff",
+       "#ffdfe6",
+       "#ff9db5",
+       "#e0457b",
+       "#8c1f6b",
+       "#43165c",
+       "#1c0c33"
+      ]
+     },
+     "semilla": 1751232979,
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.9989,
+     "h": 1.4181
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3645,
+     "y": 0.8992,
+     "w": 0.56,
+     "texto": "Sara",
+     "peso": 800,
+     "tam": 0.13,
+     "ancho": 120,
+     "espaciado": -0.03,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "color": "#ffffff",
+     "halo": {
+      "color": "#000000cc",
+      "r": 0.022
+     },
+     "familia": "hubot-sans"
+    }
+   ]
+  }
+ ]
+}
