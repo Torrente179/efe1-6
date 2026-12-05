@@ -33,6 +33,7 @@ import { nuevoId, nuevaFicha, iguales, resumen } from './seguridad.js';
 import { enviarCorreo } from './correo.js';
 import { correoPedidos } from './entorno.js';
 import { sanearDiseno } from '../comun/sanear-diseno.js';
+import { obrasSinVentaDiseno } from '../comun/venta.js';
 // La misma cuenta de páginas que hace la página de imprenta al componer la agenda
 import { componerAgenda } from '../app/imprenta/componer.js';
 import {
@@ -314,6 +315,7 @@ export const FALLOS = {
   'sin-diseno': [409, 'Al pedido le falta el diseño. Vuelve a hacerlo desde tu agenda.'],
   'diseno-alterado': [409, 'No se pudo comprobar el diseño guardado. Vuelve a hacer el pedido desde tu agenda.'],
   'faltan-archivos': [409, 'Faltan archivos del diseño por enviar.'],
+  'obra-sin-venta': [409, 'Tu portada usa una obra que todavía no está a la venta. Elige otra portada para hacer el pedido.'],
   importe: [409, 'El total del pedido no coincide con el del pago. Revísalo antes de pagar.'],
   tamano: [413, 'El archivo pesa demasiado.'],
   demasiados: [413, 'El pedido ya tiene todos los archivos que admite.'],
@@ -611,6 +613,8 @@ async function revisarDisenoGuardado(pedido) {
   } catch {
     return { error: 'diseno-alterado' };
   }
+  // Una portada con obras que aún no se venden (venta: false en el catálogo) no se cobra ni se fabrica
+  if (obrasSinVentaDiseno(diseno).length) return { error: 'obra-sin-venta' };
   const esperados = esperadosDe(diseno);
   const faltan = esperados.obligatorios.filter(
     (id) => !(pedido.archivos || []).some((a) => PATRON_ACTIVO_IMAGEN.exec(a.nombre)?.[1] === id)

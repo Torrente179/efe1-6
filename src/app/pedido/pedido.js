@@ -6,6 +6,7 @@ import { leerPedidoLocal, leerTodosArtesAvanzados } from '../avanzado/traspaso.j
 import { recolectarActivosDiseno, leerBlobMaestro, procesarImagenUsuario } from '../tres-pasos/imagenes.js';
 import { normalizarMateriales, calcularImporte, disenoLlevaOro, infoMateriales } from '../../comun/materiales.js';
 import { enviarArchivos, FalloEnvio, MENSAJES, avisoDeAlmacen } from './envio.js';
+import { obrasSinVenta } from '../../comun/venta.js';
 
 const $ = (s) => document.querySelector(s);
 const formulario = $('#pd-form');
@@ -282,7 +283,11 @@ if (!pedido || !pedido.portada || !pedido.estado || !pedido.modelo) {
   let mostrado = importeEstimado(pedido, tienda);
   pintarResumen(pedido, tienda, mostrado);
   pintarPortada(pedido);
-  if (!tienda || !tienda.disponible) {
+  // Obras que se pueden ver pero todavía no se venden: el pedido no sigue (el servidor también lo comprueba)
+  const sinVenta = obrasSinVenta(listasDe(pedido.modelo)).length > 0;
+  if (sinVenta) {
+    avisar('Esta portada todavía no se puede pedir.', 'Usa una foto de un parque nacional, y esas aún no están a la venta. Vuelve a tu agenda y elige otra portada.');
+  } else if (!tienda || !tienda.disponible) {
     avisar('Todavía no recibimos pedidos.', 'Tu diseño queda guardado en este navegador; cuando abramos los pedidos podrás terminarlo aquí.');
   } else if (tienda.subidaDirecta && tienda.subidaLista === false) {
     // El almacén está en R2 y su bucket no acepta subidas desde este sitio (o este sitio no

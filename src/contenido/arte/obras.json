@@ -632,6 +632,27 @@
   "credito": "Juan Diego Cano, Presidencia de Colombia, Nuquí, 2024 · Wikimedia Commons · dominio público (PDM)"
  },
  {
+  "id": "commons-amanecer-en-la-snsm",
+  "obra": "amanecer en la Sierra Nevada",
+  "autor": "Ascensoandinocolombia",
+  "anio": "2024",
+  "institucion": "Wikimedia Commons",
+  "licencia": "PNN Sierra Nevada de Santa Marta",
+  "creditoExigido": "",
+  "px": [
+   3024,
+   4032
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Amanecer_en_la_SNSM.jpg/500px-Amanecer_en_la_SNSM.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Amanecer_en_la_SNSM.jpg/1920px-Amanecer_en_la_SNSM.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/7/78/Amanecer_en_la_SNSM.jpg"
+  },
+  "credito": "Ascensoandinocolombia, amanecer en la Sierra Nevada, 2024 · Wikimedia Commons · CC BY 4.0 · PNN Sierra Nevada de Santa Marta",
+  "venta": false
+ },
+ {
   "id": "commons-avalanche-gorge-in-glacier-national-park",
   "obra": "Avalanche Gorge, Glacier National Park",
   "autor": "National Park Service",
@@ -650,6 +671,48 @@
    "maestra": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Avalanche_Gorge_in_Glacier_National_Park_%2854761591741%29.jpg"
   },
   "credito": "National Park Service, Avalanche Gorge, Glacier National Park · dominio público"
+ },
+ {
+  "id": "commons-cano-cristales-colombia-el-tapete-rojo",
+  "obra": "Caño Cristales",
+  "autor": "Mario Carvajal",
+  "anio": "2012",
+  "institucion": "Wikimedia Commons",
+  "licencia": "PNN Sierra de La Macarena",
+  "creditoExigido": "",
+  "px": [
+   2543,
+   3822
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/CA%C3%91O_CRISTALES_COLOMBIA%2C_EL_TAPETE_ROJO.jpg/500px-CA%C3%91O_CRISTALES_COLOMBIA%2C_EL_TAPETE_ROJO.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/CA%C3%91O_CRISTALES_COLOMBIA%2C_EL_TAPETE_ROJO.jpg/1920px-CA%C3%91O_CRISTALES_COLOMBIA%2C_EL_TAPETE_ROJO.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/d/de/CA%C3%91O_CRISTALES_COLOMBIA%2C_EL_TAPETE_ROJO.jpg"
+  },
+  "credito": "Mario Carvajal, Caño Cristales, 2012 · Wikimedia Commons · CC BY 3.0 · PNN Sierra de La Macarena",
+  "venta": false
+ },
+ {
+  "id": "commons-cano-cristales-el-rio-de-los-cinco-color",
+  "obra": "Caño Cristales",
+  "autor": "Mario Carvajal",
+  "anio": "2012",
+  "institucion": "Wikimedia Commons",
+  "licencia": "PNN Sierra de La Macarena",
+  "creditoExigido": "",
+  "px": [
+   2832,
+   4256
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/CA%C3%91O_CRISTALES_EL_R%C3%8DO_DE_LOS_CINCO_COLORES.jpg/500px-CA%C3%91O_CRISTALES_EL_R%C3%8DO_DE_LOS_CINCO_COLORES.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/CA%C3%91O_CRISTALES_EL_R%C3%8DO_DE_LOS_CINCO_COLORES.jpg/1920px-CA%C3%91O_CRISTALES_EL_R%C3%8DO_DE_LOS_CINCO_COLORES.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/0/00/CA%C3%91O_CRISTALES_EL_R%C3%8DO_DE_LOS_CINCO_COLORES.jpg"
+  },
+  "credito": "Mario Carvajal, Caño Cristales, 2012 · Wikimedia Commons · CC BY 3.0 · PNN Sierra de La Macarena",
+  "venta": false
  },
  {
   "id": "commons-canon-del-chicamocha-01",
@@ -710,6 +773,27 @@
    "maestra": "https://upload.wikimedia.org/wikipedia/commons/a/af/El_r%C3%ADo.jpg"
   },
   "credito": "Andrés de Santa María, El río, 1904 · Museo de Arte Moderno de Bogotá · dominio público"
+ },
+ {
+  "id": "commons-espeletia-hartwegiana",
+  "obra": "frailejón (Espeletia hartwegiana)",
+  "autor": "Cizalla",
+  "anio": "2024",
+  "institucion": "Wikimedia Commons",
+  "licencia": "PNN Los Nevados",
+  "creditoExigido": "",
+  "px": [
+   3888,
+   5184
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Espeletia_hartwegiana.jpg/500px-Espeletia_hartwegiana.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/Espeletia_hartwegiana.jpg/1920px-Espeletia_hartwegiana.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/9/93/Espeletia_hartwegiana.jpg"
+  },
+  "credito": "Cizalla, frailejón (Espeletia hartwegiana), 2024 · Wikimedia Commons · CC BY 4.0 · PNN Los Nevados",
+  "venta": false
  },
  {
   "id": "commons-farbenfrohe-felsen-petra-26",
@@ -832,6 +916,27 @@
   "credito": "Photochrom, monte Hermón, h. 1890–1900 · Library of Congress · dominio público"
  },
  {
+  "id": "commons-glaciar-sierra-nevada-de-santa-marta-pic",
+  "obra": "glaciar y Pico Bolívar",
+  "autor": "Rolo Andes",
+  "anio": "2025",
+  "institucion": "Wikimedia Commons",
+  "licencia": "PNN Sierra Nevada de Santa Marta",
+  "creditoExigido": "",
+  "px": [
+   4284,
+   5712
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Glaciar_sierra_nevada_de_santa_Marta_Pico_bol%C3%ADvar_al_fondo.jpg/500px-Glaciar_sierra_nevada_de_santa_Marta_Pico_bol%C3%ADvar_al_fondo.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Glaciar_sierra_nevada_de_santa_Marta_Pico_bol%C3%ADvar_al_fondo.jpg/1920px-Glaciar_sierra_nevada_de_santa_Marta_Pico_bol%C3%ADvar_al_fondo.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Glaciar_sierra_nevada_de_santa_Marta_Pico_bol%C3%ADvar_al_fondo.jpg"
+  },
+  "credito": "Rolo Andes, glaciar y Pico Bolívar, 2025 · Wikimedia Commons · CC BY 4.0 · PNN Sierra Nevada de Santa Marta",
+  "venta": false
+ },
+ {
   "id": "commons-hans-gude-air-study-ng-m-04248-national-",
   "obra": "Estudio de aire",
   "autor": "Hans Gude",
@@ -932,6 +1037,27 @@
   "credito": "Eber Roncancio, Lago de Tota, 2019 · Wikimedia Commons · CC BY 4.0"
  },
  {
+  "id": "commons-laguna-el-silencio-pnn",
+  "obra": "Laguna El Silencio",
+  "autor": "Ovv1987",
+  "anio": "2023",
+  "institucion": "Wikimedia Commons",
+  "licencia": "PNN Los Nevados",
+  "creditoExigido": "",
+  "px": [
+   4000,
+   3000
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Laguna_el_silencio_-PNN.jpg/500px-Laguna_el_silencio_-PNN.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Laguna_el_silencio_-PNN.jpg/1920px-Laguna_el_silencio_-PNN.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Laguna_el_silencio_-PNN.jpg"
+  },
+  "credito": "Ovv1987, Laguna El Silencio, 2023 · Wikimedia Commons · CC0 · PNN Los Nevados",
+  "venta": false
+ },
+ {
   "id": "commons-lavender-field-at-la-seigneurie-de-l-ile",
   "obra": "Île d’Orléans",
   "autor": "Campo de lavanda",
@@ -1010,6 +1136,27 @@
    "maestra": "https://upload.wikimedia.org/wikipedia/commons/1/18/Paisaje_del_Desierto_de_La_Tatacoa_en_el_Huila_Colombia.jpg"
   },
   "credito": "CesarRincon, desierto de la Tatacoa, 2018 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-paisaje-del-nevado-del-ruiz-parque-nacio",
+  "obra": "Nevado del Ruiz",
+  "autor": "Tomas Arciniegas Quintero",
+  "anio": "2023",
+  "institucion": "Wikimedia Commons",
+  "licencia": "PNN Los Nevados",
+  "creditoExigido": "",
+  "px": [
+   6016,
+   4000
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Paisaje_del_Nevado_del_Ruiz%2C_Parque_Nacional_Natural_Los_Nevados.jpg/500px-Paisaje_del_Nevado_del_Ruiz%2C_Parque_Nacional_Natural_Los_Nevados.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Paisaje_del_Nevado_del_Ruiz%2C_Parque_Nacional_Natural_Los_Nevados.jpg/1920px-Paisaje_del_Nevado_del_Ruiz%2C_Parque_Nacional_Natural_Los_Nevados.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/5/54/Paisaje_del_Nevado_del_Ruiz%2C_Parque_Nacional_Natural_Los_Nevados.jpg"
+  },
+  "credito": "Tomas Arciniegas Quintero, Nevado del Ruiz, 2023 · Wikimedia Commons · CC0 · PNN Los Nevados",
+  "venta": false
  },
  {
   "id": "commons-paramo-de-oceta-y-laguna-negra-mongua-bo",

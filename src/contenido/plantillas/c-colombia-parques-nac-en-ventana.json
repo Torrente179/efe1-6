@@ -1,0 +1,475 @@
+{
+ "id": "c-colombia-parques-nac-en-ventana",
+ "nombre": "En ventana",
+ "orden": 362,
+ "coleccion": "Colombia: parques nacionales",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#eef0ea"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "commons-laguna-el-silencio-pnn",
+   "x": 0.5,
+   "y": 0.42,
+   "w": 0.78,
+   "h": 0.9359,
+   "recorte": [
+    0.1875,
+    0,
+    0.6251,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8748,
+   "w": 0.4321,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.0432,
+   "ancho": 118,
+   "espaciado": 0.26,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "color": "#1b2620",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9286,
+   "w": 0.5641,
+   "texto": "LAGUNA EL SILENCIO · LOS NEVADOS",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#1b2620",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-espeletia-hartwegiana",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.001,
+      0.0509,
+      0.9981,
+      0.8982
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8748,
+     "w": 0.4321,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0432,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4065,
+     "texto": "FRAILEJÓN · LOS NEVADOS",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-cano-cristales-el-rio-de-los-cinco-color",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.001,
+      0.1015,
+      0.9981,
+      0.797
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8748,
+     "w": 0.4321,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0432,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.3718,
+     "texto": "CAÑO CRISTALES · META",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-amanecer-en-la-snsm",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.001,
+      0.0509,
+      0.9981,
+      0.8982
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8748,
+     "w": 0.4321,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0432,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4947,
+     "texto": "SIERRA NEVADA DE SANTA MARTA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-paisaje-del-nevado-del-ruiz-parque-nacio",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.2228,
+      0,
+      0.5543,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8748,
+     "w": 0.4321,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0432,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.2647,
+     "texto": "NEVADO DEL RUIZ",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-cano-cristales-colombia-el-tapete-rojo",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.001,
+      0.1016,
+      0.9981,
+      0.7967
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8748,
+     "w": 0.4321,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0432,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.3718,
+     "texto": "CAÑO CRISTALES · META",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-glaciar-sierra-nevada-de-santa-marta-pic",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.001,
+      0.0509,
+      0.9981,
+      0.8982
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8748,
+     "w": 0.4321,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0432,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4947,
+     "texto": "PICO BOLÍVAR · SIERRA NEVADA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

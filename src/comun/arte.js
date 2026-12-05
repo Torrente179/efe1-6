@@ -69,7 +69,7 @@ function leerObras(datos) {
       : { tipo: 'url', mini: esUrl(o.fuente.mini) ? o.fuente.mini : '', pantalla: o.fuente.pantalla, maestra: o.fuente.maestra };
     obras[o.id] = Object.freeze({
       id: o.id, obra: o.obra.trim(), autor: o.autor.trim(), anio: o.anio.trim(), institucion: o.institucion.trim(),
-      licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), credito: (o.credito || '').trim(), px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
+      licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), credito: (o.credito || '').trim(), venta: o.venta !== false, px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
     });
   });
   return obras;

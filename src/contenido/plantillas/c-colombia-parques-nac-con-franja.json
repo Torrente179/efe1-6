@@ -1,0 +1,580 @@
+{
+ "id": "c-colombia-parques-nac-con-franja",
+ "nombre": "Con franja",
+ "orden": 361,
+ "coleccion": "Colombia: parques nacionales",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#eef0ea"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "commons-glaciar-sierra-nevada-de-santa-marta-pic",
+   "x": 0.5,
+   "y": 0.38,
+   "w": 0.9989,
+   "h": 1.0777,
+   "recorte": [
+    0,
+    0.0954,
+    1,
+    0.8091
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3287,
+   "y": 0.8889,
+   "w": 0.4861,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.0486,
+   "ancho": 118,
+   "espaciado": 0.26,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "color": "#1b2620",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3338,
+   "y": 0.9426,
+   "w": 0.4947,
+   "texto": "PICO BOLÍVAR · SIERRA NEVADA",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#1b2620",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8797,
+   "y": 0.9426,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#1b2620",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-laguna-el-silencio-pnn",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.1524,
+      0,
+      0.6952,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3691,
+     "y": 0.9426,
+     "w": 0.5641,
+     "texto": "LAGUNA EL SILENCIO · LOS NEVADOS",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-espeletia-hartwegiana",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0,
+      0.0954,
+      1,
+      0.8091
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2897,
+     "y": 0.9426,
+     "w": 0.4065,
+     "texto": "FRAILEJÓN · LOS NEVADOS",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-cano-cristales-el-rio-de-los-cinco-color",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0,
+      0.141,
+      1,
+      0.718
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2721,
+     "y": 0.9426,
+     "w": 0.3718,
+     "texto": "CAÑO CRISTALES · META",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-amanecer-en-la-snsm",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0,
+      0.0954,
+      1,
+      0.8091
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3338,
+     "y": 0.9426,
+     "w": 0.4947,
+     "texto": "SIERRA NEVADA DE SANTA MARTA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-paisaje-del-nevado-del-ruiz-parque-nacio",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.1918,
+      0,
+      0.6165,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2192,
+     "y": 0.9426,
+     "w": 0.2647,
+     "texto": "NEVADO DEL RUIZ",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ea"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-cano-cristales-colombia-el-tapete-rojo",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0,
+      0.1411,
+      1,
+      0.7177
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1b2620",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2721,
+     "y": 0.9426,
+     "w": 0.3718,
+     "texto": "CAÑO CRISTALES · META",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1b2620",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

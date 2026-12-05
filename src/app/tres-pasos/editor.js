@@ -2327,7 +2327,8 @@ export function crearEditor(op) {
     terminarEdicion();
     confirmar(true);
     const grupos = new Map();
-    S.creditoPlantilla = { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, k) };
+    const sinVenta = artesDe(V.elementos).some((a) => OBRAS[a] && OBRAS[a].venta === false);
+    S.creditoPlantilla = { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, k), sinVenta };
     S.datos.portada = V.elementos.map((e, i) => {
       const c = clonar(e);
       c.id = uid();
@@ -2354,7 +2355,8 @@ export function crearEditor(op) {
     if (!caja) return;
     const c = S.creditoPlantilla;
     caja.hidden = !c || !c.lineas.length;
-    caja.innerHTML = c && c.lineas.length ? `<b>${esc(c.nombre)}</b>` + c.lineas.map((l) => `<span>${esc(l)}</span>`).join('') : '';
+    caja.innerHTML = c && c.lineas.length ? `<b>${esc(c.nombre)}</b>` + c.lineas.map((l) => `<span>${esc(l)}</span>`).join('')
+      + (c.sinVenta ? '<span class="ed-sin-venta">Solo para ver: esta foto es de un parque nacional y todavía no se puede pedir.</span>' : '') : '';
   }
 
   // ----- barra contextual -----

@@ -488,6 +488,7 @@
 /* Obra y autor de la plantilla elegida (no se imprime) */
 .ed-credito { grid-column: 1 / -1; display: grid; gap: 2px; margin: 0 2px 4px; font-size: 12px; line-height: 1.35; color: var(--tinta-2, #55544f); }
 .ed-credito b { font-weight: 650; color: var(--tinta, #151517); }
+.ed-sin-venta { margin-top: 2px; font-weight: 600; color: var(--tinta, #151517); }
 
 .ed-subir {
   grid-column: 1 / -1;
