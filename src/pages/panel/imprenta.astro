@@ -1,13 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Marca from '../../componentes/Marca.astro';
 import '../../estilos/base.css';
 import '../../estilos/editor.css';
 import '../../estilos/imprenta.css';
 ---
 
-<Base titulo="Paca · Imprenta" descripcion="Archivos de la agenda listos para imprenta y taller." sinIndexar cerrada>
+<Base titulo="Efe1:6 · Imprenta" descripcion="Archivos de la agenda listos para imprenta y taller." sinIndexar cerrada>
   <header class="imp-barra">
-    <a class="marca" href="/panel">Paca</a>
+    <Marca href="/panel" />
     <h1 id="imp-titulo">Imprenta</h1>
     <div class="imp-botones">
       <button type="button" class="boton imp-boton" id="imp-interior" disabled>Guardar el interior en PDF</button>

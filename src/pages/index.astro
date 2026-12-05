@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Marca from '../componentes/Marca.astro';
 import '../estilos/base.css';
 import '../estilos/papel-motor.css';
 import '../estilos/editor.css';
@@ -7,11 +8,11 @@ import '../estilos/tres-pasos.css';
 ---
 
 <Base
-  titulo="Paca · Diseña tu agenda cristiana"
+  titulo="Efe1:6 · Diseña tu agenda cristiana"
   descripcion="Diseña tu agenda cristiana: tu nombre, un versículo y tus fechas arman la portada y las páginas. Cámbialo todo a tu gusto y recíbela impresa."
 >
 <header class="barra">
-  <a class="marca" href="/">Paca</a>
+  <Marca />
   <ol class="ruta" aria-label="Pasos">
     <li><button type="button" data-ir="0"><b>1</b><span id="r-nombre">Nombre</span></button></li>
     <li><button type="button" data-ir="1"><b>2</b><span id="r-vers">Versículo</span></button></li>

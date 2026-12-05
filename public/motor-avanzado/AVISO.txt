@@ -1,4 +1,4 @@
-Motor de maquetación del modo avanzado de Paca
+Motor de maquetación del modo avanzado de Efe1:6
 
 Este programa es una versión modificada de DesignCraft, del equipo ArtCraft y sus colaboradores
 (https://github.com/storytold/designcraft, revisión a6b58c81353749dfcfeaa5a50666af0053b87b1b).

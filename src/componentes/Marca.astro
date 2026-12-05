@@ -1,0 +1,11 @@
+---
+// La marca del sitio: Efe1:6 (Efesios 1:6). En Archivo los dos puntos se apoyan en la altura de las
+// minúsculas; entre dos cifras quedan bajos, así que suben al centro óptico de los números.
+// La etiqueta repite el nombre completo: algunos lectores de pantalla pierden los dos puntos sueltos.
+interface Props {
+  href?: string;
+}
+const { href = '/' } = Astro.props;
+---
+
+<a class="marca" href={href} aria-label="Efe1:6">Efe1<span class="marca-puntos">:</span>6</a>

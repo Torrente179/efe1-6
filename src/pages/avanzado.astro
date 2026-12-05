@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Marca from '../componentes/Marca.astro';
 import '../estilos/base.css';
 import '../estilos/avanzado.css';
 import agenda from '../contenido/agenda.json';
@@ -11,12 +12,12 @@ const ALTO = agenda.altoMm || 210;
 ---
 
 <Base
-  titulo="Paca · Modo avanzado"
+  titulo="Efe1:6 · Modo avanzado"
   descripcion="Maquetación de tu agenda: la portada y los pliegos de interior, con el calendario como guía."
 >
   <div class="av">
     <header class="av-barra">
-      <a class="marca" href="/">Paca</a>
+      <Marca />
       <div class="av-titulo">
         <strong>Modo avanzado</strong>
         <span id="av-estado" role="status">Preparando maquetación…</span>

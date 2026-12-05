@@ -67,6 +67,11 @@ a { color: inherit; }
 
 .barra > * { pointer-events: auto; }
 
+/* Marca Efe1:6 (componentes/Marca.astro), igual en todas las barras: una sola línea, cifras de caja alta
+   y los dos puntos subidos al centro de las cifras, con un pelo de aire a cada lado */
+.marca { white-space: nowrap; font-variant-numeric: lining-nums proportional-nums; }
+.marca-puntos { position: relative; top: -0.065em; margin: 0 0.012em; }
+
 .barra .marca {
   font-size: 22px;
   font-weight: 800;

@@ -1,14 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Marca from '../../componentes/Marca.astro';
 import departamentos from '../../contenido/departamentos.json';
 import '../../estilos/base.css';
 import '../../estilos/editor.css';
 import '../../estilos/pedido.css';
 ---
 
-<Base titulo="Paca · Tu pedido" descripcion="Datos de entrega y pago de tu agenda." sinIndexar>
+<Base titulo="Efe1:6 · Tu pedido" descripcion="Datos de entrega y pago de tu agenda." sinIndexar>
   <header class="pd-barra">
-    <a class="marca" href="/">Paca</a>
+    <Marca />
     <a class="pd-enlace" id="pd-volver" href="/">Volver a tu agenda</a>
   </header>
 
