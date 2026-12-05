@@ -6,7 +6,7 @@
 //
 // La dirección firmada lleva dentro la hora de la firma. Para que sea la misma toda la semana (y el
 // navegador reutilice lo que ya bajó) se firma con el lunes a las 00:00 UTC y vale 7 días.
-import { OBRAS, CALIDADES, claveR2, urlFuente } from '../../../comun/arte.js';
+import { OBRAS, CALIDADES, claveR2, urlFuente, recorteDeClave } from '../../../comun/arte.js';
 import { configR2 } from '../../../servidor/entorno.js';
 import { r2Activo, r2Cabeza, firmarUrlR2, r2AceptaOrigen } from '../../../servidor/r2.js';
 
@@ -76,11 +76,19 @@ export async function GET({ params, request, url }) {
   const calidad = CALIDADES.includes(params.calidad) ? params.calidad : null;
   if (!obra || !calidad) return noEncontrado();
 
+  // «impresion» lleva la región en ?r=x_y_w_h
+  const recorte = calidad === 'impresion' ? recorteDeClave(url && url.searchParams.get('r')) : null;
+  if (calidad === 'impresion' && !recorte) return noEncontrado();
+
   const paraCanvas = url && url.searchParams.has('cors');
   if (r2Activo()) {
-    const clave = `${configR2().prefijo}/${claveR2(obra.id, calidad)}`;
+    // Si el almacén aún no tiene la copia media, la de pantalla sirve mejor que el museo
+    const candidatas = [claveR2(obra.id, calidad, recorte), ...(calidad === 'media' ? [claveR2(obra.id, 'pantalla')] : [])]
+      .map((k) => `${configR2().prefijo}/${k}`);
     const origen = (request && request.headers.get('origin')) || (url && url.origin) || '';
-    if (await enAlmacen(clave) && (!paraCanvas || (origen && await r2LeePara(origen)))) {
+    let clave = '';
+    for (const k of candidatas) if (await enAlmacen(k)) { clave = k; break; }
+    if (clave && (!paraCanvas || (origen && await r2LeePara(origen)))) {
       try {
         const desde = inicioSemana();
         const url = firmarUrlR2({ metodo: 'GET', clave, expiraSegundos: SEMANA_S, desde });
@@ -92,6 +100,8 @@ export async function GET({ params, request, url }) {
       }
     }
   }
+  // La copia de una región solo existe en el almacén: sin ella, el editor se queda con la que ya tiene
+  if (calidad === 'impresion') return noEncontrado();
   const destino = urlFuente(obra, calidad);
   return destino ? redirigir(destino, paraCanvas ? 600 : 3600, paraCanvas) : noEncontrado();
 }

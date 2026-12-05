@@ -262,7 +262,8 @@ function pintarCapas() {
     const ctx = contexto(V);
     const P = ctx.P;
     if (mEditor && modelo.portada) {
-      mEditor.pintarElementos(V.capas, modelo.portada, ctx);
+      // La tapa de «Tu agenda» enseña las obras a la resolución con que se imprimen
+      mEditor.pintarElementos(V.capas, modelo.portada, V === vistaTapa ? { ...ctx, calidadArte: 'impresion' } : ctx);
       continue;
     }
     if (!V.placa) {
@@ -1319,6 +1320,59 @@ $('#en-blanco').addEventListener('click', () => {
   aplicar();
   irA(HOJA.mesa);
 });
+
+// ---------- Lupa: la portada a tamaño de imprenta ----------
+// 148 mm a 300 ppp son 1748 puntos: la portada se pinta con ese ancho en píxeles de pantalla reales
+// (dividido por devicePixelRatio), con las obras en su copia de imprenta. Se recorre arrastrando.
+{
+  const lupa = $('#lupa');
+  const vista = $('#lupa-vista');
+  const portadaLupa = $('#lupa-portada');
+  const ANCHO_IMPRESO = 1748;
+  async function abrirLupa() {
+    if (!lupa || typeof lupa.showModal !== 'function') return;
+    const dpr = window.devicePixelRatio || 1;
+    portadaLupa.style.width = `${ANCHO_IMPRESO / dpr}px`;
+    lupa.showModal();
+    const ctx = contexto(vistaTapa);
+    const lienzo = $('canvas', portadaLupa);
+    lienzo.width = ANCHO_IMPRESO;
+    lienzo.height = Math.round((ANCHO_IMPRESO * 210) / 148);
+    const g = lienzo.getContext('2d');
+    if (ctx.estampa || !mEditor) {
+      // Tapa de tela o cuero: no se imprime fondo, se ve el color del material
+      g.fillStyle = getComputedStyle(tapa).backgroundColor || '#3a3a3a';
+      g.fillRect(0, 0, lienzo.width, lienzo.height);
+    } else {
+      await mEditor.pintarFondoRespaldo(lienzo, ctx.fondo).catch(() => {});
+    }
+    if (mEditor && modelo.portada) mEditor.pintarElementos($('.capas', portadaLupa), modelo.portada, { ...ctx, calidadArte: 'impresion' });
+    // Empieza centrada en el nombre (abajo) o en el centro de la portada
+    requestAnimationFrame(() => {
+      vista.scrollLeft = (vista.scrollWidth - vista.clientWidth) / 2;
+      vista.scrollTop = (vista.scrollHeight - vista.clientHeight) / 2;
+    });
+  }
+  $('#ver-cerca')?.addEventListener('click', abrirLupa);
+  $('#lupa-cerrar')?.addEventListener('click', () => lupa.close());
+  lupa?.addEventListener('click', (ev) => { if (ev.target === lupa) lupa.close(); });
+  // Arrastrar para recorrerla con el ratón (en táctil ya se desplaza con el dedo)
+  let arrastre = null;
+  vista?.addEventListener('pointerdown', (ev) => {
+    if (ev.pointerType !== 'mouse' || ev.button !== 0) return;
+    arrastre = { x: ev.clientX, y: ev.clientY, l: vista.scrollLeft, t: vista.scrollTop };
+    vista.classList.add('arrastra');
+    vista.setPointerCapture(ev.pointerId);
+  });
+  vista?.addEventListener('pointermove', (ev) => {
+    if (!arrastre) return;
+    vista.scrollLeft = arrastre.l - (ev.clientX - arrastre.x);
+    vista.scrollTop = arrastre.t - (ev.clientY - arrastre.y);
+  });
+  const soltar = () => { arrastre = null; vista?.classList.remove('arrastra'); };
+  vista?.addEventListener('pointerup', soltar);
+  vista?.addEventListener('pointercancel', soltar);
+}
 
 $('#reiniciar').addEventListener('click', () => {
   for (const f of estado.fechas) anio?.quitar(f.fecha);

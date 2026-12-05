@@ -14,8 +14,15 @@ const archivosObras = import.meta.glob('../contenido/arte/*.json', { eager: true
 const datosObras = Object.keys(archivosObras).sort().flatMap((k) => (Array.isArray(archivosObras[k]) ? archivosObras[k] : []));
 
 export const ID_ARTE = /^[a-z0-9-]{3,48}$/;
-export const CALIDADES = ['mini', 'pantalla', 'maestra'];
-export const LADO_ARTE = { mini: 600, pantalla: 2400, maestra: 10000 };
+// mini: miniaturas de la bandeja · media: la portada en la mesa · pantalla: la mesa ampliada y el libro ·
+// impresion: solo la región que usa una plantilla, a la resolución de imprenta («Tu agenda» y su lupa) ·
+// maestra: el original (página de imprenta)
+export const CALIDADES = ['mini', 'media', 'pantalla', 'impresion', 'maestra'];
+export const LADO_ARTE = { mini: 600, media: 1400, pantalla: 2400, maestra: 10000 };
+// Formato de cada copia en el almacén
+export const FORMATO_ARTE = { mini: 'jpg', media: 'webp', pantalla: 'jpg', impresion: 'webp', maestra: 'jpg' };
+// Píxeles por ancho de portada a 300 ppp (148 mm ≈ 1748 px; con margen)
+export const PX_IMPRESION = 1800;
 
 const hayTexto = (v) => typeof v === 'string' && v.trim() !== '';
 const esTexto = (v) => typeof v === 'string';
@@ -72,23 +79,42 @@ export const OBRAS = Object.freeze(leerObras(datosObras));
 
 const calidadValida = (c) => (CALIDADES.includes(c) ? c : 'pantalla');
 
-/** Dirección del propio sitio para la imagen de una obra: /arte/<id>/<calidad>. '' si el id no vale. */
-export function urlArte(id, calidad = 'pantalla') {
+/** Región [x, y, w, h] como clave estable: fracciones con 4 decimales unidas por «_» (región entera: «0_0_1_1»). */
+export function claveRecorte(r) {
+  const v = Array.isArray(r) && r.length === 4 && r.every((n) => typeof n === 'number' && Number.isFinite(n)) ? r : [0, 0, 1, 1];
+  return v.map((n) => String(+Math.min(1, Math.max(0, n)).toFixed(4))).join('_');
+}
+const CLAVE_RECORTE = /^[0-9.]{1,6}_[0-9.]{1,6}_[0-9.]{1,6}_[0-9.]{1,6}$/;
+/** Lee una clave de recorte; null si no vale. */
+export function recorteDeClave(k) {
+  if (typeof k !== 'string' || !CLAVE_RECORTE.test(k)) return null;
+  const v = k.split('_').map(Number);
+  return v.every((n) => Number.isFinite(n) && n >= 0 && n <= 1) && v[2] > 0 && v[3] > 0 ? v : null;
+}
+
+/** Dirección del propio sitio para la imagen de una obra: /arte/<id>/<calidad>. '' si el id no vale.
+ *  Con calidad «impresion», `recorte` dice qué región de la obra. */
+export function urlArte(id, calidad = 'pantalla', recorte = null) {
   if (typeof id !== 'string' || !ID_ARTE.test(id)) return '';
-  return `/arte/${id}/${calidadValida(calidad)}`;
+  const c = calidadValida(calidad);
+  return c === 'impresion' ? `/arte/${id}/impresion?r=${claveRecorte(recorte)}` : `/arte/${id}/${c}`;
 }
 
 /** Igual que urlArte, para leer la imagen desde un canvas (crossOrigin): la ruta solo manda a R2 si su CORS lo permite. */
 export function urlArteCanvas(id, calidad = 'pantalla') {
-  const u = urlArte(id, calidad);
+  const c = calidad === 'impresion' ? 'pantalla' : calidad;
+  const u = urlArte(id, c);
   return u ? `${u}?cors=1` : '';
 }
 
 /** Dirección del museo para esa calidad (la que se usa mientras el almacén no tiene la copia). */
 export function urlFuente(obra, calidad = 'pantalla') {
   if (!obra || !obra.fuente) return '';
-  const c = calidadValida(calidad);
+  // Lo que el almacén aún no tiene se pide al museo: «impresion» como «pantalla», «media» a 1400 px
+  const c0 = calidadValida(calidad);
+  const c = c0 === 'impresion' ? 'pantalla' : c0;
   const f = obra.fuente;
+  if (c === 'media' && f.tipo !== 'iiif') return f.pantalla;
   if (f.tipo === 'iiif') {
     if (c === 'maestra') {
       const lado = LADO_ARTE.maestra;
@@ -100,10 +126,12 @@ export function urlFuente(obra, calidad = 'pantalla') {
   return c === 'maestra' ? f.maestra : c === 'mini' && f.mini ? f.mini : f.pantalla;
 }
 
-/** Clave de la copia en el almacén, dentro del prefijo configurado: arte/<id>/<calidad>.jpg */
-export function claveR2(id, calidad) {
+/** Clave de la copia en el almacén, dentro del prefijo configurado: arte/<id>/<calidad>.<jpg|webp>;
+ *  la de impresión de una región es arte/<id>/r-<clave del recorte>.webp */
+export function claveR2(id, calidad, recorte = null) {
   if (typeof id !== 'string' || !ID_ARTE.test(id) || !CALIDADES.includes(calidad)) throw new Error('Obra o calidad no válida');
-  return `arte/${id}/${calidad}.jpg`;
+  if (calidad === 'impresion') return `arte/${id}/r-${claveRecorte(recorte)}.webp`;
+  return `arte/${id}/${calidad}.${FORMATO_ARTE[calidad]}`;
 }
 
 /** «Obra: <obra>, <autor>, <año> · <institución>», con el crédito que pida la licencia si lo hay. */

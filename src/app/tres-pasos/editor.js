@@ -22,7 +22,7 @@ import { procesarImagenUsuario } from './imagenes.js';
 import { leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
 import { materia } from './materia.js';
 import { disenoLlevaOro } from '../../comun/materiales.js';
-import { OBRAS, urlArte, urlArteCanvas, creditoObra, artesDe } from '../../comun/arte.js';
+import { OBRAS, urlArte, urlArteCanvas, creditoObra, artesDe, LADO_ARTE } from '../../comun/arte.js';
 import { KITS, FAMILIAS_KIT, elementosKit, miniKit, esFondoKit } from './piezas-kit.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
@@ -477,7 +477,7 @@ function normalizar(c) {
     tonos: (Array.isArray(p.tonos) && p.tonos.length === 5 && p.tonos.every(esHex) ? p.tonos : PALETA_BASE.tonos).slice(),
     acento: esHex(p.acento) ? p.acento : PALETA_BASE.acento
   };
-  const calidadArte = c && ['mini', 'pantalla', 'maestra'].includes(c.calidadArte) ? c.calidadArte : 'pantalla';
+  const calidadArte = c && ['mini', 'pantalla', 'impresion', 'maestra'].includes(c.calidadArte) ? c.calidadArte : 'pantalla';
   return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null, estampa: estampaValida(c && c.estampa), calidadArte };
 }
 
@@ -700,6 +700,37 @@ function teselaArte(obra, recorte, calidad) {
   return teselas.get(clave);
 }
 
+// Imágenes de obra que el navegador ya tiene descargadas, y las que se están pidiendo
+const artesCargadas = new Set();
+const artesPedidas = new Map();
+function cargarArte(url) {
+  if (artesCargadas.has(url)) return Promise.resolve(true);
+  if (!artesPedidas.has(url)) {
+    artesPedidas.set(url, new Promise((ok) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => { artesCargadas.add(url); artesPedidas.delete(url); ok(true); };
+      img.onerror = () => { artesPedidas.delete(url); ok(false); };
+      img.src = url;
+    }));
+  }
+  return artesPedidas.get(url);
+}
+// Copia que necesita una imagen en la mesa: la media (1400 px) si la región que se ve, con la portada a
+// unos 560 px de ancho, cabe en ella; si es un detalle pequeño de la obra, la de pantalla (2400 px)
+// Ancho (px CSS) con que se ve la portada en la mesa; el editor lo actualiza al medirla
+let anchoMesa = 520;
+function calidadMesa(el, obra, W, H) {
+  const r = recorteDe(el.recorte);
+  const [IW, IH] = obra.px;
+  const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+  const lado = Math.max(IW, IH);
+  const porAncho = ((W / 100) * anchoMesa * dpr / r[2]) * (lado / IW);
+  const porAlto = ((H / 100) * anchoMesa * dpr / r[3]) * (lado / IH);
+  // Hasta un 25 % de ampliación no se nota; más allá, la copia de pantalla
+  return Math.max(porAncho, porAlto) <= LADO_ARTE.media * 1.25 ? 'media' : 'pantalla';
+}
+
 function pintarArte(n, r, el, ctx) {
   const obra = OBRAS[el.arte];
   const s = r.style;
@@ -719,11 +750,49 @@ function pintarArte(n, r, el, ctx) {
     });
     return;
   }
-  const g = geometriaArte(obra, el.recorte, el.encuadre, W, H);
-  s.backgroundImage = `url("${urlArte(obra.id, ctx.calidadArte)}")`;
-  s.backgroundSize = g.tam;
-  s.backgroundPosition = g.pos;
-  s.backgroundRepeat = 'no-repeat';
+  const ponerCompleta = (url) => {
+    const g = geometriaArte(obra, el.recorte, el.encuadre, W, H);
+    s.backgroundImage = `url("${url}")`;
+    s.backgroundSize = g.tam;
+    s.backgroundPosition = g.pos;
+    s.backgroundRepeat = 'no-repeat';
+  };
+  // La copia de impresión es solo la región: se pinta como una obra entera de ese tamaño
+  const ponerRegion = (url) => {
+    const r = recorteDe(el.recorte);
+    const g = geometriaArte({ px: [r[2] * obra.px[0], r[3] * obra.px[1]] }, null, el.encuadre, W, H);
+    s.backgroundImage = `url("${url}")`;
+    s.backgroundSize = g.tam;
+    s.backgroundPosition = g.pos;
+    s.backgroundRepeat = 'no-repeat';
+  };
+  const c = ctx.calidadArte;
+  if (c === 'mini' || c === 'maestra') {
+    const u = urlArte(obra.id, c);
+    ponerCompleta(u);
+    if (c === 'mini') cargarArte(u); // queda anotada: la mesa la usa mientras llega la buena
+    return;
+  }
+  // En la mesa, la copia justa para lo que se ve; en «Tu agenda», la región a resolución de imprenta.
+  // Mientras llega se ve la mejor copia que el navegador ya tiene (como mínimo, la miniatura de la bandeja).
+  const objetivo = c === 'impresion' ? 'impresion' : calidadMesa(el, obra, W, H);
+  const urlObjetivo = urlArte(obra.id, objetivo, el.recorte);
+  const pintarObjetivo = (u) => (objetivo === 'impresion' ? ponerRegion(u) : ponerCompleta(u));
+  if (artesCargadas.has(urlObjetivo)) pintarObjetivo(urlObjetivo);
+  else {
+    ponerCompleta(['pantalla', 'media', 'mini'].map((x) => urlArte(obra.id, x)).find((u) => artesCargadas.has(u)) || urlArte(obra.id, 'mini'));
+    const firma = n._firma;
+    cargarArte(urlObjetivo).then((bien) => { if (bien && n._firma === firma) pintarObjetivo(urlObjetivo); });
+  }
+  // Si el cliente se queda en esta portada, la copia media se cambia por la de pantalla (para ampliar y para el libro)
+  if (objetivo === 'media') {
+    const firma = n._firma;
+    const urlPantalla = urlArte(obra.id, 'pantalla');
+    setTimeout(() => {
+      if (n._firma !== firma || !n.isConnected) return;
+      cargarArte(urlPantalla).then((bien) => { if (bien && n._firma === firma) ponerCompleta(urlPantalla); });
+    }, 3000);
+  }
 }
 
 // Texto relleno con una obra (background-clip: text)
@@ -752,7 +821,7 @@ export async function esperarGenerados() {
 }
 // Píxeles por ancho completo de la superficie: miniatura, pantalla o imprenta (148 mm a 300 ppp ≈ 1750 px; 1800 con margen)
 function pxPorAncho(n, el, ctx) {
-  if (ctx.calidadArte === 'maestra') return 1800;
+  if (ctx.calidadArte === 'maestra' || ctx.calidadArte === 'impresion') return 1800;
   if (ctx.calidadArte === 'mini') return 300;
   const r = n.getBoundingClientRect();
   const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
@@ -1575,6 +1644,14 @@ export function crearEditor(op) {
     const w = S.base * S.zoom;
     S.W = Math.round(w);
     S.H = Math.round(w / p);
+    // Ancho de la portada en pantalla: decide la copia de las obras. Si se amplía bastante (zoom),
+    // se repintan para pedir la copia mayor
+    anchoMesa = S.sup === 'portada' ? S.W : S.W / 2;
+    if (anchoMesa > S.anchoPintado * 1.25) {
+      S.anchoPintado = anchoMesa;
+      for (const n of nodos.values()) n._firma = null;
+      requestAnimationFrame(() => S.vivo && render());
+    } else if (!S.anchoPintado) S.anchoPintado = anchoMesa;
     const mx = Math.max(0, (S.W - aw) / 2 + 60);
     const my = Math.max(0, (S.H - ah) / 2 + 60);
     S.pan = S.zoom <= 1 ? [0, 0] : [limitar(S.pan[0], -mx, mx), limitar(S.pan[1], -my, my)];

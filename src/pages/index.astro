@@ -141,9 +141,19 @@ import '../estilos/tres-pasos.css';
         <div class="avance">
           <a class="boton iman" href="#" id="ir-editor">Pedir esta agenda</a>
           <button type="button" class="mini" id="hojear" hidden>Abrir y hojear</button>
+          <button type="button" class="mini" id="ver-cerca">Ver la portada de cerca</button>
           <button type="button" class="mini" data-ir="3">Volver a la mesa de trabajo</button>
           <button type="button" class="mini" id="reiniciar">Empezar de nuevo</button>
         </div>
+        <dialog class="lupa" id="lupa" aria-label="Portada a tamaño de imprenta">
+          <div class="lupa-cab">
+            <p>Así se imprime la portada: a 300 puntos por pulgada, un punto de tu pantalla por cada punto impreso. Arrastra para recorrerla. En papel, los colores pueden variar un poco.</p>
+            <button type="button" class="mini" id="lupa-cerrar">Cerrar</button>
+          </div>
+          <div class="lupa-vista" id="lupa-vista">
+            <div class="lupa-portada" id="lupa-portada"><canvas aria-hidden="true"></canvas><div class="capas"></div></div>
+          </div>
+        </dialog>
         <p class="despues" id="despues">La imprimimos y la encuadernamos con este diseño, y la enviamos a tu casa. Recibes la confirmación del pedido por correo.</p>
       </div>
       <nav class="hojeo-salto" id="hojeo-salto" aria-label="Saltar a sección de la agenda" hidden></nav>
