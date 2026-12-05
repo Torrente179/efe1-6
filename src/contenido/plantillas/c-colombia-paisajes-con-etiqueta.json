@@ -1,0 +1,765 @@
+{
+ "id": "c-colombia-paisajes-con-etiqueta",
+ "nombre": "Con etiqueta",
+ "orden": 350,
+ "coleccion": "Colombia: paisajes",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "commons-canon-del-chicamocha-01",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.0219,
+    0,
+    0.9561,
+    1
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.3449,
+   "y": 0.8777,
+   "w": 0.5506,
+   "h": 0.1765,
+   "color": "#f1ece2",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3451,
+   "y": 0.866,
+   "w": 0.4626,
+   "texto": "Sara",
+   "peso": 650,
+   "tam": 0.08,
+   "ancho": 110,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#1f2a24",
+   "grupo": "placa-2",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3453,
+   "y": 0.9122,
+   "w": 0.4632,
+   "texto": "CHICAMOCHA · SANTANDER · 2027",
+   "peso": 500,
+   "tam": 0.019,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#1f2a24",
+   "opacidad": 0.75,
+   "grupo": "placa-2",
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-formaciones-rocosas-del-desierto-gris-de",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2698,
+      0,
+      0.3254,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3221,
+     "y": 0.8777,
+     "w": 0.5032,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3222,
+     "y": 0.866,
+     "w": 0.4152,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2895,
+     "y": 0.9122,
+     "w": 0.3498,
+     "texto": "TATACOA · HUILA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-paisaje-de-paramo-con-neblina-paramo-oce",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2358,
+      0,
+      0.5283,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.361,
+     "y": 0.8777,
+     "w": 0.5825,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3611,
+     "y": 0.866,
+     "w": 0.4945,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3612,
+     "y": 0.9122,
+     "w": 0.4948,
+     "texto": "PÁRAMO DE OCETÁ · BOYACÁ · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-lago-de-tota-boyaca-colombia",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3368,
+     "y": 0.8777,
+     "w": 0.5346,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3369,
+     "y": 0.866,
+     "w": 0.4466,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3373,
+     "y": 0.9122,
+     "w": 0.4475,
+     "texto": "LAGO DE TOTA · BOYACÁ · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-piedra-y-embalse-del-penol-desde-dron-02",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0268,
+      1,
+      0.9464
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3287,
+     "y": 0.8777,
+     "w": 0.5187,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3288,
+     "y": 0.866,
+     "w": 0.4307,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3293,
+     "y": 0.9122,
+     "w": 0.4317,
+     "texto": "EL PEÑOL · ANTIOQUIA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-foggy-morning-pnn-valle-de-cocora-colomb",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2656,
+      0,
+      0.4689,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3691,
+     "y": 0.8777,
+     "w": 0.5984,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3692,
+     "y": 0.866,
+     "w": 0.5104,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3692,
+     "y": 0.9122,
+     "w": 0.5105,
+     "texto": "VALLE DE COCORA · QUINDÍO · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-20240830-nuqui-colombia-pais-de-la-belle",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3219,
+     "y": 0.8777,
+     "w": 0.5032,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.322,
+     "y": 0.866,
+     "w": 0.4152,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2735,
+     "y": 0.9122,
+     "w": 0.3183,
+     "texto": "NUQUÍ · CHOCÓ · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-johny-cay",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2657,
+      0,
+      0.4685,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.353,
+     "y": 0.8777,
+     "w": 0.5665,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.353,
+     "y": 0.866,
+     "w": 0.4785,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3533,
+     "y": 0.9122,
+     "w": 0.479,
+     "texto": "JOHNNY CAY · SAN ANDRÉS · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-paramo-de-oceta-y-laguna-negra-mongua-bo",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2355,
+      0,
+      0.5291,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3287,
+     "y": 0.8777,
+     "w": 0.5187,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3288,
+     "y": 0.866,
+     "w": 0.4307,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3293,
+     "y": 0.9122,
+     "w": 0.4317,
+     "texto": "LAGUNA NEGRA · OCETÁ · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-20240830-nuqui-colombia-pais-de-la-belle",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3221,
+     "y": 0.8777,
+     "w": 0.5032,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3222,
+     "y": 0.866,
+     "w": 0.4152,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2895,
+     "y": 0.9122,
+     "w": 0.3498,
+     "texto": "BALLENA · NUQUÍ · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-paisaje-del-desierto-de-la-tatacoa-en-el",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3221,
+     "y": 0.8777,
+     "w": 0.5032,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3222,
+     "y": 0.866,
+     "w": 0.4152,
+     "texto": "Sara",
+     "peso": 650,
+     "tam": 0.08,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2895,
+     "y": 0.9122,
+     "w": 0.3498,
+     "texto": "TATACOA · HUILA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

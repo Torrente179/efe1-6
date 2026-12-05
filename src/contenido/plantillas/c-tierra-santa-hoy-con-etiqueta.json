@@ -1,0 +1,686 @@
+{
+ "id": "c-tierra-santa-hoy-con-etiqueta",
+ "nombre": "Con etiqueta",
+ "orden": 390,
+ "coleccion": "Tierra Santa hoy",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "commons-the-dead-sea-49532877853",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.2799,
+    0,
+    0.4403,
+    1
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.2979,
+   "y": 0.8805,
+   "w": 0.4558,
+   "h": 0.1702,
+   "color": "#f0ebe3",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2981,
+   "y": 0.8689,
+   "w": 0.3678,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.072,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#26221d",
+   "grupo": "placa-2",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2496,
+   "y": 0.9122,
+   "w": 0.271,
+   "texto": "MAR MUERTO · 2027",
+   "peso": 500,
+   "tam": 0.019,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#26221d",
+   "opacidad": 0.75,
+   "grupo": "placa-2",
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-sea-of-galilee-israel",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.265,
+      0,
+      0.47,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.2982,
+     "y": 0.8805,
+     "w": 0.4558,
+     "h": 0.1702,
+     "color": "#f0ebe3",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2985,
+     "y": 0.8689,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#26221d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2815,
+     "y": 0.9122,
+     "w": 0.334,
+     "texto": "MAR DE GALILEA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#26221d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-farbenfrohe-felsen-petra-26",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0268,
+      1,
+      0.9464
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.2984,
+     "y": 0.8805,
+     "w": 0.4558,
+     "h": 0.1702,
+     "color": "#f0ebe3",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2985,
+     "y": 0.8689,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#26221d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2974,
+     "y": 0.9122,
+     "w": 0.3656,
+     "texto": "PETRA · JORDANIA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#26221d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-140375-arbel-cliff-pikiwiki-israel",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.265,
+      0,
+      0.47,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3368,
+     "y": 0.8805,
+     "w": 0.5346,
+     "h": 0.1702,
+     "color": "#f0ebe3",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3369,
+     "y": 0.8689,
+     "w": 0.4466,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#26221d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3373,
+     "y": 0.9122,
+     "w": 0.4475,
+     "texto": "MONTE ARBEL · GALILEA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#26221d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-wadi-kelt-dok-104817",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.1014,
+      1,
+      0.7972
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.4013,
+     "y": 0.8805,
+     "w": 0.6622,
+     "h": 0.1702,
+     "color": "#f0ebe3",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4015,
+     "y": 0.8689,
+     "w": 0.5742,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#26221d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.4011,
+     "y": 0.9122,
+     "w": 0.5735,
+     "texto": "WADI QELT · DESIERTO DE JUDEA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#26221d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-sea-of-galilee-at-sunset-dsf0254",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.2982,
+     "y": 0.8805,
+     "w": 0.4558,
+     "h": 0.1702,
+     "color": "#f0ebe3",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2985,
+     "y": 0.8689,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#26221d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2815,
+     "y": 0.9122,
+     "w": 0.334,
+     "texto": "MAR DE GALILEA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#26221d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-views-on-mount-nebo-in-jordan-looking-to",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3207,
+     "y": 0.8805,
+     "w": 0.5027,
+     "h": 0.1702,
+     "color": "#f0ebe3",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3208,
+     "y": 0.8689,
+     "w": 0.4147,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#26221d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3214,
+     "y": 0.9122,
+     "w": 0.416,
+     "texto": "DESDE EL MONTE NEBO · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#26221d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-the-historic-wall-of-the-old-city-of-jer",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0268,
+      1,
+      0.9464
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3287,
+     "y": 0.8805,
+     "w": 0.5187,
+     "h": 0.1702,
+     "color": "#f0ebe3",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3288,
+     "y": 0.8689,
+     "w": 0.4307,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#26221d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3293,
+     "y": 0.9122,
+     "w": 0.4317,
+     "texto": "MURALLA DE JERUSALÉN · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#26221d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-patmos-20180724042820-28919782097",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0268,
+      1,
+      0.9464
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.2975,
+     "y": 0.8805,
+     "w": 0.4558,
+     "h": 0.1702,
+     "color": "#f0ebe3",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2977,
+     "y": 0.8689,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#26221d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2177,
+     "y": 0.9122,
+     "w": 0.208,
+     "texto": "PATMOS · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#26221d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-sinkholes-near-the-dead-sea",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.2979,
+     "y": 0.8805,
+     "w": 0.4558,
+     "h": 0.1702,
+     "color": "#f0ebe3",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2981,
+     "y": 0.8689,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#26221d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2496,
+     "y": 0.9122,
+     "w": 0.271,
+     "texto": "MAR MUERTO · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#26221d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

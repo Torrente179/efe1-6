@@ -1,0 +1,411 @@
+{
+ "id": "c-estructuras-con-franja",
+ "nombre": "Con franja",
+ "orden": 421,
+ "coleccion": "Estructuras",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#eceae4"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "commons-view-looking-s-with-manhattan-tower-in-r",
+   "x": 0.5,
+   "y": 0.38,
+   "w": 1,
+   "h": 1.0784,
+   "recorte": [
+    0.1028,
+    0.1438,
+    0.7945,
+    0.7124
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3092,
+   "y": 0.8857,
+   "w": 0.45,
+   "texto": "SARA",
+   "peso": 600,
+   "tam": 0.0576,
+   "espaciado": 0.06,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "color": "#1c1c1e",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "martian-mono"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3074,
+   "y": 0.9426,
+   "w": 0.4412,
+   "texto": "PUENTE DE BROOKLYN · 1982",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#1c1c1e",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8797,
+   "y": 0.9426,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#1c1c1e",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eceae4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-jersey-corbiere-lighthouse-by-moonlight-",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.2007,
+      0.0687,
+      0.5987,
+      0.8626
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3092,
+     "y": 0.8857,
+     "w": 0.45,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.0576,
+     "espaciado": 0.06,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1c1c1e",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3338,
+     "y": 0.9426,
+     "w": 0.4947,
+     "texto": "FARO DE LA CORBIÈRE · JERSEY",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1c1c1e",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1c1c1e",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eceae4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-roman-bridge-over-the-gard-constructed-b",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.1787,
+      0.0367,
+      0.6425,
+      0.9265
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3092,
+     "y": 0.8857,
+     "w": 0.45,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.0576,
+     "espaciado": 0.06,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1c1c1e",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2809,
+     "y": 0.9426,
+     "w": 0.3876,
+     "texto": "PONT DU GARD · FRANCIA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1c1c1e",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1c1c1e",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eceae4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-lick-observatory-mt-hamilton-cal-lccn200",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.1655,
+      0.0367,
+      0.6689,
+      0.9265
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3092,
+     "y": 0.8857,
+     "w": 0.45,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.0576,
+     "espaciado": 0.06,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1c1c1e",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3514,
+     "y": 0.9426,
+     "w": 0.5294,
+     "texto": "OBSERVATORIO LICK · CALIFORNIA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1c1c1e",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1c1c1e",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eceae4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-the-forth-bridge-lccn2017660378",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.1787,
+      0.0367,
+      0.6425,
+      0.9265
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3092,
+     "y": 0.8857,
+     "w": 0.45,
+     "texto": "SARA",
+     "peso": 600,
+     "tam": 0.0576,
+     "espaciado": 0.06,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#1c1c1e",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3074,
+     "y": 0.9426,
+     "w": 0.4412,
+     "texto": "PUENTE DE FORTH · ESCOCIA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1c1c1e",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#1c1c1e",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

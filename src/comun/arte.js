@@ -39,6 +39,7 @@ function falloObra(o) {
   if (!hayTexto(o.institucion)) return 'le falta institucion';
   if (!hayTexto(o.licencia)) return 'le falta licencia';
   if (o.creditoExigido != null && !esTexto(o.creditoExigido)) return 'creditoExigido tiene que ser un texto';
+  if (o.credito != null && !esTexto(o.credito)) return 'credito tiene que ser un texto';
   if (!esPx(o.px)) return 'px tiene que ser [ancho, alto] en píxeles';
   const f = o.fuente;
   if (!f || typeof f !== 'object') return 'le falta fuente';
@@ -68,7 +69,7 @@ function leerObras(datos) {
       : { tipo: 'url', mini: esUrl(o.fuente.mini) ? o.fuente.mini : '', pantalla: o.fuente.pantalla, maestra: o.fuente.maestra };
     obras[o.id] = Object.freeze({
       id: o.id, obra: o.obra.trim(), autor: o.autor.trim(), anio: o.anio.trim(), institucion: o.institucion.trim(),
-      licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
+      licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), credito: (o.credito || '').trim(), px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
     });
   });
   return obras;
@@ -137,6 +138,8 @@ export function claveR2(id, calidad, recorte = null) {
 /** «Obra: <obra>, <autor>, <año> · <institución>», con el crédito que pida la licencia si lo hay. */
 export function creditoObra(obra) {
   if (!obra) return '';
+  // Una obra puede traer su línea de crédito completa (autor, obra, año · institución · licencia)
+  if (obra.credito) return obra.creditoExigido && !obra.credito.includes(obra.creditoExigido) ? `${obra.credito} · ${obra.creditoExigido}` : obra.credito;
   const linea = `Obra: ${[obra.obra, obra.autor, obra.anio].filter(Boolean).join(', ')} · ${obra.institucion}`;
   return obra.creditoExigido ? `${linea} · ${obra.creditoExigido}` : linea;
 }

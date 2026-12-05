@@ -1,0 +1,396 @@
+{
+ "id": "c-fotografia-del-mundo-en-ventana",
+ "nombre": "En ventana",
+ "orden": 412,
+ "coleccion": "Fotografía del mundo",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#eef0ee"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "commons-imperial-sand-dunes2c-southeastern-calif",
+   "x": 0.5,
+   "y": 0.42,
+   "w": 0.78,
+   "h": 0.9359,
+   "recorte": [
+    0.2222,
+    0,
+    0.5556,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8646,
+   "w": 0.3678,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.072,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#1d2326",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9286,
+   "w": 0.4758,
+   "texto": "DUNAS IMPERIAL · CALIFORNIA",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#1d2326",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ee"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-crevasses-glacier-blue-ice-nps-photo-173",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.2224,
+      0,
+      0.5552,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.2836,
+     "texto": "HIELO DE GLACIAR",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ee"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-avalanche-gorge-in-glacier-national-park",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.2222,
+      0,
+      0.5556,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4412,
+     "texto": "AVALANCHE GORGE · MONTANA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ee"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-lavender-field-at-la-seigneurie-de-l-ile",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.2222,
+      0,
+      0.5556,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4065,
+     "texto": "LAVANDA · ÎLE D’ORLÉANS",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ee"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-scraggly-tree-in-the-sand-at-the-mesquit",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.001,
+      0.1004,
+      0.9981,
+      0.7992
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.5452,
+     "texto": "VALLE DE LA MUERTE · CALIFORNIA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#eef0ee"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-spring-sunset-over-glacier-national-park",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.2222,
+      0,
+      0.5556,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.2994,
+     "texto": "GLACIER · MONTANA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

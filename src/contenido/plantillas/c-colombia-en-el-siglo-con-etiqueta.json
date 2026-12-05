@@ -1,0 +1,550 @@
+{
+ "id": "c-colombia-en-el-siglo-con-etiqueta",
+ "nombre": "Con etiqueta",
+ "orden": 370,
+ "coleccion": "Colombia en el siglo XIX",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "commons-frederic-edwin-church-the-falls-of-the-t",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.0619,
+    0,
+    0.8762,
+    1
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.4308,
+   "y": 0.8805,
+   "w": 0.72,
+   "h": 0.1702,
+   "color": "#efe8da",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4294,
+   "y": 0.8689,
+   "w": 0.632,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.072,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#2b2418",
+   "grupo": "placa-2",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.43,
+   "y": 0.9122,
+   "w": 0.6334,
+   "texto": "SALTO DEL TEQUENDAMA · CHURCH 1854 · 2027",
+   "peso": 500,
+   "tam": 0.019,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#2b2418",
+   "opacidad": 0.75,
+   "grupo": "placa-2",
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nga-10dcd16f-7fc6-4ac4-a93c-f77be29b39ec",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.1829,
+      0,
+      0.5186,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3771,
+     "y": 0.8805,
+     "w": 0.6144,
+     "h": 0.1702,
+     "color": "#efe8da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3772,
+     "y": 0.8689,
+     "w": 0.5264,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3772,
+     "y": 0.9122,
+     "w": 0.5263,
+     "texto": "TAMACA PALMS · CHURCH 1854 · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-nouvelleseytude00tria-0123",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0589,
+     "h": 1.5032,
+     "recorte": [
+      0,
+      0.0227,
+      1,
+      0.9547
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3852,
+     "y": 0.8805,
+     "w": 0.6303,
+     "h": 0.1702,
+     "color": "#efe8da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3854,
+     "y": 0.8689,
+     "w": 0.5423,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3852,
+     "y": 0.9122,
+     "w": 0.542,
+     "texto": "QUINA · EXPEDICIÓN BOTÁNICA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-el-rio",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2046,
+      0,
+      0.5907,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3691,
+     "y": 0.8805,
+     "w": 0.5984,
+     "h": 0.1702,
+     "color": "#efe8da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3692,
+     "y": 0.8689,
+     "w": 0.5104,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3692,
+     "y": 0.9122,
+     "w": 0.5105,
+     "texto": "EL RÍO · SANTA MARÍA 1904 · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-cat11052204-0019",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0989,
+     "h": 1.5599,
+     "recorte": [
+      0.0422,
+      0,
+      0.9156,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3691,
+     "y": 0.8805,
+     "w": 0.5984,
+     "h": 0.1702,
+     "color": "#efe8da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3692,
+     "y": 0.8689,
+     "w": 0.5104,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3692,
+     "y": 0.9122,
+     "w": 0.5105,
+     "texto": "UROPEDIUM LINDENII · 1860 · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nga-5c1af5ce-6637-4c87-9afa-f0de323ac27e",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2682,
+      0,
+      0.4636,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3852,
+     "y": 0.8805,
+     "w": 0.6303,
+     "h": 0.1702,
+     "color": "#efe8da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3854,
+     "y": 0.8689,
+     "w": 0.5423,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3852,
+     "y": 0.9122,
+     "w": 0.542,
+     "texto": "RÍO MAGDALENA · CHURCH 1853 · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-nouvelleseytude00tria-0131",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0589,
+     "h": 1.5032,
+     "recorte": [
+      0,
+      0.0227,
+      1,
+      0.9547
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3852,
+     "y": 0.8805,
+     "w": 0.6303,
+     "h": 0.1702,
+     "color": "#efe8da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3854,
+     "y": 0.8689,
+     "w": 0.5423,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3852,
+     "y": 0.9122,
+     "w": 0.542,
+     "texto": "QUINA · EXPEDICIÓN BOTÁNICA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "ia-nouvelleseytude00tria-0105",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0589,
+     "h": 1.5032,
+     "recorte": [
+      0,
+      0.0227,
+      1,
+      0.9547
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3852,
+     "y": 0.8805,
+     "w": 0.6303,
+     "h": 0.1702,
+     "color": "#efe8da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3854,
+     "y": 0.8689,
+     "w": 0.5423,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3852,
+     "y": 0.9122,
+     "w": 0.542,
+     "texto": "QUINA · EXPEDICIÓN BOTÁNICA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

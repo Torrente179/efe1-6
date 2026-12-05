@@ -38,6 +38,46 @@
   }
  },
  {
+  "id": "cma-1927-117",
+  "obra": "Entrada a Petra",
+  "autor": "David Roberts y Louis Haghe",
+  "anio": "1842–49",
+  "institucion": "Cleveland Museum of Art",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   2261,
+   3400
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://openaccess-cdn.clevelandart.org/1927.117/1927.117_web.jpg",
+   "pantalla": "https://openaccess-cdn.clevelandart.org/1927.117/1927.117_print.jpg",
+   "maestra": "https://openaccess-cdn.clevelandart.org/1927.117/1927.117_full.tif"
+  },
+  "credito": "David Roberts y Louis Haghe, Entrada a Petra, 1842–49 · Cleveland Museum of Art · CC0"
+ },
+ {
+  "id": "cma-1927-85",
+  "obra": "Mar de Galilea",
+  "autor": "David Roberts y Louis Haghe",
+  "anio": "1842–49",
+  "institucion": "Cleveland Museum of Art",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   3400,
+   2342
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://openaccess-cdn.clevelandart.org/1927.85/1927.85_web.jpg",
+   "pantalla": "https://openaccess-cdn.clevelandart.org/1927.85/1927.85_print.jpg",
+   "maestra": "https://openaccess-cdn.clevelandart.org/1927.85/1927.85_full.tif"
+  },
+  "credito": "David Roberts y Louis Haghe, Mar de Galilea, 1842–49 · Cleveland Museum of Art · CC0"
+ },
+ {
   "id": "cma-1936-19",
   "obra": "The Pigeon Tower at Bellevue",
   "autor": "Paul Cézanne",
@@ -245,6 +285,26 @@
    "pantalla": "https://openaccess-cdn.clevelandart.org/1958.21/1958.21_print.jpg",
    "maestra": "https://openaccess-cdn.clevelandart.org/1958.21/1958.21_full.tif"
   }
+ },
+ {
+  "id": "cma-1969-52",
+  "obra": "Tormenta en las montañas",
+  "autor": "Frederic Edwin Church",
+  "anio": "1847",
+  "institucion": "Cleveland Museum of Art",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   2824,
+   3400
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://openaccess-cdn.clevelandart.org/1969.52/1969.52_web.jpg",
+   "pantalla": "https://openaccess-cdn.clevelandart.org/1969.52/1969.52_print.jpg",
+   "maestra": "https://openaccess-cdn.clevelandart.org/1969.52/1969.52_full.tif"
+  },
+  "credito": "Frederic Edwin Church, Tormenta en las montañas, 1847 · Cleveland Museum of Art · CC0"
  },
  {
   "id": "cma-1970-161",
@@ -532,6 +592,766 @@
   }
  },
  {
+  "id": "commons-140375-arbel-cliff-pikiwiki-israel",
+  "obra": "PikiWiki Israel, acantilado del Arbel",
+  "autor": "מיכל פריימן",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 2.5",
+  "creditoExigido": "מיכל פריימן, PikiWiki Israel, acantilado del Arbel · Wikimedia Commons · CC BY 2.5",
+  "px": [
+   8192,
+   5464
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/140375_arbel_cliff_PikiWiki_Israel.jpg/500px-140375_arbel_cliff_PikiWiki_Israel.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/140375_arbel_cliff_PikiWiki_Israel.jpg/1920px-140375_arbel_cliff_PikiWiki_Israel.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/e/ed/140375_arbel_cliff_PikiWiki_Israel.jpg"
+  },
+  "credito": "מיכל פריימן, PikiWiki Israel, acantilado del Arbel · Wikimedia Commons · CC BY 2.5"
+ },
+ {
+  "id": "commons-20240830-nuqui-colombia-pais-de-la-belle",
+  "obra": "Presidencia de Colombia, Nuquí",
+  "autor": "Juan Diego Cano",
+  "anio": "2024",
+  "institucion": "Wikimedia Commons",
+  "licencia": "dominio público (PDM)",
+  "creditoExigido": "",
+  "px": [
+   9504,
+   6336
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/20240830_Nuqu%C3%AD_Colombia_pa%C3%ADs_de_la_belleza_Pac%C3%ADfico-_Juan_Diego_Cano01880.jpg/500px-20240830_Nuqu%C3%AD_Colombia_pa%C3%ADs_de_la_belleza_Pac%C3%ADfico-_Juan_Diego_Cano01880.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/20240830_Nuqu%C3%AD_Colombia_pa%C3%ADs_de_la_belleza_Pac%C3%ADfico-_Juan_Diego_Cano01880.jpg/1920px-20240830_Nuqu%C3%AD_Colombia_pa%C3%ADs_de_la_belleza_Pac%C3%ADfico-_Juan_Diego_Cano01880.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/b/b5/20240830_Nuqu%C3%AD_Colombia_pa%C3%ADs_de_la_belleza_Pac%C3%ADfico-_Juan_Diego_Cano01880.jpg"
+  },
+  "credito": "Juan Diego Cano, Presidencia de Colombia, Nuquí, 2024 · Wikimedia Commons · dominio público (PDM)"
+ },
+ {
+  "id": "commons-avalanche-gorge-in-glacier-national-park",
+  "obra": "Avalanche Gorge, Glacier National Park",
+  "autor": "National Park Service",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   6720,
+   4480
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Avalanche_Gorge_in_Glacier_National_Park_%2854761591741%29.jpg/500px-Avalanche_Gorge_in_Glacier_National_Park_%2854761591741%29.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Avalanche_Gorge_in_Glacier_National_Park_%2854761591741%29.jpg/1920px-Avalanche_Gorge_in_Glacier_National_Park_%2854761591741%29.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Avalanche_Gorge_in_Glacier_National_Park_%2854761591741%29.jpg"
+  },
+  "credito": "National Park Service, Avalanche Gorge, Glacier National Park · dominio público"
+ },
+ {
+  "id": "commons-canon-del-chicamocha-01",
+  "obra": "Cañón del Chicamocha",
+  "autor": "Juan Gómez",
+  "anio": "2019",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 2.0",
+  "creditoExigido": "Juan Gómez, Cañón del Chicamocha, 2019 · Wikimedia Commons · CC BY 2.0",
+  "px": [
+   3648,
+   4951
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Ca%C3%B1%C3%B3n_del_Chicamocha_01.jpg/500px-Ca%C3%B1%C3%B3n_del_Chicamocha_01.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Ca%C3%B1%C3%B3n_del_Chicamocha_01.jpg/1920px-Ca%C3%B1%C3%B3n_del_Chicamocha_01.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Ca%C3%B1%C3%B3n_del_Chicamocha_01.jpg"
+  },
+  "credito": "Juan Gómez, Cañón del Chicamocha, 2019 · Wikimedia Commons · CC BY 2.0"
+ },
+ {
+  "id": "commons-crevasses-glacier-blue-ice-nps-photo-173",
+  "obra": "hielo azul de glaciar",
+  "autor": "National Park Service",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   5406,
+   3600
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Crevasses_glacier_blue_ice_NPS_Photo_%2817314316625%29.jpg/500px-Crevasses_glacier_blue_ice_NPS_Photo_%2817314316625%29.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Crevasses_glacier_blue_ice_NPS_Photo_%2817314316625%29.jpg/1920px-Crevasses_glacier_blue_ice_NPS_Photo_%2817314316625%29.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Crevasses_glacier_blue_ice_NPS_Photo_%2817314316625%29.jpg"
+  },
+  "credito": "National Park Service, hielo azul de glaciar · dominio público"
+ },
+ {
+  "id": "commons-el-rio",
+  "obra": "El río",
+  "autor": "Andrés de Santa María",
+  "anio": "1904",
+  "institucion": "Museo de Arte Moderno de Bogotá",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   3156,
+   2647
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/El_r%C3%ADo.jpg/500px-El_r%C3%ADo.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/El_r%C3%ADo.jpg/1920px-El_r%C3%ADo.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/a/af/El_r%C3%ADo.jpg"
+  },
+  "credito": "Andrés de Santa María, El río, 1904 · Museo de Arte Moderno de Bogotá · dominio público"
+ },
+ {
+  "id": "commons-farbenfrohe-felsen-petra-26",
+  "obra": "arenisca de Petra",
+  "autor": "Rudolfo Kithera",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   2304,
+   3456
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Farbenfrohe_Felsen_%28Petra%29_-_26.jpg/500px-Farbenfrohe_Felsen_%28Petra%29_-_26.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Farbenfrohe_Felsen_%28Petra%29_-_26.jpg/1920px-Farbenfrohe_Felsen_%28Petra%29_-_26.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/4/4d/Farbenfrohe_Felsen_%28Petra%29_-_26.jpg"
+  },
+  "credito": "Rudolfo Kithera, arenisca de Petra · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-foggy-morning-pnn-valle-de-cocora-colomb",
+  "obra": "Valle de Cocora",
+  "autor": "Giulian Frisoni",
+  "anio": "2016",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 2.0",
+  "creditoExigido": "Giulian Frisoni, Valle de Cocora, 2016 · Wikimedia Commons · CC BY 2.0",
+  "px": [
+   5456,
+   3632
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Foggy_morning_-_PNN_Valle_de_Cocora%2C_Colombia.jpg/500px-Foggy_morning_-_PNN_Valle_de_Cocora%2C_Colombia.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Foggy_morning_-_PNN_Valle_de_Cocora%2C_Colombia.jpg/1920px-Foggy_morning_-_PNN_Valle_de_Cocora%2C_Colombia.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/2/28/Foggy_morning_-_PNN_Valle_de_Cocora%2C_Colombia.jpg"
+  },
+  "credito": "Giulian Frisoni, Valle de Cocora, 2016 · Wikimedia Commons · CC BY 2.0"
+ },
+ {
+  "id": "commons-formaciones-rocosas-del-desierto-gris-de",
+  "obra": "desierto gris de la Tatacoa",
+  "autor": "Cathetovar",
+  "anio": "2026",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   8160,
+   3768
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Formaciones_rocosas_del_desierto_gris_de_la_Tatacoa.jpg/500px-Formaciones_rocosas_del_desierto_gris_de_la_Tatacoa.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Formaciones_rocosas_del_desierto_gris_de_la_Tatacoa.jpg/1920px-Formaciones_rocosas_del_desierto_gris_de_la_Tatacoa.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Formaciones_rocosas_del_desierto_gris_de_la_Tatacoa.jpg"
+  },
+  "credito": "Cathetovar, desierto gris de la Tatacoa, 2026 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-frederic-edwin-church-the-falls-of-the-t",
+  "obra": "Salto del Tequendama",
+  "autor": "Frederic Edwin Church",
+  "anio": "1854",
+  "institucion": "Cincinnati Art Museum",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   2413,
+   3001
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Frederic_Edwin_Church_-_The_Falls_of_the_Tequendama_near_Bogota%2C_New_Granada_-_Google_Art_Project.jpg/500px-Frederic_Edwin_Church_-_The_Falls_of_the_Tequendama_near_Bogota%2C_New_Granada_-_Google_Art_Project.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Frederic_Edwin_Church_-_The_Falls_of_the_Tequendama_near_Bogota%2C_New_Granada_-_Google_Art_Project.jpg/1920px-Frederic_Edwin_Church_-_The_Falls_of_the_Tequendama_near_Bogota%2C_New_Granada_-_Google_Art_Project.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/0/01/Frederic_Edwin_Church_-_The_Falls_of_the_Tequendama_near_Bogota%2C_New_Granada_-_Google_Art_Project.jpg"
+  },
+  "credito": "Frederic Edwin Church, Salto del Tequendama, 1854 · Cincinnati Art Museum · dominio público"
+ },
+ {
+  "id": "commons-galilee-galilee-sea-and-plain-of-gennesa",
+  "obra": "mar de Galilea y llanura de Genesaret",
+  "autor": "American Colony Photo Department (colección Matson)",
+  "anio": "",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   4884,
+   3303
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Galilee._Galilee_Sea_and_Plain_of_Gennesareth_LOC_matpc.04568.jpg/500px-Galilee._Galilee_Sea_and_Plain_of_Gennesareth_LOC_matpc.04568.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Galilee._Galilee_Sea_and_Plain_of_Gennesareth_LOC_matpc.04568.jpg/1920px-Galilee._Galilee_Sea_and_Plain_of_Gennesareth_LOC_matpc.04568.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/3/33/Galilee._Galilee_Sea_and_Plain_of_Gennesareth_LOC_matpc.04568.jpg"
+  },
+  "credito": "American Colony Photo Department (colección Matson), mar de Galilea y llanura de Genesaret · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-general-view-mount-hermon-holy-land-i-e-",
+  "obra": "monte Hermón",
+  "autor": "Photochrom",
+  "anio": "h. 1890–1900",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   3768,
+   2795
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/General_view%2C_Mount_Hermon%2C_Holy_Land_%28i.e.%2C_Lebanon_and_Syria%29-LCCN2002725038.jpg/500px-General_view%2C_Mount_Hermon%2C_Holy_Land_%28i.e.%2C_Lebanon_and_Syria%29-LCCN2002725038.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/General_view%2C_Mount_Hermon%2C_Holy_Land_%28i.e.%2C_Lebanon_and_Syria%29-LCCN2002725038.jpg/1920px-General_view%2C_Mount_Hermon%2C_Holy_Land_%28i.e.%2C_Lebanon_and_Syria%29-LCCN2002725038.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/4/46/General_view%2C_Mount_Hermon%2C_Holy_Land_%28i.e.%2C_Lebanon_and_Syria%29-LCCN2002725038.jpg"
+  },
+  "credito": "Photochrom, monte Hermón, h. 1890–1900 · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-hans-gude-air-study-ng-m-04248-national-",
+  "obra": "Estudio de aire",
+  "autor": "Hans Gude",
+  "anio": "1873",
+  "institucion": "Nasjonalmuseet, Oslo",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "Hans Gude, Estudio de aire, 1873 · Nasjonalmuseet, Oslo · CC BY 4.0",
+  "px": [
+   5691,
+   8935
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Hans_Gude_-_Air_Study_-_NG.M.04248_-_National_Museum_of_Art%2C_Architecture_and_Design.jpg/500px-Hans_Gude_-_Air_Study_-_NG.M.04248_-_National_Museum_of_Art%2C_Architecture_and_Design.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Hans_Gude_-_Air_Study_-_NG.M.04248_-_National_Museum_of_Art%2C_Architecture_and_Design.jpg/1920px-Hans_Gude_-_Air_Study_-_NG.M.04248_-_National_Museum_of_Art%2C_Architecture_and_Design.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Hans_Gude_-_Air_Study_-_NG.M.04248_-_National_Museum_of_Art%2C_Architecture_and_Design.jpg"
+  },
+  "credito": "Hans Gude, Estudio de aire, 1873 · Nasjonalmuseet, Oslo · CC BY 4.0"
+ },
+ {
+  "id": "commons-imperial-sand-dunes2c-southeastern-calif",
+  "obra": "Imperial Sand Dunes",
+  "autor": "Carol M. Highsmith",
+  "anio": "",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   6144,
+   4096
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Imperial_Sand_Dunes2C_Southeastern_California_LCCN2013630449.jpg/500px-Imperial_Sand_Dunes2C_Southeastern_California_LCCN2013630449.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Imperial_Sand_Dunes2C_Southeastern_California_LCCN2013630449.jpg/1920px-Imperial_Sand_Dunes2C_Southeastern_California_LCCN2013630449.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/8/88/Imperial_Sand_Dunes2C_Southeastern_California_LCCN2013630449.jpg"
+  },
+  "credito": "Carol M. Highsmith, Imperial Sand Dunes · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-jersey-corbiere-lighthouse-by-moonlight-",
+  "obra": "faro de La Corbière a la luz de la luna",
+  "autor": "Photochrom",
+  "anio": "h. 1890–1900",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   3742,
+   2800
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Jersey%2C_Corbiere_Lighthouse_by_moonlight%2C_Channel_Islands-LCCN2002696513.tif/500px-Jersey%2C_Corbiere_Lighthouse_by_moonlight%2C_Channel_Islands-LCCN2002696513.tif",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Jersey%2C_Corbiere_Lighthouse_by_moonlight%2C_Channel_Islands-LCCN2002696513.tif/1920px-Jersey%2C_Corbiere_Lighthouse_by_moonlight%2C_Channel_Islands-LCCN2002696513.tif",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/4/45/Jersey%2C_Corbiere_Lighthouse_by_moonlight%2C_Channel_Islands-LCCN2002696513.tif"
+  },
+  "credito": "Photochrom, faro de La Corbière a la luz de la luna, h. 1890–1900 · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-johny-cay",
+  "obra": "Johnny Cay",
+  "autor": "Mario Carvajal",
+  "anio": "2012",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 3.0",
+  "creditoExigido": "Mario Carvajal, Johnny Cay, 2012 · Wikimedia Commons · CC BY 3.0",
+  "px": [
+   4019,
+   2674
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Johny_Cay.jpg/500px-Johny_Cay.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Johny_Cay.jpg/1920px-Johny_Cay.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Johny_Cay.jpg"
+  },
+  "credito": "Mario Carvajal, Johnny Cay, 2012 · Wikimedia Commons · CC BY 3.0"
+ },
+ {
+  "id": "commons-lago-de-tota-boyaca-colombia",
+  "obra": "Lago de Tota",
+  "autor": "Eber Roncancio",
+  "anio": "2019",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "Eber Roncancio, Lago de Tota, 2019 · Wikimedia Commons · CC BY 4.0",
+  "px": [
+   8544,
+   5696
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Lago_de_Tota%2C_Boyac%C3%A1%2C_Colombia.png/500px-Lago_de_Tota%2C_Boyac%C3%A1%2C_Colombia.png",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Lago_de_Tota%2C_Boyac%C3%A1%2C_Colombia.png/1920px-Lago_de_Tota%2C_Boyac%C3%A1%2C_Colombia.png",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/9/95/Lago_de_Tota%2C_Boyac%C3%A1%2C_Colombia.png"
+  },
+  "credito": "Eber Roncancio, Lago de Tota, 2019 · Wikimedia Commons · CC BY 4.0"
+ },
+ {
+  "id": "commons-lavender-field-at-la-seigneurie-de-l-ile",
+  "obra": "Île d’Orléans",
+  "autor": "Campo de lavanda",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   7629,
+   5086
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Lavender_field_at_La_Seigneurie_de_l%27%C3%8Ele_d%27Orl%C3%A9ans_2.jpg/500px-Lavender_field_at_La_Seigneurie_de_l%27%C3%8Ele_d%27Orl%C3%A9ans_2.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Lavender_field_at_La_Seigneurie_de_l%27%C3%8Ele_d%27Orl%C3%A9ans_2.jpg/1920px-Lavender_field_at_La_Seigneurie_de_l%27%C3%8Ele_d%27Orl%C3%A9ans_2.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/2/28/Lavender_field_at_La_Seigneurie_de_l%27%C3%8Ele_d%27Orl%C3%A9ans_2.jpg"
+  },
+  "credito": "Campo de lavanda, Île d’Orléans · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-lick-observatory-mt-hamilton-cal-lccn200",
+  "obra": "observatorio Lick",
+  "autor": "Photochrom",
+  "anio": "h. 1890–1900",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   7397,
+   5761
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Lick_Observatory%2C_Mt._Hamilton%2C_Cal-LCCN2008678174.tif/500px-Lick_Observatory%2C_Mt._Hamilton%2C_Cal-LCCN2008678174.tif",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Lick_Observatory%2C_Mt._Hamilton%2C_Cal-LCCN2008678174.tif/1920px-Lick_Observatory%2C_Mt._Hamilton%2C_Cal-LCCN2008678174.tif",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Lick_Observatory%2C_Mt._Hamilton%2C_Cal-LCCN2008678174.tif"
+  },
+  "credito": "Photochrom, observatorio Lick, h. 1890–1900 · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-paisaje-de-paramo-con-neblina-paramo-oce",
+  "obra": "páramo de Ocetá",
+  "autor": "Mario Andrés Izquierdo Yañez (UNAL)",
+  "anio": "2023",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "Mario Andrés Izquierdo Yañez (UNAL), páramo de Ocetá, 2023 · Wikimedia Commons · CC BY 4.0",
+  "px": [
+   4032,
+   3024
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Paisaje_de_p%C3%A1ramo_con_neblina%2C_P%C3%A1ramo_Ocet%C3%A1%2C_Boyac%C3%A1.jpg/500px-Paisaje_de_p%C3%A1ramo_con_neblina%2C_P%C3%A1ramo_Ocet%C3%A1%2C_Boyac%C3%A1.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Paisaje_de_p%C3%A1ramo_con_neblina%2C_P%C3%A1ramo_Ocet%C3%A1%2C_Boyac%C3%A1.jpg/1920px-Paisaje_de_p%C3%A1ramo_con_neblina%2C_P%C3%A1ramo_Ocet%C3%A1%2C_Boyac%C3%A1.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/4/42/Paisaje_de_p%C3%A1ramo_con_neblina%2C_P%C3%A1ramo_Ocet%C3%A1%2C_Boyac%C3%A1.jpg"
+  },
+  "credito": "Mario Andrés Izquierdo Yañez (UNAL), páramo de Ocetá, 2023 · Wikimedia Commons · CC BY 4.0"
+ },
+ {
+  "id": "commons-paisaje-del-desierto-de-la-tatacoa-en-el",
+  "obra": "desierto de la Tatacoa",
+  "autor": "CesarRincon",
+  "anio": "2018",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   6000,
+   4000
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Paisaje_del_Desierto_de_La_Tatacoa_en_el_Huila_Colombia.jpg/500px-Paisaje_del_Desierto_de_La_Tatacoa_en_el_Huila_Colombia.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Paisaje_del_Desierto_de_La_Tatacoa_en_el_Huila_Colombia.jpg/1920px-Paisaje_del_Desierto_de_La_Tatacoa_en_el_Huila_Colombia.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/1/18/Paisaje_del_Desierto_de_La_Tatacoa_en_el_Huila_Colombia.jpg"
+  },
+  "credito": "CesarRincon, desierto de la Tatacoa, 2018 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-paramo-de-oceta-y-laguna-negra-mongua-bo",
+  "obra": "páramo de Ocetá y Laguna Negra",
+  "autor": "Tannhauser33",
+  "anio": "2025",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   4624,
+   3472
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/P%C3%A1ramo_de_Ocet%C3%A1_y_Laguna_Negra_Mongua%2C_Boyac%C3%A1.jpg/500px-P%C3%A1ramo_de_Ocet%C3%A1_y_Laguna_Negra_Mongua%2C_Boyac%C3%A1.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/P%C3%A1ramo_de_Ocet%C3%A1_y_Laguna_Negra_Mongua%2C_Boyac%C3%A1.jpg/1920px-P%C3%A1ramo_de_Ocet%C3%A1_y_Laguna_Negra_Mongua%2C_Boyac%C3%A1.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/b/b1/P%C3%A1ramo_de_Ocet%C3%A1_y_Laguna_Negra_Mongua%2C_Boyac%C3%A1.jpg"
+  },
+  "credito": "Tannhauser33, páramo de Ocetá y Laguna Negra, 2025 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-patmos-20180724042820-28919782097",
+  "obra": "Patmos",
+  "autor": "Yiannis Theologos Michellis",
+  "anio": "2018",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   3648,
+   5472
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Patmos_20180724042820_%2828919782097%29.jpg/500px-Patmos_20180724042820_%2828919782097%29.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Patmos_20180724042820_%2828919782097%29.jpg/1920px-Patmos_20180724042820_%2828919782097%29.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Patmos_20180724042820_%2828919782097%29.jpg"
+  },
+  "credito": "Yiannis Theologos Michellis, Patmos, 2018 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-piedra-y-embalse-del-penol-desde-dron-02",
+  "obra": "Piedra y embalse del Peñol",
+  "autor": "Juan Gómez",
+  "anio": "2019",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 2.0",
+  "creditoExigido": "Juan Gómez, Piedra y embalse del Peñol, 2019 · Wikimedia Commons · CC BY 2.0",
+  "px": [
+   3593,
+   5389
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Piedra_y_Embalse_del_Pe%C3%B1ol_desde_dron_02.jpg/500px-Piedra_y_Embalse_del_Pe%C3%B1ol_desde_dron_02.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Piedra_y_Embalse_del_Pe%C3%B1ol_desde_dron_02.jpg/1920px-Piedra_y_Embalse_del_Pe%C3%B1ol_desde_dron_02.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Piedra_y_Embalse_del_Pe%C3%B1ol_desde_dron_02.jpg"
+  },
+  "credito": "Juan Gómez, Piedra y embalse del Peñol, 2019 · Wikimedia Commons · CC BY 2.0"
+ },
+ {
+  "id": "commons-promised-land-from-nebo-loc-matpc-03778",
+  "obra": "la Tierra Prometida desde el Nebo",
+  "autor": "American Colony Photo Department (colección Matson)",
+  "anio": "",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   5804,
+   4260
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Promised_Land_from_Nebo_LOC_matpc.03778.jpg/500px-Promised_Land_from_Nebo_LOC_matpc.03778.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Promised_Land_from_Nebo_LOC_matpc.03778.jpg/1920px-Promised_Land_from_Nebo_LOC_matpc.03778.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/2/20/Promised_Land_from_Nebo_LOC_matpc.03778.jpg"
+  },
+  "credito": "American Colony Photo Department (colección Matson), la Tierra Prometida desde el Nebo · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-roman-bridge-over-the-gard-constructed-b",
+  "obra": "Pont du Gard",
+  "autor": "Photochrom",
+  "anio": "h. 1890–1900",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   3744,
+   2800
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Roman_bridge_over_the_Gard%2C_constructed_by_Agrippa%2C_N%C3%AEmes%2C_France-LCCN2001698495.jpg/500px-Roman_bridge_over_the_Gard%2C_constructed_by_Agrippa%2C_N%C3%AEmes%2C_France-LCCN2001698495.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Roman_bridge_over_the_Gard%2C_constructed_by_Agrippa%2C_N%C3%AEmes%2C_France-LCCN2001698495.jpg/1920px-Roman_bridge_over_the_Gard%2C_constructed_by_Agrippa%2C_N%C3%AEmes%2C_France-LCCN2001698495.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/a/ae/Roman_bridge_over_the_Gard%2C_constructed_by_Agrippa%2C_N%C3%AEmes%2C_France-LCCN2001698495.jpg"
+  },
+  "credito": "Photochrom, Pont du Gard, h. 1890–1900 · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-scraggly-tree-in-the-sand-at-the-mesquit",
+  "obra": "Mesquite Flat, Valle de la Muerte",
+  "autor": "Carol M. Highsmith",
+  "anio": "",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   4912,
+   7360
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Scraggly_tree_in_the_sand_at_the_Mesquite_Flat_Sand_Dunes_of_Death_Valley_National_Park_in_California_LCCN2013631072.tif/500px-Scraggly_tree_in_the_sand_at_the_Mesquite_Flat_Sand_Dunes_of_Death_Valley_National_Park_in_California_LCCN2013631072.tif",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Scraggly_tree_in_the_sand_at_the_Mesquite_Flat_Sand_Dunes_of_Death_Valley_National_Park_in_California_LCCN2013631072.tif/1920px-Scraggly_tree_in_the_sand_at_the_Mesquite_Flat_Sand_Dunes_of_Death_Valley_National_Park_in_California_LCCN2013631072.tif",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/f/fc/Scraggly_tree_in_the_sand_at_the_Mesquite_Flat_Sand_Dunes_of_Death_Valley_National_Park_in_California_LCCN2013631072.tif"
+  },
+  "credito": "Carol M. Highsmith, Mesquite Flat, Valle de la Muerte · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-sea-of-galilee-at-sunset-dsf0254",
+  "obra": "mar de Galilea al atardecer",
+  "autor": "Levi Meir Clancy",
+  "anio": "2021",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   5702,
+   3801
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Sea_of_Galilee_at_sunset_DSF0254.jpg/500px-Sea_of_Galilee_at_sunset_DSF0254.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Sea_of_Galilee_at_sunset_DSF0254.jpg/1920px-Sea_of_Galilee_at_sunset_DSF0254.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Sea_of_Galilee_at_sunset_DSF0254.jpg"
+  },
+  "credito": "Levi Meir Clancy, mar de Galilea al atardecer, 2021 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-sea-of-galilee-israel",
+  "obra": "mar de Galilea",
+  "autor": "Ninara",
+  "anio": "2026",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "Ninara, mar de Galilea, 2026 · Wikimedia Commons · CC BY 4.0",
+  "px": [
+   7744,
+   5165
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Sea_of_Galilee%2C_Israel.jpg/500px-Sea_of_Galilee%2C_Israel.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Sea_of_Galilee%2C_Israel.jpg/1920px-Sea_of_Galilee%2C_Israel.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/a/ac/Sea_of_Galilee%2C_Israel.jpg"
+  },
+  "credito": "Ninara, mar de Galilea, 2026 · Wikimedia Commons · CC BY 4.0"
+ },
+ {
+  "id": "commons-siloam-and-the-tyrophean-valley-jerusale",
+  "obra": "Siloé y el valle del Tiropeón",
+  "autor": "Photochrom",
+  "anio": "h. 1890–1900",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   3768,
+   2756
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Siloam_and_the_Tyrophean_Valley%2C_Jerusalem%2C_Holy_Land-LCCN2002725024.jpg/500px-Siloam_and_the_Tyrophean_Valley%2C_Jerusalem%2C_Holy_Land-LCCN2002725024.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Siloam_and_the_Tyrophean_Valley%2C_Jerusalem%2C_Holy_Land-LCCN2002725024.jpg/1920px-Siloam_and_the_Tyrophean_Valley%2C_Jerusalem%2C_Holy_Land-LCCN2002725024.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Siloam_and_the_Tyrophean_Valley%2C_Jerusalem%2C_Holy_Land-LCCN2002725024.jpg"
+  },
+  "credito": "Photochrom, Siloé y el valle del Tiropeón, h. 1890–1900 · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-sinkholes-near-the-dead-sea",
+  "obra": "sumideros junto al mar Muerto",
+  "autor": "Mussi Katz",
+  "anio": "2024",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   5814,
+   3876
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Sinkholes_near_the_Dead_Sea.jpg/500px-Sinkholes_near_the_Dead_Sea.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Sinkholes_near_the_Dead_Sea.jpg/1920px-Sinkholes_near_the_Dead_Sea.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Sinkholes_near_the_Dead_Sea.jpg"
+  },
+  "credito": "Mussi Katz, sumideros junto al mar Muerto, 2024 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-spring-sunset-over-glacier-national-park",
+  "obra": "Glacier National Park",
+  "autor": "National Park Service",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   6720,
+   4480
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Spring_Sunset_over_Glacier_National_Park_%2848490364537%29.jpg/500px-Spring_Sunset_over_Glacier_National_Park_%2848490364537%29.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Spring_Sunset_over_Glacier_National_Park_%2848490364537%29.jpg/1920px-Spring_Sunset_over_Glacier_National_Park_%2848490364537%29.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/0/06/Spring_Sunset_over_Glacier_National_Park_%2848490364537%29.jpg"
+  },
+  "credito": "National Park Service, Glacier National Park · dominio público"
+ },
+ {
+  "id": "commons-sunrise-over-the-dead-sea-from-wildernes",
+  "obra": "amanecer sobre el mar Muerto",
+  "autor": "American Colony Photo Department (colección Matson)",
+  "anio": "",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   5741,
+   4272
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Sunrise_over_the_Dead_Sea_from_wilderness_of_Judea._LOC_matpc.05418.jpg/500px-Sunrise_over_the_Dead_Sea_from_wilderness_of_Judea._LOC_matpc.05418.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Sunrise_over_the_Dead_Sea_from_wilderness_of_Judea._LOC_matpc.05418.jpg/1920px-Sunrise_over_the_Dead_Sea_from_wilderness_of_Judea._LOC_matpc.05418.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Sunrise_over_the_Dead_Sea_from_wilderness_of_Judea._LOC_matpc.05418.jpg"
+  },
+  "credito": "American Colony Photo Department (colección Matson), amanecer sobre el mar Muerto · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-the-dead-sea-49532877853",
+  "obra": "mar Muerto",
+  "autor": "Mussi Katz",
+  "anio": "2020",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   6403,
+   4002
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/The_Dead_Sea_%2849532877853%29.jpg/500px-The_Dead_Sea_%2849532877853%29.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/The_Dead_Sea_%2849532877853%29.jpg/1920px-The_Dead_Sea_%2849532877853%29.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/8/80/The_Dead_Sea_%2849532877853%29.jpg"
+  },
+  "credito": "Mussi Katz, mar Muerto, 2020 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-the-forth-bridge-lccn2017660378",
+  "obra": "puente de Forth",
+  "autor": "Photochrom",
+  "anio": "h. 1890–1900",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   7300,
+   5460
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/The_Forth_Bridge_LCCN2017660378.tif/500px-The_Forth_Bridge_LCCN2017660378.tif",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/The_Forth_Bridge_LCCN2017660378.tif/1920px-The_Forth_Bridge_LCCN2017660378.tif",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/0/05/The_Forth_Bridge_LCCN2017660378.tif"
+  },
+  "credito": "Photochrom, puente de Forth, h. 1890–1900 · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-the-historic-wall-of-the-old-city-of-jer",
+  "obra": "muralla de Jerusalén",
+  "autor": "Levi Meir Clancy",
+  "anio": "2019",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   4160,
+   6240
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/The_historic_wall_of_the_Old_City_of_Jerusalem_DSF3304.jpg/500px-The_historic_wall_of_the_Old_City_of_Jerusalem_DSF3304.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/The_historic_wall_of_the_Old_City_of_Jerusalem_DSF3304.jpg/1920px-The_historic_wall_of_the_Old_City_of_Jerusalem_DSF3304.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/7/76/The_historic_wall_of_the_Old_City_of_Jerusalem_DSF3304.jpg"
+  },
+  "credito": "Levi Meir Clancy, muralla de Jerusalén, 2019 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-the-river-jordan-holy-land-lccn200272502",
+  "obra": "el río Jordán",
+  "autor": "Photochrom",
+  "anio": "h. 1890–1900",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   3782,
+   2834
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/The_River_Jordan%2C_Holy_Land-LCCN2002725029.jpg/500px-The_River_Jordan%2C_Holy_Land-LCCN2002725029.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/The_River_Jordan%2C_Holy_Land-LCCN2002725029.jpg/1920px-The_River_Jordan%2C_Holy_Land-LCCN2002725029.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/0/03/The_River_Jordan%2C_Holy_Land-LCCN2002725029.jpg"
+  },
+  "credito": "Photochrom, el río Jordán, h. 1890–1900 · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-the-shepherds-fields-from-bethlehem-loc-",
+  "obra": "campos de los pastores, Belén",
+  "autor": "American Colony Photo Department (colección Matson)",
+  "anio": "",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   5785,
+   4278
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/The_Shepherds%27_fields_from_Bethlehem_LOC_matpc.06299.jpg/500px-The_Shepherds%27_fields_from_Bethlehem_LOC_matpc.06299.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/The_Shepherds%27_fields_from_Bethlehem_LOC_matpc.06299.jpg/1920px-The_Shepherds%27_fields_from_Bethlehem_LOC_matpc.06299.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/c/ce/The_Shepherds%27_fields_from_Bethlehem_LOC_matpc.06299.jpg"
+  },
+  "credito": "American Colony Photo Department (colección Matson), campos de los pastores, Belén · Library of Congress · dominio público"
+ },
+ {
   "id": "commons-trouvelot-mare-humorum-1875",
   "obra": "Mare Humorum",
   "autor": "Étienne Léopold Trouvelot",
@@ -545,8 +1365,8 @@
   ],
   "fuente": {
    "tipo": "url",
-   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Trouvelot_-_Mare_Humorum_-_1875.jpg/600px-Trouvelot_-_Mare_Humorum_-_1875.jpg",
-   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Trouvelot_-_Mare_Humorum_-_1875.jpg/2400px-Trouvelot_-_Mare_Humorum_-_1875.jpg",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Trouvelot_-_Mare_Humorum_-_1875.jpg/500px-Trouvelot_-_Mare_Humorum_-_1875.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Trouvelot_-_Mare_Humorum_-_1875.jpg/1920px-Trouvelot_-_Mare_Humorum_-_1875.jpg",
    "maestra": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Trouvelot_-_Mare_Humorum_-_1875.jpg"
   }
  },
@@ -564,10 +1384,90 @@
   ],
   "fuente": {
    "tipo": "url",
-   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Unified_Geologic_Map_of_The_Moon_200dpi.jpg/600px-Unified_Geologic_Map_of_The_Moon_200dpi.jpg",
-   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Unified_Geologic_Map_of_The_Moon_200dpi.jpg/2400px-Unified_Geologic_Map_of_The_Moon_200dpi.jpg",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Unified_Geologic_Map_of_The_Moon_200dpi.jpg/500px-Unified_Geologic_Map_of_The_Moon_200dpi.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Unified_Geologic_Map_of_The_Moon_200dpi.jpg/1920px-Unified_Geologic_Map_of_The_Moon_200dpi.jpg",
    "maestra": "https://upload.wikimedia.org/wikipedia/commons/a/af/Unified_Geologic_Map_of_The_Moon_200dpi.jpg"
   }
+ },
+ {
+  "id": "commons-view-looking-s-with-manhattan-tower-in-r",
+  "obra": "puente de Brooklyn",
+  "autor": "Jet Lowe (HAER)",
+  "anio": "1982",
+  "institucion": "Library of Congress",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   4111,
+   4944
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/View_looking_S_with_Manhattan_tower_in_right_foreground._Jet_Lowe%2C_photographer%2C_1982._-_Brooklyn_Bridge%2C_Spanning_East_River_between_Park_Row%2C_Manhattan_and_Sands_Street%2C_HAER_NY%2C31-NEYO%2C90-10.tif/500px-View_looking_S_with_Manhattan_tower_in_right_foreground._Jet_Lowe%2C_photographer%2C_1982._-_Brooklyn_Bridge%2C_Spanning_East_River_between_Park_Row%2C_Manhattan_and_Sands_Street%2C_HAER_NY%2C31-NEYO%2C90-10.tif",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/View_looking_S_with_Manhattan_tower_in_right_foreground._Jet_Lowe%2C_photographer%2C_1982._-_Brooklyn_Bridge%2C_Spanning_East_River_between_Park_Row%2C_Manhattan_and_Sands_Street%2C_HAER_NY%2C31-NEYO%2C90-10.tif/1920px-View_looking_S_with_Manhattan_tower_in_right_foreground._Jet_Lowe%2C_photographer%2C_1982._-_Brooklyn_Bridge%2C_Spanning_East_River_between_Park_Row%2C_Manhattan_and_Sands_Street%2C_HAER_NY%2C31-NEYO%2C90-10.tif",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/a/a7/View_looking_S_with_Manhattan_tower_in_right_foreground._Jet_Lowe%2C_photographer%2C_1982._-_Brooklyn_Bridge%2C_Spanning_East_River_between_Park_Row%2C_Manhattan_and_Sands_Street%2C_HAER_NY%2C31-NEYO%2C90-10.tif"
+  },
+  "credito": "Jet Lowe (HAER), puente de Brooklyn, 1982 · Library of Congress · dominio público"
+ },
+ {
+  "id": "commons-views-on-mount-nebo-in-jordan-looking-to",
+  "obra": "vista desde el monte Nebo",
+  "autor": "Levi Clancy",
+  "anio": "2019",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   6240,
+   4160
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Views_on_Mount_Nebo_in_Jordan%2C_looking_toward_the_Dead_Sea_and_the_border_with_Israel_01.jpg/500px-Views_on_Mount_Nebo_in_Jordan%2C_looking_toward_the_Dead_Sea_and_the_border_with_Israel_01.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Views_on_Mount_Nebo_in_Jordan%2C_looking_toward_the_Dead_Sea_and_the_border_with_Israel_01.jpg/1920px-Views_on_Mount_Nebo_in_Jordan%2C_looking_toward_the_Dead_Sea_and_the_border_with_Israel_01.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/2/20/Views_on_Mount_Nebo_in_Jordan%2C_looking_toward_the_Dead_Sea_and_the_border_with_Israel_01.jpg"
+  },
+  "credito": "Levi Clancy, vista desde el monte Nebo, 2019 · Wikimedia Commons · CC0"
+ },
+ {
+  "id": "commons-wadi-kelt-dok-104817",
+  "obra": "Wadi Qelt",
+  "autor": "Bukvoed",
+  "anio": "2017",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "Bukvoed, Wadi Qelt, 2017 · Wikimedia Commons · CC BY 4.0",
+  "px": [
+   2336,
+   4160
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Wadi-Kelt-Dok-104817.jpg/500px-Wadi-Kelt-Dok-104817.jpg",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b8/Wadi-Kelt-Dok-104817.jpg/1920px-Wadi-Kelt-Dok-104817.jpg",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Wadi-Kelt-Dok-104817.jpg"
+  },
+  "credito": "Bukvoed, Wadi Qelt, 2017 · Wikimedia Commons · CC BY 4.0"
+ },
+ {
+  "id": "commons-waterfall-marcus-larson-gothenburg-museu",
+  "obra": "Cascada",
+  "autor": "Marcus Larson",
+  "anio": "1856",
+  "institucion": "Göteborgs konstmuseum, foto Hossein Sehatlou",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "Marcus Larson, Cascada, 1856 · Göteborgs konstmuseum, foto Hossein Sehatlou · CC BY 4.0",
+  "px": [
+   5315,
+   6477
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Waterfall_%28Marcus_Larson%29_-_Gothenburg_Museum_of_Art_-_GKM_0028.tif/500px-Waterfall_%28Marcus_Larson%29_-_Gothenburg_Museum_of_Art_-_GKM_0028.tif",
+   "pantalla": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Waterfall_%28Marcus_Larson%29_-_Gothenburg_Museum_of_Art_-_GKM_0028.tif/1920px-Waterfall_%28Marcus_Larson%29_-_Gothenburg_Museum_of_Art_-_GKM_0028.tif",
+   "maestra": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Waterfall_%28Marcus_Larson%29_-_Gothenburg_Museum_of_Art_-_GKM_0028.tif"
+  },
+  "credito": "Marcus Larson, Cascada, 1856 · Göteborgs konstmuseum, foto Hossein Sehatlou · CC BY 4.0"
  },
  {
   "id": "fng-1293313",
@@ -712,6 +1612,42 @@
   }
  },
  {
+  "id": "ia-nouvelleseytude00tria-0105",
+  "obra": "Cinchona lancifolia, en J. Triana",
+  "autor": "Expedición Botánica de Mutis",
+  "anio": "1870",
+  "institucion": "NYBG / Biodiversity Heritage Library",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   3918,
+   5826
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iiif.archive.org/image/iiif/3/NouvelleseYtude00Tria%2FNouvelleseYtude00Tria_jp2.zip%2FNouvelleseYtude00Tria_jp2%2FNouvelleseYtude00Tria_0105.jp2"
+  },
+  "credito": "Expedición Botánica de Mutis, Cinchona lancifolia, en J. Triana, 1870 · NYBG / Biodiversity Heritage Library · dominio público"
+ },
+ {
+  "id": "ia-nouvelleseytude00tria-0131",
+  "obra": "Cinchona oblongifolia, en J. Triana",
+  "autor": "Expedición Botánica de Mutis",
+  "anio": "1870",
+  "institucion": "NYBG / Biodiversity Heritage Library",
+  "licencia": "dominio público",
+  "creditoExigido": "",
+  "px": [
+   3918,
+   5826
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://iiif.archive.org/image/iiif/3/NouvelleseYtude00Tria%2FNouvelleseYtude00Tria_jp2.zip%2FNouvelleseYtude00Tria_jp2%2FNouvelleseYtude00Tria_0131.jp2"
+  },
+  "credito": "Expedición Botánica de Mutis, Cinchona oblongifolia, en J. Triana, 1870 · NYBG / Biodiversity Heritage Library · dominio público"
+ },
+ {
   "id": "ia-unkashuyv1furu-0013",
   "obra": "Unkashū (nubes y aguas), vol. 1",
   "autor": "Furuya Kōrin",
@@ -744,6 +1680,66 @@
    "tipo": "iiif",
    "iiif": "https://iiif.archive.org/image/iiif/3/unkashuyv2furu%2funkashuyv2furu_jp2.zip%2funkashuyv2furu_jp2%2funkashuyv2furu_0010.jp2"
   }
+ },
+ {
+  "id": "met-dp113878",
+  "obra": "valle del Kadisha",
+  "autor": "Félix Bonfils",
+  "anio": "",
+  "institucion": "The Metropolitan Museum of Art",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   3108,
+   3896
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://images.metmuseum.org/CRDImages/ph/web-large/DP113878.jpg",
+   "pantalla": "https://images.metmuseum.org/CRDImages/ph/web-large/DP113878.jpg",
+   "maestra": "https://images.metmuseum.org/CRDImages/ph/original/DP113878.jpg"
+  },
+  "credito": "Félix Bonfils, valle del Kadisha · The Metropolitan Museum of Art · CC0"
+ },
+ {
+  "id": "met-dp116349",
+  "obra": "Cedros del Líbano",
+  "autor": "Francis Frith",
+  "anio": "h. 1857",
+  "institucion": "The Metropolitan Museum of Art",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   3928,
+   2934
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://images.metmuseum.org/CRDImages/ph/web-large/DP116349.jpg",
+   "pantalla": "https://images.metmuseum.org/CRDImages/ph/web-large/DP116349.jpg",
+   "maestra": "https://images.metmuseum.org/CRDImages/ph/original/DP116349.jpg"
+  },
+  "credito": "Francis Frith, Cedros del Líbano, h. 1857 · The Metropolitan Museum of Art · CC0"
+ },
+ {
+  "id": "met-dp131256",
+  "obra": "Siloé",
+  "autor": "Auguste Salzmann",
+  "anio": "1854",
+  "institucion": "The Metropolitan Museum of Art",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   3709,
+   3020
+  ],
+  "fuente": {
+   "tipo": "url",
+   "mini": "https://images.metmuseum.org/CRDImages/ph/web-large/DP131256.jpg",
+   "pantalla": "https://images.metmuseum.org/CRDImages/ph/web-large/DP131256.jpg",
+   "maestra": "https://images.metmuseum.org/CRDImages/ph/original/DP131256.jpg"
+  },
+  "credito": "Auguste Salzmann, Siloé, 1854 · The Metropolitan Museum of Art · CC0"
  },
  {
   "id": "nasa-gsfc-20171208-archive-e001883",
@@ -820,6 +1816,132 @@
    "pantalla": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002161/GSFC_20171208_Archive_e002161~large.jpg",
    "maestra": "https://images-assets.nasa.gov/image/GSFC_20171208_Archive_e002161/GSFC_20171208_Archive_e002161~orig.jpg"
   }
+ },
+ {
+  "id": "nga-10dcd16f-7fc6-4ac4-a93c-f77be29b39ec",
+  "obra": "Tamaca Palms",
+  "autor": "Frederic Edwin Church",
+  "anio": "1854",
+  "institucion": "National Gallery of Art, Washington",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   17899,
+   13173
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://api.nga.gov/iiif/10dcd16f-7fc6-4ac4-a93c-f77be29b39ec"
+  },
+  "credito": "Frederic Edwin Church, Tamaca Palms, 1854 · National Gallery of Art, Washington · CC0"
+ },
+ {
+  "id": "nga-3edbebac-16d5-48d2-a57f-54bad01e19b1",
+  "obra": "Paisaje suizo",
+  "autor": "Alexandre Calame",
+  "anio": "h. 1830",
+  "institucion": "National Gallery of Art, Washington",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   11638,
+   8921
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://api.nga.gov/iiif/3edbebac-16d5-48d2-a57f-54bad01e19b1"
+  },
+  "credito": "Alexandre Calame, Paisaje suizo, h. 1830 · National Gallery of Art, Washington · CC0"
+ },
+ {
+  "id": "nga-47966446-8944-44fa-9166-be2c68bbc30a",
+  "obra": "The Notch of the White Mountains",
+  "autor": "Thomas Cole",
+  "anio": "1839",
+  "institucion": "National Gallery of Art, Washington",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   26925,
+   17532
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://api.nga.gov/iiif/47966446-8944-44fa-9166-be2c68bbc30a"
+  },
+  "credito": "Thomas Cole, The Notch of the White Mountains, 1839 · National Gallery of Art, Washington · CC0"
+ },
+ {
+  "id": "nga-5c1af5ce-6637-4c87-9afa-f0de323ac27e",
+  "obra": "Río Magdalena",
+  "autor": "Frederic Edwin Church",
+  "anio": "1853",
+  "institucion": "National Gallery of Art, Washington",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   5232,
+   3444
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://api.nga.gov/iiif/5c1af5ce-6637-4c87-9afa-f0de323ac27e"
+  },
+  "credito": "Frederic Edwin Church, Río Magdalena, 1853 · National Gallery of Art, Washington · CC0"
+ },
+ {
+  "id": "nga-6340c60b-570f-4872-b3be-16858dccafd0",
+  "obra": "Atardecer en Scheveningen",
+  "autor": "Hendrik Willem Mesdag",
+  "anio": "1894",
+  "institucion": "National Gallery of Art, Washington",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   14286,
+   10642
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://api.nga.gov/iiif/6340c60b-570f-4872-b3be-16858dccafd0"
+  },
+  "credito": "Hendrik Willem Mesdag, Atardecer en Scheveningen, 1894 · National Gallery of Art, Washington · CC0"
+ },
+ {
+  "id": "nga-9d96691b-10b2-44c9-8670-a642e0cd9ce2",
+  "obra": "El Río de Luz",
+  "autor": "Frederic Edwin Church",
+  "anio": "1877",
+  "institucion": "National Gallery of Art, Washington",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   36733,
+   23743
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://api.nga.gov/iiif/9d96691b-10b2-44c9-8670-a642e0cd9ce2"
+  },
+  "credito": "Frederic Edwin Church, El Río de Luz, 1877 · National Gallery of Art, Washington · CC0"
+ },
+ {
+  "id": "nga-b5657933-52bc-4bfa-9bb9-12ea235e7198",
+  "obra": "Mount Corcoran",
+  "autor": "Albert Bierstadt",
+  "anio": "h. 1876–77",
+  "institucion": "National Gallery of Art, Washington",
+  "licencia": "CC0",
+  "creditoExigido": "",
+  "px": [
+   8903,
+   5591
+  ],
+  "fuente": {
+   "tipo": "iiif",
+   "iiif": "https://api.nga.gov/iiif/b5657933-52bc-4bfa-9bb9-12ea235e7198"
+  },
+  "credito": "Albert Bierstadt, Mount Corcoran, h. 1876–77 · National Gallery of Art, Washington · CC0"
  },
  {
   "id": "nm-113346",

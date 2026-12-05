@@ -1,0 +1,558 @@
+{
+ "id": "c-pintura-de-paisaje-d-con-etiqueta",
+ "nombre": "Con etiqueta",
+ "orden": 400,
+ "coleccion": "Pintura de paisaje del mundo",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "nga-9d96691b-10b2-44c9-8670-a642e0cd9ce2",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.2704,
+    0,
+    0.4552,
+    1
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.3852,
+   "y": 0.8791,
+   "w": 0.6303,
+   "h": 0.1733,
+   "color": "#ece6da",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3854,
+   "y": 0.8674,
+   "w": 0.5423,
+   "texto": "Sara",
+   "peso": 600,
+   "tam": 0.076,
+   "ancho": 108,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#2a251d",
+   "grupo": "placa-2",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "hubot-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3852,
+   "y": 0.9122,
+   "w": 0.542,
+   "texto": "EL RÍO DE LUZ · CHURCH 1877 · 2027",
+   "peso": 500,
+   "tam": 0.019,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#2a251d",
+   "opacidad": 0.75,
+   "grupo": "placa-2",
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nga-47966446-8944-44fa-9166-be2c68bbc30a",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2436,
+      0,
+      0.4588,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3852,
+     "y": 0.8791,
+     "w": 0.6303,
+     "h": 0.1733,
+     "color": "#ece6da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3854,
+     "y": 0.8674,
+     "w": 0.5423,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.076,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2a251d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3852,
+     "y": 0.9122,
+     "w": 0.542,
+     "texto": "WHITE MOUNTAINS · COLE 1839 · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2a251d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-hans-gude-air-study-ng-m-04248-national-",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1.0689,
+     "h": 1.5174,
+     "recorte": [
+      0,
+      0.0479,
+      1,
+      0.9043
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3852,
+     "y": 0.8791,
+     "w": 0.6303,
+     "h": 0.1733,
+     "color": "#ece6da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3854,
+     "y": 0.8674,
+     "w": 0.5423,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.076,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2a251d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3852,
+     "y": 0.9122,
+     "w": 0.542,
+     "texto": "ESTUDIO DE AIRE · GUDE 1873 · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2a251d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nga-6340c60b-570f-4872-b3be-16858dccafd0",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2614,
+      0,
+      0.5248,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3771,
+     "y": 0.8791,
+     "w": 0.6144,
+     "h": 0.1733,
+     "color": "#ece6da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3772,
+     "y": 0.8674,
+     "w": 0.5264,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.076,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2a251d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3772,
+     "y": 0.9122,
+     "w": 0.5263,
+     "texto": "SCHEVENINGEN · MESDAG 1894 · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2a251d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-waterfall-marcus-larson-gothenburg-museu",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.0707,
+      0,
+      0.8585,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3368,
+     "y": 0.8791,
+     "w": 0.5346,
+     "h": 0.1733,
+     "color": "#ece6da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3369,
+     "y": 0.8674,
+     "w": 0.4466,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.076,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2a251d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3373,
+     "y": 0.9122,
+     "w": 0.4475,
+     "texto": "CASCADA · LARSON 1856 · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2a251d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nga-3edbebac-16d5-48d2-a57f-54bad01e19b1",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2301,
+      0,
+      0.5398,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8791,
+     "w": 0.5506,
+     "h": 0.1733,
+     "color": "#ece6da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3451,
+     "y": 0.8674,
+     "w": 0.4626,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.076,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2a251d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "PAISAJE SUIZO · CALAME · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2a251d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "cma-1969-52",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.0761,
+      0,
+      0.8478,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8791,
+     "w": 0.5506,
+     "h": 0.1733,
+     "color": "#ece6da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3451,
+     "y": 0.8674,
+     "w": 0.4626,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.076,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2a251d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "TORMENTA · CHURCH 1847 · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2a251d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "nga-b5657933-52bc-4bfa-9bb9-12ea235e7198",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2788,
+      0,
+      0.4425,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3771,
+     "y": 0.8791,
+     "w": 0.6144,
+     "h": 0.1733,
+     "color": "#ece6da",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3772,
+     "y": 0.8674,
+     "w": 0.5264,
+     "texto": "Sara",
+     "peso": 600,
+     "tam": 0.076,
+     "ancho": 108,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2a251d",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3772,
+     "y": 0.9122,
+     "w": 0.5263,
+     "texto": "MOUNT CORCORAN · BIERSTADT · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2a251d",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

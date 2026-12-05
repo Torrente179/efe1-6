@@ -1,0 +1,526 @@
+{
+ "id": "c-colombia-en-el-siglo-en-ventana",
+ "nombre": "En ventana",
+ "orden": 372,
+ "coleccion": "Colombia en el siglo XIX",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#efe8da"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "ia-nouvelleseytude00tria-0123",
+   "x": 0.5,
+   "y": 0.42,
+   "w": 0.78,
+   "h": 0.9365,
+   "recorte": [
+    0.0292,
+    0.1199,
+    0.9416,
+    0.7602
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8646,
+   "w": 0.3678,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.072,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "centro",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#2b2418",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9286,
+   "w": 0.4758,
+   "texto": "QUINA · EXPEDICIÓN BOTÁNICA",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "centro",
+   "color": "#2b2418",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe8da"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-el-rio",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.1506,
+      0,
+      0.6989,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4412,
+     "texto": "EL RÍO · SANTA MARÍA 1904",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe8da"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ia-cat11052204-0019",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9365,
+     "recorte": [
+      0.0464,
+      0.0809,
+      0.9073,
+      0.8381
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4412,
+     "texto": "UROPEDIUM LINDENII · 1860",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe8da"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "nga-5c1af5ce-6637-4c87-9afa-f0de323ac27e",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.2258,
+      0,
+      0.5485,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4758,
+     "texto": "RÍO MAGDALENA · CHURCH 1853",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe8da"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ia-nouvelleseytude00tria-0131",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9365,
+     "recorte": [
+      0.0292,
+      0.1199,
+      0.9416,
+      0.7602
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4758,
+     "texto": "QUINA · EXPEDICIÓN BOTÁNICA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe8da"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "ia-nouvelleseytude00tria-0105",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9365,
+     "recorte": [
+      0.0292,
+      0.1199,
+      0.9416,
+      0.7602
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4758,
+     "texto": "QUINA · EXPEDICIÓN BOTÁNICA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe8da"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-frederic-edwin-church-the-falls-of-the-t",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.001,
+      0.0186,
+      0.9981,
+      0.9629
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.5987,
+     "texto": "SALTO DEL TEQUENDAMA · CHURCH 1854",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#efe8da"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "nga-10dcd16f-7fc6-4ac4-a93c-f77be29b39ec",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.147,
+      0,
+      0.6136,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.8646,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "centro",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2b2418",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4569,
+     "texto": "TAMACA PALMS · CHURCH 1854",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "centro",
+     "color": "#2b2418",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

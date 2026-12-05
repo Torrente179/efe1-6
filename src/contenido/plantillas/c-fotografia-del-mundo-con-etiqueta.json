@@ -1,0 +1,414 @@
+{
+ "id": "c-fotografia-del-mundo-con-etiqueta",
+ "nombre": "Con etiqueta",
+ "orden": 410,
+ "coleccion": "Fotografía del mundo",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "commons-scraggly-tree-in-the-sand-at-the-mesquit",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0,
+    0.0263,
+    1,
+    0.9474
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.4175,
+   "y": 0.8805,
+   "w": 0.6941,
+   "h": 0.1702,
+   "color": "#eef0ee",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4176,
+   "y": 0.8689,
+   "w": 0.6061,
+   "texto": "Sara",
+   "peso": 500,
+   "tam": 0.072,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#1d2326",
+   "grupo": "placa-2",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "instrument-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4171,
+   "y": 0.9122,
+   "w": 0.6051,
+   "texto": "VALLE DE LA MUERTE · CALIFORNIA · 2027",
+   "peso": 500,
+   "tam": 0.019,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#1d2326",
+   "opacidad": 0.75,
+   "grupo": "placa-2",
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-spring-sunset-over-glacier-national-park",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3061,
+     "y": 0.8805,
+     "w": 0.4708,
+     "h": 0.1702,
+     "color": "#eef0ee",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3061,
+     "y": 0.8689,
+     "w": 0.3828,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3054,
+     "y": 0.9122,
+     "w": 0.3813,
+     "texto": "GLACIER · MONTANA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-imperial-sand-dunes2c-southeastern-calif",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3852,
+     "y": 0.8805,
+     "w": 0.6303,
+     "h": 0.1702,
+     "color": "#eef0ee",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3854,
+     "y": 0.8689,
+     "w": 0.5423,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3852,
+     "y": 0.9122,
+     "w": 0.542,
+     "texto": "DUNAS IMPERIAL · CALIFORNIA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-crevasses-glacier-blue-ice-nps-photo-173",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2654,
+      0,
+      0.4693,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.2984,
+     "y": 0.8805,
+     "w": 0.4558,
+     "h": 0.1702,
+     "color": "#eef0ee",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2985,
+     "y": 0.8689,
+     "w": 0.3678,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2974,
+     "y": 0.9122,
+     "w": 0.3656,
+     "texto": "HIELO DE GLACIAR · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-avalanche-gorge-in-glacier-national-park",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3691,
+     "y": 0.8805,
+     "w": 0.5984,
+     "h": 0.1702,
+     "color": "#eef0ee",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3692,
+     "y": 0.8689,
+     "w": 0.5104,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3692,
+     "y": 0.9122,
+     "w": 0.5105,
+     "texto": "AVALANCHE GORGE · MONTANA · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "commons-lavender-field-at-la-seigneurie-de-l-ile",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.353,
+     "y": 0.8805,
+     "w": 0.5665,
+     "h": 0.1702,
+     "color": "#eef0ee",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.353,
+     "y": 0.8689,
+     "w": 0.4785,
+     "texto": "Sara",
+     "peso": 500,
+     "tam": 0.072,
+     "espaciado": -0.01,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d2326",
+     "grupo": "placa-2",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "instrument-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3533,
+     "y": 0.9122,
+     "w": 0.479,
+     "texto": "LAVANDA · ÎLE D’ORLÉANS · 2027",
+     "peso": 500,
+     "tam": 0.019,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#1d2326",
+     "opacidad": 0.75,
+     "grupo": "placa-2",
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}

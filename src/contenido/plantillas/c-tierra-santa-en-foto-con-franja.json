@@ -1,0 +1,990 @@
+{
+ "id": "c-tierra-santa-en-foto-con-franja",
+ "nombre": "Con franja",
+ "orden": 381,
+ "coleccion": "Tierra Santa en fotografía antigua",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#ece4d4"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "commons-general-view-mount-hermon-holy-land-i-e-",
+   "x": 0.5,
+   "y": 0.38,
+   "w": 1,
+   "h": 1.0784,
+   "recorte": [
+    0.1814,
+    0.0367,
+    0.6372,
+    0.9265
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3287,
+   "y": 0.8889,
+   "w": 0.4861,
+   "texto": "SARA",
+   "peso": 560,
+   "tam": 0.0486,
+   "ancho": 118,
+   "espaciado": 0.26,
+   "interlinea": 1,
+   "alin": "izq",
+   "ligado": "nombre",
+   "mayus": true,
+   "ajustar": "llenar",
+   "color": "#2e271d",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "mona-sans"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.1928,
+   "y": 0.9426,
+   "w": 0.2111,
+   "texto": "MONTE HERMÓN",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "izq",
+   "color": "#2e271d",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8797,
+   "y": 0.9426,
+   "w": 0.0693,
+   "texto": "2027",
+   "peso": 500,
+   "tam": 0.021,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "alin": "der",
+   "color": "#2e271d",
+   "opacidad": 0.75,
+   "familia": "martian-mono"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "met-dp116349",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.154,
+      0,
+      0.6921,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3074,
+     "y": 0.9426,
+     "w": 0.4412,
+     "texto": "CEDROS DEL LÍBANO · FRITH",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-galilee-galilee-sea-and-plain-of-gennesa",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.2296,
+      0.0687,
+      0.5408,
+      0.8626
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3162,
+     "y": 0.9426,
+     "w": 0.4569,
+     "texto": "MAR DE GALILEA · GENESARET",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-the-river-jordan-holy-land-lccn200272502",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.1781,
+      0.0367,
+      0.6439,
+      0.9265
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.1751,
+     "y": 0.9426,
+     "w": 0.1765,
+     "texto": "RÍO JORDÁN",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "cma-1927-85",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.1808,
+      0,
+      0.6385,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2986,
+     "y": 0.9426,
+     "w": 0.4223,
+     "texto": "MAR DE GALILEA · ROBERTS",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-promised-land-from-nebo-loc-matpc-03778",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.2065,
+      0.0687,
+      0.587,
+      0.8626
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3779,
+     "y": 0.9426,
+     "w": 0.583,
+     "texto": "LA TIERRA PROMETIDA DESDE EL NEBO",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-the-shepherds-fields-from-bethlehem-loc-",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.2042,
+      0.0687,
+      0.5916,
+      0.8626
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3514,
+     "y": 0.9426,
+     "w": 0.5294,
+     "texto": "CAMPOS DE LOS PASTORES · BELÉN",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "met-dp131256",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.1224,
+      0,
+      0.7551,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2721,
+     "y": 0.9426,
+     "w": 0.3718,
+     "texto": "SILOÉ · SALZMANN 1854",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-siloam-and-the-tyrophean-valley-jerusale",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.1859,
+      0.0367,
+      0.6282,
+      0.9265
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2368,
+     "y": 0.9426,
+     "w": 0.2994,
+     "texto": "SILOÉ · JERUSALÉN",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "met-dp113878",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0,
+      0.0702,
+      1,
+      0.8596
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.325,
+     "y": 0.9426,
+     "w": 0.4758,
+     "texto": "VALLE DEL KADISHA · BONFILS",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "cma-1927-117",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0,
+      0.1412,
+      1,
+      0.7176
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.2192,
+     "y": 0.9426,
+     "w": 0.2647,
+     "texto": "PETRA · ROBERTS",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece4d4"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "commons-sunrise-over-the-dead-sea-from-wildernes",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 1,
+     "h": 1.0784,
+     "recorte": [
+      0.2074,
+      0.076,
+      0.5852,
+      0.848
+     ]
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3287,
+     "y": 0.8889,
+     "w": 0.4861,
+     "texto": "SARA",
+     "peso": 560,
+     "tam": 0.0486,
+     "ancho": 118,
+     "espaciado": 0.26,
+     "interlinea": 1,
+     "alin": "izq",
+     "ligado": "nombre",
+     "mayus": true,
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "mona-sans"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.3514,
+     "y": 0.9426,
+     "w": 0.5294,
+     "texto": "MAR MUERTO · DESIERTO DE JUDEA",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "izq",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    },
+    {
+     "tipo": "texto",
+     "x": 0.8797,
+     "y": 0.9426,
+     "w": 0.0693,
+     "texto": "2027",
+     "peso": 500,
+     "tam": 0.021,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "alin": "der",
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono"
+    }
+   ]
+  }
+ ]
+}
