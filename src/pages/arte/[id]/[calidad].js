@@ -59,9 +59,16 @@ const noEncontrado = () => new Response('No existe esa imagen.', {
   headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' }
 });
 
-const redirigir = (destino, segundos) => new Response(null, {
+// Con ?cors=1 la respuesta depende del origen de la página: se marca con Vary para que ninguna caché
+// compartida dé a un origen la redirección decidida para otro
+const redirigir = (destino, segundos, porOrigen = false) => new Response(null, {
   status: 302,
-  headers: { Location: destino, 'Cache-Control': `public, max-age=${Math.max(0, Math.floor(segundos))}`, 'Referrer-Policy': 'no-referrer' }
+  headers: {
+    Location: destino,
+    'Cache-Control': `public, max-age=${Math.max(0, Math.floor(segundos))}`,
+    'Referrer-Policy': 'no-referrer',
+    ...(porOrigen ? { Vary: 'Origin' } : {})
+  }
 });
 
 export async function GET({ params, request, url }) {
@@ -79,14 +86,14 @@ export async function GET({ params, request, url }) {
         const url = firmarUrlR2({ metodo: 'GET', clave, expiraSegundos: SEMANA_S, desde });
         // La redirección no se guarda más allá de lo que le queda a la firma (con una hora de margen)
         const quedan = (desde.getTime() + SEMANA_S * 1000 - Date.now()) / 1000 - 3600;
-        return redirigir(url, Math.min(DIA_S, quedan));
+        return redirigir(url, Math.min(DIA_S, quedan), paraCanvas);
       } catch {
         // Sin datos de firma válidos se cae al museo
       }
     }
   }
   const destino = urlFuente(obra, calidad);
-  return destino ? redirigir(destino, paraCanvas ? 600 : 3600) : noEncontrado();
+  return destino ? redirigir(destino, paraCanvas ? 600 : 3600, paraCanvas) : noEncontrado();
 }
 
 export function HEAD(contexto) {
