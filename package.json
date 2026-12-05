@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "r2:motor": "node motor/modo-avanzado/subir-r2.mjs",
-    "r2:cors": "node src/servidor/configurar-cors.mjs"
+    "r2:cors": "node src/servidor/configurar-cors.mjs",
+    "r2:arte": "node src/servidor/subir-arte.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^11.1.14",

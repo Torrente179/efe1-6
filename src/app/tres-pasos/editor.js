@@ -22,7 +22,7 @@ import { procesarImagenUsuario } from './imagenes.js';
 import { leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
 import { materia } from './materia.js';
 import { disenoLlevaOro } from '../../comun/materiales.js';
-import { OBRAS, urlArte, creditoObra, artesDe } from '../../comun/arte.js';
+import { OBRAS, urlArte, urlArteCanvas, creditoObra, artesDe } from '../../comun/arte.js';
 import { KITS, FAMILIAS_KIT, elementosKit, miniKit, esFondoKit } from './piezas-kit.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
@@ -694,7 +694,7 @@ function teselaArte(obra, recorte, calidad) {
         } catch { ok(''); }
       };
       img.onerror = () => ok('');
-      img.src = urlArte(obra.id, calidad);
+      img.src = urlArteCanvas(obra.id, calidad);
     }));
   }
   return teselas.get(clave);
@@ -800,7 +800,7 @@ function pintarLienzoEn(n, el, ctx) {
     const anchoPx = Math.max(16, Math.round(el.w * k));
     const altoPx = Math.max(16, Math.round((el.h != null ? el.h : el.w) * k));
     const m = await cargarPortadas('registro');
-    await m.pintarLienzo(c, { motor: el.motor, receta: recetaConNombre(recetaPieza(el, ctx), ctx.nombre || 'Tu nombre'), semilla: el.semilla >>> 0 }, { anchoPx, altoPx, urlArte, calidadArte: ctx.calidadArte });
+    await m.pintarLienzo(c, { motor: el.motor, receta: recetaConNombre(recetaPieza(el, ctx), ctx.nombre || 'Tu nombre'), semilla: el.semilla >>> 0 }, { anchoPx, altoPx, urlArte: urlArteCanvas, calidadArte: ctx.calidadArte });
   });
 }
 function pintarLetrasEn(n, el, ctx) {
@@ -809,7 +809,7 @@ function pintarLetrasEn(n, el, ctx) {
   if (!caja) { caja = document.createElement('div'); caja.className = 'ed-letras'; n.append(caja); }
   generar(n, async () => {
     const m = await cargarPortadas('letras');
-    await m.pintarLetras(caja, { motor: el.motor, receta: el.receta || {}, semilla: el.semilla >>> 0 }, { nombre: ctx.nombre || 'Tu nombre', urlArte, calidadArte: ctx.calidadArte });
+    await m.pintarLetras(caja, { motor: el.motor, receta: el.receta || {}, semilla: el.semilla >>> 0 }, { nombre: ctx.nombre || 'Tu nombre', urlArte: urlArteCanvas, calidadArte: ctx.calidadArte });
   });
 }
 

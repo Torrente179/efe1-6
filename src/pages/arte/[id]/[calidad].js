@@ -8,7 +8,7 @@
 // navegador reutilice lo que ya bajó) se firma con el lunes a las 00:00 UTC y vale 7 días.
 import { OBRAS, CALIDADES, claveR2, urlFuente } from '../../../comun/arte.js';
 import { configR2 } from '../../../servidor/entorno.js';
-import { r2Activo, r2Cabeza, firmarUrlR2 } from '../../../servidor/r2.js';
+import { r2Activo, r2Cabeza, firmarUrlR2, r2AceptaOrigen } from '../../../servidor/r2.js';
 
 export const prerender = false;
 
@@ -35,6 +35,19 @@ async function enAlmacen(clave) {
   return existe;
 }
 
+// Con ?cors=1 la imagen se va a leer desde un canvas (mosaico, trama, letras rellenas): solo se manda
+// a R2 si su regla de CORS acepta el origen de la página; si no, al museo. Se recuerda 10 minutos.
+const corsPorOrigen = new Map();
+async function r2LeePara(origen) {
+  const ahora = Date.now();
+  const sabido = corsPorOrigen.get(origen);
+  if (sabido && sabido.hasta > ahora) return sabido.vale;
+  const vale = await r2AceptaOrigen(origen, { metodo: 'GET', cabeceras: [] }).catch(() => false);
+  if (corsPorOrigen.size > 50) corsPorOrigen.clear();
+  corsPorOrigen.set(origen, { vale, hasta: ahora + RECUERDO_MS });
+  return vale;
+}
+
 // Lunes de esta semana a las 00:00 UTC
 function inicioSemana(ahora = new Date()) {
   const dia = (ahora.getUTCDay() + 6) % 7;
@@ -51,14 +64,16 @@ const redirigir = (destino, segundos) => new Response(null, {
   headers: { Location: destino, 'Cache-Control': `public, max-age=${Math.max(0, Math.floor(segundos))}`, 'Referrer-Policy': 'no-referrer' }
 });
 
-export async function GET({ params }) {
+export async function GET({ params, request, url }) {
   const obra = typeof params.id === 'string' && Object.hasOwn(OBRAS, params.id) ? OBRAS[params.id] : null;
   const calidad = CALIDADES.includes(params.calidad) ? params.calidad : null;
   if (!obra || !calidad) return noEncontrado();
 
+  const paraCanvas = url && url.searchParams.has('cors');
   if (r2Activo()) {
     const clave = `${configR2().prefijo}/${claveR2(obra.id, calidad)}`;
-    if (await enAlmacen(clave)) {
+    const origen = (request && request.headers.get('origin')) || (url && url.origin) || '';
+    if (await enAlmacen(clave) && (!paraCanvas || (origen && await r2LeePara(origen)))) {
       try {
         const desde = inicioSemana();
         const url = firmarUrlR2({ metodo: 'GET', clave, expiraSegundos: SEMANA_S, desde });
@@ -71,7 +86,7 @@ export async function GET({ params }) {
     }
   }
   const destino = urlFuente(obra, calidad);
-  return destino ? redirigir(destino, 3600) : noEncontrado();
+  return destino ? redirigir(destino, paraCanvas ? 600 : 3600) : noEncontrado();
 }
 
 export function HEAD(contexto) {

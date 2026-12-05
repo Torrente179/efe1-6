@@ -16,7 +16,7 @@
 // y nunca por encima de calidadArte si viene (las miniaturas de la bandeja piden «mini»).
 // Si quien llama no pasa urlArte, se usa la de src/comun/arte.js.
 
-import { urlArte as urlArteSitio } from '../../../comun/arte.js';
+import { urlArteCanvas as urlArteSitio } from '../../../comun/arte.js';
 import { A, H, esHex, limitar, lienzo2d, soltar } from './util.js';
 
 const FAMILIAS = {

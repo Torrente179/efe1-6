@@ -16,7 +16,7 @@
 // Las imágenes de la receta se escriben { arte, recorte?: [x, y, w, h] } y se piden con
 // urlArte(id, calidadArte) (por defecto, la de src/comun/arte.js y la calidad «pantalla»).
 
-import { urlArte as urlArteSitio } from '../../../comun/arte.js';
+import { urlArteCanvas as urlArteSitio } from '../../../comun/arte.js';
 import { A, H, azar, color, colores, numero, limitar, cargarFuente, FAMILIAS } from './util.js';
 
 export const MOTORES_LETRAS = ['letra.ancho', 'letra.sobreimpresion', 'letra.rejilla', 'letra.apilada'];

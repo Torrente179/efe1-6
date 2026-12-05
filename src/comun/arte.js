@@ -78,6 +78,12 @@ export function urlArte(id, calidad = 'pantalla') {
   return `/arte/${id}/${calidadValida(calidad)}`;
 }
 
+/** Igual que urlArte, para leer la imagen desde un canvas (crossOrigin): la ruta solo manda a R2 si su CORS lo permite. */
+export function urlArteCanvas(id, calidad = 'pantalla') {
+  const u = urlArte(id, calidad);
+  return u ? `${u}?cors=1` : '';
+}
+
 /** Dirección del museo para esa calidad (la que se usa mientras el almacén no tiene la copia). */
 export function urlFuente(obra, calidad = 'pantalla') {
   if (!obra || !obra.fuente) return '';
