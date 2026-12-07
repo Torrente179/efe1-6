@@ -1,0 +1,95 @@
+/* Visor 3D de la agenda (/agenda-3d), con la identidad de la mesa: aire claro, velos de color tenues, losas ópalo, pastillas y discos */
+html, body { height: 100%; }
+body {
+  margin: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 22% 18%, rgba(255, 226, 200, 0.55), transparent 70%),
+    radial-gradient(55% 50% at 82% 12%, rgba(214, 226, 246, 0.6), transparent 70%),
+    radial-gradient(70% 60% at 50% 100%, rgba(236, 228, 214, 0.9), transparent 75%),
+    #f7f4ee;
+}
+
+.escena { position: fixed; inset: 0; }
+#lienzo { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; opacity: 0; transition: opacity 0.6s ease; }
+body.listo #lienzo { opacity: 1; }
+#lienzo.arrastrando { cursor: grabbing; }
+
+.volver { position: absolute; left: 22px; top: 22px; text-decoration: none; z-index: 2; }
+.pista {
+  position: absolute; left: 50%; top: 22px; transform: translateX(-50%);
+  margin: 0; padding: 8px 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7); color: var(--tinta-2);
+  font-size: 13px; letter-spacing: 0.01em; white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 6px 22px rgba(60, 45, 25, 0.06);
+  pointer-events: none;
+}
+
+.mandos {
+  position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%);
+  display: flex; gap: 10px; align-items: center;
+  padding: 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 10px 34px rgba(60, 45, 25, 0.1);
+}
+
+button { font: inherit; color: inherit; }
+.pastilla, .redondo {
+  border: 1px solid rgba(21, 21, 23, 0.12); background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.pastilla { padding: 9px 16px; font-size: 14px; }
+.redondo { width: 40px; height: 40px; font-size: 22px; line-height: 1; display: grid; place-items: center; padding-bottom: 3px; }
+.pastilla:hover, .redondo:hover { border-color: rgba(21, 21, 23, 0.3); }
+.pastilla[aria-pressed="true"], .pastilla.tinta { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.pastilla.tinta { min-width: 96px; }
+button:disabled { opacity: 0.35; cursor: default; }
+
+.panel {
+  position: fixed; right: 22px; top: 22px; width: 300px; max-height: calc(100% - 44px); overflow: auto;
+  padding: 22px 20px 18px; border-radius: 28px;
+  background: rgba(255, 255, 255, 0.74);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 18px 50px rgba(60, 45, 25, 0.1);
+  display: grid; gap: 18px;
+}
+.panel h2 { margin: 0 0 9px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-3); }
+.panel section { display: grid; }
+.fila { display: flex; flex-wrap: wrap; gap: 7px; }
+.fila .pastilla { padding: 7px 13px; font-size: 13px; }
+.discos { gap: 9px; margin-top: 10px; }
+.disco {
+  width: 30px; height: 30px; border-radius: 50%; padding: 0; cursor: pointer;
+  background: var(--c); border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(21, 21, 23, 0.14), 0 2px 6px rgba(40, 30, 20, 0.16);
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+#cintas { margin-top: 0; }
+.disco[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--tinta), 0 2px 6px rgba(40, 30, 20, 0.16); transform: scale(1.06); }
+.nota { margin: 8px 0 0; font-size: 13px; color: var(--tinta-2); }
+.campo { display: grid; gap: 7px; }
+.campo span { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-3); }
+.campo input {
+  font: inherit; font-size: 16px; padding: 10px 14px; border-radius: 14px;
+  border: 1px solid rgba(21, 21, 23, 0.14); background: rgba(255, 255, 255, 0.9); color: var(--tinta);
+}
+.campo input:focus { outline: 2px solid rgba(39, 71, 240, 0.35); outline-offset: 1px; }
+.ficha { margin: 0; font-size: 12px; line-height: 1.5; color: var(--tinta-3); }
+
+@media (max-width: 760px) {
+  .panel {
+    left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 38vh;
+    border-radius: 24px; padding: 16px 16px 12px; gap: 14px;
+  }
+  .escena { bottom: calc(38vh + 10px); }
+  .mandos { bottom: 8px; }
+  .pista { top: 60px; font-size: 12px; white-space: normal; text-align: center; width: max-content; max-width: 92vw; }
+  .volver { left: 10px; top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #lienzo { transition: none; }
+}
+
+@media (min-width: 761px) {
+  /* centrados en la zona libre, a la izquierda del panel */
+  .pista, .mandos { left: calc(50% - 165px); }
+}

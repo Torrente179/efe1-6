@@ -1366,3 +1366,5 @@ h1 {
 .lupa-portada canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .lupa-portada .capas { position: absolute; inset: 0; }
 @media (max-width: 640px) { .lupa { width: 100vw; height: 100dvh; border-radius: 0; } .lupa-cab { padding: 10px 12px 10px 16px; } .lupa-cab p { font-size: 13px; } }
+
+a.mini { text-decoration: none; color: inherit; }

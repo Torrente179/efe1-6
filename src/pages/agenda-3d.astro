@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import '../estilos/base.css';
+import '../estilos/agenda3d.css';
+---
+
+<Base
+  titulo="Efe1:6 · Tu agenda en 3D"
+  descripcion="Abre la agenda, pasa sus hojas y mira de cerca la tela, el cuero, el estampado y el papel."
+>
+  <main class="escena">
+    <canvas id="lienzo" aria-label="Agenda en tres dimensiones. Arrastra la tapa para abrirla y las hojas para pasarlas."></canvas>
+    <a class="pastilla volver" id="volver" href="/">Volver a tu agenda</a>
+    <p class="pista" id="pista"></p>
+    <nav class="mandos" aria-label="Abrir y pasar páginas">
+      <button type="button" class="redondo" id="atras" aria-label="Página anterior">‹</button>
+      <button type="button" class="pastilla tinta" id="abrir">Abrir</button>
+      <button type="button" class="redondo" id="adelante" aria-label="Página siguiente">›</button>
+      <button type="button" class="pastilla" id="giro" hidden>Mover la luz con el celular</button>
+    </nav>
+  </main>
+
+  <aside class="panel" aria-label="Materiales">
+    <label class="campo">
+      <span>Nombre en la tapa</span>
+      <input id="nombre" type="text" maxlength="28" autocomplete="off" spellcheck="false" />
+    </label>
+    <section>
+      <h2>Tapa</h2>
+      <div class="fila" id="acabados"></div>
+      <div class="fila discos" id="tonos"></div>
+      <p class="nota" id="tono-nombre"></p>
+    </section>
+    <section>
+      <h2>Estampado</h2>
+      <div class="fila" id="estampados"></div>
+    </section>
+    <section>
+      <h2>Papel</h2>
+      <div class="fila" id="papeles"></div>
+    </section>
+    <section>
+      <h2>Cinta separadora</h2>
+      <div class="fila discos" id="cintas"></div>
+    </section>
+    <p class="ficha" id="nota-visor"></p>
+    <p class="ficha">A5 · tapa dura cosida · cartón 2,2 mm · ceja 3 mm · bisagra 7 mm · esquinas de 5 mm</p>
+  </aside>
+
+  <script>
+    import '../app/agenda3d/visor.js';
+  </script>
+</Base>
