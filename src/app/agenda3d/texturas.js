@@ -273,6 +273,54 @@ export function mapasEstampado({ ancho, alto, dibujar, base, tipo, rugosidadBase
   };
 }
 
+// ---------- tapa impresa ----------
+// Papel impreso y laminado sobre el cartón: el color sale del dibujo, sin metal ni relieve; la
+// rugosidad es la del laminado (mate, soft-touch) y el brillo aterciopelado solo en soft-touch.
+export function mapasImpresos({ ancho, alto, dibujar, rugosidad, brillo = '#000000' }, previos) {
+  const hacer = (pintar, espacio, previa) => {
+    const cv = previa ? previa.image : document.createElement('canvas');
+    cv.width = ancho; cv.height = alto;
+    const g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    pintar(g);
+    const t = previa || new THREE.CanvasTexture(cv);
+    t.colorSpace = espacio;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+    return t;
+  };
+  const plano = (color) => (g) => { g.fillStyle = color; g.fillRect(0, 0, ancho, alto); };
+  const r = Math.round(rugosidad * 255);
+  return {
+    map: hacer((g) => dibujar(g, ancho, alto), THREE.SRGBColorSpace, previos?.map),
+    orm: hacer(plano(`rgb(0, ${r}, 0)`), THREE.NoColorSpace, previos?.orm),
+    normal: hacer(plano('rgb(128, 128, 255)'), THREE.NoColorSpace, previos?.normal),
+    brillo: hacer(plano(brillo), THREE.SRGBColorSpace, previos?.brillo),
+    capa: hacer(plano('rgb(0, 128, 0)'), THREE.NoColorSpace, previos?.capa),
+  };
+}
+
+// Silueta blanca de la portada estampada: donde la mesa pinta algo (texto, forma, marco), oro;
+// las fotos apagadas que la mesa enseña sobre tela no se estampan.
+export function siluetaEstampado(imagen) {
+  const cv = document.createElement('canvas');
+  cv.width = imagen.width; cv.height = imagen.height;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.drawImage(imagen, 0, 0);
+  const d = g.getImageData(0, 0, cv.width, cv.height);
+  const p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const a = p[i + 3] / 255;
+    const k = a <= 0.35 ? 0 : a >= 0.65 ? 1 : (a - 0.35) / 0.3;
+    p[i] = p[i + 1] = p[i + 2] = 255;
+    p[i + 3] = Math.round(k * 255);
+  }
+  g.putImageData(d, 0, 0);
+  return cv;
+}
+
 // ---------- máscara de esquinas redondeadas para las hojas ----------
 export function mascaraEsquinas(anchoMm, altoMm, radioMm) {
   const esc = 6, w = Math.round(anchoMm * esc), h = Math.round(altoMm * esc), r = radioMm * esc;

@@ -6,7 +6,7 @@ import { MOTIVOS, TODOS, PALETAS, Lienzo, codigo, luminancia, limitar, lerp } fr
 import { crearSonido } from './sonido.js';
 import {
   guardarTraspaso, leerPortadaAvanzada, borrarPortadaAvanzada, guardarPedidoLocal,
-  leerTodosArtesAvanzados, borrarArteAvanzado, SECCIONES_AVANZADO
+  leerTodosArtesAvanzados, borrarArteAvanzado, SECCIONES_AVANZADO, guardarVista3d
 } from '../avanzado/traspaso.js';
 import { materia, mezclarHex } from './materia.js';
 import { disenoLlevaOro, elementosDePliego } from '../../comun/materiales.js';
@@ -1748,6 +1748,57 @@ async function abrirModoAvanzado() {
   location.href = '/avanzado';
 }
 $('#modo-avanzado')?.addEventListener('click', abrirModoAvanzado);
+
+// «Verla en 3D»: la portada de la mesa viaja al visor (/agenda-3d) como imagen, junto con la parte
+// física que ya calcula la página (grosor del taco, lomo, contratapa, cinta y papel). En tela o
+// cuero viaja sola, sin fondo, y el visor la convierte en estampado; impresa, viaja con su fondo.
+$('#ver-3d')?.addEventListener('click', async (ev) => {
+  ev.preventDefault();
+  const enlace = ev.currentTarget;
+  if (enlace.dataset.ocupado) return;
+  enlace.dataset.ocupado = '1';
+  const rotulo = enlace.textContent;
+  enlace.textContent = 'Preparando…';
+  try {
+    const P = paletaDe(estado.paleta);
+    const F = fisicoDe(P);
+    const papel = F.info.papelObj;
+    const datos = {
+      version: 1,
+      fecha: Date.now(),
+      nombre: nombreActivo(),
+      fisico: {
+        materiales: F.mat, contra: F.contra, detalle: F.detalle, lomo: F.lomo, tintaLomo: F.tintaLomo, tacoMm: F.geo.tacoMm,
+        papel: { id: papel.id, hex: papel.hexPantalla, canto: papel.cantoHex, calibre: papel.calibreMm, gramaje: papel.gramaje }
+      }
+    };
+    if (avanzada && avanzada.url) {
+      datos.tipo = 'impresa';
+      datos.imagen = await (await fetch(avanzada.url)).blob();
+    } else {
+      const { rasterizarPortada } = await import('../agenda3d/rasterizar.js');
+      const elementos = modelo.portada || mEditor?.inicialesPortada() || [];
+      const estampa = materia.estampa();
+      if (estampa) {
+        datos.tipo = 'estampada';
+        datos.estampa = estampa;
+        datos.imagen = await rasterizarPortada(elementos, contexto(vistaTapa));
+      } else {
+        const fondo = document.createElement('canvas');
+        pintarFondo(fondo, {}, { ancho: 296, alto: 420, dpr: 4 });
+        datos.tipo = 'impresa';
+        datos.imagen = await rasterizarPortada(elementos, contexto(vistaTapa), fondo);
+      }
+    }
+    await guardarVista3d(datos);
+  } catch (e) {
+    // Sin la imagen, el visor enseña la agenda con el nombre estampado
+    console.warn('No se pudo preparar la portada para el visor 3D', e);
+  }
+  enlace.textContent = rotulo;
+  delete enlace.dataset.ocupado;
+  location.href = enlace.href;
+});
 
 // Nota que el editor enseña en lugar de las herramientas de la portada
 function notaAvanzada(confirmando) {

@@ -21,17 +21,18 @@ import '../estilos/agenda3d.css';
   </main>
 
   <aside class="panel" aria-label="Materiales">
-    <label class="campo">
+    <label class="campo" id="campo-nombre">
       <span>Nombre en la tapa</span>
       <input id="nombre" type="text" maxlength="28" autocomplete="off" spellcheck="false" />
     </label>
     <section>
       <h2>Tapa</h2>
+      <p class="nota" id="origen-portada" hidden>La portada es la de tu mesa de trabajo.</p>
       <div class="fila" id="acabados"></div>
       <div class="fila discos" id="tonos"></div>
       <p class="nota" id="tono-nombre"></p>
     </section>
-    <section>
+    <section id="sec-estampado">
       <h2>Estampado</h2>
       <div class="fila" id="estampados"></div>
     </section>

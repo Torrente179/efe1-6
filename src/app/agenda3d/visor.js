@@ -8,9 +8,10 @@ import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUnifo
 import { HorizontalBlurShader } from 'three/addons/shaders/HorizontalBlurShader.js';
 import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 import {
-  detalleTela, detalleCuero, detallePapel, texturaCanto, mapasEstampado,
+  detalleTela, detalleCuero, detallePapel, texturaCanto, mapasEstampado, mapasImpresos, siluetaEstampado,
   mascaraEsquinas, dibujarPagina, pliegosDemo,
 } from './texturas.js';
+import { leerVista3d } from '../avanzado/traspaso.js';
 
 // ---------- catálogo (de efe1-6/src/contenido/materiales.json) ----------
 const ACABADOS = {
@@ -25,6 +26,12 @@ const PAPELES = {
 };
 const CINTAS = [['dorado', 'Dorado', '#c99f49'], ['negro', 'Negro', '#222225'], ['crudo', 'Crudo', '#dfd5c3']];
 
+// Tapas impresas: papel impreso y laminado sobre el cartón (del catálogo: mate, soft-touch, lino)
+const IMPRESOS = { mate: { nombre: 'Mate', rugosidad: 0.6 }, terciopelo: { nombre: 'Soft-touch', rugosidad: 0.92 }, lino: { nombre: 'Lino gofrado', rugosidad: 0.72 } };
+const modoImpresa = () => Object.hasOwn(IMPRESOS, estado.acabado);
+const tonoHex = () => (modoImpresa()
+  ? (vista?.fisico?.contra || '#e9e3d6')
+  : ACABADOS[estado.acabado].tonos.find((t) => t[0] === estado.tono)[2]);
 const estado = { nombre: 'Sara', acabado: 'tela', tono: 'medianoche', estampado: 'oro', papel: 'marfil', cinta: 'dorado' };
 // Lo que el cliente eligió en la mesa (materiales y nombre), leído de este navegador.
 // Lo que se pruebe aquí no se guarda: el pedido sigue con lo elegido allí.
@@ -44,13 +51,34 @@ try {
   const n = new URLSearchParams(localStorage.getItem('paca-tres-pasos-estado-v1') || '').get('n');
   if (n && n.trim()) estado.nombre = n.trim().slice(0, 24);
 } catch { /* idem */ }
-const tonoHex = () => ACABADOS[estado.acabado].tonos.find((t) => t[0] === estado.tono)[2];
+// La portada que el cliente hizo en la mesa: la deja «Verla en 3D» en este navegador (IndexedDB).
+// Si es de hace más de unas horas puede no coincidir con lo que hay ahora en la mesa: no se usa.
+const vista = await leerVista3d().then((v) => (v && Date.now() - (v.fecha || 0) < 6 * 3600e3 ? v : null)).catch(() => null);
+let portadaCliente = null;
+if (vista && vista.imagen instanceof Blob) {
+  try { portadaCliente = await createImageBitmap(vista.imagen); } catch { portadaCliente = null; }
+}
+if (vista) {
+  const m = vista.fisico?.materiales || {};
+  if (ACABADOS[m.acabado]) {
+    estado.acabado = m.acabado;
+    estado.tono = ACABADOS[m.acabado].tonos.some((t) => t[0] === m.tonoCubierta) ? m.tonoCubierta : ACABADOS[m.acabado].tonos[0][0];
+  }
+  if (portadaCliente && vista.tipo === 'impresa') estado.acabado = Object.hasOwn(IMPRESOS, m.acabado) ? m.acabado : 'mate';
+  if (ESTAMPADOS.some((e) => e[0] === m.estampado)) estado.estampado = m.estampado;
+  if (PAPELES[m.papel]) estado.papel = m.papel;
+  if (CINTAS.some((c) => c[0] === m.tonoDetalle)) estado.cinta = m.tonoDetalle;
+  if (vista.nombre) estado.nombre = String(vista.nombre).slice(0, 24);
+  eleccion.impresa = !portadaCliente && eleccion.impresa;
+}
+const silueta = portadaCliente && vista.tipo === 'estampada' ? siluetaEstampado(portadaCliente) : null;
 
 // ---------- medidas (mm) ----------
 const W = 148, H = 210;          // hoja A5
 const C = 2.2, CEJA = 3, BIS = 7, R = 5;
 const HB = H + 2 * CEJA;         // alto de las tapas
-const T = 22;                    // grueso del bloque de hojas
+// grueso del bloque de hojas: el que calcula el sitio según papel y páginas, si llegó
+const T = Math.min(40, Math.max(6, Number(vista?.fisico?.tacoMm) || 22));
 const XS = -2.6;                 // eje del lomo con el libro cerrado
 const XQ = XS + BIS;             // borde interior de las tapas
 const WB = W + CEJA - XQ;        // ancho de cada tapa
@@ -232,12 +260,29 @@ const UP = { mapa: { value: texPapel.normal }, escala: { value: 1 / 34 }, fuerza
 const matTapa = conDetalle(new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, sheen: 1, sheenRoughness: 0.55, sheenColor: 0xffffff }), UT);
 const matLomo = conDetalle(new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, sheen: 1, sheenRoughness: 0.55, sheenColor: 0xffffff }), UT);
 const matTela = conDetalle(new THREE.MeshPhysicalMaterial({ roughness: 0.84, metalness: 0, sheen: 1, sheenRoughness: 0.55 }), UT);
-const matGuarda = conDetalle(new THREE.MeshStandardMaterial({ roughness: 0.9, diffuseRoughness: 1 }), UP);
+const matGuarda = conDetalle(new THREE.MeshStandardMaterial({ roughness: 0.9 }), UP);
 const matCanto = new THREE.MeshStandardMaterial({ roughness: 0.92 });
 const matCinta = new THREE.MeshPhysicalMaterial({ roughness: 0.42, sheen: 0.2, sheenRoughness: 0.3, specularIntensity: 0.5, side: THREE.DoubleSide });
 const mascara = mascaraEsquinas(W - XH, H, R);
 
 function aplicarAcabado() {
+  if (modoImpresa()) {
+    const lino = estado.acabado === 'lino', suave = estado.acabado === 'terciopelo';
+    UT.mapa.value = lino ? texTela : texPapel.normal;
+    UT.escala.value = lino ? 1 / 5 : 1 / 34;
+    UT.fuerza.value = lino ? 0.6 : suave ? 0.06 : 0.12;
+    UT.color.value = lino ? 0.16 : 0.03;
+    const base = new THREE.Color(tonoHex());
+    matTela.color.copy(base);
+    matTela.roughness = IMPRESOS[estado.acabado].rugosidad;
+    for (const m of [matTela, matTapa, matLomo]) {
+      m.sheen = suave ? 0.35 : 0.0001;
+      m.specularIntensity = suave ? 0.3 : 0.6;
+    }
+    matTela.clearcoat = 0.0001;
+    matTela.sheenColor.set('#7a7a7a');
+    return { base: tonoHex(), brillo: suave ? '#7a7a7a' : '#000000', rugosidad: IMPRESOS[estado.acabado].rugosidad };
+  }
   const cuero = estado.acabado === 'cuero';
   UT.mapa.value = cuero ? texCuero : texTela;
   UT.escala.value = cuero ? 1 / 21 : 1 / 7.5;
@@ -253,7 +298,6 @@ function aplicarAcabado() {
   for (const m of [matTela, matTapa, matLomo]) {
     m.sheen = cuero ? 0.0001 : 1;
     m.specularIntensity = cuero ? 0.8 : 0.45;
-    m.diffuseRoughness = cuero ? 0.3 : 0.7;
   }
   matTela.clearcoat = cuero ? 0.22 : 0.0001;
   matTela.clearcoatRoughness = 0.42;
@@ -287,7 +331,21 @@ function ajustarFuente(ctx, texto, peso, tam, max) {
   while (ctx.measureText(texto).width > max && t > 8) { t *= 0.94; ctx.font = `${peso} ${t}px Archivo`; }
   return t;
 }
+// La portada de la mesa sobre la tapa: 148 × 210 mm centrados en el cartón (146,6 × 216 mm),
+// cubriéndolo entero como hace el papel impreso que da la vuelta
+function colocarDiseno(ctx, w, h, img) {
+  const mm = w / WB;
+  const k = Math.max(WB / 148, HB / 210);
+  const dw = 148 * k * mm, dh = 210 * k * mm;
+  ctx.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
+}
+function dibujarImpresa(ctx, w, h) {
+  ctx.fillStyle = tonoHex();
+  ctx.fillRect(0, 0, w, h);
+  colocarDiseno(ctx, w, h, portadaCliente);
+}
 function dibujarTapa(ctx, w, h) {
+  if (silueta) { colocarDiseno(ctx, w, h, silueta); return; }
   const mm = w / WB;
   const nombre = estado.nombre.trim() || ' ';
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -301,6 +359,18 @@ function dibujarTapa(ctx, w, h) {
 }
 function dibujarLomo(ctx, w, h) {
   const mm = w / 60;
+  if (vista?.fisico?.lomo) {
+    // el texto del lomo que eligió el cliente en la mesa, centrado a lo largo
+    ctx.save();
+    ctx.translate(w / 2 + 2.1 * mm, h / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.letterSpacing = `${0.3 * mm}px`;
+    ajustarFuente(ctx, vista.fisico.lomo, 600, 5.6 * mm, 170 * mm);
+    ctx.fillText(vista.fisico.lomo, 0, 0);
+    ctx.restore();
+    return;
+  }
   const nombre = estado.nombre.trim() || ' ';
   ctx.save();
   ctx.translate(w / 2 + 2.1 * mm, 22 * mm);
@@ -321,9 +391,16 @@ function dibujarLomo(ctx, w, h) {
 }
 function estampar() {
   const a = aplicarAcabado();
-  const comun = { base: a.base, tipo: estado.estampado, rugosidadBase: a.rugosidad, brillo: a.brillo, capaBase: a.capaBase, capaRugBase: a.capaRugBase };
-  mapasTapa = mapasEstampado({ ...comun, ancho: Math.round(WB * PXMM), alto: Math.round(HB * PXMM), dibujar: dibujarTapa }, mapasTapa);
-  mapasLomo = mapasEstampado({ ...comun, ancho: 60 * PXMM, alto: Math.round(HB * PXMM), dibujar: dibujarLomo }, mapasLomo);
+  if (modoImpresa()) {
+    const tinta = vista?.fisico?.tintaLomo || '#151517';
+    const lomoImpreso = (ctx, w, h) => { ctx.fillStyle = tonoHex(); ctx.fillRect(0, 0, w, h); ctx.fillStyle = tinta; dibujarLomo(ctx, w, h); };
+    mapasTapa = mapasImpresos({ ancho: Math.round(WB * PXMM), alto: Math.round(HB * PXMM), dibujar: dibujarImpresa, rugosidad: a.rugosidad, brillo: a.brillo }, mapasTapa);
+    mapasLomo = mapasImpresos({ ancho: 60 * PXMM, alto: Math.round(HB * PXMM), dibujar: lomoImpreso, rugosidad: a.rugosidad, brillo: a.brillo }, mapasLomo);
+  } else {
+    const comun = { base: a.base, tipo: estado.estampado, rugosidadBase: a.rugosidad, brillo: a.brillo, capaBase: a.capaBase, capaRugBase: a.capaRugBase };
+    mapasTapa = mapasEstampado({ ...comun, ancho: Math.round(WB * PXMM), alto: Math.round(HB * PXMM), dibujar: dibujarTapa }, mapasTapa);
+    mapasLomo = mapasEstampado({ ...comun, ancho: 60 * PXMM, alto: Math.round(HB * PXMM), dibujar: dibujarLomo }, mapasLomo);
+  }
   pintarGuarda();
   for (const [m, mp] of [[matTapa, mapasTapa], [matLomo, mapasLomo]]) {
     for (const t of Object.values(mp)) t.anisotropy = ANISO;
@@ -617,7 +694,7 @@ function conReverso(material) {
   material.customProgramCacheKey = () => 'detalle-v1-reverso';
   return material;
 }
-const matPagina = (side) => conReverso(conDetalle(new THREE.MeshStandardMaterial({ roughness: 0.9, diffuseRoughness: 1, alphaMap: mascara, alphaTest: 0.5, side }), UP));
+const matPagina = (side) => conReverso(conDetalle(new THREE.MeshStandardMaterial({ roughness: 0.9, alphaMap: mascara, alphaTest: 0.5, side }), UP));
 const base = new THREE.Mesh(new THREE.PlaneGeometry(WP, H).rotateX(-Math.PI / 2), matPagina(THREE.FrontSide));
 {
   const g = base.geometry, p = g.attributes.position, d = new Float32Array(p.count * 2);
@@ -755,7 +832,7 @@ const geoBisagra = new THREE.BufferGeometry();
   for (let i = 0; i < NG; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
   geoBisagra.setIndex(idx);
 }
-const matBisagra = conDetalle(new THREE.MeshStandardMaterial({ roughness: 0.9, diffuseRoughness: 1, side: THREE.DoubleSide }), UP);
+const matBisagra = conDetalle(new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide }), UP);
 const bisagra = new THREE.Mesh(geoBisagra, matBisagra);
 bisagra.castShadow = true; bisagra.receiveShadow = true;
 libro.add(bisagra);
@@ -1214,13 +1291,24 @@ function opciones(contenedor, lista, clave, alCambiar, tipo = 'pastilla') {
   }
 }
 function pintarTonos() {
+  const impresa = modoImpresa();
+  $('#tonos').hidden = impresa;
+  $('#sec-estampado').hidden = impresa;
+  if (impresa) { $('#tono-nombre').textContent = 'Impresa y laminada'; return; }
   opciones('#tonos', ACABADOS[estado.acabado].tonos, 'tono', estampar, 'disco');
   $('#tono-nombre').textContent = ACABADOS[estado.acabado].tonos.find((t) => t[0] === estado.tono)[1];
 }
-opciones('#acabados', Object.entries(ACABADOS).map(([id, a]) => [id, a.nombre]), 'acabado', () => {
-  estado.tono = ACABADOS[estado.acabado].tonos[0][0];
+const listaAcabados = portadaCliente && vista.tipo === 'impresa'
+  ? Object.entries(IMPRESOS).map(([id, a]) => [id, a.nombre])
+  : Object.entries(ACABADOS).map(([id, a]) => [id, a.nombre]);
+opciones('#acabados', listaAcabados, 'acabado', () => {
+  if (!modoImpresa()) estado.tono = ACABADOS[estado.acabado].tonos[0][0];
   pintarTonos(); estampar();
 });
+if (portadaCliente) {
+  $('#campo-nombre').hidden = true;
+  $('#origen-portada').hidden = false;
+}
 opciones('#estampados', ESTAMPADOS, 'estampado', estampar);
 opciones('#papeles', Object.entries(PAPELES).map(([id, p]) => [id, p.nombre]), 'papel', aplicarPapel);
 opciones('#cintas', CINTAS, 'cinta', aplicarCinta, 'disco');
@@ -1305,7 +1393,7 @@ function bucle(ahora) {
 {
   const nota = document.getElementById('nota-visor');
   const avisos = [];
-  if (eleccion.impresa) avisos.push('Tu portada va impresa; aquí se ve con tela de muestra para que sientas la encuadernación y el papel.');
+  if (eleccion.impresa && !portadaCliente) avisos.push('Tu portada va impresa; aquí se ve con tela de muestra para que sientas la encuadernación y el papel.');
   if (eleccion.encuadernacion && eleccion.encuadernacion !== 'libro') avisos.push('Este visor muestra la tapa dura cosida.');
   avisos.push('Lo que pruebes aquí no cambia tu pedido.');
   if (nota) nota.textContent = avisos.join(' ');

@@ -149,6 +149,11 @@ export async function leerTodosArtesAvanzados() {
   }
 }
 
+// Lo que lleva el visor 3D (/agenda-3d): la portada de la mesa como imagen y la parte física
+const CLAVE_VISTA_3D = 'vista-3d';
+export const guardarVista3d = (datos) => escribir((a) => a.put(datos, CLAVE_VISTA_3D));
+export const leerVista3d = () => leer(CLAVE_VISTA_3D);
+
 export const guardarPedidoLocal = (pedido) => escribir((a) => a.put(pedido, CLAVE_PEDIDO));
 export const leerPedidoLocal = () => leer(CLAVE_PEDIDO);
 export const borrarPedidoLocal = () => escribir((a) => a.delete(CLAVE_PEDIDO));

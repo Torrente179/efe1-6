@@ -93,3 +93,6 @@ button:disabled { opacity: 0.35; cursor: default; }
   /* centrados en la zona libre, a la izquierda del panel */
   .pista, .mandos { left: calc(50% - 165px); }
 }
+
+.panel [hidden] { display: none !important; }
+#origen-portada { margin: 0 0 10px; }
