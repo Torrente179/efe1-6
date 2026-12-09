@@ -266,7 +266,13 @@ function paletaProfunda(c) {
   return { fondo: t[3], tonos: [t[2], mezclaRgb(t[2], t[3], 0.4), mezclaRgb(t[3], t[4], 0.35), mezclaRgb(t[3], t[4], 0.7), t[4]], acento: t[1] };
 }
 const vistaNombre = nuevaVista('nombre-arte', HOJA.nombre, $('.arte-nombre'), null, { sinLamina: true });
-vistaNombre.lienzo.filtro = paletaProfunda;
+// Con fondo liso (las plantillas de obra) no hay dibujo que mostrar en las letras: van del tono más
+// oscuro de la paleta, para que el nombre se lea bien sobre el papel
+function paletaTinta(c) {
+  const d = [c.fondo, ...c.tonos].reduce((a, b) => (luminancia(b) < luminancia(a) ? b : a));
+  return { fondo: d, tonos: [d, d, d, d, d], acento: d };
+}
+vistaNombre.lienzo.filtro = (c) => (estado.motivo === 'liso' ? paletaTinta(c) : paletaProfunda(c));
 
 // Telones: el mismo dibujo, tenue y a baja resolución, detrás de cada hoja con libro
 for (const [id, tipo, hoja] of [['#h-nombre', 'telon', HOJA.nombre], ['#h-demos', 'telon', HOJA.demos], ['#h-agenda', 'telon', HOJA.agenda]]) {
