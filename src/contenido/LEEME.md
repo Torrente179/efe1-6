@@ -8,6 +8,7 @@ falta tocar el código. Después, ejecuta `npm run build` (o `npm run dev` para 
 |---|---|
 | `plantillas/<id>.json` | Una plantilla de portada por archivo. |
 | `versiculos.json` | La lista de versículos. |
+| `calendario-2027.json` | Festivos de Colombia de 2027 (fecha, nombre que se imprime y nombre oficial), fechas cristianas de la página del año y versículo de cada mes. |
 | `paletas.json` | Las paletas de color. |
 | `tipografias.json` | Las letras que se pueden elegir. |
 | `formas/formas.json` y `formas/<id>.svg` | La lista de formas y el dibujo de cada una. |
@@ -110,7 +111,8 @@ Añade una línea al final de la lista de `versiculos.json`, con la referencia y
 { "ref": "Libro 0:0", "texto": "Texto del versículo." }
 ```
 
-- Añádelos al final. El módulo «Versículo de la semana» muestra el cuarto de la lista; si cambias el orden, cambia ese versículo.
+- Añádelos al final.
+- El módulo «Versículo del mes» de las páginas busca por referencia el versículo de cada mes en `calendario-2027.json` (`versiculosPorMes`, de enero a diciembre). Para cambiar el de un mes, escribe ahí una referencia que exista en esta lista.
 - Las plantillas guardan su propio texto del versículo. Cambiarlo aquí no cambia las plantillas.
 
 ## Añadir una paleta
@@ -215,3 +217,13 @@ Los motores `kit.…` (`src/app/generativa/portadas/kits.js`) son:
 
 El color de un lienzo va en su receta. En las piezas con `"transparente": true`, el color que se elige
 en la mesa (el `color` del elemento) manda sobre el de la receta; los fondos generados no se recolorean.
+
+## Festivos y fechas cristianas
+
+`calendario-2027.json` tiene tres listas:
+
+- `festivos`: los festivos de Colombia de 2027 ya movidos al lunes por la Ley Emiliani. `nombre` es lo que se imprime y `oficial` es el nombre de la ley. Los festivos con nombre de santo, mariano, eucarístico o de los Reyes Magos se imprimen solo como «Festivo». En la página del año y en la rejilla del mes el número va en rojo; en la semana el nombre va bajo el día.
+- `fechasCristianas`: llevan un disco de color en la página del año y su nombre en la semana.
+- `versiculosPorMes`: doce referencias, una por mes, que tienen que existir en `versiculos.json`.
+
+Para otro año hay que hacer un archivo nuevo con sus fechas y cambiar las importaciones de `src/app/anio/motor.js` y `src/app/tres-pasos/editor.js`.

@@ -1,0 +1,44 @@
+{
+  "anio": 2027,
+  "festivos": [
+    { "fecha": "2027-01-01", "nombre": "Año Nuevo", "oficial": "Año Nuevo" },
+    { "fecha": "2027-01-11", "nombre": "Festivo", "oficial": "Día de los Reyes Magos" },
+    { "fecha": "2027-03-22", "nombre": "Festivo", "oficial": "Día de San José" },
+    { "fecha": "2027-03-25", "nombre": "Jueves Santo", "oficial": "Jueves Santo" },
+    { "fecha": "2027-03-26", "nombre": "Viernes Santo", "oficial": "Viernes Santo" },
+    { "fecha": "2027-05-01", "nombre": "Día del Trabajo", "oficial": "Día del Trabajo" },
+    { "fecha": "2027-05-10", "nombre": "Ascensión", "oficial": "Ascensión del Señor" },
+    { "fecha": "2027-05-31", "nombre": "Festivo", "oficial": "Corpus Christi" },
+    { "fecha": "2027-06-07", "nombre": "Festivo", "oficial": "Sagrado Corazón" },
+    { "fecha": "2027-07-05", "nombre": "Festivo", "oficial": "San Pedro y San Pablo" },
+    { "fecha": "2027-07-12", "nombre": "Festivo", "oficial": "Nuestra Señora del Rosario de Chiquinquirá" },
+    { "fecha": "2027-07-20", "nombre": "Día de la Independencia", "oficial": "Día de la Independencia" },
+    { "fecha": "2027-08-07", "nombre": "Batalla de Boyacá", "oficial": "Batalla de Boyacá" },
+    { "fecha": "2027-08-16", "nombre": "Festivo", "oficial": "Asunción de la Virgen" },
+    { "fecha": "2027-10-18", "nombre": "Día de la Diversidad Étnica y Cultural", "oficial": "Día de la Diversidad Étnica y Cultural" },
+    { "fecha": "2027-11-01", "nombre": "Festivo", "oficial": "Día de Todos los Santos" },
+    { "fecha": "2027-11-15", "nombre": "Independencia de Cartagena", "oficial": "Independencia de Cartagena" },
+    { "fecha": "2027-12-08", "nombre": "Festivo", "oficial": "Inmaculada Concepción" },
+    { "fecha": "2027-12-25", "nombre": "Navidad", "oficial": "Navidad" }
+  ],
+  "fechasCristianas": [
+    { "fecha": "2027-03-28", "nombre": "Domingo de Resurrección" },
+    { "fecha": "2027-05-16", "nombre": "Pentecostés" },
+    { "fecha": "2027-10-31", "nombre": "Día de la Reforma" },
+    { "fecha": "2027-12-25", "nombre": "Navidad" }
+  ],
+  "versiculosPorMes": [
+    "Lamentaciones 3:23",
+    "Proverbios 3:6",
+    "Salmo 118:24",
+    "Salmo 23:1",
+    "Salmo 23:2",
+    "Salmo 121:1",
+    "Proverbios 16:3",
+    "Filipenses 4:13",
+    "Isaías 40:8",
+    "Salmo 119:105",
+    "Salmo 31:15",
+    "Salmo 90:12"
+  ]
+}

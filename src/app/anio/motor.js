@@ -11,6 +11,8 @@
    const canvas = await instantanea({ nivel, fecha, ancho, nombre, marcas, fiestas, fondo }); // página fija 148:210
 */
 
+import calendario from '../../contenido/calendario-2027.json';
+
 const AÑO = 2027;
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -23,12 +25,12 @@ const GUARDADO = 'paca.anio.motor.v1';
 
 export const COLORES = { cobalto: '#2747f0', bermellon: '#f04a2a', sol: '#ffbe1a', hoja: '#1f8a5b', rosa: '#f58fb0' };
 
-export const FIESTAS = [
-  { fecha: '2027-03-28', texto: 'Domingo de Resurrección', color: COLORES.sol },
-  { fecha: '2027-05-16', texto: 'Pentecostés', color: COLORES.bermellon },
-  { fecha: '2027-10-31', texto: 'Día de la Reforma', color: COLORES.cobalto },
-  { fecha: '2027-12-25', texto: 'Navidad', color: COLORES.hoja }
-];
+// Fechas cristianas (disco de color y leyenda) y festivos de Colombia (número en rojo), de
+// src/contenido/calendario-2027.json
+const COLOR_FIESTA = [COLORES.sol, COLORES.bermellon, COLORES.cobalto, COLORES.hoja];
+export const FIESTAS = calendario.fechasCristianas.map((f, k) => ({ fecha: f.fecha, texto: f.nombre, color: COLOR_FIESTA[k % COLOR_FIESTA.length] }));
+export const FESTIVOS = new Map(calendario.festivos.map((f) => [f.fecha, f.nombre]));
+export const ROJO_FESTIVO = '#c4381f';
 
 // Reina-Valera 1909 (dominio público), con la ortografía de la preposición «a» actualizada.
 const VERSOS = [
@@ -123,6 +125,9 @@ export function crearAnio(opciones = {}) {
   const titular = estatico ? !!estatico.titular : !!opciones.titular;
   const conMiga = !estatico && !!opciones.miga;
   const usarGuardado = !estatico && !!opciones.guardar;
+  // Festivos de Colombia: el número del día va en rojo y la página del año lo explica en su leyenda
+  const conFestivos = opciones.festivos !== false;
+  const esFestivo = (d) => conFestivos && d.enAño && FESTIVOS.has(d.clave);
   const reducido = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* ---------- Estado ---------- */
@@ -476,16 +481,20 @@ export function crearAnio(opciones = {}) {
         ctx.fillText(recortar(nombre, W - L.m - x - wA), x + wA, y);
       }
       const claves = Object.keys(marcas).sort();
-      if (a < 0.5 && estatico.pie > 0 && claves.length) {
-        const filasP = Math.min(4, Math.ceil(Math.min(claves.length, 8) / 2));
+      // La última entrada de la leyenda explica el rojo de los festivos
+      const total = claves.length + (conFestivos ? 1 : 0);
+      if (a < 0.5 && estatico.pie > 0 && total) {
+        const filasP = Math.min(4, Math.ceil(Math.min(total, 8) / 2));
         const yTop = H - L.m - estatico.pie + 12;
         const hueco = 26, colW = (W - 2 * L.m - hueco) / 2;
+        const sitio = (k) => [L.m + Math.floor(k / filasP) * (colW + hueco), yTop + 24 + (k % filasP) * 21];
         linea(L.m, yTop, W - L.m, yTop, TINTA, 1.5);
-        const sobran = claves.length - 8;
-        const visibles = sobran > 0 ? claves.slice(0, 7) : claves;
+        const huecos = 8 - (conFestivos ? 1 : 0);
+        const sobran = claves.length - huecos;
+        const visibles = sobran > 0 ? claves.slice(0, huecos - 1) : claves;
         visibles.forEach((clave, k) => {
           const f = fechaDe(clave), mk = marcas[clave];
-          const x = L.m + Math.floor(k / filasP) * (colW + hueco), y = yTop + 24 + (k % filasP) * 21;
+          const [x, y] = sitio(k);
           ctx.fillStyle = mk.color;
           ctx.beginPath();
           ctx.arc(x + 5, y - 4.5, 4.5, 0, Math.PI * 2);
@@ -498,10 +507,21 @@ export function crearAnio(opciones = {}) {
           ctx.fillText(recortar(mk.texto, colW - 70), x + 70, y);
         });
         if (sobran > 0) {
-          const x = L.m + Math.floor(7 / filasP) * (colW + hueco), y = yTop + 24 + (7 % filasP) * 21;
+          const [x, y] = sitio(visibles.length);
           fijarFuente(500, 12.5);
           ctx.fillStyle = TINTA3;
           ctx.fillText(`y ${sobran + 1} fechas más`, x + 18, y);
+        }
+        if (conFestivos) {
+          const [x, y] = sitio(visibles.length + (sobran > 0 ? 1 : 0));
+          fijarFuente(800, 12.5);
+          ctx.fillStyle = ROJO_FESTIVO;
+          const cifra = String(FESTIVOS.size);
+          // Alineado con las fechas de las otras entradas: la cifra en la columna de la fecha
+          ctx.fillText(cifra, x + 18, y);
+          fijarFuente(500, 12.5);
+          ctx.fillStyle = TINTA2;
+          ctx.fillText(recortar('festivos de Colombia', colW - 70), x + 70, y);
         }
       }
     }
@@ -827,11 +847,11 @@ export function crearAnio(opciones = {}) {
         ctx.fillStyle = sobre(v.marca.color);
         escribir(texto, x, y, res);
         ctx.globalAlpha = v.al * k;
-        ctx.fillStyle = TINTA;
+        ctx.fillStyle = esFestivo(v.d) ? ROJO_FESTIVO : TINTA;
         escribir(texto, x, y, res);
       } else {
         ctx.globalAlpha = v.al;
-        ctx.fillStyle = TINTA;
+        ctx.fillStyle = esFestivo(v.d) ? ROJO_FESTIVO : TINTA;
         escribir(texto, x, y, res);
       }
     };
@@ -1512,7 +1532,7 @@ export function crearAnio(opciones = {}) {
    nivel 0 = año (rejilla 3×4 con «2027» arriba y la lista de fechas marcadas), 1 = mes, 3 = día.
    Devuelve una promesa con un <canvas> ya dibujado a doble densidad; no tiene interacción. */
 const PAGINA_W = 592, PAGINA_H = 840;
-export async function instantanea({ nivel = 0, fecha = '2027-01-01', ancho = PAGINA_W, nombre = '', marcas = [], fiestas = true, fondo = '#ffffff' } = {}) {
+export async function instantanea({ nivel = 0, fecha = '2027-01-01', ancho = PAGINA_W, nombre = '', marcas = [], fiestas = true, festivos = true, fondo = '#ffffff' } = {}) {
   if (document.fonts) {
     try {
       await Promise.all([
@@ -1527,13 +1547,14 @@ export async function instantanea({ nivel = 0, fecha = '2027-01-01', ancho = PAG
   ancho = Math.max(120, Number(ancho) || PAGINA_W);
   const claves = new Set(fiestas !== false ? FIESTAS.map((f) => f.fecha) : []);
   for (const mk of marcas || []) if (mk && ubicar(mk.fecha)) claves.add(mk.fecha);
-  const filasPie = nivel === 0 && claves.size ? Math.min(4, Math.ceil(Math.min(claves.size, 8) / 2)) : 0;
+  const entradas = claves.size + (festivos !== false ? 1 : 0);
+  const filasPie = nivel === 0 && entradas ? Math.min(4, Math.ceil(Math.min(entradas, 8) / 2)) : 0;
   const motor = crearAnio({
     _estatico: {
       ancho: PAGINA_W, alto: PAGINA_H, dpr: (ancho * 2) / PAGINA_W, fondo,
       titular: nivel === 0, pie: filasPie ? filasPie * 21 + 24 : 0
     },
-    nombre, marcas, fiestas
+    nombre, marcas, fiestas, festivos
   });
   const lienzo = motor._pintar(nivel, fecha);
   const f = fechaDe(fecha);

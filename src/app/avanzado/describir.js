@@ -489,7 +489,7 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
         habitos: 'Hábitos', 'mes-fechas': 'Fechas del mes', 'mes-metas': 'Metas del mes',
         'dia-horario': 'Horario (6:00 – 21:00)', prioridades: 'Prioridades', oracion: 'Oración',
         gratitud: 'Gratitud', 'notas-renglones': 'Notas con renglones', 'notas-puntos': 'Notas con puntos',
-        'notas-cuadricula': 'Notas con cuadrícula', sermon: 'Notas del sermón', 'versiculo-semana': 'Versículo de la semana'
+        'notas-cuadricula': 'Notas con cuadrícula', sermon: 'Notas del sermón', 'versiculo-semana': 'Versículo del mes'
       };
       g.fillStyle = 'rgba(21, 21, 23, 0.62)';
       g.font = '700 20px "Archivo", system-ui, sans-serif';

@@ -16,6 +16,7 @@
 import datosPaletas from '../../contenido/paletas.json';
 import datosTipografias from '../../contenido/tipografias.json';
 import datosVersiculos from '../../contenido/versiculos.json';
+import calendario from '../../contenido/calendario-2027.json';
 import datosFormas from '../../contenido/formas/formas.json';
 import { crearPartes } from './partes.js';
 import { procesarImagenUsuario } from './imagenes.js';
@@ -228,8 +229,21 @@ export const VERSICULOS = entradas(datosVersiculos, 'versiculos.json').filter((v
   if (fallo) avisoContenido(`versiculos.json, versículo n.º ${i + 1}`, fallo);
   return !fallo;
 }).map((v) => ({ ref: v.ref, texto: v.texto }));
-// El módulo «Versículo de la semana» enseña el cuarto de la lista
-const VERSICULO_SEMANA = VERSICULOS[3] || VERSICULOS[0] || { ref: '', texto: '' };
+// El módulo de versículo de las páginas cambia cada mes: calendario-2027.json da la referencia de
+// cada mes y el texto sale de esta lista. Sin fecha (la muestra del editor) enseña el de enero.
+const VERSICULO_VACIO = VERSICULOS[0] || { ref: '', texto: '' };
+const VERSICULOS_MES = Array.from({ length: 12 }, (_, m) => {
+  const ref = (calendario.versiculosPorMes || [])[m];
+  const v = VERSICULOS.find((x) => x.ref === ref);
+  if (ref && !v) avisoContenido('calendario-2027.json', `el versículo de ${m + 1} (${ref}) no está en versiculos.json`);
+  return v || VERSICULO_VACIO;
+});
+const versiculoDelMes = (f) => VERSICULOS_MES[f && Number.isInteger(f.mes) ? f.mes : 0];
+
+// Festivos de Colombia y fechas cristianas: su nombre va bajo el día en las columnas de la semana
+// y el número del festivo va en rojo en la semana y en la rejilla del mes
+const FESTIVOS = new Map((calendario.festivos || []).map((x) => [x.fecha, x.nombre]));
+const FECHAS_CRISTIANAS = new Map((calendario.fechasCristianas || []).map((x) => [x.fecha, x.nombre]));
 
 // ---------- Módulos de página ----------
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -278,7 +292,12 @@ const columnas = (desde, hasta, corto, f) => {
   for (let i = desde; i <= hasta; i++) {
     const dia = lunes ? masDias(lunes, i) : null;
     const marca = dia ? marcaDe(f, dia) : null;
-    h += `<div class="ed-col"><div class="ed-dia"><b>${dia ? dia.getDate() : 4 + i}</b><span>${corto ? DIAS[i].slice(0, 3) : DIAS[i]}</span></div>${marca ? `<div class="ed-marca">${esc(marca.texto)}</div>` : ''}<div class="ed-reng"></div></div>`;
+    const clave = dia ? aIso(dia) : '';
+    const festivo = FESTIVOS.get(clave);
+    const fiesta = festivo || FECHAS_CRISTIANAS.get(clave);
+    h += `<div class="ed-col"><div class="ed-dia"><b${festivo ? ' class="ed-festivo"' : ''}>${dia ? dia.getDate() : 4 + i}</b><span>${corto ? DIAS[i].slice(0, 3) : DIAS[i]}</span></div>`
+      + (fiesta ? `<div class="ed-fiesta${festivo ? ' ed-festivo' : ''}">${esc(fiesta)}</div>` : '')
+      + `${marca ? `<div class="ed-marca">${esc(marca.texto)}</div>` : ''}<div class="ed-reng"></div></div>`;
   }
   return `<div class="ed-cols">${h}</div>`;
 };
@@ -306,7 +325,9 @@ export const MODULOS = {
       for (let i = 0; i < celdas; i++) {
         const n = i - hueco + 1;
         const vale = n >= 1 && n <= dias;
-        h += `<i${vale && marcaDe(f, new Date(anio, mes, n)) ? ' class="ed-marcado"' : ''}>${vale ? n : ''}</i>`;
+        const dia = new Date(anio, mes, n);
+        const clases = vale ? [marcaDe(f, dia) ? 'ed-marcado' : '', FESTIVOS.has(aIso(dia)) ? 'ed-festivo' : ''].filter(Boolean).join(' ') : '';
+        h += `<i${clases ? ` class="${clases}"` : ''}>${vale ? n : ''}</i>`;
       }
       return h + '</div>';
     }
@@ -338,8 +359,11 @@ export const MODULOS = {
     pintar: () => titulo('Notas del sermón') + '<div class="ed-campos"><span>Pasaje</span><span>Predica</span><span>Fecha</span></div><div class="ed-reng"></div>'
   },
   'versiculo-semana': {
-    g: 'Notas', nombre: 'Versículo de la semana', w: 0.21, h: 0.19,
-    pintar: () => titulo('Versículo de la semana') + `<div class="ed-vers"><p>${VERSICULO_SEMANA.texto}</p><span>${VERSICULO_SEMANA.ref}</span></div>`
+    g: 'Notas', nombre: 'Versículo del mes', w: 0.21, h: 0.19,
+    pintar: (hU, wU, f) => {
+      const v = versiculoDelMes(f);
+      return titulo('Versículo del mes') + `<div class="ed-vers"><p>${esc(v.texto)}</p><span>${esc(v.ref)}</span></div>`;
+    }
   }
 };
 const GRUPOS_MODULO = ['Semana', 'Mes', 'Día', 'Notas'];
