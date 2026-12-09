@@ -88,6 +88,13 @@ const ALMACEN_DEMO = 'paca-demo-elegida';
 let demoElegida = null;
 try { const id = localStorage.getItem(ALMACEN_DEMO); if (DEMOS.some((D) => D.id === id)) demoElegida = id; } catch {}
 let antesDeDemos = null;
+// La copia de antes de las demos se guarda también en el navegador: si la página se cierra o se
+// recarga mientras se mira una demo, al volver aparece el diseño propio y no la demo
+const ALMACEN_ANTES = 'paca-antes-de-demos';
+function fijarAntes(v) {
+  antesDeDemos = v;
+  try { if (v) localStorage.setItem(ALMACEN_ANTES, JSON.stringify(v)); else localStorage.removeItem(ALMACEN_ANTES); } catch {}
+}
 
 const hojas = $$('.hoja');
 const entrada = $('#nombre');
@@ -171,6 +178,70 @@ const esObjeto = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 if (!esObjeto(modelo.retoques)) modelo.retoques = {};
 if (!esObjeto(modelo.baseOculta)) modelo.baseOculta = {};
 
+// Pone el fondo de la portada en el estado sin repintar (para el arranque)
+function ponerFondo(f) {
+  if (!f) return;
+  if (TODOS.some((m) => m.id === f.motivo)) estado.motivo = f.motivo;
+  if (PALETAS.some((q) => q.id === f.paleta)) estado.paleta = f.paleta;
+  if (f.liso != null) estado.liso = limitar(f.liso | 0, 0, 5);
+  if (f.lamina != null) estado.lamina = !!f.lamina;
+}
+
+// Una demo que solo se estaba mirando no es el diseño de nadie: si la página se cerró en el paso 2,
+// vuelve lo que había antes de mirarla (portada, páginas, fondo, materiales y crédito)
+let creditoArranque;
+let antesPendiente = null;
+try { antesPendiente = JSON.parse(localStorage.getItem(ALMACEN_ANTES) || 'null'); } catch {}
+if (mEditor && esObjeto(antesPendiente) && esObjeto(antesPendiente.modelo)) {
+  const A = antesPendiente;
+  for (const k of ['portada', 'paginas', ...PLIEGOS]) if (Array.isArray(A.modelo[k])) modelo[k] = A.modelo[k];
+  modelo.inicio = A.inicio;
+  ponerFondo(A.fondo);
+  paletaElegida = !!A.paletaElegida;
+  if (A.materia) materia.reponer(A.materia, 'demo');
+  demoElegida = DEMOS.some((D) => D.id === A.demo) ? A.demo : null;
+  try { if (demoElegida) localStorage.setItem(ALMACEN_DEMO, demoElegida); else localStorage.removeItem(ALMACEN_DEMO); } catch {}
+  creditoArranque = A.credito ?? null;
+  estadoAjeno = null;
+  guardarModelo();
+}
+try { localStorage.removeItem(ALMACEN_ANTES); } catch {}
+
+// Portada de inicio. `modelo.inicio` dice con qué portada de inicio empezó el diseño mientras el
+// visitante no toca la portada; null = la portada ya es suya. Quien no la ha tocado ve siempre la
+// portada de inicio actual, también cuando esta cambia, y una portada hecha por el visitante no
+// se pierde.
+const INICIO = plantillaInicial ? PORTADA_INICIAL : 'generada';
+if (mEditor && !modeloPrevio) modelo.inicio = INICIO;
+else if (mEditor && modelo.inicio !== null && modelo.inicio !== INICIO) {
+  // Sin marca = guardado antes del 9 de diciembre de 2026, cuando la demo que solo se miraba en el
+  // paso 2 quedaba como portada. Se guarda una copia y empieza con la portada de inicio actual;
+  // el nombre, las fechas y las páginas se quedan.
+  const antiguo = modelo.inicio === undefined;
+  if (antiguo) {
+    try { localStorage.setItem('paca-respaldo-portada', JSON.stringify({ modelo: leerModelo(), estado: estadoGuardado, materia: materia.leer(), demo: demoElegida })); } catch {}
+  }
+  modelo.portada = portadaInicial();
+  modelo.inicio = INICIO;
+  ponerFondo(fondoInicial || { motivo: MOTIVOS[0].id, paleta: MOTIVOS[0].paleta, liso: 0 });
+  estado.variacion = 0;
+  estado.lamina = true;
+  paletaElegida = false;
+  if (antiguo) {
+    demoElegida = null;
+    try { localStorage.removeItem(ALMACEN_DEMO); } catch {}
+    materia.reponer({ materiales: { papel: 'marfil' } }, 'reinicio');
+  }
+  estadoAjeno = null;
+  guardarModelo();
+}
+// La portada pasa a ser del visitante (la tocó en la mesa, eligió fondo, se quedó una demo…)
+function portadaPropia() {
+  if (!mEditor || antesDeDemos || modelo.inicio === null) return;
+  modelo.inicio = null;
+  guardarModelo();
+}
+
 // Fondo de la portada tal como lo entiende el editor (plantillas, deshacer)
 const fondoActual = () => ({ motivo: estado.motivo, paleta: estado.paleta, liso: estado.liso, lamina: estado.lamina });
 
@@ -197,6 +268,7 @@ function alAplicarFondo(f) {
   if (PALETAS.some((q) => q.id === f.paleta)) { estado.paleta = f.paleta; paletaElegida = true; }
   if (f.liso != null) estado.liso = limitar(f.liso | 0, 0, 5);
   if (f.lamina != null) estado.lamina = !!f.lamina;
+  portadaPropia();
   empuje = 1;
   aplicar();
 }
@@ -370,6 +442,7 @@ function elegirMotivo(id) {
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-motivo],[data-paleta],[data-accion],[data-liso],[data-ir],[data-sig]');
   if (!b) return;
+  if (b.dataset.motivo || b.dataset.paleta || b.dataset.accion || b.dataset.liso) portadaPropia();
   if (b.dataset.motivo) { elegirMotivo(b.dataset.motivo); sonido.elegir(); }
   else if (b.dataset.paleta) { estado.paleta = b.dataset.paleta; paletaElegida = true; aplicar(); sonido.elegir(); }
   else if (b.dataset.accion === 'otra') { estado.variacion += 1; empuje = 1; aplicar(); }
@@ -525,9 +598,10 @@ if (mEditor) {
     fondoActual,
     contexto,
     pestanas: [{ id: 'fondo', titulo: 'Fondo', contenido: panelFondo }, { id: 'fechas', titulo: 'Fechas', contenido: panelFechas }],
-    creditoInicial: !modeloPrevio && plantillaInicial ? PORTADA_INICIAL : null,
+    creditoInicial: creditoArranque !== undefined ? creditoArranque : modelo.inicio === PORTADA_INICIAL && plantillaInicial ? PORTADA_INICIAL : null,
     alCambiar(superficie, elementos) {
       modelo[superficie] = elementos;
+      if (superficie === 'portada') portadaPropia();
       guardarModelo();
       pintarEdicion();
       if (superficie === 'portada') { pintarCapas(); pintarMateria(); }
@@ -564,8 +638,10 @@ function alActivar() {
     b.classList.toggle('hecho', i < alcanzada || (i < activa));
   }
   bloquear();
-  // Llegar a la mesa confirma la agenda elegida en el paso 2: «Crear mi propio diseño» ya no la deshace
-  if (activa === HOJA.mesa) antesDeDemos = null;
+  // Llegar a la mesa confirma la agenda elegida en el paso 2: «Crear mi propio diseño» ya no la deshace.
+  // Volver al paso 1 sin elegirla devuelve el diseño propio: en el paso 2 las demos solo se miran.
+  if (activa >= HOJA.mesa) confirmarDemo();
+  else if (activa < HOJA.demos && antesDeDemos) restaurarDiseno();
   if (activa === HOJA.demos) entrarDemos();
   if (activa === HOJA.agenda && enc) {
     // Al llegar, el libro ya lleva los materiales, el lomo y el precio de ahora
@@ -1129,10 +1205,11 @@ function elegirDemo(id) {
   if (!D || !editor) return;
   pararDemo();
   if (!antesDeDemos) {
-    antesDeDemos = {
+    fijarAntes({
       modelo: Object.fromEntries(SUPERFICIES_DEMO.map((k) => [k, modelo[k] ? clonarJson(modelo[k]) : null])),
+      inicio: modelo.inicio ?? null,
       fondo: fondoActual(), paletaElegida, materia: materia.leer(), demo: demoElegida, credito: editor.creditoId?.() ?? null
-    };
+    });
   }
   editor.aplicarPlantilla(D.portada);
   for (const [sup, def] of Object.entries(D.interior || {})) {
@@ -1152,25 +1229,33 @@ function elegirDemo(id) {
 function restaurarDiseno() {
   const A = antesDeDemos;
   if (!A || !editor) return;
-  antesDeDemos = null;
+  fijarAntes(null);
   for (const k of SUPERFICIES_DEMO) {
     if (!A.modelo[k]) continue;
     modelo[k] = A.modelo[k];
     editor.fijar(k, modelo[k]);
   }
-  guardarModelo();
   materia.reponer(A.materia, 'demo');
   demoElegida = A.demo;
   try { if (demoElegida) localStorage.setItem(ALMACEN_DEMO, demoElegida); else localStorage.removeItem(ALMACEN_DEMO); } catch {}
   alAplicarFondo(A.fondo);
   paletaElegida = A.paletaElegida;
+  if (A.inicio !== undefined) modelo.inicio = A.inicio;
+  guardarModelo();
   editor.credito?.(A.credito);
   editor.refrescar();
 }
 
+// La agenda que se miraba queda como diseño propio
+function confirmarDemo() {
+  if (!antesDeDemos) return;
+  fijarAntes(null);
+  if (mEditor) { modelo.inicio = null; guardarModelo(); }
+}
+
 // Quien llega por primera vez ve ya la primera agenda; quien vuelve encuentra la suya
 function entrarDemos() {
-  if (!demoElegida && !antesDeDemos && !modeloPrevio && alcanzada <= HOJA.demos && DEMOS[0]) elegirDemo(DEMOS[0].id);
+  if (!demoElegida && !antesDeDemos && modelo.inicio === INICIO && alcanzada <= HOJA.demos && DEMOS[0]) elegirDemo(DEMOS[0].id);
   pintarDemos();
 }
 
@@ -1191,7 +1276,7 @@ function pintarDemos() {
 
 $('#usar-demo').addEventListener('click', () => {
   if (!demoElegida && DEMOS[0]) elegirDemo(DEMOS[0].id);
-  antesDeDemos = null;
+  confirmarDemo();
   irA(HOJA.mesa);
 });
 $('#diseno-propio').addEventListener('click', () => {
@@ -1457,6 +1542,7 @@ $('#en-blanco').addEventListener('click', () => {
   // La portada inicial trae una obra: en blanco queda solo la placa con el nombre
   if (editor && mEditor) {
     modelo.portada = mEditor.inicialesPortada();
+    modelo.inicio = null;
     editor.fijar('portada', modelo.portada);
     editor.credito?.(null);
     guardarModelo();
@@ -1524,6 +1610,7 @@ $('#reiniciar').addEventListener('click', () => {
   entrada.value = '';
   if (mEditor) {
     modelo.portada = portadaInicial();
+    modelo.inicio = INICIO;
     modelo.paginas = mEditor.inicialesPaginas();
     editor.fijar('portada', modelo.portada);
     editor.credito?.(plantillaInicial ? PORTADA_INICIAL : null);
@@ -1549,7 +1636,7 @@ $('#reiniciar').addEventListener('click', () => {
   Promise.all(SECCIONES_AVANZADO.map((seccion) => borrarArteAvanzado(seccion).catch(() => {})))
     .then(() => { cargarArtesSeccion(); editor?.recargarArtes?.(); });
   demoElegida = null;
-  antesDeDemos = null;
+  fijarAntes(null);
   try { localStorage.removeItem(ALMACEN_DEMO); } catch {}
   pintarFechas();
   history.replaceState(null, '', location.pathname);
