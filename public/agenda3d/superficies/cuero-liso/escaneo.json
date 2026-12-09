@@ -1,0 +1,34 @@
+{
+ "nombre": "Cuero liso (leather_white)",
+ "fuente": "https://polyhaven.com/a/leather_white",
+ "licencia": "CC0 1.0 (dominio público)",
+ "autores": {
+  "Rob Tuytel": "All"
+ },
+ "mm": [
+  300.0,
+  300.0
+ ],
+ "origen": {
+  "leather_white_nor_gl_4k.jpg": "045e3dd252719ba8641dd5107428fcc0",
+  "leather_white_diff_4k.jpg": "26a2ffa8618206fbf99b63ab3bcbfd92"
+ },
+ "mapas": {
+  "2k": {
+   "px": [
+    2048,
+    2048
+   ],
+   "normal_kb": 926,
+   "tono_kb": 1795
+  },
+  "1k": {
+   "px": [
+    1024,
+    1024
+   ],
+   "normal_kb": 142,
+   "tono_kb": 369
+  }
+ }
+}

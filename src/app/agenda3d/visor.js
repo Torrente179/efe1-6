@@ -210,13 +210,16 @@ function conDetalle(material, U) {
     sh.uniforms.detalleEscala = U.escala;
     sh.uniforms.detalleFuerza = U.fuerza;
     sh.uniforms.detalleColor = U.color;
+    sh.uniforms.detalleTono = U.tono;
+    sh.uniforms.usarTono = U.usarTono;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec2 duv;\nvarying vec2 vDuv;')
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvDuv = duv;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-uniform sampler2D detalleMapa;
-uniform float detalleEscala, detalleFuerza, detalleColor;
+uniform sampler2D detalleMapa, detalleTono;
+uniform vec2 detalleEscala;
+uniform float detalleFuerza, detalleColor, usarTono;
 varying vec2 vDuv;
 mat3 marcoDetalle( vec3 p, vec3 N, vec2 uv ) {
   vec3 q0 = dFdx( p ); vec3 q1 = dFdy( p );
@@ -233,7 +236,11 @@ float lam = 0.0;
 #ifdef USE_METALNESSMAP
   lam = texture2D( metalnessMap, vMetalnessMapUv ).r;
 #endif
-diffuseColor.rgb *= mix( 1.0, mix( 0.74, 1.08, detT.a ), detalleColor * ( 1.0 - 0.8 * lam ) );`)
+// textura hecha por código: la altura (alfa) oscurece los huecos de la trama;
+// escaneo: el tono del albedo fotografiado (gris centrado en 0,5) modula el color del catálogo
+float tonoT = texture2D( detalleTono, vDuv * detalleEscala ).r;
+float facDet = mix( mix( 0.74, 1.08, detT.a ), 1.0 + ( tonoT - 0.5 ) * 0.9, usarTono );
+diffuseColor.rgb *= mix( 1.0, facDet, detalleColor * ( 1.0 - 0.8 * lam ) );`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
   vec3 dN = detT.xyz * 2.0 - 1.0;
@@ -245,7 +252,7 @@ diffuseColor.rgb *= mix( 1.0, mix( 0.74, 1.08, detT.a ), detalleColor * ( 1.0 - 
   normal = normalize( tb * dN );
 }`);
   };
-  material.customProgramCacheKey = () => 'detalle-v1';
+  material.customProgramCacheKey = () => 'detalle-v2';
   return material;
 }
 
@@ -253,8 +260,44 @@ const texTela = detalleTela();
 const texCuero = detalleCuero();
 const texPapel = { normal: detallePapel({ fibra: false }), fibra: detallePapel({ fibra: true, semilla: 13 }) };
 for (const t of [texTela, texCuero, texPapel.normal, texPapel.fibra]) t.anisotropy = ANISO;
-const UT = { mapa: { value: texTela }, escala: { value: 1 / 7.5 }, fuerza: { value: 1.0 }, color: { value: 0.55 } };
-const UP = { mapa: { value: texPapel.normal }, escala: { value: 1 / 34 }, fuerza: { value: 0.35 }, color: { value: 0.12 } };
+const texGris = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
+texGris.needsUpdate = true;
+const UT = { mapa: { value: texTela }, escala: { value: new THREE.Vector2(1 / 7.5, 1 / 7.5) }, fuerza: { value: 1.0 }, color: { value: 0.55 }, tono: { value: texGris }, usarTono: { value: 0 } };
+const UP = { mapa: { value: texPapel.normal }, escala: { value: new THREE.Vector2(1 / 34, 1 / 34) }, fuerza: { value: 0.35 }, color: { value: 0.12 }, tono: { value: texGris }, usarTono: { value: 0 } };
+
+// ---------- superficie escaneada de la tela y del cuero ----------
+// Escaneos CC0 de Poly Haven (créditos en la página y en public/agenda3d/superficies/*/escaneo.json).
+// Del escaneo se usan el relieve (normal) y el tono del hilo o del grano; el color es el del catálogo.
+// Se cargan solo cuando hacen falta y, mientras llegan, se ve la textura hecha por código.
+const SUPERFICIES = { tela: 'lino', cuero: 'cuero-liso' };
+const RES_SUPERFICIE = TACTIL ? '1k' : '2k';
+const superficies = new Map();
+const cargadorTex = new THREE.TextureLoader();
+function superficie(acabado) {
+  const dir = SUPERFICIES[acabado];
+  if (!dir) return null;
+  if (!superficies.has(dir)) {
+    const s = { listo: false };
+    superficies.set(dir, s);
+    const base = `/agenda3d/superficies/${dir}/`;
+    Promise.all([
+      cargadorTex.loadAsync(`${base}normal-${RES_SUPERFICIE}.webp`),
+      cargadorTex.loadAsync(`${base}tono-${RES_SUPERFICIE}.webp`),
+      fetch(`${base}escaneo.json`).then((r) => r.json()),
+    ]).then(([normal, tono, meta]) => {
+      for (const t of [normal, tono]) {
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.colorSpace = THREE.NoColorSpace;
+        t.anisotropy = TACTIL ? Math.min(4, ANISO) : ANISO;
+        renderer.initTexture(t);
+      }
+      Object.assign(s, { listo: true, normal, tono, mm: meta.mm });
+      if (SUPERFICIES[estado.acabado] === dir && !modoImpresa()) { aplicarAcabado(); sucio = true; }
+    }).catch(() => { s.fallo = true; });
+  }
+  const s = superficies.get(dir);
+  return s.listo ? s : null;
+}
 
 // ---------- materiales ----------
 const matTapa = conDetalle(new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 1, sheen: 1, sheenRoughness: 0.55, sheenColor: 0xffffff }), UT);
@@ -269,7 +312,8 @@ function aplicarAcabado() {
   if (modoImpresa()) {
     const lino = estado.acabado === 'lino', suave = estado.acabado === 'terciopelo';
     UT.mapa.value = lino ? texTela : texPapel.normal;
-    UT.escala.value = lino ? 1 / 5 : 1 / 34;
+    UT.escala.value.setScalar(lino ? 1 / 5 : 1 / 34);
+    UT.tono.value = texGris; UT.usarTono.value = 0;
     UT.fuerza.value = lino ? 0.6 : suave ? 0.06 : 0.12;
     UT.color.value = lino ? 0.16 : 0.03;
     const base = new THREE.Color(tonoHex());
@@ -284,10 +328,18 @@ function aplicarAcabado() {
     return { base: tonoHex(), brillo: suave ? '#7a7a7a' : '#000000', rugosidad: IMPRESOS[estado.acabado].rugosidad };
   }
   const cuero = estado.acabado === 'cuero';
-  UT.mapa.value = cuero ? texCuero : texTela;
-  UT.escala.value = cuero ? 1 / 21 : 1 / 7.5;
-  UT.fuerza.value = cuero ? 0.55 : 1.0;
-  UT.color.value = cuero ? 0.28 : 0.55;
+  const esc = superficie(estado.acabado);
+  if (esc) {
+    UT.mapa.value = esc.normal; UT.tono.value = esc.tono; UT.usarTono.value = 1;
+    UT.escala.value.set(1 / esc.mm[0], 1 / esc.mm[1]);
+    UT.fuerza.value = 1.0;
+    UT.color.value = 0.6;
+  } else {
+    UT.mapa.value = cuero ? texCuero : texTela; UT.tono.value = texGris; UT.usarTono.value = 0;
+    UT.escala.value.setScalar(cuero ? 1 / 21 : 1 / 7.5);
+    UT.fuerza.value = cuero ? 0.55 : 1.0;
+    UT.color.value = cuero ? 0.28 : 0.55;
+  }
   const base = new THREE.Color(tonoHex());
   // brillo de la tela: tono del propio tinte (raíz del color lineal, como sugiere Filament para algodón).
   // Un brillo casi blanco oscurecería el color base por la compensación de energía.
@@ -691,7 +743,7 @@ function conReverso(material) {
   }
 #endif`);
   };
-  material.customProgramCacheKey = () => 'detalle-v1-reverso';
+  material.customProgramCacheKey = () => 'detalle-v2-reverso';
   return material;
 }
 const matPagina = (side) => conReverso(conDetalle(new THREE.MeshStandardMaterial({ roughness: 0.9, alphaMap: mascara, alphaTest: 0.5, side }), UP));

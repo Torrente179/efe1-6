@@ -1,0 +1,35 @@
+{
+ "nombre": "Lino (rough_linen)",
+ "fuente": "https://polyhaven.com/a/rough_linen",
+ "licencia": "CC0 1.0 (dominio público)",
+ "autores": {
+  "colormass": "Photography",
+  "Rico Cilliers": "Processing"
+ },
+ "mm": [
+  270.71,
+  271.3
+ ],
+ "origen": {
+  "rough_linen_nor_gl_4k.jpg": "b5e671bbe0c658edc84c25f973a3577d",
+  "rough_linen_diff_4k.jpg": "8baff705eca1ecca5eefce25563b4b78"
+ },
+ "mapas": {
+  "2k": {
+   "px": [
+    2048,
+    2052
+   ],
+   "normal_kb": 1411,
+   "tono_kb": 1599
+  },
+  "1k": {
+   "px": [
+    1024,
+    1026
+   ],
+   "normal_kb": 378,
+   "tono_kb": 409
+  }
+ }
+}
