@@ -53,14 +53,20 @@ const hash = new URLSearchParams(location.hash.length > 1 ? location.hash.slice(
 // Un diseño que llega en la dirección (un enlace compartido) no pisa el guardado hasta que el
 // visitante cambia algo. 'pendiente' = todavía no se sabe si es el suyo o uno ajeno.
 let estadoAjeno = location.hash.length > 1 ? 'pendiente' : null;
-const motivoInicial = TODOS.find((m) => m.id === hash.get('m')) || MOTIVOS[0];
+// Portada con la que empieza quien llega por primera vez: una plantilla del catálogo (su fondo y
+// sus elementos). Sin el editor, o si la plantilla no está, se vuelve al dibujo generado.
+const PORTADA_INICIAL = 'c-obra-de-museo-a-sangre';
+const plantillaInicial = mEditor?.PLANTILLAS?.find((P) => P.id === PORTADA_INICIAL) || null;
+const fondoInicial = plantillaInicial && TODOS.some((m) => m.id === plantillaInicial.fondo?.motivo) ? plantillaInicial.fondo : null;
+const motivoInicial = TODOS.find((m) => m.id === hash.get('m')) || (fondoInicial && TODOS.find((m) => m.id === fondoInicial.motivo)) || MOTIVOS[0];
+const paletaInicial = () => (fondoInicial && PALETAS.some((p) => p.id === fondoInicial.paleta) ? fondoInicial.paleta : MOTIVOS[0].paleta);
 const estado = {
   nombre: (hash.get('n') || '').slice(0, 24),
   motivo: motivoInicial.id,
-  paleta: PALETAS.some((p) => p.id === hash.get('p')) ? hash.get('p') : motivoInicial.paleta,
+  paleta: PALETAS.some((p) => p.id === hash.get('p')) ? hash.get('p') : hash.has('m') ? motivoInicial.paleta : paletaInicial(),
   variacion: Math.max(0, parseInt(hash.get('v'), 10) || 0),
   lamina: hash.get('l') !== '0',
-  liso: limitar(parseInt(hash.get('c'), 10) || 0, 0, 5),
+  liso: limitar(parseInt(hash.get('c'), 10) || (!hash.has('m') && fondoInicial ? fondoInicial.liso | 0 : 0), 0, 5),
   // Fechas marcadas: [{ fecha: '2027-07-14', texto: 'Mi cumpleaños' }]
   fechas: hash.getAll('f')
     .map((v) => { const [fecha, ...resto] = v.split('~'); return { fecha, texto: (resto.join('~') || hash.get('t') || 'Día importante').slice(0, 28) }; })
@@ -147,10 +153,16 @@ function leerModelo() {
 function guardarModelo() {
   try { localStorage.setItem(ALMACEN, JSON.stringify(modelo)); } catch {}
 }
+// Elementos de la portada inicial, con ids propios (las plantillas no los traen)
+function portadaInicial() {
+  if (!plantillaInicial) return mEditor.inicialesPortada();
+  return plantillaInicial.elementos.map((e, i) => ({ ...JSON.parse(JSON.stringify(e)), id: `inicial-${i}`, z: i }));
+}
+
 // ¿Traía ya este navegador un diseño guardado? Quien llega por primera vez ve ya la primera demo
 const modeloPrevio = !!leerModelo();
 const modelo = mEditor
-  ? (leerModelo() || { portada: mEditor.inicialesPortada(), paginas: mEditor.inicialesPaginas() })
+  ? (leerModelo() || { portada: portadaInicial(), paginas: mEditor.inicialesPaginas() })
   : { portada: null, paginas: null };
 if (mEditor?.inicialesPliego) for (const id of PLIEGOS) if (!Array.isArray(modelo[id])) modelo[id] = mEditor.inicialesPliego(id);
 // Retoques por página (lo que se añade a un mes o a una semana concretos) y páginas donde la
@@ -1218,7 +1230,7 @@ function aplicar(directo = false) {
   $('#r-nombre').textContent = estado.nombre || 'Nombre';
   const nf = estado.fechas.length;
   $('#res-nombre').textContent = nombre || 'Sin nombre todavía';
-  $('#res-vers').innerHTML = M.cita ? `${M.cita}<small>«${M.texto}»</small>` : 'Fondo liso, sin versículo';
+  $('#res-vers').innerHTML = M.cita ? `${M.cita}<small>«${M.texto}»</small>` : 'Sin versículo en la portada';
   const resFecha = $('#res-fecha');
   resFecha.textContent = nf === 0 ? 'Sin fechas marcadas' : nf === 1 ? fechaLarga(estado.fechas[0].fecha) : `${nf} fechas marcadas`;
   if (nf) {
@@ -1235,7 +1247,7 @@ function aplicar(directo = false) {
   pintarDemos();
   editor?.refrescar();
 
-  if (estado.nombre || estado.variacion || paletaElegida || M !== MOTIVOS[0] || nf) {
+  if (estado.nombre || estado.variacion || paletaElegida || M.id !== (fondoInicial ? fondoInicial.motivo : MOTIVOS[0].id) || nf) {
     const q = new URLSearchParams({ n: estado.nombre, m: M.id, p: P.id, v: String(estado.variacion), l: estado.lamina ? '1' : '0' });
     if (estado.liso) q.set('c', String(estado.liso));
     for (const f of estado.fechas) q.append('f', `${f.fecha}~${f.texto}`);
@@ -1434,6 +1446,12 @@ $('#en-blanco').addEventListener('click', () => {
   pararDemo();
   estado.motivo = 'liso';
   estado.liso = 0;
+  // La portada inicial trae una obra: en blanco queda solo la placa con el nombre
+  if (editor && mEditor) {
+    modelo.portada = mEditor.inicialesPortada();
+    editor.fijar('portada', modelo.portada);
+    guardarModelo();
+  }
   aplicar();
   irA(HOJA.mesa);
 });
@@ -1492,11 +1510,11 @@ $('#en-blanco').addEventListener('click', () => {
 }
 
 $('#reiniciar').addEventListener('click', () => {
-  Object.assign(estado, { nombre: '', motivo: MOTIVOS[0].id, paleta: MOTIVOS[0].paleta, variacion: 0, lamina: true, liso: 0, fechas: [] });
+  Object.assign(estado, { nombre: '', motivo: fondoInicial ? fondoInicial.motivo : MOTIVOS[0].id, paleta: paletaInicial(), variacion: 0, lamina: true, liso: fondoInicial ? fondoInicial.liso | 0 : 0, fechas: [] });
   paletaElegida = false;
   entrada.value = '';
   if (mEditor) {
-    modelo.portada = mEditor.inicialesPortada();
+    modelo.portada = portadaInicial();
     modelo.paginas = mEditor.inicialesPaginas();
     editor.fijar('portada', modelo.portada);
     editor.fijar('paginas', modelo.paginas);

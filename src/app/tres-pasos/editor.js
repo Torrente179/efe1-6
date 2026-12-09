@@ -724,17 +724,21 @@ function teselaArte(obra, recorte, calidad) {
   return teselas.get(clave);
 }
 
-// Imágenes de obra que el navegador ya tiene descargadas, y las que se están pidiendo
+// Imágenes de obra que el navegador ya tiene descargadas, las que se están pidiendo y las que no
+// existen (la copia de impresión de una región solo está si se subió al almacén): esas no se vuelven
+// a pedir, que cada repintado de la tapa (al escribir el nombre, por ejemplo) no sea otra petición
 const artesCargadas = new Set();
 const artesPedidas = new Map();
+const artesFallidas = new Set();
 function cargarArte(url) {
   if (artesCargadas.has(url)) return Promise.resolve(true);
+  if (artesFallidas.has(url)) return Promise.resolve(false);
   if (!artesPedidas.has(url)) {
     artesPedidas.set(url, new Promise((ok) => {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => { artesCargadas.add(url); artesPedidas.delete(url); ok(true); };
-      img.onerror = () => { artesPedidas.delete(url); ok(false); };
+      img.onerror = () => { artesPedidas.delete(url); artesFallidas.add(url); ok(false); };
       img.src = url;
     }));
   }
@@ -806,7 +810,15 @@ function pintarArte(n, r, el, ctx) {
   else {
     ponerCompleta(['pantalla', 'media', 'mini'].map((x) => urlArte(obra.id, x)).find((u) => artesCargadas.has(u)) || urlArte(obra.id, 'mini'));
     const firma = n._firma;
-    cargarArte(urlObjetivo).then((bien) => { if (bien && n._firma === firma) pintarObjetivo(urlObjetivo); });
+    cargarArte(urlObjetivo).then((bien) => {
+      if (n._firma !== firma) return;
+      if (bien) { pintarObjetivo(urlObjetivo); return; }
+      // Sin copia de impresión en el almacén, la de pantalla: la mejor que da el museo
+      if (objetivo === 'impresion') {
+        const urlPantalla = urlArte(obra.id, 'pantalla');
+        cargarArte(urlPantalla).then((ok) => { if (ok && n._firma === firma) ponerCompleta(urlPantalla); });
+      }
+    });
   }
   // Si el cliente se queda en esta portada, la copia media se cambia por la de pantalla (para ampliar y para el libro)
   if (objetivo === 'media') {
