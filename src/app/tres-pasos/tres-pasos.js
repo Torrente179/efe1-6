@@ -14,10 +14,17 @@ import { componerAgenda } from '../imprenta/componer.js';
 import ajustesAgenda from '../../contenido/agenda.json';
 import DEMOS from '../../contenido/demos.json';
 import datosInterior from '../../contenido/plantillas-interior.json';
+import { crearVelo } from '../velo/nubes.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Velo de nubes entre pasos: las nubes se bajan cuando la página ya está quieta
+const velo = crearVelo();
+if (!reducido) {
+  const precargar = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => velo.precargar(), { timeout: 4000 });
+  if (document.readyState === 'complete') precargar(); else addEventListener('load', precargar, { once: true });
+}
 const fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -556,10 +563,16 @@ function bloquear() {
   pila?.bloquear(activa === HOJA.mesa || bajando ? 'ambos' : false);
 }
 
+// Los botones que cambian de paso lo hacen bajo el velo de nubes; la rueda y el arrastre siguen
+// moviendo el papel. Sin las nubes cargadas todavía, o con movimiento reducido, no hay velo.
 function irA(n) {
   const destino = limitar(n, 0, hojas.length - 1);
-  if (pila) pila.irA(destino, { animado: !reducido });
-  else hojas[destino].scrollIntoView({ behavior: reducido ? 'auto' : 'smooth' });
+  const mover = (animado) => {
+    if (pila) pila.irA(destino, { animado });
+    else hojas[destino].scrollIntoView({ behavior: animado ? 'smooth' : 'auto' });
+  };
+  if (!reducido && destino !== activa && velo.listo()) velo.pasar(() => mover(false));
+  else mover(!reducido);
 }
 const siguiente = () => irA(activa + 1);
 
