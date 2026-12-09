@@ -7,6 +7,8 @@ falta tocar el código. Después, ejecuta `npm run build` (o `npm run dev` para 
 | Archivo | Qué contiene |
 |---|---|
 | `plantillas/<id>.json` | Una plantilla de portada por archivo. |
+| `plantillas/retiradas/` | Plantillas que ya no se ofrecen. El sitio solo lee `plantillas/*.json`, así que lo que está aquí no sale en la mesa; se guardan por si vuelven. |
+| `demos.json` | Las agendas terminadas del paso 2: plantilla de portada, materiales y pliegos de dentro de cada una. Cada `portada` tiene que ser una plantilla de `plantillas/`. |
 | `versiculos.json` | La lista de versículos. |
 | `calendario-2027.json` | Festivos de Colombia de 2027 (fecha, nombre que se imprime y nombre oficial), fechas cristianas de la página del año y versículo de cada mes. |
 | `paletas.json` | Las paletas de color. |

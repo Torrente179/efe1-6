@@ -6,7 +6,7 @@
   "tono": "#e2462f",
   "quien": "Quien trabaja con citas y reuniones a hora fija y reparte la semana en bloques.",
   "semana": "Columnas por día con horas de 6:00 a 21:00, prioridades y notas.",
-  "portada": "c-diseno-actual-reticula",
+  "portada": "c-diseno-actual-risografia",
   "materiales": {
    "encuadernacion": "libro",
    "acabado": "lino",
@@ -174,7 +174,7 @@
   "tono": "#d9a98f",
   "quien": "Quien se pone metas para el año, las reparte por mes y lleva hábitos.",
   "semana": "Columnas por día, hábitos, prioridades y cuadrícula. Metas en cada mes.",
-  "portada": "arco-editorial",
+  "portada": "c-arte-moderno-color-nordico",
   "materiales": {
    "encuadernacion": "libro",
    "acabado": "terciopelo",
@@ -218,7 +218,7 @@
   "tono": "#5e7f5a",
   "quien": "Quien ora por personas concretas, anota peticiones y respuestas y da gracias.",
   "semana": "La semana en columnas y media página de oración, con gratitud y versículo.",
-  "portada": "jardin-botanico",
+  "portada": "c-tinta-y-acuarela-montes-en-acuarela",
   "materiales": {
    "encuadernacion": "libro",
    "acabado": "lino",
@@ -342,12 +342,10 @@
   "tono": "#c9993a",
   "quien": "Pastor, líder de célula o maestro que predica o enseña cada semana.",
   "semana": "La semana en columnas, notas del sermón, oración, gratitud y versículo.",
-  "portada": "lampara",
+  "portada": "c-iglesia-reformada-interior-reformado",
   "materiales": {
    "encuadernacion": "libro",
-   "acabado": "tela",
-   "tonoCubierta": "carbon",
-   "estampado": "oro",
+   "acabado": "lino",
    "papel": "blanco",
    "cinta": true,
    "elastico": true,
