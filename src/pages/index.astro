@@ -9,16 +9,15 @@ import '../estilos/tres-pasos.css';
 
 <Base
   titulo="Efe1:6 · Diseña tu agenda cristiana"
-  descripcion="Diseña tu agenda cristiana: tu nombre, un versículo y tus fechas arman la portada y las páginas. Cámbialo todo a tu gusto y recíbela impresa."
+  descripcion="Diseña tu agenda cristiana: escribe tu nombre, elige una agenda ya armada y cámbiala a tu gusto en la mesa de trabajo. La recibes impresa."
 >
 <header class="barra">
   <Marca />
   <ol class="ruta" aria-label="Pasos">
     <li><button type="button" data-ir="0"><b>1</b><span id="r-nombre">Nombre</span></button></li>
-    <li><button type="button" data-ir="1"><b>2</b><span id="r-vers">Versículo</span></button></li>
-    <li><button type="button" data-ir="2"><b>3</b><span id="r-fecha">Fecha</span></button></li>
-    <li><button type="button" data-ir="3"><b>4</b><span>Mesa de trabajo</span></button></li>
-    <li><button type="button" data-ir="4"><b>5</b><span>Tu agenda</span></button></li>
+    <li><button type="button" data-ir="1"><b>2</b><span>Demos</span></button></li>
+    <li><button type="button" data-ir="2"><b>3</b><span>Mesa de trabajo</span></button></li>
+    <li><button type="button" data-ir="3"><b>4</b><span>Tu agenda</span></button></li>
   </ol>
   <nav><button type="button" class="mini" id="sonido" aria-pressed="false">Sonido: no</button></nav>
 </header>
@@ -30,7 +29,7 @@ import '../estilos/tres-pasos.css';
     <div class="hoja-int dos">
       <div class="col-texto">
         <h1 id="t-nombre">Diseña tu agenda cristiana</h1>
-        <p class="guia">Son tres pasos: tu nombre, un versículo y una fecha. Después lo cambias todo a tu gusto en la mesa de trabajo.</p>
+        <p class="guia">Son tres pasos: tu nombre, una agenda terminada para inspirarte y la mesa de trabajo, donde lo cambias todo.</p>
         <label class="campo" data-cursor="Escribe">
           <span class="etq">Escribe tu nombre</span>
           <span class="campo-caja">
@@ -48,52 +47,20 @@ import '../estilos/tres-pasos.css';
     </div>
   </section>
 
-  <!-- Paso 2: versículo -->
-  <section class="hoja" id="h-versiculo" aria-labelledby="t-vers">
+  <!-- Paso 2: agendas terminadas -->
+  <section class="hoja" id="h-demos" aria-labelledby="t-demos">
     <canvas class="telon" aria-hidden="true"></canvas>
     <div class="hoja-int dos">
       <div class="col-texto">
-        <h2 id="t-vers" class="paso-t">Elige un versículo</h2>
-        <p class="guia">Cada versículo dibuja la portada de una manera distinta.</p>
-        <div class="lista" id="lista" role="group" aria-labelledby="t-vers"></div>
-        <div class="ajustes">
-          <div class="paletas" id="paletas" role="group" aria-label="Colores"></div>
-          <button type="button" class="mini" id="otra">Otra variación</button>
-          <button type="button" class="mini conmuta" id="lamina" aria-pressed="true">Lámina dorada</button>
-        </div>
+        <h2 id="t-demos" class="paso-t">Agendas terminadas</h2>
+        <p class="guia">Elige una y ajústala en la mesa de trabajo, o crea tu propio diseño.</p>
+        <div class="lista demos" id="demos" role="group" aria-labelledby="t-demos"></div>
         <div class="avance">
-          <button type="button" class="boton iman" data-sig>Seguir</button>
+          <button type="button" class="boton iman" id="usar-demo">Usar este diseño</button>
+          <button type="button" class="mini" id="diseno-propio">Crear mi propio diseño</button>
         </div>
       </div>
-      <div class="atril" data-libro="versiculo"></div>
-    </div>
-  </section>
-
-  <!-- Paso 3: fecha -->
-  <section class="hoja" id="h-fecha" aria-labelledby="t-fecha">
-    <div class="hoja-int fecha">
-      <div class="fecha-cab">
-        <h2 id="t-fecha" class="paso-t">Marca tus fechas</h2>
-        <p class="guia">Toca un día del 2027: un cumpleaños, un aniversario, un bautismo. Verás la página de ese día en tu agenda. Puedes marcar varios.</p>
-        <button type="button" class="mini" id="saltar-fecha" data-sig>Seguir sin fecha</button>
-        <div class="fecha-acciones" id="fecha-acciones" hidden>
-          <button type="button" class="mini" id="volver-anio">Volver al año</button>
-          <button type="button" class="boton iman" data-sig>Seguir</button>
-        </div>
-      </div>
-      <div class="anio-caja">
-        <div id="anio" data-cursor="Toca un día"></div>
-        <form class="ficha" id="ficha" hidden>
-          <span class="ficha-fecha" id="ficha-fecha"></span>
-          <label class="oculto" for="ficha-texto">Qué pasa ese día</label>
-          <input id="ficha-texto" type="text" maxlength="28" placeholder="Mi cumpleaños" autocomplete="off" enterkeyhint="done">
-          <span class="ficha-botones">
-            <button type="submit" class="boton chico">Marcar</button>
-            <button type="button" class="mini" id="ficha-cancelar">Cancelar</button>
-            <button type="button" class="mini" id="ficha-quitar" hidden>Quitar</button>
-          </span>
-        </form>
-      </div>
+      <div class="atril" data-libro="demos"></div>
     </div>
   </section>
 
@@ -143,7 +110,7 @@ import '../estilos/tres-pasos.css';
           <button type="button" class="mini" id="hojear" hidden>Abrir y hojear</button>
           <button type="button" class="mini" id="ver-cerca">Ver la portada de cerca</button>
           <a class="mini" href="/agenda-3d" id="ver-3d">Verla en 3D</a>
-          <button type="button" class="mini" data-ir="3">Volver a la mesa de trabajo</button>
+          <button type="button" class="mini" data-ir="2">Volver a la mesa de trabajo</button>
           <button type="button" class="mini" id="reiniciar">Empezar de nuevo</button>
         </div>
         <dialog class="lupa" id="lupa" aria-label="Portada a tamaño de imprenta">

@@ -1,0 +1,735 @@
+[
+ {
+  "id": "semana-con-horas",
+  "nombre": "Semana con horas",
+  "para": "Profesional con citas",
+  "tono": "#e2462f",
+  "quien": "Quien trabaja con citas y reuniones a hora fija y reparte la semana en bloques.",
+  "semana": "Columnas por día con horas de 6:00 a 21:00, prioridades y notas.",
+  "portada": "c-diseno-actual-reticula",
+  "materiales": {
+   "encuadernacion": "libro",
+   "acabado": "lino",
+   "papel": "blanco",
+   "cinta": true,
+   "elastico": true,
+   "tonoDetalle": "negro"
+  },
+  "interior": {
+   "paginas": [
+    {
+     "id": "dh-mes",
+     "tipo": "texto",
+     "x": 0.15,
+     "y": 0.068,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Enero 2027",
+     "estilo": "ancha-negra",
+     "tam": 0.022,
+     "mayus": false,
+     "alin": "izq",
+     "color": "tinta",
+     "z": 0
+    },
+    {
+     "id": "dh-sem",
+     "tipo": "texto",
+     "x": 0.36,
+     "y": 0.07,
+     "w": 0.2,
+     "rot": 0,
+     "texto": "Semana 1 · del 4 al 10",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "z": 1
+    },
+    {
+     "id": "dh-ag",
+     "tipo": "texto",
+     "x": 0.85,
+     "y": 0.07,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Agenda",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "ligado": "agenda",
+     "z": 2
+    },
+    {
+     "id": "dh-h1",
+     "tipo": "modulo",
+     "modulo": "dia-horario",
+     "x": 0.065,
+     "y": 0.38,
+     "w": 0.05,
+     "h": 0.38,
+     "rot": 0,
+     "z": 3
+    },
+    {
+     "id": "dh-lm",
+     "tipo": "modulo",
+     "modulo": "lun-mie",
+     "x": 0.285,
+     "y": 0.38,
+     "w": 0.35,
+     "h": 0.38,
+     "rot": 0,
+     "z": 4
+    },
+    {
+     "id": "dh-jd",
+     "tipo": "modulo",
+     "modulo": "jue-dom",
+     "x": 0.715,
+     "y": 0.38,
+     "w": 0.35,
+     "h": 0.38,
+     "rot": 0,
+     "z": 5
+    },
+    {
+     "id": "dh-h2",
+     "tipo": "modulo",
+     "modulo": "dia-horario",
+     "x": 0.935,
+     "y": 0.38,
+     "w": 0.05,
+     "h": 0.38,
+     "rot": 0,
+     "z": 6
+    },
+    {
+     "id": "dh-pri",
+     "tipo": "modulo",
+     "modulo": "prioridades",
+     "x": 0.14,
+     "y": 0.82,
+     "w": 0.2,
+     "h": 0.19,
+     "rot": 0,
+     "z": 7
+    },
+    {
+     "id": "dh-not",
+     "tipo": "modulo",
+     "modulo": "notas-renglones",
+     "x": 0.36,
+     "y": 0.82,
+     "w": 0.2,
+     "h": 0.19,
+     "rot": 0,
+     "z": 8
+    },
+    {
+     "id": "dh-not2",
+     "tipo": "modulo",
+     "modulo": "notas-renglones",
+     "x": 0.75,
+     "y": 0.82,
+     "w": 0.42,
+     "h": 0.19,
+     "rot": 0,
+     "z": 9
+    }
+   ],
+   "mes": "mes-clasico",
+   "notas": "notas-cornell"
+  }
+ },
+ {
+  "id": "semana-clara",
+  "nombre": "Semana clara",
+  "para": "Quien escribe poco",
+  "tono": "#5b5a54",
+  "quien": "Quien quiere ver la semana y el mes sin casillas ni preguntas.",
+  "semana": "Columnas altas por día y una franja de puntos al pie.",
+  "portada": "c-especimenes-a-una-ti-planta",
+  "materiales": {
+   "encuadernacion": "flexible",
+   "acabado": "mate",
+   "papel": "marfil",
+   "cinta": true,
+   "elastico": false,
+   "tonoDetalle": "crudo"
+  },
+  "interior": {
+   "paginas": "sem-minimalista",
+   "mes": "mes-minimalista",
+   "notas": "notas-cornell"
+  }
+ },
+ {
+  "id": "metas-2027",
+  "nombre": "Metas 2027",
+  "para": "Quien se pone metas",
+  "tono": "#d9a98f",
+  "quien": "Quien se pone metas para el año, las reparte por mes y lleva hábitos.",
+  "semana": "Columnas por día, hábitos, prioridades y cuadrícula. Metas en cada mes.",
+  "portada": "arco-editorial",
+  "materiales": {
+   "encuadernacion": "libro",
+   "acabado": "terciopelo",
+   "papel": "blanco",
+   "cinta": true,
+   "elastico": true,
+   "tonoDetalle": "dorado"
+  },
+  "interior": {
+   "paginas": "sem-productividad",
+   "mes": "mes-clasico",
+   "notas": "notas-cornell"
+  }
+ },
+ {
+  "id": "dia-a-dia",
+  "nombre": "Día a día",
+  "para": "Quien planea cada día",
+  "tono": "#8a8b7c",
+  "quien": "Quien escribe a diario y quiere cada día a la vista, con hábitos y prioridades.",
+  "semana": "Los siete días en columnas, hábitos de la semana, prioridades, versículo y puntos.",
+  "portada": "c-oleo-danes-silencio",
+  "materiales": {
+   "encuadernacion": "libro",
+   "acabado": "mate",
+   "papel": "blanco",
+   "cinta": true,
+   "elastico": true,
+   "tonoDetalle": "crudo"
+  },
+  "interior": {
+   "paginas": "sem-panoramica",
+   "mes": "mes-clasico",
+   "notas": "notas-cornell"
+  }
+ },
+ {
+  "id": "oracion-y-semana",
+  "nombre": "Oración y semana",
+  "para": "Quien ora por otros",
+  "tono": "#5e7f5a",
+  "quien": "Quien ora por personas concretas, anota peticiones y respuestas y da gracias.",
+  "semana": "La semana en columnas y media página de oración, con gratitud y versículo.",
+  "portada": "jardin-botanico",
+  "materiales": {
+   "encuadernacion": "libro",
+   "acabado": "lino",
+   "papel": "marfil",
+   "cinta": true,
+   "elastico": true,
+   "tonoDetalle": "dorado"
+  },
+  "interior": {
+   "paginas": [
+    {
+     "id": "do-mes",
+     "tipo": "texto",
+     "x": 0.15,
+     "y": 0.068,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Enero 2027",
+     "estilo": "ancha-negra",
+     "tam": 0.022,
+     "mayus": false,
+     "alin": "izq",
+     "color": "tinta",
+     "z": 0
+    },
+    {
+     "id": "do-sem",
+     "tipo": "texto",
+     "x": 0.36,
+     "y": 0.07,
+     "w": 0.2,
+     "rot": 0,
+     "texto": "Semana 1 · del 4 al 10",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "z": 1
+    },
+    {
+     "id": "do-ag",
+     "tipo": "texto",
+     "x": 0.85,
+     "y": 0.07,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Agenda",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "ligado": "agenda",
+     "z": 2
+    },
+    {
+     "id": "do-sem",
+     "tipo": "modulo",
+     "modulo": "semana",
+     "x": 0.25,
+     "y": 0.39,
+     "w": 0.42,
+     "h": 0.39,
+     "rot": 0,
+     "z": 3
+    },
+    {
+     "id": "do-pri",
+     "tipo": "modulo",
+     "modulo": "prioridades",
+     "x": 0.25,
+     "y": 0.81,
+     "w": 0.42,
+     "h": 0.19,
+     "rot": 0,
+     "z": 4
+    },
+    {
+     "id": "do-ora",
+     "tipo": "modulo",
+     "modulo": "oracion",
+     "x": 0.75,
+     "y": 0.36,
+     "w": 0.42,
+     "h": 0.45,
+     "rot": 0,
+     "z": 5
+    },
+    {
+     "id": "do-gra",
+     "tipo": "modulo",
+     "modulo": "gratitud",
+     "x": 0.64,
+     "y": 0.81,
+     "w": 0.2,
+     "h": 0.19,
+     "rot": 0,
+     "z": 6
+    },
+    {
+     "id": "do-ver",
+     "tipo": "modulo",
+     "modulo": "versiculo-semana",
+     "x": 0.86,
+     "y": 0.81,
+     "w": 0.2,
+     "h": 0.19,
+     "rot": 0,
+     "z": 7
+    }
+   ],
+   "mes": "mes-clasico",
+   "notas": "notas-cornell"
+  }
+ },
+ {
+  "id": "semana-pastoral",
+  "nombre": "Semana pastoral",
+  "para": "Pastor, líder o maestro",
+  "tono": "#c9993a",
+  "quien": "Pastor, líder de célula o maestro que predica o enseña cada semana.",
+  "semana": "La semana en columnas, notas del sermón, oración, gratitud y versículo.",
+  "portada": "lampara",
+  "materiales": {
+   "encuadernacion": "libro",
+   "acabado": "tela",
+   "tonoCubierta": "carbon",
+   "estampado": "oro",
+   "papel": "blanco",
+   "cinta": true,
+   "elastico": true,
+   "tonoDetalle": "dorado"
+  },
+  "interior": {
+   "paginas": "sem-devocional",
+   "mes": "mes-clasico",
+   "notas": "notas-estudio"
+  }
+ },
+ {
+  "id": "semana-sobria",
+  "nombre": "Semana sobria",
+  "para": "Trabajo, casa e iglesia",
+  "tono": "#24365e",
+  "quien": "Quien quiere una agenda sin flores ni frases, con campos cortos.",
+  "semana": "Columnas por día, prioridades, versículo, oración y gratitud.",
+  "portada": "c-materia-lino-con-lamina",
+  "materiales": {
+   "encuadernacion": "libro",
+   "acabado": "lino",
+   "papel": "marfil",
+   "cinta": true,
+   "elastico": true,
+   "tonoDetalle": "auto"
+  },
+  "interior": {
+   "paginas": "sem-clasica",
+   "mes": "mes-clasico",
+   "notas": "notas-cornell"
+  }
+ },
+ {
+  "id": "casa-y-familia",
+  "nombre": "Casa y familia",
+  "para": "Para toda la casa",
+  "tono": "#7d8a5a",
+  "quien": "Un matrimonio o una familia que comparte agenda en casa.",
+  "semana": "La semana de la casa con prioridades, notas para la reunión semanal, oración y gratitud.",
+  "portada": "c-colombia-en-el-siglo-con-etiqueta",
+  "materiales": {
+   "encuadernacion": "libro",
+   "acabado": "mate",
+   "papel": "cana",
+   "cinta": true,
+   "elastico": true,
+   "tonoDetalle": "crudo"
+  },
+  "interior": {
+   "paginas": [
+    {
+     "id": "df-mes",
+     "tipo": "texto",
+     "x": 0.15,
+     "y": 0.068,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Enero 2027",
+     "estilo": "ancha-negra",
+     "tam": 0.022,
+     "mayus": false,
+     "alin": "izq",
+     "color": "tinta",
+     "z": 0
+    },
+    {
+     "id": "df-sem",
+     "tipo": "texto",
+     "x": 0.36,
+     "y": 0.07,
+     "w": 0.2,
+     "rot": 0,
+     "texto": "Semana 1 · del 4 al 10",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "z": 1
+    },
+    {
+     "id": "df-ag",
+     "tipo": "texto",
+     "x": 0.85,
+     "y": 0.07,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Agenda",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "ligado": "agenda",
+     "z": 2
+    },
+    {
+     "id": "df-sem",
+     "tipo": "modulo",
+     "modulo": "semana",
+     "x": 0.25,
+     "y": 0.39,
+     "w": 0.42,
+     "h": 0.39,
+     "rot": 0,
+     "z": 3
+    },
+    {
+     "id": "df-pri",
+     "tipo": "modulo",
+     "modulo": "prioridades",
+     "x": 0.25,
+     "y": 0.81,
+     "w": 0.42,
+     "h": 0.19,
+     "rot": 0,
+     "z": 4
+    },
+    {
+     "id": "df-not",
+     "tipo": "modulo",
+     "modulo": "notas-renglones",
+     "x": 0.75,
+     "y": 0.3,
+     "w": 0.42,
+     "h": 0.33,
+     "rot": 0,
+     "z": 5
+    },
+    {
+     "id": "df-ora",
+     "tipo": "modulo",
+     "modulo": "oracion",
+     "x": 0.64,
+     "y": 0.74,
+     "w": 0.2,
+     "h": 0.3,
+     "rot": 0,
+     "z": 6
+    },
+    {
+     "id": "df-gra",
+     "tipo": "modulo",
+     "modulo": "gratitud",
+     "x": 0.86,
+     "y": 0.74,
+     "w": 0.2,
+     "h": 0.3,
+     "rot": 0,
+     "z": 7
+    }
+   ],
+   "mes": "mes-album",
+   "notas": "notas-cornell"
+  }
+ },
+ {
+  "id": "estudio",
+  "nombre": "Estudio",
+  "para": "Colegio o universidad",
+  "tono": "#d4508a",
+  "quien": "Estudiantes de colegio o universidad: tareas, exámenes y apuntes.",
+  "semana": "La semana con tareas y hábitos, y una página de cuadrícula para apuntes.",
+  "portada": "c-ciencia-de-hoy-webb",
+  "materiales": {
+   "encuadernacion": "argolla",
+   "anillo": "negro",
+   "acabado": "mate",
+   "papel": "blanco",
+   "cinta": false,
+   "elastico": true,
+   "tonoDetalle": "auto"
+  },
+  "interior": {
+   "paginas": [
+    {
+     "id": "de-mes",
+     "tipo": "texto",
+     "x": 0.15,
+     "y": 0.068,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Enero 2027",
+     "estilo": "ancha-negra",
+     "tam": 0.022,
+     "mayus": false,
+     "alin": "izq",
+     "color": "tinta",
+     "z": 0
+    },
+    {
+     "id": "de-sem",
+     "tipo": "texto",
+     "x": 0.36,
+     "y": 0.07,
+     "w": 0.2,
+     "rot": 0,
+     "texto": "Semana 1 · del 4 al 10",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "z": 1
+    },
+    {
+     "id": "de-ag",
+     "tipo": "texto",
+     "x": 0.85,
+     "y": 0.07,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Agenda",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "ligado": "agenda",
+     "z": 2
+    },
+    {
+     "id": "de-sem",
+     "tipo": "modulo",
+     "modulo": "semana",
+     "x": 0.25,
+     "y": 0.39,
+     "w": 0.42,
+     "h": 0.39,
+     "rot": 0,
+     "z": 3
+    },
+    {
+     "id": "de-pri",
+     "tipo": "modulo",
+     "modulo": "prioridades",
+     "x": 0.14,
+     "y": 0.81,
+     "w": 0.2,
+     "h": 0.19,
+     "rot": 0,
+     "z": 4
+    },
+    {
+     "id": "de-hab",
+     "tipo": "modulo",
+     "modulo": "habitos",
+     "x": 0.36,
+     "y": 0.81,
+     "w": 0.2,
+     "h": 0.19,
+     "rot": 0,
+     "z": 5
+    },
+    {
+     "id": "de-cua",
+     "tipo": "modulo",
+     "modulo": "notas-cuadricula",
+     "x": 0.75,
+     "y": 0.5,
+     "w": 0.42,
+     "h": 0.8,
+     "rot": 0,
+     "z": 6
+    }
+   ],
+   "mes": "mes-minimalista",
+   "notas": "notas-estudio"
+  }
+ },
+ {
+  "id": "semana-y-cuaderno",
+  "nombre": "Semana y cuaderno",
+  "para": "Quien escribe y dibuja",
+  "tono": "#2f6f7a",
+  "quien": "Quien escribe, dibuja y hace listas: la agenda también es su cuaderno.",
+  "semana": "La semana con hábitos y prioridades, y una página entera de puntos.",
+  "portada": "c-papel-marmoleado-original",
+  "materiales": {
+   "encuadernacion": "libro",
+   "acabado": "terciopelo",
+   "papel": "blanco",
+   "cinta": true,
+   "elastico": true,
+   "tonoDetalle": "dorado"
+  },
+  "interior": {
+   "paginas": [
+    {
+     "id": "dc-mes",
+     "tipo": "texto",
+     "x": 0.15,
+     "y": 0.068,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Enero 2027",
+     "estilo": "ancha-negra",
+     "tam": 0.022,
+     "mayus": false,
+     "alin": "izq",
+     "color": "tinta",
+     "z": 0
+    },
+    {
+     "id": "dc-sem",
+     "tipo": "texto",
+     "x": 0.36,
+     "y": 0.07,
+     "w": 0.2,
+     "rot": 0,
+     "texto": "Semana 1 · del 4 al 10",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "z": 1
+    },
+    {
+     "id": "dc-ag",
+     "tipo": "texto",
+     "x": 0.85,
+     "y": 0.07,
+     "w": 0.22,
+     "rot": 0,
+     "texto": "Agenda",
+     "estilo": "normal",
+     "tam": 0.0105,
+     "mayus": false,
+     "alin": "der",
+     "color": "tinta",
+     "ligado": "agenda",
+     "z": 2
+    },
+    {
+     "id": "dc-sem",
+     "tipo": "modulo",
+     "modulo": "semana",
+     "x": 0.25,
+     "y": 0.39,
+     "w": 0.42,
+     "h": 0.39,
+     "rot": 0,
+     "z": 3
+    },
+    {
+     "id": "dc-hab",
+     "tipo": "modulo",
+     "modulo": "habitos",
+     "x": 0.14,
+     "y": 0.81,
+     "w": 0.2,
+     "h": 0.19,
+     "rot": 0,
+     "z": 4
+    },
+    {
+     "id": "dc-pri",
+     "tipo": "modulo",
+     "modulo": "prioridades",
+     "x": 0.36,
+     "y": 0.81,
+     "w": 0.2,
+     "h": 0.19,
+     "rot": 0,
+     "z": 5
+    },
+    {
+     "id": "dc-pun",
+     "tipo": "modulo",
+     "modulo": "notas-puntos",
+     "x": 0.75,
+     "y": 0.5,
+     "w": 0.42,
+     "h": 0.8,
+     "rot": 0,
+     "z": 6
+    }
+   ],
+   "mes": "mes-minimalista",
+   "notas": "notas-cornell"
+  }
+ }
+]

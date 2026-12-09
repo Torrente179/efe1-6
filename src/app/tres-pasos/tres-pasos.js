@@ -12,6 +12,8 @@ import { materia, mezclarHex } from './materia.js';
 import { disenoLlevaOro, elementosDePliego } from '../../comun/materiales.js';
 import { componerAgenda } from '../imprenta/componer.js';
 import ajustesAgenda from '../../contenido/agenda.json';
+import DEMOS from '../../contenido/demos.json';
+import datosInterior from '../../contenido/plantillas-interior.json';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -20,7 +22,7 @@ const fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MUESTRAS = ['Sara', 'Mateo', 'Familia Rojas', 'Lucía', 'Daniel', 'Ester'];
-const HOJA = { nombre: 0, versiculo: 1, fecha: 2, mesa: 3, agenda: 4 };
+const HOJA = { nombre: 0, demos: 1, mesa: 2, agenda: 3 };
 const ALMACEN = 'paca-tres-pasos-v2';
 const PLIEGOS = ['mes', 'dia', 'notas'];
 const sonido = crearSonido();
@@ -67,6 +69,12 @@ let alcanzada = 0;
 let iniciado = false;
 // Portada terminada en el modo avanzado ({ url } de su imagen) cuando es la que lleva la agenda
 let avanzada = null;
+// Paso 2: agenda terminada elegida (id de src/contenido/demos.json) y el diseño que había antes
+// de elegirla, para «Crear mi propio diseño»
+const ALMACEN_DEMO = 'paca-demo-elegida';
+let demoElegida = null;
+try { const id = localStorage.getItem(ALMACEN_DEMO); if (DEMOS.some((D) => D.id === id)) demoElegida = id; } catch {}
+let antesDeDemos = null;
 
 const hojas = $$('.hoja');
 const entrada = $('#nombre');
@@ -132,6 +140,8 @@ function leerModelo() {
 function guardarModelo() {
   try { localStorage.setItem(ALMACEN, JSON.stringify(modelo)); } catch {}
 }
+// ¿Traía ya este navegador un diseño guardado? Quien llega por primera vez ve ya la primera demo
+const modeloPrevio = !!leerModelo();
 const modelo = mEditor
   ? (leerModelo() || { portada: mEditor.inicialesPortada(), paginas: mEditor.inicialesPaginas() })
   : { portada: null, paginas: null };
@@ -201,17 +211,19 @@ function crearLibro(atril, tipo, hoja) {
       <i class="elastico" aria-hidden="true"></i>
     </div>
     <div class="suelo" aria-hidden="true"></div>
-    <div class="bajo">${tipo === 'versiculo' ? '<p class="cita"></p>' : '<span class="pista">Arrastra sobre la portada para cambiarla</span>'}</div>`;
+    <div class="bajo">${tipo === 'demos'
+    ? '<div class="demo-ficha" hidden><p class="df-quien"></p><p class="df-semana"></p><p class="df-pie"><span class="df-mat"></span><b class="df-precio"></b></p></div>'
+    : '<span class="pista">Arrastra sobre la portada para cambiarla</span>'}</div>`;
   const V = nuevaVista(tipo, hoja, $('canvas', atril), $('.capas', atril), {
     libro: $('.libro', atril), cara: $('.cara', atril), halo: $('.halo', atril), cita: $('.cita', atril),
-    lomoTexto: $('.lomo-texto', atril)
+    ficha: $('.demo-ficha', atril), lomoTexto: $('.lomo-texto', atril)
   });
   conArrastre(V.cara, V.lienzo);
   return V;
 }
 
 const libroNombre = crearLibro($('[data-libro="nombre"]'), 'nombre', HOJA.nombre);
-const libroVers = crearLibro($('[data-libro="versiculo"]'), 'versiculo', HOJA.versiculo);
+const libroDemos = crearLibro($('[data-libro="demos"]'), 'demos', HOJA.demos);
 // El radio de las esquinas depende del ancho del libro en pantalla: se apunta cuando cambia
 if ('ResizeObserver' in window) {
   const vigiaLibros = new ResizeObserver((entradas) => {
@@ -221,7 +233,7 @@ if ('ResizeObserver' in window) {
     }
   });
   vigiaLibros.observe(libroNombre.libro);
-  vigiaLibros.observe(libroVers.libro);
+  vigiaLibros.observe(libroDemos.libro);
 }
 
 // El nombre se pinta con el dibujo de la portada, en los tonos profundos de la paleta
@@ -238,7 +250,7 @@ const vistaNombre = nuevaVista('nombre-arte', HOJA.nombre, $('.arte-nombre'), nu
 vistaNombre.lienzo.filtro = paletaProfunda;
 
 // Telones: el mismo dibujo, tenue y a baja resolución, detrás de cada hoja con libro
-for (const [id, tipo, hoja] of [['#h-nombre', 'telon', HOJA.nombre], ['#h-versiculo', 'versiculo', HOJA.versiculo], ['#h-agenda', 'telon', HOJA.agenda]]) {
+for (const [id, tipo, hoja] of [['#h-nombre', 'telon', HOJA.nombre], ['#h-demos', 'telon', HOJA.demos], ['#h-agenda', 'telon', HOJA.agenda]]) {
   const V = nuevaVista(tipo, hoja, $(`${id} .telon`), null, { telon: true });
   V.lienzo.dprMax = 1;
 }
@@ -278,23 +290,7 @@ function pintarCapas() {
   }
 }
 
-// ---------- Controles de fondo (lista del paso 2 y pestaña del editor) ----------
-const lista = $('#lista');
-for (const M of MOTIVOS) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'fila';
-  b.dataset.motivo = M.id;
-  b.innerHTML = `<span class="fn">${M.nombre}</span><span class="fr">${M.cita}</span>`;
-  const ver = () => { if (previa !== M.id) { previa = M.id; libroVers.lienzo.origen = [0.5, 0.5]; aplicar(); } };
-  const dejar = () => { if (previa) { previa = null; aplicar(); } };
-  b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') ver(); });
-  b.addEventListener('pointerleave', dejar);
-  b.addEventListener('focus', ver);
-  b.addEventListener('blur', dejar);
-  lista.append(b);
-}
-
+// ---------- Controles de fondo (pestaña «Fondo» del editor) ----------
 function crearMuestras(destino) {
   for (const P of PALETAS) {
     const b = document.createElement('button');
@@ -307,9 +303,6 @@ function crearMuestras(destino) {
     destino.append(b);
   }
 }
-crearMuestras($('#paletas'));
-$('#otra').dataset.accion = 'otra';
-$('#lamina').dataset.accion = 'lamina';
 
 // Pestaña «Fondo» para la bandeja del editor
 const panelFondo = document.createElement('div');
@@ -361,6 +354,137 @@ document.addEventListener('click', (ev) => {
   else if ('sig' in b.dataset) siguiente();
 });
 
+// Pestaña «Fechas» para la bandeja del editor: los días especiales que antes tenían su propio
+// paso. Cada fecha marcada sale en su página de la agenda y en la página del año.
+const FESTIVOS = mAnio?.FESTIVOS || new Map();
+const panelFechas = document.createElement('div');
+panelFechas.className = 'pfe';
+panelFechas.innerHTML = `
+  <p class="pfe-guia">Un cumpleaños, un aniversario, un bautismo. Toca el día y sale en su página de tu agenda.</p>
+  <div class="pfe-cal">
+    <div class="pfe-cab">
+      <button type="button" class="pfe-flecha" data-pfe-mes="-1" aria-label="Mes anterior"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M6 1L1.5 6 6 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <b class="pfe-mes" aria-live="polite"></b>
+      <button type="button" class="pfe-flecha" data-pfe-mes="1" aria-label="Mes siguiente"><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 1l4.5 5L2 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="pfe-sem" aria-hidden="true">${'LMXJVSD'.split('').map((d) => `<span>${d}</span>`).join('')}</div>
+    <div class="pfe-dias"></div>
+  </div>
+  <span class="etq">Marcados</span>
+  <div class="pfe-lista"></div>
+  <p class="pfe-vacio">Todavía no hay fechas marcadas. Puedes marcar hasta 12.</p>`;
+let mesFechas = 0;
+function pintarFechas(enfocar = '') {
+  const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  $('.pfe-mes', panelFechas).textContent = `${meses[mesFechas]} 2027`;
+  $('[data-pfe-mes="-1"]', panelFechas).disabled = mesFechas === 0;
+  $('[data-pfe-mes="1"]', panelFechas).disabled = mesFechas === 11;
+  const hueco = (new Date(2027, mesFechas, 1).getDay() + 6) % 7;
+  const dias = new Date(2027, mesFechas + 1, 0).getDate();
+  const marcadas = new Set(estado.fechas.map((f) => f.fecha));
+  const caja = $('.pfe-dias', panelFechas);
+  caja.replaceChildren();
+  for (let i = 0; i < hueco; i++) caja.append(document.createElement('span'));
+  for (let d = 1; d <= dias; d++) {
+    const fecha = `2027-${String(mesFechas + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.pfeDia = fecha;
+    b.textContent = String(d);
+    b.setAttribute('aria-pressed', String(marcadas.has(fecha)));
+    const festivo = FESTIVOS.get(fecha);
+    if (festivo) { b.classList.add('pfe-festivo'); b.title = festivo === 'Festivo' ? 'Festivo' : `Festivo: ${festivo}`; }
+    b.setAttribute('aria-label', fechaLarga(fecha) + (festivo ? ', festivo' : ''));
+    caja.append(b);
+  }
+  const lista = $('.pfe-lista', panelFechas);
+  lista.replaceChildren();
+  for (const f of [...estado.fechas].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+    const fila = document.createElement('div');
+    fila.className = 'pfe-fila';
+    const b = document.createElement('b');
+    b.textContent = fechaCorta(f.fecha);
+    const campo = document.createElement('input');
+    Object.assign(campo, { type: 'text', maxLength: 28, value: f.texto, placeholder: 'Qué pasa ese día', autocomplete: 'off' });
+    campo.dataset.pfeTexto = f.fecha;
+    campo.setAttribute('aria-label', `Qué pasa el ${fechaLarga(f.fecha)}`);
+    const quitar = document.createElement('button');
+    quitar.type = 'button';
+    quitar.className = 'pfe-quitar';
+    quitar.dataset.pfeQuitar = f.fecha;
+    quitar.setAttribute('aria-label', `Quitar el ${fechaLarga(f.fecha)}`);
+    quitar.innerHTML = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    fila.append(b, campo, quitar);
+    lista.append(fila);
+  }
+  $('.pfe-vacio', panelFechas).hidden = estado.fechas.length > 0;
+  if (enfocar) { const c = $(`[data-pfe-texto="${enfocar}"]`, panelFechas); if (c) { c.focus(); c.select(); } }
+}
+panelFechas.addEventListener('click', (ev) => {
+  const flecha = ev.target.closest('[data-pfe-mes]');
+  if (flecha) { mesFechas = limitar(mesFechas + Number(flecha.dataset.pfeMes), 0, 11); pintarFechas(); return; }
+  const dia = ev.target.closest('[data-pfe-dia]');
+  if (dia) {
+    const fecha = dia.dataset.pfeDia;
+    if (!estado.fechas.some((f) => f.fecha === fecha)) {
+      if (estado.fechas.length >= 12) return;
+      estado.fechas.push({ fecha, texto: 'Día importante' });
+      aplicar();
+      sonido.elegir();
+    }
+    pintarFechas(fecha);
+    return;
+  }
+  const quitar = ev.target.closest('[data-pfe-quitar]');
+  if (quitar) {
+    estado.fechas = estado.fechas.filter((f) => f.fecha !== quitar.dataset.pfeQuitar);
+    aplicar();
+    pintarFechas();
+  }
+});
+panelFechas.addEventListener('input', (ev) => {
+  const campo = ev.target.closest('[data-pfe-texto]');
+  const f = campo && estado.fechas.find((x) => x.fecha === campo.dataset.pfeTexto);
+  if (f) f.texto = campo.value.slice(0, 28);
+});
+panelFechas.addEventListener('change', (ev) => {
+  const campo = ev.target.closest('[data-pfe-texto]');
+  const f = campo && estado.fechas.find((x) => x.fecha === campo.dataset.pfeTexto);
+  if (!f) return;
+  f.texto = campo.value.trim().slice(0, 28) || 'Día importante';
+  campo.value = f.texto;
+  aplicar();
+});
+panelFechas.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target.matches('[data-pfe-texto]')) { ev.preventDefault(); ev.target.blur(); }
+});
+estiloPanel.textContent += `
+  .pfe { display: grid; gap: 10px; align-content: start; }
+  .pfe .etq { margin: 6px 0 0; }
+  .pfe-guia { margin: 0; font-size: 13px; line-height: 1.35; color: var(--tinta-2, #55544f); }
+  .pfe-cal, .pfe-fila { border-radius: 14px; background: rgba(255, 255, 255, 0.72); box-shadow: 0 0 0 1px rgba(21, 21, 23, 0.05); }
+  .pfe-cal { padding: 10px 12px; }
+  .pfe-cab { display: flex; align-items: center; justify-content: space-between; height: 30px; }
+  .pfe-cab b { font-size: 13px; font-weight: 700; }
+  .pfe-flecha { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: rgba(21, 21, 23, 0.055); color: var(--tinta, #151517); }
+  .pfe-flecha:disabled { opacity: 0.3; }
+  .pfe-sem, .pfe-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+  .pfe-sem { margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--tinta-3, #8f8d86); }
+  .pfe-dias { gap: 2px; margin-top: 4px; }
+  .pfe-dias button { height: 30px; padding: 0; border: 0; border-radius: 999px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: var(--tinta, #151517); }
+  .pfe-dias button:hover { background: rgba(21, 21, 23, 0.06); }
+  .pfe-dias button.pfe-festivo { color: ${mAnio?.ROJO_FESTIVO || '#c4381f'}; }
+  .pfe-dias button[aria-pressed="true"] { background: var(--tinta, #151517); color: var(--papel, #fbf9f4); font-weight: 700; }
+  .pfe-lista { display: grid; gap: 6px; }
+  .pfe-fila { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 12px; }
+  .pfe-fila b { flex: none; font-size: 13px; font-weight: 700; }
+  .pfe-fila input { flex: 1; min-width: 0; height: 32px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; color: var(--tinta-2, #55544f); }
+  .pfe-fila input:focus { outline: 2px solid var(--tinta, #151517); outline-offset: -1px; background: #fff; color: var(--tinta, #151517); }
+  .pfe-quitar { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--tinta-2, #55544f); }
+  .pfe-quitar:hover { background: rgba(21, 21, 23, 0.06); }
+  .pfe-vacio { margin: 0; font-size: 13px; color: var(--tinta-3, #8f8d86); }
+  .pfe-vacio[hidden] { display: none; }`;
+
 // ---------- Editor ----------
 let editor = null;
 if (mEditor) {
@@ -375,7 +499,7 @@ if (mEditor) {
     alAplicarFondo,
     fondoActual,
     contexto,
-    pestanas: [{ id: 'fondo', titulo: 'Fondo', contenido: panelFondo }],
+    pestanas: [{ id: 'fondo', titulo: 'Fondo', contenido: panelFondo }, { id: 'fechas', titulo: 'Fechas', contenido: panelFechas }],
     alCambiar(superficie, elementos) {
       modelo[superficie] = elementos;
       guardarModelo();
@@ -394,133 +518,10 @@ if (mEditor) {
   $('#editor').innerHTML = '<p class="editor-vacio">La mesa de trabajo no se pudo cargar.</p>';
 }
 
-// ---------- Año ----------
-let anio = null;
+// ---------- Fechas ----------
+// Las marcas de las fechas en la página del año (instantánea) van con los colores de la paleta
 let bajando = false;
-let paletaMarcas = '';
-const ficha = $('#ficha');
-const fichaTexto = $('#ficha-texto');
-let fichaDia = '';
 const marcasPara = (P) => estado.fechas.map((f, k) => ({ fecha: f.fecha, texto: f.texto, color: colorMarca(P, k) }));
-
-if (mAnio) {
-  const P = paletaDe(estado.paleta);
-  anio = mAnio.crearAnio({
-    contenedor: $('#anio'),
-    titular: false,
-    nombre: estado.nombre,
-    fiestas: true,
-    guardar: false,
-    marcas: marcasPara(P)
-  });
-  paletaMarcas = P.id;
-  anio.alTocarDia(({ fecha, nivel, preciso }) => {
-    if (bajando || !fecha) return;
-    // En semana y día, tocar otro día lleva a su página
-    if (nivel >= 2) { cerrarFicha(); anio.ir(3, fecha, { animado: !reducido, ms: 800 }); return; }
-    // En pantallas pequeñas los días del año son diminutos: primero se entra al mes
-    if (nivel < 1 && preciso === false) { cerrarFicha(); anio.ir(1, fecha, { animado: !reducido, ms: 800 }); return; }
-    abrirFicha(fecha);
-  });
-} else {
-  $('#anio').innerHTML = '<div class="anio-respaldo"><label for="fecha-simple">Elige el día</label><input id="fecha-simple" type="date" min="2027-01-01" max="2027-12-31"></div>';
-  $('#fecha-simple').value = estado.fechas[0]?.fecha || '';
-  $('#fecha-simple').addEventListener('change', (ev) => {
-    estado.fechas = ev.target.value ? [{ fecha: ev.target.value, texto: 'Día importante' }] : [];
-    mostrarAcciones(estado.fechas.length > 0);
-    aplicar();
-  });
-}
-
-function abrirFicha(fecha) {
-  fichaDia = fecha;
-  const previa = estado.fechas.find((f) => f.fecha === fecha);
-  $('#ficha-fecha').textContent = fechaLarga(fecha);
-  fichaTexto.value = previa ? previa.texto : '';
-  $('#ficha-quitar').hidden = !previa;
-  $('#ficha button[type="submit"]').textContent = previa ? 'Guardar' : 'Marcar';
-  ficha.hidden = false;
-  anio.resaltar?.(fecha);
-  const cont = $('.anio-caja');
-  const r = anio.rectDia(fecha) || { x: cont.clientWidth / 2, y: cont.clientHeight / 2, w: 0, h: 0 };
-  const fw = ficha.offsetWidth;
-  const fh = ficha.offsetHeight;
-  const x = limitar(r.x + r.w / 2 - fw / 2, 8, cont.clientWidth - fw - 8);
-  let y = r.y + r.h + 10;
-  if (y + fh > cont.clientHeight - 8) y = Math.max(8, r.y - fh - 10);
-  ficha.style.left = x + 'px';
-  ficha.style.top = y + 'px';
-  if (fino) fichaTexto.focus();
-}
-
-function cerrarFicha() {
-  if (!ficha.hidden) anio?.resaltar?.(null);
-  ficha.hidden = true;
-  fichaDia = '';
-}
-
-function repintarMarcas() {
-  if (!anio) return;
-  const P = paletaDe(estado.paleta);
-  paletaMarcas = P.id;
-  for (const m of marcasPara(P)) anio.marcar(m.fecha, m.texto, m.color);
-}
-
-// El año se vuelve a dibujar entero con cada cambio de nombre o de colores. Mientras su hoja no
-// está cerca de verse, el cambio se apunta y se aplica al llegar.
-let anioAtrasado = false;
-function ponerAnioAlDia() {
-  if (!anio) return;
-  if (!seVe(HOJA.fecha)) { anioAtrasado = true; return; }
-  anioAtrasado = false;
-  anio.fijarNombre(estado.nombre);
-  if (estado.fechas.length && paletaMarcas !== paletaDe(estado.paleta).id) repintarMarcas();
-}
-
-ficha.addEventListener('submit', async (ev) => {
-  ev.preventDefault();
-  if (!fichaDia || !anio) return;
-  const fecha = fichaDia;
-  const texto = fichaTexto.value.trim().slice(0, 28) || 'Día importante';
-  const previa = estado.fechas.find((f) => f.fecha === fecha);
-  if (previa) previa.texto = texto;
-  else {
-    if (estado.fechas.length >= 12) anio.quitar(estado.fechas.shift().fecha);
-    estado.fechas.push({ fecha, texto });
-  }
-  cerrarFicha();
-  repintarMarcas();
-  aplicar();
-  sonido?.elegir();
-  bajando = true;
-  bloquear();
-  await esperar(reducido ? 0 : 500);
-  await anio.ir(3, fecha, { animado: !reducido, ms: 3200 });
-  bajando = false;
-  bloquear();
-  mostrarAcciones(true);
-});
-
-$('#ficha-cancelar').addEventListener('click', cerrarFicha);
-$('#ficha-quitar').addEventListener('click', () => {
-  const fecha = fichaDia;
-  estado.fechas = estado.fechas.filter((f) => f.fecha !== fecha);
-  anio?.quitar(fecha);
-  cerrarFicha();
-  repintarMarcas();
-  aplicar();
-});
-
-function mostrarAcciones(si) {
-  $('#fecha-acciones').hidden = !si;
-  $('#saltar-fecha').hidden = si;
-}
-
-$('#volver-anio').addEventListener('click', () => {
-  mostrarAcciones(false);
-  $('#saltar-fecha').textContent = estado.fechas.length ? 'Seguir' : 'Seguir sin fecha';
-  anio?.ir(0, estado.fechas.at(-1)?.fecha || '2027-01-01', { animado: !reducido, ms: 1500 });
-});
 
 // ---------- Hojas ----------
 let pila = null;
@@ -537,7 +538,9 @@ function alActivar() {
     b.classList.toggle('hecho', i < alcanzada || (i < activa));
   }
   bloquear();
-  if (activa !== HOJA.fecha) cerrarFicha();
+  // Llegar a la mesa confirma la agenda elegida en el paso 2: «Crear mi propio diseño» ya no la deshace
+  if (activa === HOJA.mesa) antesDeDemos = null;
+  if (activa === HOJA.demos) entrarDemos();
   if (activa === HOJA.agenda && enc) {
     // Al llegar, el libro ya lleva los materiales, el lomo y el precio de ahora
     pintarMateria();
@@ -566,15 +569,13 @@ if (mPapel?.crearPila) {
     hojas,
     reversos: reversosPuestos,
     rotulos: [
-      { numero: '2', texto: 'Versículo' },
-      { numero: '3', texto: 'Fecha' },
-      { numero: '4', texto: 'Mesa de trabajo' },
-      { numero: '5', texto: 'Tu agenda' }
+      { numero: '2', texto: 'Demos' },
+      { numero: '3', texto: 'Mesa de trabajo' },
+      { numero: '4', texto: 'Tu agenda' }
     ]
   });
   pila.alCambiar((e) => {
     progreso = e.progreso;
-    if (anioAtrasado) ponerAnioAlDia();
     if (e.activa !== activa) { activa = e.activa; alActivar(); }
     despertar();
   });
@@ -586,7 +587,6 @@ if (mPapel?.crearPila) {
       if (en.isIntersecting) visibles.add(i); else visibles.delete(i);
       if (en.intersectionRatio > 0.55 && i !== activa) { activa = i; progreso = i; alActivar(); }
     }
-    if (anioAtrasado) ponerAnioAlDia();
     despertar();
   }, { threshold: [0, 0.55] });
   hojas.forEach((h) => vigia.observe(h));
@@ -889,7 +889,7 @@ if (mPapel?.crearEncuadernacion) {
 const seVe = (i) => (pila ? Math.abs(progreso - i) < 1.02 : visibles.has(i));
 const aLaVista = (i) => (pila ? Math.abs(progreso - i) < 0.999 : visibles.has(i));
 // ¿Hay a la vista una portada que siga al puntero? (los libros de los pasos 1 y 2 y la agenda cerrada)
-const portadaALaVista = () => aLaVista(HOJA.nombre) || aLaVista(HOJA.versiculo) || (aLaVista(HOJA.agenda) && !enc?.estado?.().abierta);
+const portadaALaVista = () => aLaVista(HOJA.nombre) || aLaVista(HOJA.demos) || (aLaVista(HOJA.agenda) && !enc?.estado?.().abierta);
 
 // ---------- Parte física: materiales, lomo y contratapa ----------
 // Los materiales se eligen en la mesa de trabajo y viven en materia.js. Aquí solo se reflejan:
@@ -1055,8 +1055,115 @@ function pintarMateria() {
 materia.alCambiar(() => {
   pintarCapas();
   pintarMateria();
+  pintarDemos();
   if (enc?.estado?.().abierta) enc.refrescarPaginas?.();
   despertar();
+});
+
+// ---------- Paso 2: agendas terminadas ----------
+// Cada demo es una agenda ya armada (src/contenido/demos.json): plantilla de portada, materiales
+// y pliegos de dentro. Elegirla la carga de verdad en la mesa, así el libro la enseña con el nombre,
+// los materiales y el precio de verdad. Antes de la primera se guarda el diseño que había y
+// «Crear mi propio diseño» lo devuelve. Al llegar a la mesa esa copia se olvida: no puede pisar
+// lo que se edite allí.
+const INTERIOR = new Map(datosInterior.map((T) => [T.id, T]));
+const SUPERFICIES_DEMO = ['portada', 'paginas', ...PLIEGOS];
+const clonarJson = (v) => JSON.parse(JSON.stringify(v));
+const listaDemos = $('#demos');
+for (const D of DEMOS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'fila';
+  b.dataset.demo = D.id;
+  b.style.setProperty('--tono', D.tono);
+  b.innerHTML = `<span class="fn">${html(D.nombre)}</span><span class="fr">${html(D.para)}</span>`;
+  listaDemos.append(b);
+}
+listaDemos.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-demo]');
+  if (!b) return;
+  elegirDemo(b.dataset.demo);
+  sonido.elegir();
+});
+
+function elementosInterior(def) {
+  const T = typeof def === 'string' ? INTERIOR.get(def) : null;
+  const lista = T ? T.elementos : Array.isArray(def) ? def : null;
+  return lista ? clonarJson(lista) : null;
+}
+
+function elegirDemo(id) {
+  const D = DEMOS.find((x) => x.id === id);
+  if (!D || !editor) return;
+  pararDemo();
+  if (!antesDeDemos) {
+    antesDeDemos = {
+      modelo: Object.fromEntries(SUPERFICIES_DEMO.map((k) => [k, modelo[k] ? clonarJson(modelo[k]) : null])),
+      fondo: fondoActual(), paletaElegida, materia: materia.leer(), demo: demoElegida
+    };
+  }
+  editor.aplicarPlantilla(D.portada);
+  for (const [sup, def] of Object.entries(D.interior || {})) {
+    const els = SUPERFICIES_DEMO.includes(sup) ? elementosInterior(def) : null;
+    if (!els) continue;
+    modelo[sup] = els;
+    editor.fijar(sup, els);
+  }
+  guardarModelo();
+  materia.fijar({ materiales: { anillo: 'laton', estampado: 'oro', ...D.materiales } }, 'demo');
+  demoElegida = D.id;
+  try { localStorage.setItem(ALMACEN_DEMO, D.id); } catch {}
+  libroDemos.lienzo.origen = [0.5, 0.5];
+  aplicar();
+}
+
+function restaurarDiseno() {
+  const A = antesDeDemos;
+  if (!A || !editor) return;
+  antesDeDemos = null;
+  for (const k of SUPERFICIES_DEMO) {
+    if (!A.modelo[k]) continue;
+    modelo[k] = A.modelo[k];
+    editor.fijar(k, modelo[k]);
+  }
+  guardarModelo();
+  materia.reponer(A.materia, 'demo');
+  demoElegida = A.demo;
+  try { if (demoElegida) localStorage.setItem(ALMACEN_DEMO, demoElegida); else localStorage.removeItem(ALMACEN_DEMO); } catch {}
+  alAplicarFondo(A.fondo);
+  paletaElegida = A.paletaElegida;
+  editor.refrescar();
+}
+
+// Quien llega por primera vez ve ya la primera agenda; quien vuelve encuentra la suya
+function entrarDemos() {
+  if (!demoElegida && !antesDeDemos && !modeloPrevio && alcanzada <= HOJA.demos && DEMOS[0]) elegirDemo(DEMOS[0].id);
+  pintarDemos();
+}
+
+function pintarDemos() {
+  for (const b of $$('#demos [data-demo]')) b.setAttribute('aria-pressed', String(b.dataset.demo === demoElegida));
+  const D = DEMOS.find((x) => x.id === demoElegida);
+  const ficha = libroDemos.ficha;
+  if (!ficha) return;
+  ficha.hidden = !D;
+  if (!D) return;
+  $('.df-quien', ficha).textContent = D.quien;
+  $('.df-semana', ficha).textContent = D.semana;
+  let precio = '';
+  try { precio = pesos(materia.importe(llevaOro()).total); } catch {}
+  $('.df-mat', ficha).textContent = materia.info().resumenCorto;
+  $('.df-precio', ficha).textContent = precio;
+}
+
+$('#usar-demo').addEventListener('click', () => {
+  if (!demoElegida && DEMOS[0]) elegirDemo(DEMOS[0].id);
+  antesDeDemos = null;
+  irA(HOJA.mesa);
+});
+$('#diseno-propio').addEventListener('click', () => {
+  restaurarDiseno();
+  irA(HOJA.mesa);
 });
 
 // ---------- Aplicar el estado a todo ----------
@@ -1085,7 +1192,6 @@ function aplicar(directo = false) {
 
   // Lista, muestras y conmutadores
   for (const b of $$('[data-motivo]')) b.setAttribute('aria-pressed', String(b.dataset.motivo === M.id));
-  for (const b of $$('.fila')) b.style.setProperty('--tono', P.hex.tonos[2]);
   for (const b of $$('[data-paleta]')) b.setAttribute('aria-pressed', String(b.dataset.paleta === P.id));
   for (const b of $$('[data-accion="lamina"]')) b.setAttribute('aria-pressed', String(estado.lamina));
   $('.pf-lisos', panelFondo).hidden = M.id !== 'liso';
@@ -1097,9 +1203,7 @@ function aplicar(directo = false) {
 
   // Ruta y resumen
   $('#r-nombre').textContent = estado.nombre || 'Nombre';
-  $('#r-vers').textContent = M.cita || 'Versículo';
   const nf = estado.fechas.length;
-  $('#r-fecha').textContent = nf === 0 ? 'Fecha' : nf === 1 ? fechaCorta(estado.fechas[0].fecha) : `${nf} fechas`;
   $('#res-nombre').textContent = nombre || 'Sin nombre todavía';
   $('#res-vers').innerHTML = M.cita ? `${M.cita}<small>«${M.texto}»</small>` : 'Fondo liso, sin versículo';
   const resFecha = $('#res-fecha');
@@ -1115,7 +1219,7 @@ function aplicar(directo = false) {
   // Motores
   if (pila) reversosDe(P).forEach((c, k) => { if (reversosPuestos[k] !== c) { reversosPuestos[k] = c; pila.fijarReverso(k, c); } });
   pintarMateria();
-  ponerAnioAlDia();
+  pintarDemos();
   editor?.refrescar();
 
   if (estado.nombre || estado.variacion || paletaElegida || M !== MOTIVOS[0] || nf) {
@@ -1375,7 +1479,6 @@ $('#en-blanco').addEventListener('click', () => {
 }
 
 $('#reiniciar').addEventListener('click', () => {
-  for (const f of estado.fechas) anio?.quitar(f.fecha);
   Object.assign(estado, { nombre: '', motivo: MOTIVOS[0].id, paleta: MOTIVOS[0].paleta, variacion: 0, lamina: true, liso: 0, fechas: [] });
   paletaElegida = false;
   entrada.value = '';
@@ -1404,8 +1507,10 @@ $('#reiniciar').addEventListener('click', () => {
   // guardados, así que un diseño nuevo se llevaría los del anterior
   Promise.all(SECCIONES_AVANZADO.map((seccion) => borrarArteAvanzado(seccion).catch(() => {})))
     .then(() => { cargarArtesSeccion(); editor?.recargarArtes?.(); });
-  mostrarAcciones(false);
-  anio?.ir(0, '2027-01-01', { animado: false });
+  demoElegida = null;
+  antesDeDemos = null;
+  try { localStorage.removeItem(ALMACEN_DEMO); } catch {}
+  pintarFechas();
   history.replaceState(null, '', location.pathname);
   estadoAjeno = null;
   aplicar(true);
@@ -1872,7 +1977,7 @@ if (demo.activo) caja.classList.add('demo');
 aplicar(true);
 alActivar();
 iniciado = true;
-mostrarAcciones(false);
+pintarFechas();
 window.addEventListener('resize', () => { ajustarNombre(); despertar(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ajustarNombre(); despertar(); });
 // Un lienzo que cambia de tamaño (la ventana, el zoom de la mesa, la agenda al abrirse) se repinta
@@ -1898,12 +2003,13 @@ cargarArtesSeccion();
 // Ganchos para revisar estados con capturas
 window.__demo = {
   estado, vistas, modelo, materia,
-  get pila() { return pila; }, get anio() { return anio; }, get editor() { return editor; }, get enc() { return enc; },
+  get pila() { return pila; }, get editor() { return editor; }, get enc() { return enc; },
   // Páginas que recibe el motor, secciones del salto y si el bucle de la página está despierto
   get paginas() { return paginasListas; }, get secciones() { return secciones; }, get despierto() { return !!rafCuadro; },
   get demostracion() { return { ...demo }; },
   llevaOro, despertar, cargarArtesSeccion,
   motores: { papel: !!mPapel, anio: !!mAnio, editor: !!mEditor },
+  get demoElegida() { return demoElegida; },
   fijar(cambios = {}) {
     pararDemo();
     Object.assign(estado, cambios);
@@ -1911,5 +2017,5 @@ window.__demo = {
     entrada.value = estado.nombre;
     aplicar(true);
   },
-  irA, siguiente, aplicar, abrirFicha
+  irA, siguiente, aplicar, elegirDemo
 };

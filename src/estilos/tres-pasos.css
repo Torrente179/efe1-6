@@ -311,6 +311,25 @@ h1 {
 .fila[aria-pressed="true"] .fn { font-stretch: 125%; letter-spacing: -0.05em; }
 .fila[aria-pressed="true"] .fn::before { width: 0.3em; margin-right: 0.22em; }
 
+/* Paso 2: diez agendas terminadas, más apretadas que la lista de versículos */
+.lista.demos { margin-top: clamp(10px, 1.8vh, 20px); }
+.lista.demos .fila { padding: clamp(3px, 0.6vh, 7px) 0; }
+.lista.demos .fila .fn { font-size: clamp(20px, min(2.4vw, 3.6vh), 32px); }
+.lista.demos .fila .fr { font-size: 13.5px; }
+#h-demos .avance { margin-top: clamp(14px, 2.6vh, 26px); }
+#usar-demo:disabled { opacity: 0.4; }
+
+/* Ficha de la agenda elegida, bajo el libro */
+/* Alto fijo: al cambiar de agenda la ficha no mueve la página */
+.demo-ficha { display: grid; align-content: start; gap: 4px; max-width: 420px; min-height: 112px; margin: 0 auto; text-align: center; }
+.demo-ficha[hidden] { display: none; }
+.demo-ficha p { margin: 0; }
+.df-quien { font-size: 15px; line-height: 1.35; }
+.df-semana { font-size: 14px; line-height: 1.35; color: var(--tinta-2); }
+.df-pie { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 12px; margin-top: 4px !important; }
+.df-mat { font-size: 13px; color: var(--tinta-2); }
+.df-precio { font-size: 17px; font-weight: 800; font-stretch: 108%; letter-spacing: -0.02em; }
+
 .ajustes {
   margin-top: clamp(14px, 2.4vh, 24px);
   display: flex;
@@ -1250,16 +1269,22 @@ h1 {
   #h-nombre .libro { --g: calc(22px * var(--grosor, 1)); width: min(60vw, calc(36svh * 0.705)); }
 
   /* Paso 2 */
-  #h-versiculo .paso-t { order: 1; }
-  #h-versiculo .guia { display: none; }
-  #h-versiculo .atril { order: 2; }
-  #h-versiculo .lista { order: 3; }
-  #h-versiculo .ajustes { order: 4; }
-  #h-versiculo .avance { order: 5; }
-  #h-versiculo .libro { --g: calc(16px * var(--grosor, 1)); width: min(40vw, calc(23svh * 0.705)); }
-  #h-versiculo .suelo { height: 16px; }
-  #h-versiculo .cita { font-size: 13px; }
-  #h-versiculo .cita span { display: none; }
+  #h-demos .paso-t { order: 1; }
+  #h-demos .guia { display: none; }
+  #h-demos .atril { order: 2; }
+  #h-demos .lista { order: 3; }
+  #h-demos .avance { order: 4; }
+  #h-demos .libro { --g: calc(14px * var(--grosor, 1)); width: min(30vw, calc(16svh * 0.705)); }
+  #h-demos .suelo { height: 12px; }
+  #h-demos .demo-ficha { min-height: 0; }
+  #h-demos .df-quien, #h-demos .df-semana, #h-demos .df-mat { display: none; }
+  #h-demos .df-pie { margin-top: 0 !important; }
+  #h-demos .df-precio { font-size: 15px; }
+  .lista.demos { margin-top: 0; }
+  .lista.demos .fila { padding: 2px 0; }
+  .lista.demos .fila .fn { font-size: clamp(15px, 2.2svh, 20px); }
+  .lista.demos .fila .fr { font-size: 12px; }
+  #h-demos .avance { margin-top: 0; }
   .fila { padding: 3px 0; }
   .fila .fn { font-size: clamp(22px, 3.7svh, 34px); }
   .fila .fr { font-size: 13px; }
