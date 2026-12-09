@@ -1299,6 +1299,12 @@ export function crearEditor(op) {
     retoque: null, retoques: retoquesValidos(op.retoques),
     baseOculta: Object.fromEntries(Object.keys(hayObjeto(op.baseOculta) ? op.baseOculta : {}).filter((k) => CLAVE_RETOQUE.test(k)).map((k) => [k, true]))
   };
+  // Portada que llega ya armada con una plantilla (la de inicio): su crédito se ve en la bandeja como
+  // si se hubiera elegido allí (algunas obras piden el crédito por licencia)
+  {
+    const P = op.creditoInicial ? PLANTILLAS.find((x) => x.id === op.creditoInicial) : null;
+    if (P) S.creditoPlantilla = { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, 0), sinVenta: false };
+  }
   for (const p of ['mes', 'dia', 'notas']) S.datos[p] = clonar((op.pliegos && op.pliegos[p] && op.pliegos[p].elementos) || inicialesPliego(p));
 
   // El fondo es de la página si esta lo entrega; si no (o si no atiende alAplicarFondo), el editor pinta uno propio
@@ -3398,6 +3404,13 @@ export function crearEditor(op) {
       fis.refrescar();
     },
     aplicarPlantilla,
+    /** Plantilla cuyo crédito se ve en la bandeja (id o null), y la que lo pone o lo quita. */
+    creditoId: () => (S.creditoPlantilla ? S.creditoPlantilla.id : null),
+    credito(id) {
+      const P = id ? PLANTILLAS.find((x) => x.id === id) : null;
+      S.creditoPlantilla = P ? { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, 0), sinVenta: artesDe(P.elementos).some((a) => OBRAS[a] && OBRAS[a].venta === false) } : null;
+      pintarCredito();
+    },
     deshacer: () => retroceder(-1),
     rehacer: () => retroceder(1),
     /** Olvida el historial: lo que hay ahora pasa a ser el punto de partida (al empezar un diseño nuevo). */

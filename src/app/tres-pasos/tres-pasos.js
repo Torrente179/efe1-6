@@ -55,7 +55,7 @@ const hash = new URLSearchParams(location.hash.length > 1 ? location.hash.slice(
 let estadoAjeno = location.hash.length > 1 ? 'pendiente' : null;
 // Portada con la que empieza quien llega por primera vez: una plantilla del catálogo (su fondo y
 // sus elementos). Sin el editor, o si la plantilla no está, se vuelve al dibujo generado.
-const PORTADA_INICIAL = 'c-obra-de-museo-a-sangre';
+const PORTADA_INICIAL = 'c-costa-y-niebla-del-n-a-sangre';
 const plantillaInicial = mEditor?.PLANTILLAS?.find((P) => P.id === PORTADA_INICIAL) || null;
 const fondoInicial = plantillaInicial && TODOS.some((m) => m.id === plantillaInicial.fondo?.motivo) ? plantillaInicial.fondo : null;
 const motivoInicial = TODOS.find((m) => m.id === hash.get('m')) || (fondoInicial && TODOS.find((m) => m.id === fondoInicial.motivo)) || MOTIVOS[0];
@@ -519,6 +519,7 @@ if (mEditor) {
     fondoActual,
     contexto,
     pestanas: [{ id: 'fondo', titulo: 'Fondo', contenido: panelFondo }, { id: 'fechas', titulo: 'Fechas', contenido: panelFechas }],
+    creditoInicial: !modeloPrevio && plantillaInicial ? PORTADA_INICIAL : null,
     alCambiar(superficie, elementos) {
       modelo[superficie] = elementos;
       guardarModelo();
@@ -1124,7 +1125,7 @@ function elegirDemo(id) {
   if (!antesDeDemos) {
     antesDeDemos = {
       modelo: Object.fromEntries(SUPERFICIES_DEMO.map((k) => [k, modelo[k] ? clonarJson(modelo[k]) : null])),
-      fondo: fondoActual(), paletaElegida, materia: materia.leer(), demo: demoElegida
+      fondo: fondoActual(), paletaElegida, materia: materia.leer(), demo: demoElegida, credito: editor.creditoId?.() ?? null
     };
   }
   editor.aplicarPlantilla(D.portada);
@@ -1157,6 +1158,7 @@ function restaurarDiseno() {
   try { if (demoElegida) localStorage.setItem(ALMACEN_DEMO, demoElegida); else localStorage.removeItem(ALMACEN_DEMO); } catch {}
   alAplicarFondo(A.fondo);
   paletaElegida = A.paletaElegida;
+  editor.credito?.(A.credito);
   editor.refrescar();
 }
 
@@ -1450,6 +1452,7 @@ $('#en-blanco').addEventListener('click', () => {
   if (editor && mEditor) {
     modelo.portada = mEditor.inicialesPortada();
     editor.fijar('portada', modelo.portada);
+    editor.credito?.(null);
     guardarModelo();
   }
   aplicar();
@@ -1517,6 +1520,7 @@ $('#reiniciar').addEventListener('click', () => {
     modelo.portada = portadaInicial();
     modelo.paginas = mEditor.inicialesPaginas();
     editor.fijar('portada', modelo.portada);
+    editor.credito?.(plantillaInicial ? PORTADA_INICIAL : null);
     editor.fijar('paginas', modelo.paginas);
     if (mEditor.inicialesPliego) for (const id of PLIEGOS) { modelo[id] = mEditor.inicialesPliego(id); editor.fijar(id, modelo[id]); }
     // Los retoques por página son del diseño anterior: el editor los quita y avisa por alCambiar
