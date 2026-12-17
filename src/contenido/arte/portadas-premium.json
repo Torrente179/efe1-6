@@ -1,0 +1,1250 @@
+[
+ {
+  "id": "pp-c1-pilares-de-la-creacion-webb-vista-completa",
+  "lista": "C1",
+  "obra": "Pilares de la Creación, Webb (vista completa)",
+  "autor": "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI)",
+  "anio": "2022",
+  "institucion": "ESA/Webb",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI)",
+  "credito": "Pilares de la Creación, Webb (vista completa) · ESA/Webb · CC BY 4.0",
+  "px": [
+   8423,
+   14589
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://esawebb.org/images/weic2216b/",
+   "origen": "https://cdn.esawebb.org/archives/images/large/weic2216b.jpg"
+  }
+ },
+ {
+  "id": "pp-c2-pismis-24-webb",
+  "lista": "C2",
+  "obra": "Pismis 24, Webb",
+  "autor": "NASA, ESA, CSA, and STScI, A. Pagan (STScI)",
+  "anio": "2025",
+  "institucion": "ESA/Webb",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "NASA, ESA, CSA, and STScI, A. Pagan (STScI)",
+  "credito": "Pismis 24, Webb · ESA/Webb · CC BY 4.0",
+  "px": [
+   8088,
+   11164
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://esawebb.org/images/weic2518a/",
+   "origen": "https://cdn.esawebb.org/archives/images/large/weic2518a.jpg"
+  }
+ },
+ {
+  "id": "pp-c3-rho-ophiuchi-webb",
+  "lista": "C3",
+  "obra": "Rho Ophiuchi, Webb",
+  "autor": "NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI)",
+  "anio": "2023",
+  "institucion": "ESA/Webb",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "NASA, ESA, CSA, STScI, K. Pontoppidan (STScI), A. Pagan (STScI)",
+  "credito": "Rho Ophiuchi, Webb · ESA/Webb · CC BY 4.0",
+  "px": [
+   12778,
+   11968
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://esawebb.org/images/weic2316a/",
+   "origen": "https://cdn.esawebb.org/archives/images/large/weic2316a.jpg"
+  }
+ },
+ {
+  "id": "pp-c4-nebulosa-pata-de-gato-cat-s-paw-webb",
+  "lista": "C4",
+  "obra": "Nebulosa Pata de Gato (Cat's Paw), Webb",
+  "autor": "NASA, ESA, CSA, STScI",
+  "anio": "2025",
+  "institucion": "ESA/Webb",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "NASA, ESA, CSA, STScI",
+  "credito": "Nebulosa Pata de Gato (Cat's Paw), Webb · ESA/Webb · CC BY 4.0",
+  "px": [
+   11055,
+   12138
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://esawebb.org/images/weic2513a/",
+   "origen": "https://cdn.esawebb.org/archives/images/large/weic2513a.jpg"
+  }
+ },
+ {
+  "id": "pp-c5-cassiopeia-a-webb",
+  "lista": "C5",
+  "obra": "Cassiopeia A, Webb",
+  "autor": "NASA, ESA, CSA, STScI, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (University of Gent)",
+  "anio": "2023",
+  "institucion": "ESA/Webb",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "NASA, ESA, CSA, STScI, D. Milisavljevic (Purdue University), T. Temim (Princeton University), I. De Looze (University of Gent)",
+  "credito": "Cassiopeia A, Webb · ESA/Webb · CC BY 4.0",
+  "px": [
+   11694,
+   13392
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://esawebb.org/images/weic2330a/",
+   "origen": "https://cdn.esawebb.org/archives/images/large/weic2330a.jpg"
+  }
+ },
+ {
+  "id": "pp-c6-acantilados-cosmicos-de-carina-webb",
+  "lista": "C6",
+  "obra": "Acantilados cósmicos de Carina, Webb",
+  "autor": "NASA, ESA, CSA, and STScI",
+  "anio": "2022",
+  "institucion": "ESA/Webb",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "NASA, ESA, CSA, and STScI",
+  "credito": "Acantilados cósmicos de Carina, Webb · ESA/Webb · CC BY 4.0",
+  "px": [
+   14575,
+   8441
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://esawebb.org/images/weic2205a/",
+   "origen": "https://cdn.esawebb.org/archives/images/large/weic2205a.jpg"
+  }
+ },
+ {
+  "id": "pp-c7-nebulosa-de-la-helice-webb",
+  "lista": "C7",
+  "obra": "Nebulosa de la Hélice, Webb",
+  "autor": "NASA, ESA, CSA, STScI, A. Pagan (STScI)",
+  "anio": "2026",
+  "institucion": "ESA/Webb",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "NASA, ESA, CSA, STScI, A. Pagan (STScI)",
+  "credito": "Nebulosa de la Hélice, Webb · ESA/Webb · CC BY 4.0",
+  "px": [
+   11124,
+   8064
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://esawebb.org/images/weic2601a/",
+   "origen": "https://cdn.esawebb.org/archives/images/large/weic2601a.jpg"
+  }
+ },
+ {
+  "id": "pp-c8-nebulosa-del-cangrejo-webb",
+  "lista": "C8",
+  "obra": "Nebulosa del Cangrejo, Webb",
+  "autor": "NASA, ESA, CSA, STScI, T. Temim (Princeton University)",
+  "anio": "2023",
+  "institucion": "ESA/Webb",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "NASA, ESA, CSA, STScI, T. Temim (Princeton University)",
+  "credito": "Nebulosa del Cangrejo, Webb · ESA/Webb · CC BY 4.0",
+  "px": [
+   10509,
+   9151
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://esawebb.org/images/weic2326a/",
+   "origen": "https://cdn.esawebb.org/archives/images/large/weic2326a.jpg"
+  }
+ },
+ {
+  "id": "pp-f5-colibri-picoespada",
+  "lista": "F5",
+  "obra": "Colibrí picoespada",
+  "autor": "Andy Morffew",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 2.0",
+  "creditoExigido": "Andy Morffew, CC BY 2.0",
+  "credito": "Andy Morffew, Colibrí picoespada · Wikimedia Commons · CC BY 2.0",
+  "px": [
+   4560,
+   3648
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Sword-billed_hummingbird_(male)_at_Guango_Lodge,_Ecuador_(21310837273).jpg",
+   "origen": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Sword-billed_hummingbird_%28male%29_at_Guango_Lodge%2C_Ecuador_%2821310837273%29.jpg"
+  }
+ },
+ {
+  "id": "pp-f6-tucan-del-choco-pueblo-rico-risaralda",
+  "lista": "F6",
+  "obra": "Tucán del Chocó, Pueblo Rico, Risaralda",
+  "autor": "Nanaluzcar",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "Nanaluzcar, CC BY 4.0",
+  "credito": "Nanaluzcar, Tucán del Chocó, Pueblo Rico, Risaralda · Wikimedia Commons · CC BY 4.0",
+  "px": [
+   4608,
+   3456
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Tuc%C3%A1n_del_Choc%C3%B3,_Ramphastos_brevis,_vereda_La_Selva_Pueblo_Rico_Risaralda,_Colombia.jpg",
+   "origen": "https://upload.wikimedia.org/wikipedia/commons/9/98/Tuc%C3%A1n_del_Choc%C3%B3%2C_Ramphastos_brevis%2C_vereda_La_Selva_Pueblo_Rico_Risaralda%2C_Colombia.jpg"
+  }
+ },
+ {
+  "id": "pp-f8-ballena-jorobada-saltando-mecana-choco",
+  "lista": "F8",
+  "obra": "Ballena jorobada saltando, Mecana, Chocó",
+  "autor": "Santiago Quintero Alzate",
+  "anio": "",
+  "institucion": "Pexels",
+  "licencia": "Licencia Pexels",
+  "creditoExigido": "",
+  "credito": "Santiago Quintero Alzate, Ballena jorobada saltando, Mecana, Chocó · Pexels · Licencia Pexels",
+  "px": [
+   2667,
+   4000
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.pexels.com/photo/el-salto-28123023/",
+   "origen": "https://images.pexels.com/photos/28123023/pexels-photo-28123023.jpeg"
+  }
+ },
+ {
+  "id": "pp-f9-ballena-jorobada-nuqui",
+  "lista": "F9",
+  "obra": "Ballena jorobada, Nuquí",
+  "autor": "Patricia Hoyos",
+  "anio": "",
+  "institucion": "Pexels",
+  "licencia": "Licencia Pexels",
+  "creditoExigido": "",
+  "credito": "Patricia Hoyos, Ballena jorobada, Nuquí · Pexels · Licencia Pexels",
+  "px": [
+   7360,
+   4912
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.pexels.com/photo/humpback-whale-emerging-from-water-13822368/",
+   "origen": "https://images.pexels.com/photos/13822368/pexels-photo-13822368.jpeg"
+  }
+ },
+ {
+  "id": "pp-p1-oso-andino-retrato",
+  "lista": "P1",
+  "obra": "Oso andino, retrato",
+  "autor": "Sebastián Di Domenico",
+  "anio": "",
+  "institucion": "sebastiandidofoto.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Oso andino, retrato, Sebastián Di Domenico · sebastiandidofoto.com · P1",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1280,
+   1920
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.sebastiandidofoto.com/osos"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p3-osezno-trepado-a-un-arbol-chingaza",
+  "lista": "P3",
+  "obra": "Osezno trepado a un árbol, Chingaza",
+  "autor": "Sebastián Di Domenico",
+  "anio": "",
+  "institucion": "sebastiandidofoto.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Osezno trepado a un árbol, Chingaza, Sebastián Di Domenico · sebastiandidofoto.com · P3",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1920,
+   1280
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.sebastiandidofoto.com/osos"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p4-gallito-de-roca-andino-macho",
+  "lista": "P4",
+  "obra": "Gallito de roca andino, macho",
+  "autor": "Sebastián Di Domenico",
+  "anio": "",
+  "institucion": "sebastiandidofoto.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Gallito de roca andino, macho, Sebastián Di Domenico · sebastiandidofoto.com · P4",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1920,
+   1280
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.sebastiandidofoto.com/aves"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p6-condor-andino-en-vuelo-sobre-la-montana",
+  "lista": "P6",
+  "obra": "Cóndor andino en vuelo sobre la montaña",
+  "autor": "Andy Rouse · NPL 01755239",
+  "anio": "",
+  "institucion": "Nature Picture Library",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Cóndor andino en vuelo sobre la montaña, Andy Rouse · NPL 01755239 · Nature Picture Library · P6",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   5184,
+   3888
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.naturepl.com/stock-photo-x-image01755239.html"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p7-rana-dorada-venenosa-phyllobates-terribili",
+  "lista": "P7",
+  "obra": "Rana dorada venenosa (Phyllobates terribilis), Timbiquí, Cauca",
+  "autor": "Thomas Marent · Minden Pictures 00587193",
+  "anio": "",
+  "institucion": "Minden Pictures",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Rana dorada venenosa (Phyllobates terribilis), Timbiquí, Cauca, Thomas Marent · Minden Pictures 00587193 · Minden Pictures · P7",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   3617,
+   5425
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.mindenpictures.com/stock-photo-x-image00587193.html"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p8-colibri-picoespada-con-rayo-de-sol-haciend",
+  "lista": "P8",
+  "obra": "Colibrí picoespada con rayo de sol, Hacienda El Bosque, Manizales",
+  "autor": "Maxime Aliaga · NPL 01777986",
+  "anio": "",
+  "institucion": "Nature Picture Library",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Colibrí picoespada con rayo de sol, Hacienda El Bosque, Manizales, Maxime Aliaga · NPL 01777986 · Nature Picture Library · P8",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   8192,
+   5464
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.naturepl.com/stock-photo-x-image01777986.html"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p9-the-scent-collector-abeja-de-las-orquideas",
+  "lista": "P9",
+  "obra": "The Scent Collector: abeja de las orquídeas, Tatamá",
+  "autor": "Clay Bolt · NPL 01753722",
+  "anio": "",
+  "institucion": "Nature Picture Library",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · The Scent Collector: abeja de las orquídeas, Tatamá, Clay Bolt · NPL 01753722 · Nature Picture Library · P9",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   4317,
+   3023
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.naturepl.com/stock-photo-x-image01753722.html"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p10-cattleya-trianae-villeta-cundinamarca",
+  "lista": "P10",
+  "obra": "Cattleya trianae, Villeta, Cundinamarca",
+  "autor": "Simon McGill · Getty Images 1499537765",
+  "anio": "",
+  "institucion": "Getty Images",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Cattleya trianae, Villeta, Cundinamarca, Simon McGill · Getty Images 1499537765 · Getty Images · P10",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   4928,
+   3264
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.gettyimages.co.uk/detail/photo/epiphyte-cattleya-trianae-orchids-in-bloom-on-a-royalty-free-image/1499537765"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p24-colibri-picoespada-suspendido-sobre-fondo",
+  "lista": "P24",
+  "obra": "Colibrí picoespada suspendido sobre fondo amarillo",
+  "autor": "Rafael Armada",
+  "anio": "",
+  "institucion": "rafaelarmadaphoto.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Colibrí picoespada suspendido sobre fondo amarillo, Rafael Armada · rafaelarmadaphoto.com · P24",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   2000,
+   1333
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://rafaelarmadaphoto.com/collections/hummingbirds"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p25-rana-venenosa-naranja-sobre-fondo-rojo",
+  "lista": "P25",
+  "obra": "Rana venenosa naranja sobre fondo rojo",
+  "autor": "Jhonattan Vanegas",
+  "anio": "",
+  "institucion": "jhonattanvanegas.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Rana venenosa naranja sobre fondo rojo, Jhonattan Vanegas · jhonattanvanegas.com · P25",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1920,
+   1080
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://jhonattanvanegas.com/gallery"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p26-rana-venenosa-roja-y-azul-sobre-fondo-neg",
+  "lista": "P26",
+  "obra": "Rana venenosa roja y azul sobre fondo negro",
+  "autor": "Jhonattan Vanegas",
+  "anio": "",
+  "institucion": "jhonattanvanegas.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Rana venenosa roja y azul sobre fondo negro, Jhonattan Vanegas · jhonattanvanegas.com · P26",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1920,
+   1080
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://jhonattanvanegas.com/gallery"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p27-colibri-copetudo-de-barba-verde-sobre-fra",
+  "lista": "P27",
+  "obra": "Colibrí copetudo de barba verde sobre frailejón, Sumapaz",
+  "autor": "Maxime Aliaga · NPL / Nature in Stock 12673727",
+  "anio": "",
+  "institucion": "Nature in Stock",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Colibrí copetudo de barba verde sobre frailejón, Sumapaz, Maxime Aliaga · NPL / Nature in Stock 12673727 · Nature in Stock · P27",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   6848,
+   4568
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.natureinstock.com/search/preview/green-bearded-helmetcrest-oxypogon-guerinii-male-perched-on-frailejon/0_12673727.html"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-f1-paramo-de-sumapaz-en-niebla",
+  "lista": "F1",
+  "obra": "Páramo de Sumapaz en niebla",
+  "autor": "Juan Felipe Ramírez",
+  "anio": "",
+  "institucion": "Pexels",
+  "licencia": "Licencia Pexels",
+  "creditoExigido": "",
+  "credito": "Juan Felipe Ramírez, Páramo de Sumapaz en niebla · Pexels · Licencia Pexels",
+  "px": [
+   4000,
+   6000
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.pexels.com/photo/paramo-de-sumapaz-28155050/",
+   "origen": "https://images.pexels.com/photos/28155050/pexels-photo-28155050.jpeg"
+  },
+  "parque": "PNN Sumapaz (probable)"
+ },
+ {
+  "id": "pp-f2-cano-cristales-el-rio-de-colores",
+  "lista": "F2",
+  "obra": "Caño Cristales, el río de colores",
+  "autor": "Mario Carvajal",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 3.0",
+  "creditoExigido": "Mario Carvajal, CC BY 3.0",
+  "credito": "Mario Carvajal, Caño Cristales, el río de colores · Wikimedia Commons · CC BY 3.0",
+  "px": [
+   2563,
+   3852
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://commons.wikimedia.org/wiki/File:CA%C3%91O_CRISTALES_%C2%A1IMPRESIONANTE_R%C3%8DO_EN_COLOMBIA!.jpg",
+   "origen": "https://upload.wikimedia.org/wikipedia/commons/5/54/CA%C3%91O_CRISTALES_%C2%A1IMPRESIONANTE_R%C3%8DO_EN_COLOMBIA%21.jpg"
+  },
+  "parque": "PNN Sierra de La Macarena"
+ },
+ {
+  "id": "pp-f3-cano-cristales-el-tapete-rojo",
+  "lista": "F3",
+  "obra": "Caño Cristales, el tapete rojo",
+  "autor": "Mario Carvajal",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 3.0",
+  "creditoExigido": "Mario Carvajal, CC BY 3.0",
+  "credito": "Mario Carvajal, Caño Cristales, el tapete rojo · Wikimedia Commons · CC BY 3.0",
+  "px": [
+   2543,
+   3822
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://commons.wikimedia.org/wiki/File:CA%C3%91O_CRISTALES_COLOMBIA,_EL_TAPETE_ROJO.jpg",
+   "origen": "https://upload.wikimedia.org/wikipedia/commons/d/de/CA%C3%91O_CRISTALES_COLOMBIA%2C_EL_TAPETE_ROJO.jpg"
+  },
+  "parque": "PNN Sierra de La Macarena"
+ },
+ {
+  "id": "pp-f4-valle-del-cocora-palmas-de-cera",
+  "lista": "F4",
+  "obra": "Valle del Cocora, palmas de cera",
+  "autor": "Estebanhphoto",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "Estebanhphoto, CC BY 4.0",
+  "credito": "Estebanhphoto, Valle del Cocora, palmas de cera · Wikimedia Commons · CC BY 4.0",
+  "px": [
+   6000,
+   4000
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Paisaje_Valle_del_Cocora.jpg",
+   "origen": "https://upload.wikimedia.org/wikipedia/commons/0/00/Paisaje_Valle_del_Cocora.jpg"
+  }
+ },
+ {
+  "id": "pp-p11-via-lactea-entre-palmas-amacayacu-amazona",
+  "lista": "P11",
+  "obra": "Vía Láctea entre palmas, Amacayacu, Amazonas",
+  "autor": "Sebastián Di Domenico",
+  "anio": "",
+  "institucion": "sebastiandidofoto.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Vía Láctea entre palmas, Amacayacu, Amazonas, Sebastián Di Domenico · sebastiandidofoto.com · P11",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1920,
+   1281
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.sebastiandidofoto.com/paisajes"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p12-estelas-de-estrellas-sobre-cabana-de-paja",
+  "lista": "P12",
+  "obra": "Estelas de estrellas sobre cabaña de paja, Sierra Nevada de Santa Marta",
+  "autor": "Sebastián Di Domenico",
+  "anio": "",
+  "institucion": "sebastiandidofoto.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Estelas de estrellas sobre cabaña de paja, Sierra Nevada de Santa Marta, Sebastián Di Domenico · sebastiandidofoto.com · P12",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1920,
+   1280
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.sebastiandidofoto.com/paisajes"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p20-paramo-sunset-frailejones-a-contraluz-ent",
+  "lista": "P20",
+  "obra": "Páramo Sunset: frailejones a contraluz entre niebla, Los Nevados",
+  "autor": "Greg Basco · Deep Green Photography",
+  "anio": "",
+  "institucion": "deepgreenphotography.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Páramo Sunset: frailejones a contraluz entre niebla, Los Nevados, Greg Basco · Deep Green Photography · deepgreenphotography.com · P20",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   2560,
+   1708
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.nhm.ac.uk/wpy/gallery/2024-paramo-sunset"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p21-out-of-the-blue-senecios-amarillos-y-el-r",
+  "lista": "P21",
+  "obra": "Out of the Blue: senecios amarillos y el Ritak'uwa, Sierra Nevada del Cocuy",
+  "autor": "Gabriel Eisenband",
+  "anio": "",
+  "institucion": "gaboeisenband.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Out of the Blue: senecios amarillos y el Ritak'uwa, Sierra Nevada del Cocuy, Gabriel Eisenband · gaboeisenband.com · P21",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1536,
+   2288
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.nhm.ac.uk/wpy/gallery/2020-out-of-the-blue"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p23-the-fantastical-rainforest-foso-de-selva",
+  "lista": "P23",
+  "obra": "The fantastical rainforest: foso de selva en Chiribiquete (aérea)",
+  "autor": "Daniel Rosengren",
+  "anio": "",
+  "institucion": "Sin contacto verificado",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · The fantastical rainforest: foso de selva en Chiribiquete (aérea), Daniel Rosengren · Sin contacto verificado · P23",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   2560,
+   1709
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.nhm.ac.uk/wpy/gallery/2021-the-fantastical-rainforest"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p37-cerros-de-mavicure-inirida-entre-niebla",
+  "lista": "P37",
+  "obra": "Cerros de Mavicure, Inírida, entre niebla",
+  "autor": "Sebastián Di Domenico",
+  "anio": "",
+  "institucion": "sebastiandidofoto.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Cerros de Mavicure, Inírida, entre niebla, Sebastián Di Domenico · sebastiandidofoto.com · P37",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1280,
+   1920
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.sebastiandidofoto.com/paisajes"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p38-un-mundo-antiguo-chiribiquete-tepuyes-sob",
+  "lista": "P38",
+  "obra": "Un mundo antiguo, Chiribiquete: tepuyes sobre un mar de nubes",
+  "autor": "Gabriel Eisenband",
+  "anio": "",
+  "institucion": "gaboeisenband.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Un mundo antiguo, Chiribiquete: tepuyes sobre un mar de nubes, Gabriel Eisenband · gaboeisenband.com · P38",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1024,
+   683
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.gaboeisenband.com/Galerias/Amazonia-Orinoquia/i-fMzXHhS"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p39-atardecer-dorado-en-la-sierra-nevada-de-s",
+  "lista": "P39",
+  "obra": "Atardecer dorado en la Sierra Nevada de Santa Marta",
+  "autor": "Sebastián Di Domenico",
+  "anio": "",
+  "institucion": "sebastiandidofoto.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Atardecer dorado en la Sierra Nevada de Santa Marta, Sebastián Di Domenico · sebastiandidofoto.com · P39",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1920,
+   1286
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.sebastiandidofoto.com/paisajes"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p40-pico-el-castillo-sierra-nevada-del-cocuy",
+  "lista": "P40",
+  "obra": "Pico el Castillo, Sierra Nevada del Cocuy",
+  "autor": "Gabriel Eisenband",
+  "anio": "",
+  "institucion": "gaboeisenband.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Pico el Castillo, Sierra Nevada del Cocuy, Gabriel Eisenband · gaboeisenband.com · P40",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1024,
+   683
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.gaboeisenband.com/Galerias/Andes/i-rQGrNCB"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p41-pico-reflejado-en-una-laguna-de-altura-an",
+  "lista": "P41",
+  "obra": "Pico reflejado en una laguna de altura, Andes",
+  "autor": "Gabriel Eisenband",
+  "anio": "",
+  "institucion": "gaboeisenband.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Pico reflejado en una laguna de altura, Andes, Gabriel Eisenband · gaboeisenband.com · P41",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1024,
+   683
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.gaboeisenband.com/Galerias/Andes/i-CVhSjg9"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p14-saltravaganza-primeros-rayos-orilla-de-sa",
+  "lista": "P14",
+  "obra": "Saltravaganza: primeros rayos, orilla de sal del mar Muerto, Ein Gedi",
+  "autor": "Erez Marom",
+  "anio": "",
+  "institucion": "erezmarom.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Saltravaganza: primeros rayos, orilla de sal del mar Muerto, Ein Gedi, Erez Marom · erezmarom.com · P14",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   3456,
+   4589
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.erezmarom.com/portfolio/view/saltravaganza/israel"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p15-white-spikes-cristales-de-sal-rosados-sur",
+  "lista": "P15",
+  "obra": "White Spikes: cristales de sal rosados, sur del mar Muerto",
+  "autor": "Erez Marom",
+  "anio": "",
+  "institucion": "erezmarom.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · White Spikes: cristales de sal rosados, sur del mar Muerto, Erez Marom · erezmarom.com · P15",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   5300,
+   3702
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.erezmarom.com/portfolio/view/white-spikes/israel"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p16-layers-of-the-dead-sea-vista-aerea-de-la",
+  "lista": "P16",
+  "obra": "Layers of the Dead Sea: vista aérea de la orilla de Ein Gedi",
+  "autor": "Erez Marom",
+  "anio": "",
+  "institucion": "erezmarom.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Layers of the Dead Sea: vista aérea de la orilla de Ein Gedi, Erez Marom · erezmarom.com · P16",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   5264,
+   3640
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.erezmarom.com/portfolio/view/layers-of-the-dead-sea/israel"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p17-salt-curves-patrones-de-sal-orilla-del-ma",
+  "lista": "P17",
+  "obra": "Salt Curves: patrones de sal, orilla del mar Muerto (aérea)",
+  "autor": "Erez Marom",
+  "anio": "",
+  "institucion": "erezmarom.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Salt Curves: patrones de sal, orilla del mar Muerto (aérea), Erez Marom · erezmarom.com · P17",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   5132,
+   3640
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.erezmarom.com/portfolio/view/salt-curves/israel"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p18-eroded-shapes-lomas-erosionadas-cerca-del",
+  "lista": "P18",
+  "obra": "Eroded Shapes: lomas erosionadas cerca del monte Zin (aérea)",
+  "autor": "Erez Marom",
+  "anio": "",
+  "institucion": "erezmarom.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Eroded Shapes: lomas erosionadas cerca del monte Zin (aérea), Erez Marom · erezmarom.com · P18",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   5328,
+   3587
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.erezmarom.com/portfolio/view/eroded-shapes/israel"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p19-atardecer-en-el-desierto-del-neguev",
+  "lista": "P19",
+  "obra": "Atardecer en el desierto del Néguev",
+  "autor": "Anton Petrus · Getty Images 1602576941",
+  "anio": "",
+  "institucion": "Getty Images",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Atardecer en el desierto del Néguev, Anton Petrus · Getty Images 1602576941 · Getty Images · P19",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   5616,
+   3744
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.gettyimages.co.uk/detail/photo/sunset-in-the-negev-desert-israel-royalty-free-image/1602576941"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p28-genesis-luz-al-amanecer-sobre-sumidero-tu",
+  "lista": "P28",
+  "obra": "Genesis: luz al amanecer sobre sumidero turquesa, mar Muerto",
+  "autor": "Erez Marom",
+  "anio": "",
+  "institucion": "erezmarom.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Genesis: luz al amanecer sobre sumidero turquesa, mar Muerto, Erez Marom · erezmarom.com · P28",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1400,
+   978
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.erezmarom.com/portfolio/view/genesis/israel"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p29-salt-cacti-formaciones-de-sal-bajo-agua-t",
+  "lista": "P29",
+  "obra": "Salt Cacti: formaciones de sal bajo agua turquesa, sur del mar Muerto",
+  "autor": "Erez Marom",
+  "anio": "",
+  "institucion": "erezmarom.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Salt Cacti: formaciones de sal bajo agua turquesa, sur del mar Muerto, Erez Marom · erezmarom.com · P29",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1382,
+   1000
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.erezmarom.com/portfolio/view/salt-cacti/israel"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p30-ein-gedi-coastline-orilla-de-sal-del-mar",
+  "lista": "P30",
+  "obra": "Ein Gedi Coastline: orilla de sal del mar Muerto (aérea)",
+  "autor": "Erez Marom",
+  "anio": "",
+  "institucion": "erezmarom.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Ein Gedi Coastline: orilla de sal del mar Muerto (aérea), Erez Marom · erezmarom.com · P30",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1400,
+   943
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.erezmarom.com/portfolio/view/ein-gedi-coastline/israel"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p31-olivos-retorcidos-sobre-un-campo-de-amapo",
+  "lista": "P31",
+  "obra": "Olivos retorcidos sobre un campo de amapolas rojas",
+  "autor": "Duby Tal",
+  "anio": "",
+  "institucion": "dubytal.com (Albatross)",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Olivos retorcidos sobre un campo de amapolas rojas, Duby Tal · dubytal.com (Albatross) · P31",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1300,
+   867
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.dubytal.com/framed-prints"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p32-masada-desde-el-aire-luz-dorada-mar-muert",
+  "lista": "P32",
+  "obra": "Masada desde el aire, luz dorada, mar Muerto detrás",
+  "autor": "Duby Tal",
+  "anio": "",
+  "institucion": "dubytal.com (Albatross)",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Masada desde el aire, luz dorada, mar Muerto detrás, Duby Tal · dubytal.com (Albatross) · P32",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   5330,
+   3553
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.dubytal.com/israel"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p33-atardecer-sobre-un-lago-entre-colinas-con",
+  "lista": "P33",
+  "obra": "Atardecer sobre un lago entre colinas con flores rosadas (¿mar de Galilea?)",
+  "autor": "Duby Tal",
+  "anio": "",
+  "institucion": "dubytal.com (Albatross)",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Atardecer sobre un lago entre colinas con flores rosadas (¿mar de Galilea?), Duby Tal · dubytal.com (Albatross) · P33",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1300,
+   867
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.dubytal.com/framed-prints"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p34-cono-de-arena-blanca-con-sombras-aerea-de",
+  "lista": "P34",
+  "obra": "Cono de arena blanca con sombras, aérea, desierto",
+  "autor": "Duby Tal",
+  "anio": "",
+  "institucion": "dubytal.com (Albatross)",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Cono de arena blanca con sombras, aérea, desierto, Duby Tal · dubytal.com (Albatross) · P34",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   867,
+   1189
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.dubytal.com/israel-desert"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p35-masada-sunrise-masada-desde-el-aire-al-am",
+  "lista": "P35",
+  "obra": "Masada Sunrise: Masada desde el aire al amanecer, mar Muerto detrás",
+  "autor": "Donn Delson",
+  "anio": "",
+  "institucion": "donndelson.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Masada Sunrise: Masada desde el aire al amanecer, mar Muerto detrás, Donn Delson · donndelson.com · P35",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   1200,
+   800
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://donndelson.com/masada-sunrise"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ },
+ {
+  "id": "pp-p36-mount-of-olives-at-dusk-jerusalen-desde-e",
+  "lista": "P36",
+  "obra": "Mount of Olives at Dusk: Jerusalén desde el Monte de los Olivos",
+  "autor": "Noam Chen",
+  "anio": "",
+  "institucion": "noamchen.com",
+  "licencia": "De pago · licencia no adquirida",
+  "creditoExigido": "",
+  "credito": "Vista previa · licencia pendiente · Mount of Olives at Dusk: Jerusalén desde el Monte de los Olivos, Noam Chen · noamchen.com · P36",
+  "px": [
+   1000,
+   1420
+  ],
+  "pxOriginal": [
+   950,
+   631
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://noamchen.com/urban-landscapes/israel/"
+  },
+  "venta": false,
+  "licenciaPendiente": true
+ }
+]

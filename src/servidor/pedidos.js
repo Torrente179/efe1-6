@@ -315,7 +315,7 @@ export const FALLOS = {
   'sin-diseno': [409, 'Al pedido le falta el diseño. Vuelve a hacerlo desde tu agenda.'],
   'diseno-alterado': [409, 'No se pudo comprobar el diseño guardado. Vuelve a hacer el pedido desde tu agenda.'],
   'faltan-archivos': [409, 'Faltan archivos del diseño por enviar.'],
-  'obra-sin-venta': [409, 'Tu portada usa una obra que todavía no está a la venta. Elige otra portada para hacer el pedido.'],
+  'obra-sin-venta': [409, 'Tu portada usa una obra que todavía no está a la venta (por ejemplo, una foto con la licencia pendiente). Elige otra portada para hacer el pedido.'],
   importe: [409, 'El total del pedido no coincide con el del pago. Revísalo antes de pagar.'],
   tamano: [413, 'El archivo pesa demasiado.'],
   demasiados: [413, 'El pedido ya tiene todos los archivos que admite.'],

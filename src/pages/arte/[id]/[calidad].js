@@ -75,6 +75,8 @@ export async function GET({ params, request, url }) {
   const obra = typeof params.id === 'string' && Object.hasOwn(OBRAS, params.id) ? OBRAS[params.id] : null;
   const calidad = CALIDADES.includes(params.calidad) ? params.calidad : null;
   if (!obra || !calidad) return noEncontrado();
+  // Una foto con la licencia pendiente solo existe como vista previa: ni original ni copia de imprenta
+  if (obra.licenciaPendiente && (calidad === 'maestra' || calidad === 'impresion')) return noEncontrado();
 
   // «impresion» lleva la región en ?r=x_y_w_h
   const recorte = calidad === 'impresion' ? recorteDeClave(url && url.searchParams.get('r')) : null;
@@ -101,8 +103,9 @@ export async function GET({ params, request, url }) {
     }
   }
   // La copia de una región solo existe en el almacén: sin ella, el editor se queda con la que ya tiene
-  if (calidad === 'impresion') return noEncontrado();
-  const destino = urlFuente(obra, calidad);
+  // Las obras con copia en el propio sitio (fuente «local») sirven su maestra para la impresión
+  if (calidad === 'impresion' && obra.fuente.tipo !== 'local') return noEncontrado();
+  const destino = urlFuente(obra, calidad === 'impresion' ? 'maestra' : calidad);
   return destino ? redirigir(destino, paraCanvas ? 600 : 3600, paraCanvas) : noEncontrado();
 }
 

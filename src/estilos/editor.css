@@ -504,6 +504,7 @@
 .ed-credito { grid-column: 1 / -1; display: grid; gap: 2px; margin: 0 2px 4px; font-size: 12px; line-height: 1.35; color: var(--tinta-2, #55544f); }
 .ed-credito b { font-weight: 650; color: var(--tinta, #151517); }
 .ed-sin-venta { margin-top: 2px; font-weight: 600; color: var(--tinta, #151517); }
+.ed-sin-venta.ed-pendiente { padding: 4px 7px; border-radius: 4px; background: #c43a28; color: #fff; }
 
 .ed-subir {
   grid-column: 1 / -1;
@@ -1481,3 +1482,5 @@
   background: #fff;
   box-shadow: 0 1px 2px rgba(60, 42, 12, 0.18), 0 6px 12px -8px rgba(60, 42, 12, 0.45);
 }
+
+.ed-credito .ed-creditos { margin-top: 2px; color: inherit; text-decoration: underline; font-size: 0.92em; }

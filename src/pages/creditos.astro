@@ -1,0 +1,76 @@
+---
+// Créditos de las obras y fotos del catálogo. Las que piden atribución por su licencia (CC BY, ESA/Webb)
+// llevan aquí su línea de crédito exacta, sin cambios. No se sugiere respaldo de ninguna institución.
+import Base from '../layouts/Base.astro';
+import Marca from '../componentes/Marca.astro';
+import { OBRAS, creditoObra } from '../comun/arte.js';
+import '../estilos/base.css';
+import '../estilos/pedido.css';
+
+const LICENCIAS: Record<string, string> = {
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/deed.es',
+  'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/deed.es',
+  'CC BY 2.5': 'https://creativecommons.org/licenses/by/2.5/deed.es',
+  'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/deed.es',
+  'Licencia Pexels': 'https://www.pexels.com/es-es/license/'
+};
+const todas = Object.values(OBRAS);
+const premium = todas.filter((o) => o.id.startsWith('pp-'));
+const libres = premium.filter((o) => !o.licenciaPendiente);
+const pendientes = premium.filter((o) => o.licenciaPendiente);
+const resto = todas.filter((o) => !o.id.startsWith('pp-'));
+const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
+---
+
+<Base titulo="Efe1:6 · Créditos de las imágenes" descripcion="Autores, instituciones y licencias de las obras y fotos de las portadas.">
+  <header class="pd-barra">
+    <Marca />
+  </header>
+  <main class="pd uno creditos">
+    <section>
+      <h1 class="titular">Créditos de las imágenes</h1>
+      <p class="pd-nota">Las portadas usan obras y fotos de dominio público o con licencias que permiten su uso. Estos son sus autores y licencias. Ninguna institución citada respalda este producto.</p>
+
+      <h2>Portadas premium</h2>
+      <ul class="cr-lista">
+        {libres.map((o) => (
+          <li id={o.id}>
+            <b>{o.obra}</b>
+            <span>{creditoObra(o)}</span>
+            {o.creditoExigido && <span>Crédito: {o.creditoExigido}</span>}
+            <span>
+              {LICENCIAS[o.licencia] ? <a href={LICENCIAS[o.licencia]} rel="license noopener">{o.licencia}</a> : o.licencia}
+              {pagina(o) && <> · <a href={pagina(o)} rel="noopener">fuente</a></>}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <h2>Vistas previas con la licencia pendiente</h2>
+      <p class="pd-nota">Fotos de pago cuya licencia no se ha comprado. Salen en la mesa solo como tarjeta de vista previa y no se pueden pedir ni imprimir.</p>
+      <ul class="cr-lista">
+        {pendientes.map((o) => (
+          <li id={o.id}>
+            <b>{o.obra}</b>
+            <span>{o.autor} · {o.institucion}</span>
+            {pagina(o) && <span><a href={pagina(o)} rel="noopener">fuente</a></span>}
+          </li>
+        ))}
+      </ul>
+
+      <h2>Resto del catálogo</h2>
+      <ul class="cr-lista">
+        {resto.map((o) => <li><span>{creditoObra(o)}</span></li>)}
+      </ul>
+      <div class="pd-pie" style="margin-top: 26px">
+        <a class="boton claro" href="/">Volver al inicio</a>
+      </div>
+    </section>
+  </main>
+  <style>
+    .creditos h2 { margin: 32px 0 10px; font-size: 1.1rem; }
+    .cr-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .cr-lista li { display: grid; gap: 2px; font-size: 0.88rem; line-height: 1.35; }
+    .cr-lista a { color: inherit; }
+  </style>
+</Base>

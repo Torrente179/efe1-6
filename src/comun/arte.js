@@ -47,7 +47,7 @@ function falloObra(o) {
     if (!esUrl(f.iiif) || /\/info\.json$/.test(f.iiif)) return 'fuente.iiif tiene que ser una dirección https, sin /info.json';
   } else if (f.tipo === 'url') {
     if (!esUrl(f.pantalla) || !esUrl(f.maestra)) return 'fuente.pantalla y fuente.maestra tienen que ser direcciones https';
-  } else return 'fuente.tipo tiene que ser iiif o url';
+  } else if (f.tipo !== 'local') return 'fuente.tipo tiene que ser iiif, url o local';
   return '';
 }
 
@@ -64,12 +64,18 @@ function leerObras(datos) {
       console.warn(`[contenido] arte/obras.json, obra ${cual}: ${fallo}. No se carga.`);
       return;
     }
+    // «local»: la copia está en el propio sitio, en public/arte-local/<id>/ (mini.jpg, pantalla.jpg y,
+    // si se puede imprimir, maestra.jpg); `pagina` es la página de la fuente, solo para el crédito
     const fuente = o.fuente.tipo === 'iiif'
       ? { tipo: 'iiif', iiif: o.fuente.iiif.replace(/\/+$/, '') }
-      : { tipo: 'url', mini: esUrl(o.fuente.mini) ? o.fuente.mini : '', pantalla: o.fuente.pantalla, maestra: o.fuente.maestra };
+      : o.fuente.tipo === 'local'
+        ? { tipo: 'local', pagina: esUrl(o.fuente.pagina) ? o.fuente.pagina : '' }
+        : { tipo: 'url', mini: esUrl(o.fuente.mini) ? o.fuente.mini : '', pantalla: o.fuente.pantalla, maestra: o.fuente.maestra };
     obras[o.id] = Object.freeze({
       id: o.id, obra: o.obra.trim(), autor: o.autor.trim(), anio: o.anio.trim(), institucion: o.institucion.trim(),
-      licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), credito: (o.credito || '').trim(), venta: o.venta !== false, px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
+      licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), credito: (o.credito || '').trim(), venta: o.venta !== false && o.licenciaPendiente !== true,
+      // Foto de pago cuya licencia no se ha comprado: solo vista previa, nunca se pide ni se imprime
+      licenciaPendiente: o.licenciaPendiente === true, px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
     });
   });
   return obras;
@@ -115,6 +121,11 @@ export function urlFuente(obra, calidad = 'pantalla') {
   const c0 = calidadValida(calidad);
   const c = c0 === 'impresion' ? 'pantalla' : c0;
   const f = obra.fuente;
+  if (f.tipo === 'local') {
+    // Una foto con la licencia pendiente no tiene copia para imprenta
+    if (c === 'maestra' && obra.licenciaPendiente) return '';
+    return `/arte-local/${obra.id}/${c === 'mini' ? 'mini' : c === 'maestra' ? 'maestra' : 'pantalla'}.jpg`;
+  }
   if (c === 'media' && f.tipo !== 'iiif') return f.pantalla;
   if (f.tipo === 'iiif') {
     if (c === 'maestra') {

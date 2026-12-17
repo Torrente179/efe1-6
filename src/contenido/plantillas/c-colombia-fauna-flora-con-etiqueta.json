@@ -1,0 +1,1110 @@
+{
+ "id": "c-colombia-fauna-flora-con-etiqueta",
+ "nombre": "Con etiqueta",
+ "orden": 346,
+ "coleccion": "Colombia: fauna y flora",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "pp-f5-colibri-picoespada",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0.2182,
+    0,
+    0.5636,
+    1
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.3449,
+   "y": 0.8777,
+   "w": 0.5506,
+   "h": 0.1765,
+   "color": "#f1ece2",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Sara",
+   "peso": 650,
+   "ancho": 110,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#1f2a24",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "hubot-sans",
+   "x": 0.3451,
+   "y": 0.866,
+   "w": 0.4626,
+   "tam": 0.08,
+   "alin": "izq",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "peso": 500,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "color": "#1f2a24",
+   "opacidad": 0.75,
+   "familia": "martian-mono",
+   "x": 0.3453,
+   "y": 0.9122,
+   "w": 0.4632,
+   "texto": "COLIBRÍ PICOESPADA · 2027",
+   "tam": 0.019,
+   "alin": "izq",
+   "grupo": "placa-2"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-f6-tucan-del-choco-pueblo-rico-risaralda",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2358,
+      0,
+      0.5283,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "TUCÁN DEL CHOCÓ · RISARALDA · 2027",
+     "tam": 0.0168,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-f8-ballena-jorobada-saltando-mecana-choco",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0268,
+      1,
+      0.9465
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "BALLENA JOROBADA · MECANA, CHOCÓ · 2027",
+     "tam": 0.0146,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-f9-ballena-jorobada-nuqui",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2649,
+      0,
+      0.4702,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "BALLENA JOROBADA · NUQUÍ · 2027",
+     "tam": 0.0184,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p1-oso-andino-retrato",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "OSO ANDINO · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p3-osezno-trepado-a-un-arbol-chingaza",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "OSEZNO · CHINGAZA · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p4-gallito-de-roca-andino-macho",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "GALLITO DE ROCA · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p6-condor-andino-en-vuelo-sobre-la-montana",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "CÓNDOR ANDINO · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p7-rana-dorada-venenosa-phyllobates-terribili",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "RANA DORADA · TIMBIQUÍ, CAUCA · 2027",
+     "tam": 0.0158,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p8-colibri-picoespada-con-rayo-de-sol-haciend",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "PICOESPADA · MANIZALES · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p9-the-scent-collector-abeja-de-las-orquideas",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "ABEJA DE LAS ORQUÍDEAS · TATAMÁ · 2027",
+     "tam": 0.015,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p10-cattleya-trianae-villeta-cundinamarca",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "CATTLEYA TRIANAE · VILLETA · 2027",
+     "tam": 0.0173,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p24-colibri-picoespada-suspendido-sobre-fondo",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "COLIBRÍ PICOESPADA · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p25-rana-venenosa-naranja-sobre-fondo-rojo",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "RANA VENENOSA · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p26-rana-venenosa-roja-y-azul-sobre-fondo-neg",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "RANA VENENOSA · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p27-colibri-copetudo-de-barba-verde-sobre-fra",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "COLIBRÍ COPETUDO · SUMAPAZ · 2027",
+     "tam": 0.0173,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  }
+ ]
+}

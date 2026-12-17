@@ -1,0 +1,1041 @@
+{
+ "id": "c-tierra-santa-jerusalen-con-etiqueta",
+ "nombre": "Con etiqueta",
+ "orden": 393,
+ "coleccion": "Tierra Santa y Jerusalén",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "pp-p14-saltravaganza-primeros-rayos-orilla-de-sa",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0,
+    0.0002,
+    1,
+    0.9997
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.3449,
+   "y": 0.8777,
+   "w": 0.5506,
+   "h": 0.1765,
+   "color": "#ece4d4",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Sara",
+   "peso": 650,
+   "ancho": 110,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#2e271d",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "hubot-sans",
+   "x": 0.3451,
+   "y": 0.866,
+   "w": 0.4626,
+   "tam": 0.08,
+   "alin": "izq",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "peso": 500,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "color": "#2e271d",
+   "opacidad": 0.75,
+   "familia": "martian-mono",
+   "x": 0.3453,
+   "y": 0.9122,
+   "w": 0.4632,
+   "texto": "MAR MUERTO · EIN GEDI · 2027",
+   "tam": 0.019,
+   "alin": "izq",
+   "grupo": "placa-2"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p15-white-spikes-cristales-de-sal-rosados-sur",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "MAR MUERTO · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p16-layers-of-the-dead-sea-vista-aerea-de-la",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "EIN GEDI · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p17-salt-curves-patrones-de-sal-orilla-del-ma",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "MAR MUERTO · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p18-eroded-shapes-lomas-erosionadas-cerca-del",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "MONTE ZIN · NÉGUEV · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p19-atardecer-en-el-desierto-del-neguev",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "DESIERTO DEL NÉGUEV · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p28-genesis-luz-al-amanecer-sobre-sumidero-tu",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "MAR MUERTO · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p29-salt-cacti-formaciones-de-sal-bajo-agua-t",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "MAR MUERTO · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p30-ein-gedi-coastline-orilla-de-sal-del-mar",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "EIN GEDI · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p31-olivos-retorcidos-sobre-un-campo-de-amapo",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "OLIVOS Y AMAPOLAS · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p32-masada-desde-el-aire-luz-dorada-mar-muert",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "MASADA · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p33-atardecer-sobre-un-lago-entre-colinas-con",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "MAR DE GALILEA · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p34-cono-de-arena-blanca-con-sombras-aerea-de",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "DESIERTO · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p35-masada-sunrise-masada-desde-el-aire-al-am",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "MASADA AL AMANECER · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-p36-mount-of-olives-at-dusk-jerusalen-desde-e",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0002,
+      1,
+      0.9997
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#ece4d4",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#2e271d",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#2e271d",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "JERUSALÉN · MONTE DE LOS OLIVOS · 2027",
+     "tam": 0.015,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  }
+ ]
+}

@@ -479,6 +479,13 @@ export const PLANTILLAS = leerPlantillas(archivosPlantilla);
 const versionPlantilla = (P, k) => (k > 0 && P.variantes[k - 1]) || P;
 
 /** Líneas de crédito de una plantilla: cada obra que usa (autor, año, institución) y las que trae escritas. */
+/** Por qué una lista de elementos no se puede pedir: 'pendiente' (foto de pago sin licencia), 'parque' u ''. */
+export function avisoVenta(elementos) {
+  const ids = artesDe(elementos).filter((a) => OBRAS[a]);
+  if (ids.some((a) => OBRAS[a].licenciaPendiente)) return 'pendiente';
+  return ids.some((a) => OBRAS[a].venta === false) ? 'parque' : '';
+}
+
 export function creditoPlantilla(P, k = 0) {
   if (!P) return [];
   const V = versionPlantilla(P, k);
@@ -2369,7 +2376,7 @@ export function crearEditor(op) {
     terminarEdicion();
     confirmar(true);
     const grupos = new Map();
-    const sinVenta = artesDe(V.elementos).some((a) => OBRAS[a] && OBRAS[a].venta === false);
+    const sinVenta = avisoVenta(V.elementos);
     S.creditoPlantilla = { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, k), sinVenta };
     S.datos.portada = V.elementos.map((e, i) => {
       const c = clonar(e);
@@ -2398,7 +2405,9 @@ export function crearEditor(op) {
     const c = S.creditoPlantilla;
     caja.hidden = !c || !c.lineas.length;
     caja.innerHTML = c && c.lineas.length ? `<b>${esc(c.nombre)}</b>` + c.lineas.map((l) => `<span>${esc(l)}</span>`).join('')
-      + (c.sinVenta ? '<span class="ed-sin-venta">Solo para ver: esta foto es de un parque nacional y todavía no se puede pedir.</span>' : '') : '';
+      + (c.sinVenta === 'pendiente' ? '<span class="ed-sin-venta ed-pendiente">Vista previa · licencia pendiente: esta foto es de pago, su licencia no se ha comprado y no se puede pedir.</span>'
+        : c.sinVenta ? '<span class="ed-sin-venta">Solo para ver: esta foto es de un parque nacional y todavía no se puede pedir.</span>' : '')
+      + '<a class="ed-creditos" href="/creditos" target="_blank" rel="noopener">Créditos y licencias</a>' : '';
   }
 
   // ----- barra contextual -----
@@ -3408,7 +3417,7 @@ export function crearEditor(op) {
     creditoId: () => (S.creditoPlantilla ? S.creditoPlantilla.id : null),
     credito(id) {
       const P = id ? PLANTILLAS.find((x) => x.id === id) : null;
-      S.creditoPlantilla = P ? { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, 0), sinVenta: artesDe(P.elementos).some((a) => OBRAS[a] && OBRAS[a].venta === false) } : null;
+      S.creditoPlantilla = P ? { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, 0), sinVenta: avisoVenta(P.elementos) } : null;
       pintarCredito();
     },
     deshacer: () => retroceder(-1),

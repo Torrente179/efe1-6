@@ -165,6 +165,8 @@ async function originalIiif(base, carpeta) {
 
 async function original(obra, carpeta) {
   const f = obra.fuente;
+  // Copia en el propio sitio (public/arte-local/<id>/maestra.jpg): se sube tal cual
+  if (f.tipo === 'local') return join(RAIZ, 'public', 'arte-local', obra.id, 'maestra.jpg');
   if (f.tipo === 'iiif') return originalIiif(f.iiif.replace(/\/+$/, ''), carpeta);
   const ruta = join(carpeta, 'original');
   try { await aArchivo(f.maestra, ruta); } catch (e) {
@@ -187,7 +189,8 @@ async function principal() {
   const clave = (id, c) => `${prefijo}/arte/${id}/${/\./.test(c) ? c : c + '.jpg'}`;
   const todas = await leerCatalogo();
   const regiones = await regionesUsadas(todas);
-  const obras = todas.filter((o) => !solo || solo.has(o.id));
+  // Las fotos con la licencia pendiente no tienen copia que subir: solo existen como vista previa
+  const obras = todas.filter((o) => (!solo || solo.has(o.id)) && o.licenciaPendiente !== true);
   if (soloDerivadas) {
     let total = 0;
     for (const [n, obra] of obras.entries()) {

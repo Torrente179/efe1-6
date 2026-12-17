@@ -1,0 +1,930 @@
+{
+ "id": "c-colombia-paisajes-premium-en-ventana",
+ "nombre": "Premium en ventana",
+ "orden": 355,
+ "coleccion": "Colombia: paisajes",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#f1ece2"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "pp-f1-paramo-de-sumapaz-en-niebla",
+   "x": 0.5,
+   "y": 0.42,
+   "w": 0.78,
+   "h": 0.9359,
+   "recorte": [
+    0,
+    0.1,
+    1,
+    0.7999
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Sara",
+   "peso": 650,
+   "ancho": 110,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#1f2a24",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "hubot-sans",
+   "x": 0.5,
+   "y": 0.8618,
+   "w": 0.4152,
+   "tam": 0.08,
+   "alin": "centro"
+  },
+  {
+   "tipo": "texto",
+   "peso": 500,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "color": "#1f2a24",
+   "opacidad": 0.75,
+   "familia": "martian-mono",
+   "x": 0.5,
+   "y": 0.9286,
+   "w": 0.3032,
+   "texto": "PÁRAMO DE SUMAPAZ",
+   "tam": 0.021,
+   "alin": "centro"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-f2-cano-cristales-el-rio-de-colores",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.1008,
+      1,
+      0.7984
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.3736,
+     "texto": "CAÑO CRISTALES · META",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-f3-cano-cristales-el-tapete-rojo",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.1008,
+      1,
+      0.7983
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.5496,
+     "texto": "CAÑO CRISTALES · EL TAPETE ROJO",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-f4-valle-del-cocora-palmas-de-cera",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.2222,
+      0,
+      0.5556,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4616,
+     "texto": "VALLE DEL COCORA · QUINDÍO",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p11-via-lactea-entre-palmas-amacayacu-amazona",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.356,
+     "texto": "AMACAYACU · AMAZONAS",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p12-estelas-de-estrellas-sobre-cabana-de-paja",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4968,
+     "texto": "SIERRA NEVADA DE SANTA MARTA",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p20-paramo-sunset-frailejones-a-contraluz-ent",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.1976,
+     "texto": "LOS NEVADOS",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p21-out-of-the-blue-senecios-amarillos-y-el-r",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4088,
+     "texto": "SIERRA NEVADA DEL COCUY",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p23-the-fantastical-rainforest-foso-de-selva",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.2152,
+     "texto": "CHIRIBIQUETE",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p37-cerros-de-mavicure-inirida-entre-niebla",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4968,
+     "texto": "CERROS DE MAVICURE · GUAINÍA",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p38-un-mundo-antiguo-chiribiquete-tepuyes-sob",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.2152,
+     "texto": "CHIRIBIQUETE",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p39-atardecer-dorado-en-la-sierra-nevada-de-s",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4968,
+     "texto": "SIERRA NEVADA DE SANTA MARTA",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p40-pico-el-castillo-sierra-nevada-del-cocuy",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4792,
+     "texto": "PICO EL CASTILLO · EL COCUY",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-p41-pico-reflejado-en-una-laguna-de-altura-an",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0775,
+      1,
+      0.845
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4264,
+     "texto": "LAGUNA DE ALTURA · ANDES",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  }
+ ]
+}
