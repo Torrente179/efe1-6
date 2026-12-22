@@ -17,7 +17,8 @@ const LICENCIAS: Record<string, string> = {
 const todas = Object.values(OBRAS);
 const premium = todas.filter((o) => o.id.startsWith('pp-'));
 const libres = premium.filter((o) => !o.licenciaPendiente);
-const pendientes = premium.filter((o) => o.licenciaPendiente);
+// Las fotos con la licencia pendiente no salen en la web (decisión de JP, 22 dic 2026): no se listan aquí
+const pendientes: any[] = [];
 const resto = todas.filter((o) => !o.id.startsWith('pp-'));
 const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
 ---
@@ -46,6 +47,7 @@ const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
         ))}
       </ul>
 
+      {pendientes.length > 0 && <>
       <h2>Vistas previas con la licencia pendiente</h2>
       <p class="pd-nota">Fotos de pago cuya licencia no se ha comprado. Salen en la mesa solo como tarjeta de vista previa y no se pueden pedir ni imprimir.</p>
       <ul class="cr-lista">
@@ -57,6 +59,7 @@ const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
           </li>
         ))}
       </ul>
+      </>}
 
       <h2>Resto del catálogo</h2>
       <ul class="cr-lista">
