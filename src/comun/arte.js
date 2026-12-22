@@ -43,6 +43,7 @@ export function sustitutaArte(url) {
 }
 function urlCdn(id, calidad, recorte) {
   if (!CDN_ARTE || calidad === 'maestra' || (!cdnResponde && sinCdn.size >= FALLOS_CDN) || !Object.hasOwn(OBRAS, id)) return '';
+  if (OBRAS[id].licenciaPendiente) return ''; // esas no se suben a R2
   const url = `${CDN_ARTE}/${claveR2(id, calidad, recorte).slice('arte/'.length)}`;
   return sinCdn.has(url) ? '' : url;
 }
@@ -96,7 +97,9 @@ function leerObras(datos) {
         : { tipo: 'url', mini: esUrl(o.fuente.mini) ? o.fuente.mini : '', pantalla: o.fuente.pantalla, maestra: o.fuente.maestra };
     obras[o.id] = Object.freeze({
       id: o.id, obra: o.obra.trim(), autor: o.autor.trim(), anio: o.anio.trim(), institucion: o.institucion.trim(),
-      licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), credito: (o.credito || '').trim(), venta: o.venta !== false, px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
+      licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), credito: (o.credito || '').trim(), venta: o.venta !== false && o.licenciaPendiente !== true,
+      // Foto de pago cuya licencia no se ha comprado: solo vista previa, nunca se pide ni se imprime
+      licenciaPendiente: o.licenciaPendiente === true, px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
     });
   });
   return obras;
@@ -146,6 +149,8 @@ export function urlFuente(obra, calidad = 'pantalla') {
   const c = c0 === 'impresion' ? 'pantalla' : c0;
   const f = obra.fuente;
   if (f.tipo === 'local') {
+    // Una foto con la licencia pendiente no tiene copia para imprenta
+    if (c === 'maestra' && obra.licenciaPendiente) return '';
     const archivo = c === 'maestra' ? 'maestra.jpg' : c === 'media' && f.media ? 'media.webp' : c === 'mini' ? 'mini.jpg' : 'pantalla.jpg';
     return `/arte-local/${obra.id}/${archivo}`;
   }

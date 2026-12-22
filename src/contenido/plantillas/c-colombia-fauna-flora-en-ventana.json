@@ -1,0 +1,270 @@
+{
+ "id": "c-colombia-fauna-flora-en-ventana",
+ "nombre": "En ventana",
+ "orden": 348,
+ "coleccion": "Colombia: fauna y flora",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#f1ece2"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "pp-f5-colibri-picoespada",
+   "x": 0.5,
+   "y": 0.42,
+   "w": 0.78,
+   "h": 0.9359,
+   "recorte": [
+    0.1666,
+    0,
+    0.6667,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Sara",
+   "peso": 650,
+   "ancho": 110,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#1f2a24",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "hubot-sans",
+   "x": 0.5,
+   "y": 0.8618,
+   "w": 0.4152,
+   "tam": 0.08,
+   "alin": "centro"
+  },
+  {
+   "tipo": "texto",
+   "peso": 500,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "color": "#1f2a24",
+   "opacidad": 0.75,
+   "familia": "martian-mono",
+   "x": 0.5,
+   "y": 0.9286,
+   "w": 0.3208,
+   "texto": "COLIBRÍ PICOESPADA",
+   "tam": 0.021,
+   "alin": "centro"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-f6-tucan-del-choco-pueblo-rico-risaralda",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.1875,
+      0,
+      0.6251,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4792,
+     "texto": "TUCÁN DEL CHOCÓ · RISARALDA",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-f8-ballena-jorobada-saltando-mecana-choco",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.1,
+      1,
+      0.8
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.5672,
+     "texto": "BALLENA JOROBADA · MECANA, CHOCÓ",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-f9-ballena-jorobada-nuqui",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.2219,
+      0,
+      0.5562,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4264,
+     "texto": "BALLENA JOROBADA · NUQUÍ",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,282 @@
+{
+ "id": "c-colombia-paisajes-premium-con-etiqueta",
+ "nombre": "Premium con etiqueta",
+ "orden": 353,
+ "coleccion": "Colombia: paisajes",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "pp-f1-paramo-de-sumapaz-en-niebla",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.999,
+   "h": 1.4181,
+   "recorte": [
+    0,
+    0.0268,
+    1,
+    0.9463
+   ]
+  },
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.3449,
+   "y": 0.8777,
+   "w": 0.5506,
+   "h": 0.1765,
+   "color": "#f1ece2",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Sara",
+   "peso": 650,
+   "ancho": 110,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#1f2a24",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "hubot-sans",
+   "x": 0.3451,
+   "y": 0.866,
+   "w": 0.4626,
+   "tam": 0.08,
+   "alin": "izq",
+   "grupo": "placa-2"
+  },
+  {
+   "tipo": "texto",
+   "peso": 500,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "color": "#1f2a24",
+   "opacidad": 0.75,
+   "familia": "martian-mono",
+   "x": 0.3453,
+   "y": 0.9122,
+   "w": 0.4632,
+   "texto": "PÁRAMO DE SUMAPAZ · 2027",
+   "tam": 0.019,
+   "alin": "izq",
+   "grupo": "placa-2"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-f2-cano-cristales-el-rio-de-colores",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0277,
+      1,
+      0.9445
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "CAÑO CRISTALES · META · 2027",
+     "tam": 0.019,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-f3-cano-cristales-el-tapete-rojo",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0,
+      0.0278,
+      1,
+      0.9445
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "CAÑO CRISTALES · EL TAPETE ROJO · 2027",
+     "tam": 0.015,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "imagen",
+     "arte": "pp-f4-valle-del-cocora-palmas-de-cera",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 0.999,
+     "h": 1.4181,
+     "recorte": [
+      0.2652,
+      0,
+      0.4696,
+      1
+     ]
+    },
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.3449,
+     "y": 0.8777,
+     "w": 0.5506,
+     "h": 0.1765,
+     "color": "#f1ece2",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3451,
+     "y": 0.866,
+     "w": 0.4626,
+     "tam": 0.08,
+     "alin": "izq",
+     "grupo": "placa-2"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3453,
+     "y": 0.9122,
+     "w": 0.4632,
+     "texto": "VALLE DEL COCORA · QUINDÍO · 2027",
+     "tam": 0.0173,
+     "alin": "izq",
+     "grupo": "placa-2"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,534 @@
+{
+ "id": "c-espacio-webb-en-ventana",
+ "nombre": "En ventana",
+ "orden": 345,
+ "coleccion": "Espacio: James Webb",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#ece8f1"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "pp-c1-pilares-de-la-creacion-webb-vista-completa",
+   "x": 0.5,
+   "y": 0.42,
+   "w": 0.78,
+   "h": 0.9359,
+   "recorte": [
+    0,
+    0.1536,
+    1,
+    0.6927
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Sara",
+   "peso": 650,
+   "ancho": 110,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#1d1a2a",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "hubot-sans",
+   "x": 0.5,
+   "y": 0.8618,
+   "w": 0.4152,
+   "tam": 0.08,
+   "alin": "centro"
+  },
+  {
+   "tipo": "texto",
+   "peso": 500,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "color": "#1d1a2a",
+   "opacidad": 0.75,
+   "familia": "martian-mono",
+   "x": 0.5,
+   "y": 0.9286,
+   "w": 0.5144,
+   "texto": "PILARES DE LA CREACIÓN · WEBB",
+   "tam": 0.021,
+   "alin": "centro"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece8f1"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-c2-pismis-24-webb",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0,
+      0.0654,
+      1,
+      0.8693
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d1a2a",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1d1a2a",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.2856,
+     "texto": "PISMIS 24 · WEBB",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece8f1"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-c3-rho-ophiuchi-webb",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.1097,
+      0,
+      0.7806,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d1a2a",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1d1a2a",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.3384,
+     "texto": "RHO OPHIUCHI · WEBB",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece8f1"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-c4-nebulosa-pata-de-gato-cat-s-paw-webb",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.0425,
+      0,
+      0.9151,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d1a2a",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1d1a2a",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.3384,
+     "texto": "PATA DE GATO · WEBB",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece8f1"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-c5-cassiopeia-a-webb",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.0228,
+      0,
+      0.9544,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d1a2a",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1d1a2a",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.3384,
+     "texto": "CASSIOPEIA A · WEBB",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece8f1"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-c6-acantilados-cosmicos-de-carina-webb",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.2587,
+      0,
+      0.4827,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d1a2a",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1d1a2a",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4792,
+     "texto": "ACANTILADOS CÓSMICOS · WEBB",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece8f1"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-c7-nebulosa-de-la-helice-webb",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.1979,
+      0,
+      0.6042,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d1a2a",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1d1a2a",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4968,
+     "texto": "NEBULOSA DE LA HÉLICE · WEBB",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#ece8f1"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-c8-nebulosa-del-cangrejo-webb",
+     "x": 0.5,
+     "y": 0.42,
+     "w": 0.78,
+     "h": 0.9359,
+     "recorte": [
+      0.1371,
+      0,
+      0.7257,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1d1a2a",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.5,
+     "y": 0.8618,
+     "w": 0.4152,
+     "tam": 0.08,
+     "alin": "centro"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1d1a2a",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.5,
+     "y": 0.9286,
+     "w": 0.4968,
+     "texto": "NEBULOSA DEL CANGREJO · WEBB",
+     "tam": 0.021,
+     "alin": "centro"
+    }
+   ]
+  }
+ ]
+}

@@ -189,7 +189,8 @@ async function principal() {
   const clave = (id, c) => `${prefijo}/arte/${id}/${/\./.test(c) ? c : c + '.jpg'}`;
   const todas = await leerCatalogo();
   const regiones = await regionesUsadas(todas);
-  const obras = todas.filter((o) => !solo || solo.has(o.id));
+  // Las fotos con la licencia pendiente no tienen copia que subir: solo existen como vista previa
+  const obras = todas.filter((o) => (!solo || solo.has(o.id)) && o.licenciaPendiente !== true);
   if (soloDerivadas) {
     let total = 0;
     for (const [n, obra] of obras.entries()) {

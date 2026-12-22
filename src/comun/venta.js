@@ -5,8 +5,12 @@
 // impórtalo también aquí.
 import obras from '../contenido/arte/obras.json' with { type: 'json' };
 import piezas from '../contenido/arte/piezas.json' with { type: 'json' };
+import premium from '../contenido/arte/portadas-premium.json' with { type: 'json' };
 
-const SIN_VENTA = new Set([...obras, ...piezas].filter((o) => o && o.venta === false && typeof o.id === 'string').map((o) => o.id));
+const TODAS = [...obras, ...piezas, ...premium].filter((o) => o && typeof o.id === 'string');
+// Una foto con la licencia pendiente nunca se vende, aunque alguien quite su `venta: false`
+const SIN_VENTA = new Set(TODAS.filter((o) => o.venta === false || o.licenciaPendiente === true).map((o) => o.id));
+const PENDIENTES = new Set(TODAS.filter((o) => o.licenciaPendiente === true).map((o) => o.id));
 
 // Ids de obra de un elemento: la imagen, el relleno de un texto y las imágenes de una receta
 function buscar(v, salida, nivel = 0) {
@@ -30,3 +34,6 @@ export function obrasSinVentaDiseno(diseno) {
 }
 
 export const esSinVenta = (id) => SIN_VENTA.has(id);
+
+/** ¿Es una foto de pago con la licencia pendiente (solo vista previa)? */
+export const esLicenciaPendiente = (id) => PENDIENTES.has(id);

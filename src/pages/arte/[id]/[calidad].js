@@ -84,6 +84,8 @@ export async function GET({ params, request, url }) {
   const obra = typeof params.id === 'string' && Object.hasOwn(OBRAS, params.id) ? OBRAS[params.id] : null;
   const calidad = CALIDADES.includes(params.calidad) ? params.calidad : null;
   if (!obra || !calidad) return noEncontrado();
+  // Una foto con la licencia pendiente solo existe como vista previa: ni original ni copia de imprenta
+  if (obra.licenciaPendiente && (calidad === 'maestra' || calidad === 'impresion')) return noEncontrado();
 
   // «impresion» lleva la región en ?r=x_y_w_h
   const recorte = calidad === 'impresion' ? recorteDeClave(url && url.searchParams.get('r')) : null;

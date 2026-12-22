@@ -23,6 +23,7 @@ import { datosDelArte, registrarArte, repintarArte, mascaraDelArte } from './oro
 import { seccionesFicha, pintarFicha } from './ficha.js';
 import { sanearDiseno } from '../../comun/sanear-diseno.js';
 import { sustitutaArte } from '../../comun/arte.js';
+import { obrasSinVentaDiseno } from '../../comun/venta.js';
 import { calcularGeometria, infoMateriales, esCubiertaEstampada, disenoLlevaOro, elementosDePliego } from '../../comun/materiales.js';
 import ajustes from '../../contenido/agenda.json';
 
@@ -463,6 +464,10 @@ function pintarMarcas(hoja, tapa, leyenda) {
 // ---------- Composición ----------
 async function componer(origen) {
   const diseno = prepararDiseno(origen.crudo);
+  // Un diseño con obras que no se venden (fotos con la licencia pendiente, por ejemplo) no se compone
+  // para imprenta, aunque el pedido haya llegado hasta aquí
+  const bloqueadas = obrasSinVentaDiseno(diseno);
+  if (bloqueadas.length) throw new Error(`Este diseño usa obras que no se pueden imprimir (${bloqueadas.join(', ')}): licencia pendiente o sin venta.`);
   const fisico = parteFisica(origen.crudo, diseno);
   const materiales = diseno.materiales;
   const info = infoMateriales(materiales);

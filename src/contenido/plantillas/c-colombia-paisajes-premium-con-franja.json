@@ -1,0 +1,330 @@
+{
+ "id": "c-colombia-paisajes-premium-con-franja",
+ "nombre": "Premium con franja",
+ "orden": 354,
+ "coleccion": "Colombia: paisajes",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "caja",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "color": "#f1ece2"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "pp-f1-paramo-de-sumapaz-en-niebla",
+   "x": 0.5,
+   "y": 0.38,
+   "w": 0.9989,
+   "h": 1.0777,
+   "recorte": [
+    0,
+    0.1404,
+    1,
+    0.7193
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Sara",
+   "peso": 650,
+   "ancho": 110,
+   "espaciado": -0.015,
+   "interlinea": 1,
+   "ligado": "nombre",
+   "ajustar": "llenar",
+   "color": "#1f2a24",
+   "ajMin": 0.1,
+   "ajMax": 1,
+   "familia": "hubot-sans",
+   "x": 0.3189,
+   "y": 0.8743,
+   "w": 0.467,
+   "tam": 0.09,
+   "alin": "izq"
+  },
+  {
+   "tipo": "texto",
+   "peso": 500,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "color": "#1f2a24",
+   "opacidad": 0.75,
+   "familia": "martian-mono",
+   "x": 0.2384,
+   "y": 0.9426,
+   "w": 0.3032,
+   "texto": "PÁRAMO DE SUMAPAZ",
+   "tam": 0.021,
+   "alin": "izq"
+  },
+  {
+   "tipo": "texto",
+   "peso": 500,
+   "espaciado": 0.14,
+   "interlinea": 1,
+   "color": "#1f2a24",
+   "opacidad": 0.75,
+   "familia": "martian-mono",
+   "x": 0.8144,
+   "y": 0.9426,
+   "w": 0.2,
+   "texto": "2027",
+   "tam": 0.021,
+   "alin": "der"
+  }
+ ],
+ "variantes": [
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-f2-cano-cristales-el-rio-de-colores",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0,
+      0.1411,
+      1,
+      0.7179
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3189,
+     "y": 0.8743,
+     "w": 0.467,
+     "tam": 0.09,
+     "alin": "izq"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.2736,
+     "y": 0.9426,
+     "w": 0.3736,
+     "texto": "CAÑO CRISTALES · META",
+     "tam": 0.021,
+     "alin": "izq"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.8144,
+     "y": 0.9426,
+     "w": 0.2,
+     "texto": "2027",
+     "tam": 0.021,
+     "alin": "der"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-f3-cano-cristales-el-tapete-rojo",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0,
+      0.1411,
+      1,
+      0.7178
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3189,
+     "y": 0.8743,
+     "w": 0.467,
+     "tam": 0.09,
+     "alin": "izq"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3616,
+     "y": 0.9426,
+     "w": 0.5496,
+     "texto": "CAÑO CRISTALES · EL TAPETE ROJO",
+     "tam": 0.021,
+     "alin": "izq"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.8144,
+     "y": 0.9426,
+     "w": 0.2,
+     "texto": "2027",
+     "tam": 0.021,
+     "alin": "der"
+    }
+   ]
+  },
+  {
+   "fondo": {
+    "motivo": "liso",
+    "paleta": "tinta",
+    "liso": 0
+   },
+   "elementos": [
+    {
+     "tipo": "forma",
+     "forma": "caja",
+     "x": 0.5,
+     "y": 0.5,
+     "w": 1,
+     "h": 1.4189,
+     "color": "#f1ece2"
+    },
+    {
+     "tipo": "imagen",
+     "arte": "pp-f4-valle-del-cocora-palmas-de-cera",
+     "x": 0.5,
+     "y": 0.38,
+     "w": 0.9989,
+     "h": 1.0777,
+     "recorte": [
+      0.191,
+      0,
+      0.6179,
+      1
+     ]
+    },
+    {
+     "tipo": "texto",
+     "texto": "Sara",
+     "peso": 650,
+     "ancho": 110,
+     "espaciado": -0.015,
+     "interlinea": 1,
+     "ligado": "nombre",
+     "ajustar": "llenar",
+     "color": "#1f2a24",
+     "ajMin": 0.1,
+     "ajMax": 1,
+     "familia": "hubot-sans",
+     "x": 0.3189,
+     "y": 0.8743,
+     "w": 0.467,
+     "tam": 0.09,
+     "alin": "izq"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.3176,
+     "y": 0.9426,
+     "w": 0.4616,
+     "texto": "VALLE DEL COCORA · QUINDÍO",
+     "tam": 0.021,
+     "alin": "izq"
+    },
+    {
+     "tipo": "texto",
+     "peso": 500,
+     "espaciado": 0.14,
+     "interlinea": 1,
+     "color": "#1f2a24",
+     "opacidad": 0.75,
+     "familia": "martian-mono",
+     "x": 0.8144,
+     "y": 0.9426,
+     "w": 0.2,
+     "texto": "2027",
+     "tam": 0.021,
+     "alin": "der"
+    }
+   ]
+  }
+ ]
+}
