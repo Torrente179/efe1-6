@@ -15,8 +15,9 @@ import { VerticalBlurShader } from 'three/addons/shaders/VerticalBlurShader.js';
 const VENTANA = new THREE.Vector3(-0.56, 0.74, -0.44).normalize();   // de dónde viene la luz
 const LADO = 540, FONDO = 1300;                                      // caja de la sombra, en mm
 const TAN_VENTANA = 0.2;                                             // medio ancho aparente de la ventana
+const RADIO_SOL = (TAN_VENTANA * FONDO) / LADO;
 const COLOR_SOL = new THREE.Color(1, 0.945, 0.865);
-const HOR = [0.300, 0.288, 0.276], CEN = [0.365, 0.372, 0.392], SUELO = [0.235, 0.200, 0.160];
+const HOR = [0.300, 0.288, 0.276], CEN = [0.365, 0.372, 0.392], SUELO = [0.440, 0.372, 0.290];
 const mezcla = (a, b, t) => a + (b - a) * t;
 const escalon = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Luz del cuarto (sin la ventana) que llega desde la dirección d
@@ -276,7 +277,7 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
   COMUNES.celosiaFuerza.value = mesa ? 0.42 : 0;
 
   // Hacia dónde mira la luz y cuánto la ladea quien mueve el puntero o el celular
-  const mira = new THREE.Vector3(20, 0, 0), ladeo = { x: 0, z: 0 };
+  const mira = new THREE.Vector3(30, 0, 0), ladeo = { x: 0, z: 0 };
   const dirSol = VENTANA.clone();
   function apuntar(luz, dir) {
     luz.target.position.copy(mira);
@@ -337,16 +338,18 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
   // ---------- mesa ----------
   // luz que recibe un punto de la mesa sin nada encima
   const luzPlena = { value: shTodo.getIrradianceAt(new THREE.Vector3(0, 1, 0), new THREE.Vector3()).x + SOL * VENTANA.y };
+  const centroMesa = { value: new THREE.Vector2(30, 0) };
   let suelo;
   if (mesa) {
     const mat = conLuces(new THREE.MeshStandardMaterial({ color: 0xcdb594, roughness: 0.62, transparent: true }), taps);
     const previo = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
       previo(sh, r);
+      sh.uniforms.centroMesa = centroMesa;
       // la mesa se funde con el fondo de la página a lo lejos
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMesa = position.xz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa;')
-        .replace('#include <opaque_fragment>', 'diffuseColor.a *= 1.0 - smoothstep( 520.0, 1250.0, length( vMesa * vec2( 0.86, 1.0 ) ) );\n#include <opaque_fragment>');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa; uniform vec2 centroMesa;')
+        .replace('#include <opaque_fragment>', 'diffuseColor.a *= 1.0 - smoothstep( 520.0, 1250.0, length( ( vMesa - centroMesa ) * vec2( 0.86, 1.0 ) ) );\n#include <opaque_fragment>');
     };
     suelo = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), mat);
     suelo.receiveShadow = true;
@@ -418,7 +421,7 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     techo.color.setRGB(L[0], L[1], L[2]); techo.intensity = 2 * Math.PI * 0.97;
     apuntar(techo, dirTecho);
     colocarSol(halton(i + 1, 5) * 2 - 1, halton(i + 1, 7) * 2 - 1);
-    sol.shadow.radius = -1.7;
+    sol.shadow.radius = RADIO_SOL / 5.5;                  // cada cuadro es un trozo de ventana
     COMUNES.modoFoto.value = 1; COMUNES.faseSombra.value = halton(i + 1, 11);
     probe.sh.copy(shSuelo);
     plano.visible = false;
@@ -437,17 +440,19 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     renderer.setRenderTarget(rtSuma[cual]); renderer.render(cuadroPleno, camPlena);
     renderer.setRenderTarget(null);
     cuadros++;
+    sombraVieja = true;                                   // el mapa de sombra quedó con la luz movida
     enVivo();
   }
   // deja las luces como las usa el dibujo en vivo
   function enVivo() {
     colocarSol();
     techo.intensity = 0;
-    sol.shadow.radius = (TAN_VENTANA * FONDO) / LADO;
+    sol.shadow.radius = RADIO_SOL;
     COMUNES.modoFoto.value = 0; COMUNES.faseSombra.value = 0;
     probe.sh.copy(shTodo);
     plano.visible = true;
   }
+  let sombraVieja = true;
   enVivo();
   function mostrarSuma(fuerza) {
     matMuestra.uniforms.a.value = rtSuma[cual].texture;
@@ -458,12 +463,10 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     renderer.autoClear = true;
   }
 
-  let sombraVieja = true;
   function dibujar(formaCambio = true) {
     cuadros = 0; mostrado = 0;
     if (formaCambio) sombraVieja = true;
-    if (sombraVieja) { pintarContacto(); sombraVieja = false; }
-    sol.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true;
+    if (sombraVieja) { pintarContacto(); sombraVieja = false; sol.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true; }
     renderer.render(escena, camara);
   }
   // Con todo quieto: suma cuadros y va revelando la foto encima del dibujo en vivo.
@@ -474,7 +477,7 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     for (let k = 0; k < porCuadro && cuadros < TOTAL; k++) sumarCuadro();
     if (cuadros < ARRANQUE) return true;
     mostrado = Math.min(1, mostrado + 1 / 16);
-    if (mostrado < 1) { sol.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true; renderer.render(escena, camara); }
+    if (mostrado < 1) { sombraVieja = true; sol.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true; renderer.render(escena, camara); }
     else renderer.clear();
     mostrarSuma(mostrado);
     return cuadros < TOTAL || mostrado < 1;
@@ -485,7 +488,14 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     fotoLista: () => cuadros >= TOTAL && mostrado >= 1,
     // para capturas: la foto entera de una vez
     foto(n = TOTAL) { cuadros = 0; while (cuadros < n) sumarCuadro(); renderer.clear(); mostrado = 1; mostrarSuma(1); },
-    moverLuz() { colocarSol(); },
+    moverLuz() { colocarSol(); sombraVieja = true; },
+    /** La luz, la mesa y la sombra de contacto acompañan a la agenda si cambia de sitio */
+    seguir(x, z) {
+      mira.set(x, 0, z); grupoSombra.position.set(x, 0, z); centroMesa.value.set(x, z);
+      if (!mesa) suelo.position.set(x, 0, z);
+      colocarSol(); sombraVieja = true;
+    },
+    densidad(dpr) { renderer.setPixelRatio(dpr); cuadros = 0; mostrado = 0; },
     tamano(w, h, dpr) { renderer.setPixelRatio(Math.min(dpr, dprMax)); renderer.setSize(w, h, false); cuadros = 0; mostrado = 0; },
     destruir() {
       rtCuadro?.dispose(); rtSuma.forEach((t) => t?.dispose()); rtA.dispose(); rtB.dispose();

@@ -139,14 +139,15 @@ export function largoEnZ(M, z) {
 }
 
 /** Contorno de la hoja (s, z) desde el lomo por la cabeza, el canto delantero y el pie */
-export function contornoHoja(M, tramos = NX, esquina = 8) {
+export const ESQ = 8, MEDIO = 14;       // tramos de cada esquina y del canto delantero
+export function contornoHoja(M, tramos = NX, esquina = ESQ) {
   const p = [];
   const recto = M.W - M.R;
-  for (let k = 0; k <= tramos; k++) p.push([(k / tramos) * recto, -M.H / 2, 0, -1]);
+  for (let k = 0; k <= tramos; k++) p.push([SQ[k] * recto, -M.H / 2, 0, -1]);
   for (let k = 1; k <= esquina; k++) { const a = (k / esquina) * Math.PI / 2; p.push([recto + Math.sin(a) * M.R, -M.H / 2 + M.R - Math.cos(a) * M.R, Math.sin(a), -Math.cos(a)]); }
-  for (let k = 1; k <= 14; k++) p.push([M.W, lerp(-M.H / 2 + M.R, M.H / 2 - M.R, k / 14), 1, 0]);
+  for (let k = 1; k <= MEDIO; k++) p.push([M.W, lerp(-M.H / 2 + M.R, M.H / 2 - M.R, k / MEDIO), 1, 0]);
   for (let k = 1; k <= esquina; k++) { const a = (k / esquina) * Math.PI / 2; p.push([recto + Math.cos(a) * M.R, M.H / 2 - M.R + Math.sin(a) * M.R, Math.cos(a), Math.sin(a)]); }
-  for (let k = 1; k <= tramos; k++) p.push([(1 - k / tramos) * recto, M.H / 2, 0, 1]);
+  for (let k = 1; k <= tramos; k++) p.push([SQ[tramos - k] * recto, M.H / 2, 0, 1]);
   return p;
 }
 
@@ -169,4 +170,25 @@ export function alturaEn(curva, x, lado) {
   if (lado > 0 ? x > bx + 1 : x < bx - 1) return null;
   const t = clamp((x - ax) / (bx - ax || 1e-6));
   return lerp(curva[(q - 1) * 2 + 1], curva[q * 2 + 1], t);
+}
+
+/**
+ * Tabla de alturas de lo que hay debajo de una hoja en el aire, un valor por milímetro desde x0:
+ * la más alta de las dos pilas y, donde no hay papel, la tapa.
+ */
+export function pintarSuelo(tabla, x0, piso, curvas) {
+  tabla.fill(piso);
+  for (const c of curvas) {
+    if (!c) continue;
+    for (let q = 0; q < NX; q++) {
+      let ax = c[q * 2] - x0, ay = c[q * 2 + 1], bx = c[q * 2 + 2] - x0, by = c[q * 2 + 3];
+      if (ax > bx) { [ax, bx] = [bx, ax]; [ay, by] = [by, ay]; }
+      const i0 = Math.max(0, Math.ceil(ax)), i1 = Math.min(tabla.length - 1, Math.floor(bx));
+      for (let i = i0; i <= i1; i++) {
+        const y = bx > ax ? ay + (by - ay) * (i - ax) / (bx - ax) : ay;
+        if (y > tabla[i]) tabla[i] = y;
+      }
+    }
+  }
+  return tabla;
 }

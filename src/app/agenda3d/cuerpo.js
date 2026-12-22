@@ -2,12 +2,12 @@
 // elástico y cinta. Las formas salen de forma.js; aquí se convierten en mallas y materiales.
 import * as THREE from 'three';
 import {
-  NX, SQ, clamp, lerp, suave, poseTapa, poseTaco, curvaHoja, enCurva, contornoHoja, largoEnZ, alturaEn
+  NX, SQ, ESQ, MEDIO, clamp, lerp, suave, poseTapa, poseTaco, curvaHoja, enCurva, contornoHoja, largoEnZ
 } from './forma.js';
 import { conLuces } from './estudio.js';
 import { detalleTela, detalleCuero, detallePapel } from './texturas.js';
 
-const NZ = 22;                          // tramos de la hoja a lo alto
+const NZ = ESQ * 2 + MEDIO;             // tramos de la hoja a lo alto: los mismos que el canto
 const NIV = 8;                          // niveles del canto del taco
 
 // ---------- texturas pequeñas ----------
@@ -346,7 +346,7 @@ function geoTira(n) {
   g.setIndex(idx);
   return g;
 }
-const tocar = (g, ...n) => { for (const k of n) g.attributes[k].needsUpdate = true; };
+const tocar = (g, ...n) => { for (const k of n) g.attributes[k].needsUpdate = true; g.boundingSphere = g.boundingBox = null; };
 // Las mallas que cambian no se descartan por estar fuera de cuadro: ahorra medir su caja cada vez
 const malla = (g, m, libre = false) => { const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; if (libre) o.frustumCulled = false; return o; };
 
@@ -378,10 +378,9 @@ export function crearCuerpo(M, mats) {
   // lomo: de la contratapa a la tapa en una pieza, con las dos ranuras de la bisagra
   const NB = 20, NS = 10, NL = NB * 2 + NS;
   const gFuera = geoTira(NL), gDentro = geoTira(NL), gCab = geoTira(NL), gPie = geoTira(NL);
-  const lomoF = malla(gFuera, matLomo, true), lomoD = malla(gDentro, matVuelta.clone ? matLomo : matLomo, true);
+  const lomoF = malla(gFuera, matLomo, true), lomoD = malla(gDentro, matLomo, true);
   lomoD.castShadow = false;
-  const matFilo = matLomo;
-  const lomoC = malla(gCab, matFilo, true), lomoP = malla(gPie, matFilo, true);
+  const lomoC = malla(gCab, matLomo, true), lomoP = malla(gPie, matLomo, true);
   lomoC.castShadow = lomoP.castShadow = false;
   for (const o of [lomoF, lomoD, lomoC, lomoP]) o.userData.parte = 'lomo';
   grupo.add(lomoF, lomoD, lomoC, lomoP);
@@ -459,7 +458,7 @@ export function crearCuerpo(M, mats) {
     // nivel 0 junto a la tapa, nivel NIV arriba
     const i0 = lado > 0 ? M.N - 0.5 : -0.5, i1 = pas - 0.5;
     const P = p.g.attributes.position.array, N = p.g.attributes.normal.array, V = p.g.attributes.duv.array, S = p.g.attributes.sombra.array;
-    const mano = lado > 0 ? B.der : B.izq, abre = T.beta / Math.PI;
+    const abre = T.beta / Math.PI;
     for (let q = 0; q <= NIV; q++) {
       const i = lerp(i0, i1, q / NIV), cur = curvaHoja(M, B, i, lado, p.curvas[q]);
       for (let k = 0; k < NM; k++) {
@@ -478,7 +477,6 @@ export function crearCuerpo(M, mats) {
         S[v] = (0.42 + 0.58 * (1 - Math.exp(-h / 2.6))) * (1 - 0.5 * cierra * Math.exp(-arriba / 2.6));
       }
     }
-    void mano;
     tocar(p.g, 'position', 'normal', 'duv', 'sombra');
   }
 
@@ -555,8 +553,10 @@ export function crearCuerpo(M, mats) {
   const gBase = (() => {
     const nv = (NX + 1) * (NZ + 1), sz = new Float32Array(nv * 2), uv = new Float32Array(nv * 2), idx = [];
     for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) {
-      // más filas cerca de la cabeza y el pie, donde el papel redondea la esquina
-      const t = j / NZ, z = (t < 0.5 ? -1 : 1) * (0.5 - (t < 0.5 ? suaveFila(t) : suaveFila(1 - t))) * M.H;
+      // las filas caen en los mismos puntos que el contorno del canto: la esquina redonda casa
+      const z = j <= ESQ ? -M.H / 2 + M.R * (1 - Math.cos((j / ESQ) * Math.PI / 2))
+        : j >= NZ - ESQ ? M.H / 2 - M.R * (1 - Math.cos(((NZ - j) / ESQ) * Math.PI / 2))
+          : lerp(-M.H / 2 + M.R, M.H / 2 - M.R, (j - ESQ) / MEDIO);
       const k = j * (NX + 1) + i, s = SQ[i] * largoEnZ(M, z);
       sz[k * 2] = s; sz[k * 2 + 1] = z; uv[k * 2] = s / M.W; uv[k * 2 + 1] = 0.5 - z / M.H;
     }
@@ -594,34 +594,60 @@ export function crearCuerpo(M, mats) {
     tocar(g, 'position', 'normal');
   }
 
-  // elástico: un lazo que abraza la agenda; al abrir se corre por el canto y queda detrás
-  const NE = 72, AE = 6.2, matEl = mats.tejido('elastico');
-  const gEl = geoTira(NE + 1), elastico = malla(gEl, matEl, true);
+  // elástico: un lazo que abraza la agenda; al abrir se corre por el canto y queda detrás.
+  // Es una cinta gruesa de cantos redondos: se barre una sección por el camino del lazo.
+  const AE = 6.4, EE = 1.15, matEl = mats.tejido('elastico');
+  const SEC = [];                                       // sección: [ancho, grueso, normal ancho, normal grueso]
+  for (const [cx, a0] of [[1, -90], [-1, 90]]) for (let k = 0; k <= 4; k++) {
+    const a = (a0 + k * 45) * Math.PI / 180, c = Math.cos(a), q = Math.sin(a);
+    SEC.push([cx * (AE - EE) / 2 + c * EE / 2, q * EE / 2, c, q]);
+  }
+  const NSE = SEC.length + 1, NE = 64;
+  const gEl = new THREE.BufferGeometry();
+  atributo(gEl, 'position', new Float32Array(NE * NSE * 3), 3, true); atributo(gEl, 'normal', new Float32Array(NE * NSE * 3), 3, true);
+  atributo(gEl, 'uv', new Float32Array(NE * NSE * 2), 2); atributo(gEl, 'duv', new Float32Array(NE * NSE * 2), 2, true);
+  {
+    const idx = [];
+    for (let i = 0; i < NE - 1; i++) for (let k = 0; k < NSE - 1; k++) { const a = i * NSE + k, b = a + 1, c = a + NSE, d = c + 1; idx.push(a, b, c, b, d, c); }
+    gEl.setIndex(idx);
+  }
+  const elastico = malla(gEl, matEl, true);
   elastico.userData.parte = 'elastico';
   grupo.add(elastico);
-  const alto = M.C * 2 + M.T;
-  function actualizarElastico(t, levanta = 0) {
-    // tramo de delante (de pie a cabeza) y tramo de detrás; t = 0 puesto, 1 guardado detrás
-    const zt = M.HB / 2 + 0.55, x0 = M.XQ + M.WB - 15;
+  const alto = M.C * 2 + M.T, camino = Array.from({ length: NE }, () => [0, 0, 0]);
+  /** t = 0 puesto, 1 guardado detrás de la contratapa */
+  function actualizarElastico(t) {
+    const zt = M.HB / 2 + EE * 0.55, x0 = M.XQ + M.WB - 15.5, r = 1.6;
+    const yA = lerp(alto + EE * 0.55, 0.35, suave(clamp((t - 0.35) / 0.5))), yB = 0.35;
+    const sale = Math.sin(Math.PI * clamp(t)) * 30;
+    // puntos: tramo de delante, esquina, bajada, esquina y tramo de detrás hasta cerrar el lazo
+    const alza = Math.max(0, yA - yB), rr = Math.min(r, alza / 2 + 0.01);
+    let n = 0;
+    const p = (x, y, z) => { if (n < NE) { const c = camino[n++]; c[0] = x; c[1] = y; c[2] = z; } };
+    const delante = 22;
+    for (let k = 0; k < delante; k++) { const a = (k / (delante - 1)) * 2 - 1; p(x0 + sale * (1 - Math.pow(Math.abs(a), 5)), yA, a * (zt - rr)); }
+    for (let k = 1; k <= 5; k++) { const a = (k / 5) * Math.PI / 2; p(x0, yA - rr + Math.cos(a) * rr, zt - rr + Math.sin(a) * rr); }
+    for (let k = 1; k <= 4; k++) p(x0, lerp(yA - rr, yB + rr, k / 5), zt);
+    for (let k = 0; k <= 5; k++) { const a = (k / 5) * Math.PI / 2; p(x0, yB + rr - Math.sin(a) * rr, zt - rr + Math.cos(a) * rr); }
+    const queda = NE - n - 16;
+    for (let k = 1; k <= queda; k++) p(x0, yB, lerp(zt - rr, -zt + rr, k / (queda + 1)));
+    for (let k = 0; k <= 5; k++) { const a = (k / 5) * Math.PI / 2; p(x0, yB + rr - Math.cos(a) * rr, -zt + rr - Math.sin(a) * rr); }
+    for (let k = 1; k <= 4; k++) p(x0, lerp(yB + rr, yA - rr, k / 5), -zt);
+    for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI / 2; p(x0, yA - rr + Math.sin(a) * rr, -zt + rr - Math.cos(a) * rr); }
+    while (n < NE) p(x0, yA, -zt + rr);
+    camino[NE - 1][0] = camino[0][0]; camino[NE - 1][1] = camino[0][1]; camino[NE - 1][2] = camino[0][2];
     const P = gEl.attributes.position.array, N = gEl.attributes.normal.array, V = gEl.attributes.duv.array;
-    const sale = Math.sin(Math.PI * clamp(t)) , yF = lerp(alto + 0.5, -0.1, suave(clamp((t - 0.3) / 0.45)));
-    const xF = x0 + sale * 27;
     let s = 0;
-    for (let i = 0; i <= NE; i++) {
-      const u = i / NE; let x, y, z, nx = 0, ny = 1, nz = 0;
-      if (u < 0.72) {
-        // delante: z de +zt a −zt; en los extremos dobla el canto
-        const v = u / 0.72, a = v * 2 - 1, borde = Math.pow(Math.abs(a), 9);
-        z = -a * zt; y = lerp(yF + levanta * (1 - a * a), 0.6, Math.pow(Math.abs(a), 60) * (t < 0.5 ? 1 : 0));
-        x = lerp(xF, x0, borde);
-        ny = 1; if (Math.abs(a) > 0.985) { nz = -Math.sign(a); ny = 0.25; }
-      } else { const a = ((u - 0.72) / 0.28) * 2 - 1; z = a * zt; y = 0.05; x = x0; ny = -1; }
-      if (i) s += Math.abs(z - P[(i * 2 - 2) * 3 + 2]) + Math.abs(y - P[(i * 2 - 2) * 3 + 1]);
-      for (let j = 0; j < 2; j++) {
-        const k = i * 2 + j;
-        P[k * 3] = x + (j ? 0.5 : -0.5) * AE; P[k * 3 + 1] = y; P[k * 3 + 2] = z;
-        N[k * 3] = nx + (j ? 0.35 : -0.35); N[k * 3 + 1] = ny; N[k * 3 + 2] = nz;
-        V[k * 2] = (j - 0.5) * AE; V[k * 2 + 1] = s;
+    for (let i = 0; i < NE; i++) {
+      const a = camino[i === 0 ? NE - 2 : i - 1], b = camino[i === NE - 1 ? 1 : i + 1], c = camino[i];
+      const dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dy, dz) || 1;
+      const ny = dz / l, nz = -dy / l;                   // hacia fuera del lazo
+      if (i) s += Math.hypot(c[0] - camino[i - 1][0], c[1] - camino[i - 1][1], c[2] - camino[i - 1][2]);
+      for (let k = 0; k < NSE; k++) {
+        const [w, g, nw, ng] = SEC[k % SEC.length], j = i * NSE + k;
+        P[j * 3] = c[0] + w; P[j * 3 + 1] = c[1] + ny * g; P[j * 3 + 2] = c[2] + nz * g;
+        N[j * 3] = nw; N[j * 3 + 1] = ny * ng; N[j * 3 + 2] = nz * ng;
+        V[j * 2] = w; V[j * 2 + 1] = s;
       }
     }
     tocar(gEl, 'position', 'normal', 'duv');
@@ -631,24 +657,46 @@ export function crearCuerpo(M, mats) {
   const NCI = 34, ACI = 5.6, matCi = mats.tejido('raso');
   const gCi = geoTira(NCI), cinta = malla(gCi, matCi, true);
   cinta.userData.parte = 'cinta';
+  /** puntos: NCI × [x, y, z]; anchos: NCI × dirección del ancho */
+  function formarCinta(puntos, anchos) {
+    const P = gCi.attributes.position.array, N = gCi.attributes.normal.array, V = gCi.attributes.duv.array;
+    let s = 0;
+    for (let i = 0; i < NCI; i++) {
+      const c = puntos[i], a = puntos[Math.max(0, i - 1)], b = puntos[Math.min(NCI - 1, i + 1)], w = anchos[i];
+      const tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2];
+      let nx = tz * w[1] - ty * w[2], ny = tx * w[2] - tz * w[0], nz = ty * w[0] - tx * w[1];
+      const l = -(Math.hypot(nx, ny, nz) || 1); nx /= l; ny /= l; nz /= l;
+      if (i) s += Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2]);
+      // el final va cortado en diagonal, para que no se deshilache
+      const punta = i === NCI - 1 ? 2.6 : 0, lt = Math.hypot(tx, ty, tz) || 1;
+      for (let j = 0; j < 2; j++) {
+        const k = i * 2 + j, e = (j ? 0.5 : -0.5) * ACI, q = j ? punta : 0;
+        P[k * 3] = c[0] + w[0] * e + tx / lt * q; P[k * 3 + 1] = c[1] + w[1] * e + ty / lt * q; P[k * 3 + 2] = c[2] + w[2] * e + tz / lt * q;
+        N[k * 3] = nx; N[k * 3 + 1] = ny; N[k * 3 + 2] = nz;
+        V[k * 2] = e; V[k * 2 + 1] = s;
+      }
+    }
+    tocar(gCi, 'position', 'normal', 'duv');
+  }
 
   let T = null, B = null;
   return {
     grupo, M, portada, tras, giro, cinta, elastico, cgDel, cgTras, NCI, ACI,
     matPortada, matContra, matLomo, matVuelta, matCanto, matCinta: matCi, matElastico: matEl, matCab, matCgD, matCgT, matPl,
-    crearHoja, formarHoja, actualizarElastico, der, izq,
+    crearHoja, formarHoja, formarCinta, actualizarElastico, der, izq,
+    // la cara de arriba de cada pila, para saber sobre qué cae una hoja
+    curvaDer: () => (der.o.visible ? der.curvas[NIV] : null), curvaIzq: () => (izq.o.visible ? izq.curvas[NIV] : null),
     get T() { return T; }, get B() { return B; },
-    pose(beta, pasadas) {
+    /** pasadas: hojas a la izquierda, con decimales; hastaIzq y desdeDer dejan fuera las que van por el aire */
+    pose(beta, pasadas, hastaIzq = pasadas, desdeDer = pasadas) {
       T = poseTapa(M, beta); B = poseTaco(M, T, pasadas);
       giro.position.set(T.Q[0], T.Q[1], 0); giro.rotation.z = beta;
       actualizarLomo(T); actualizarCosido(B);
-      actualizarPila(der, 1, B, pasadas, T); actualizarPila(izq, -1, B, pasadas, T);
+      actualizarPila(der, 1, B, desdeDer, T); actualizarPila(izq, -1, B, hastaIzq, T);
       const e = M.T / 2, arr = [B.centro[0] + B.u[0] * e, B.centro[1] + B.u[1] * e], aba = [B.centro[0] - B.u[0] * e, B.centro[1] - B.u[1] * e];
       actualizarPliegue(plD, B.izq, arr, B.n);
       actualizarPliegue(plT, B.der, aba, B.n);
       return { T, B };
-    },
-    alturaEn
+    }
   };
 }
-function suaveFila(t) { return t < 0.08 ? t * 0.36 : 0.0288 + (t - 0.08) * (0.4712 / 0.42); }

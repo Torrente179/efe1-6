@@ -14,6 +14,7 @@ export const NF = 12;                 // filas: de la cabeza (0) al pie (NF)
 const NCOL = NC + 1, NFIL = NF + 1, NP = NCOL * NFIL;
 const DS = ANCHO / NC, DZ = ALTO / NF, DD = Math.hypot(DS, DZ);
 const SUB = 12;                       // subpasos por cada 1/60 s
+export const SUELO0 = -190, SUELON = 381;   // tabla de alturas de lo que hay debajo: un valor por milímetro
 const HUELGO = 0.12;
 
 export const idx = (f, c) => f * NCOL + c;
@@ -26,10 +27,18 @@ export function constantesPapel({ gramaje = 100, calibre = 0.128 } = {}) {
   return {
     g: 9810 * propia / total,                                      // mm/s²
     aire: 0.72 / total / 1000,                                     // 1/mm: a = aire·v²
-    flexS: D / total / Math.pow(m(DS), 4),                         // 1/s²
+    flexS: 2.4 * D / total / Math.pow(m(DS), 4),                   // 1/s²; la rejilla gruesa ablanda, se compensa
     flexZ: 14 * D / total / Math.pow(m(DZ), 4)
   };
 }
+
+const alto = (t, x) => {
+  const u = x - SUELO0;
+  if (u <= 0) return t[0];
+  if (u >= SUELON - 1) return t[SUELON - 1];
+  const i = u | 0;
+  return t[i] + (t[i + 1] - t[i]) * (u - i);
+};
 
 export class Hoja {
   constructor() {
@@ -77,10 +86,10 @@ export class Hoja {
 
   /**
    * Avanza dt segundos.
-   * E = { bx, by: bisagra, nx, ny: hacia dónde sale el papel, suelo: (x) => altura de lo que hay debajo, K }
+   * E = { bx, by: bisagra, nx, ny: hacia dónde sale el papel, suelo: tabla de alturas (Float32Array de SUELON), K }
    */
   paso(dt, E) {
-    const n = Math.max(4, Math.round(SUB * dt * 60)), h = dt / n, { p, q, v, nor } = this, { K } = E;
+    const n = Math.max(4, Math.round(SUB * dt * 60)), h = dt / n, { p, q, v, nor } = this, { K, suelo } = E;
     this.normales();
     const aS = 1 / (K.flexS * h * h), aZ = 1 / (K.flexZ * h * h);
     const A = this.agarre;
@@ -95,7 +104,7 @@ export class Hoja {
         // el aire frena solo lo que el papel se mueve de plano, y hace colchón cerca de la pila
         const nx = nor[i], ny = nor[i + 1], nz = nor[i + 2];
         const vn = vx * nx + vy * ny + vz * nz;
-        const hueco = Math.max(0, p[i + 1] - E.suelo(p[i]));
+        const hueco = Math.max(0, p[i + 1] - alto(suelo, p[i]));
         const colchon = vy < 0 && hueco < 40 ? 26 / (hueco + 1.4) : 0;
         const freno = 1 - 1 / (1 + (K.aire * Math.abs(vn) + colchon + 0.5) * h);
         vx -= vn * nx * freno; vy -= vn * ny * freno; vz -= vn * nz * freno;
@@ -115,11 +124,11 @@ export class Hoja {
       // el papel no se estira: primero a lo alto y en diagonal, y al final del lomo hacia fuera
       for (let c = 1; c < NCOL; c++) for (let f = 0; f < NF; f++) this.#unir(idx(f, c), idx(f + 1, c), DZ);
       for (let f = 0; f < NF; f++) for (let c = 0; c < NC; c++) { this.#unir(idx(f, c), idx(f + 1, c + 1), DD); this.#unir(idx(f + 1, c), idx(f, c + 1), DD); }
-      for (let f = 0; f < NFIL; f++) for (let c = 0; c < NC; c++) this.#unir(idx(f, c), idx(f, c + 1), DS);
+      for (let r = 0; r < 2; r++) for (let f = 0; f < NFIL; f++) for (let c = 0; c < NC; c++) this.#unir(idx(f, c), idx(f, c + 1), DS);
       // nada atraviesa la pila
       for (let k = 0; k < NP; k++) {
         if (k % NCOL < 2) continue;
-        const i = k * 3, piso = E.suelo(p[i]) + HUELGO;
+        const i = k * 3, piso = alto(suelo, p[i]) + HUELGO;
         if (p[i + 1] < piso) { p[i + 1] = piso; p[i] += (q[i] - p[i]) * 0.12; p[i + 2] += (q[i + 2] - p[i + 2]) * 0.12; }
       }
       const inv = 1 / h;
