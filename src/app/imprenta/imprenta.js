@@ -22,6 +22,7 @@ import { geometriaTapa, leyendaTapa } from './tapa.js';
 import { datosDelArte, registrarArte, repintarArte, mascaraDelArte } from './oro-arte.js';
 import { seccionesFicha, pintarFicha } from './ficha.js';
 import { sanearDiseno } from '../../comun/sanear-diseno.js';
+import { sustitutaArte } from '../../comun/arte.js';
 import { calcularGeometria, infoMateriales, esCubiertaEstampada, disenoLlevaOro, elementosDePliego } from '../../comun/materiales.js';
 import ajustes from '../../contenido/agenda.json';
 
@@ -741,11 +742,11 @@ async function componer(origen) {
   return { resumen, medidas, avisos, alertas, artesQueFaltan, avanzada, info, tapa, lamina, registro, estampada: !!estampa, conPortadaSuelta, portadaLista: origen.portadaLista };
 }
 
-// Descarga (o espera) cada imagen /arte/… usada como fondo en la página. Devuelve cuántas fallaron.
+// Descarga (o espera) cada imagen de obra usada como fondo en la página. Devuelve cuántas fallaron.
 async function esperarObras(limiteMs = 90000) {
   const urls = new Set();
   for (const n of document.querySelectorAll('.ed-relleno, .ed-t')) {
-    const m = /url\("?(\/arte\/[^")]+)"?\)/.exec(n.style.backgroundImage || n.style.background || '');
+    const m = /url\("?((?:https:\/\/|\/arte\/)[^")]+)"?\)/.exec(n.style.backgroundImage || n.style.background || '');
     if (m) urls.add(m[1]);
   }
   if (!urls.size) return 0;
@@ -754,7 +755,10 @@ async function esperarObras(limiteMs = 90000) {
     const fin = (bien) => { clearTimeout(t); ok(bien); };
     const t = setTimeout(() => fin(false), limiteMs);
     img.onload = () => (img.decode ? img.decode().then(() => fin(true), () => fin(true)) : fin(true));
-    img.onerror = () => fin(false);
+    img.onerror = () => {
+      const otra = sustitutaArte(img.src);
+      if (otra) img.src = otra; else fin(false);
+    };
     img.src = u;
   });
   const res = await Promise.all([...urls].map(una));

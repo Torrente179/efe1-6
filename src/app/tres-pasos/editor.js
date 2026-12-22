@@ -23,7 +23,7 @@ import { procesarImagenUsuario } from './imagenes.js';
 import { leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
 import { materia } from './materia.js';
 import { disenoLlevaOro } from '../../comun/materiales.js';
-import { OBRAS, urlArte, urlArteCanvas, creditoObra, artesDe, LADO_ARTE } from '../../comun/arte.js';
+import { OBRAS, arteLlego, sustitutaArte, urlArte, urlArteCanvas, creditoObra, artesDe, LADO_ARTE } from '../../comun/arte.js';
 import { KITS, FAMILIAS_KIT, elementosKit, miniKit, esFondoKit } from './piezas-kit.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
@@ -729,7 +729,10 @@ function teselaArte(obra, recorte, calidad) {
           c.toBlob((b) => ok(b ? URL.createObjectURL(b) : ''), 'image/jpeg', 0.92);
         } catch { ok(''); }
       };
-      img.onerror = () => ok('');
+      img.onerror = () => {
+        const otra = sustitutaArte(img.src);
+        if (otra) img.src = `${otra}?cors=1`; else ok('');
+      };
       img.src = urlArteCanvas(obra.id, calidad);
     }));
   }
@@ -754,12 +757,18 @@ function arteLista(url) {
   return true;
 }
 const esperarArte = (url, img) => new Promise((ok) => {
-  img.onload = () => { artesCargadas.add(url); artesPedidas.delete(url); ok(true); };
-  img.onerror = () => { artesPedidas.delete(url); artesFallidas.add(url); ok(false); };
+  img.onload = () => { arteLlego(url); artesCargadas.add(url); artesPedidas.delete(url); ok(url); };
+  img.onerror = () => {
+    artesPedidas.delete(url);
+    artesFallidas.add(url);
+    // Lo que el Worker de R2 no tenga se pide por /arte. Se devuelve la dirección que sí cargó
+    const otra = sustitutaArte(url);
+    if (otra) cargarArte(otra).then(ok); else ok(false);
+  };
 });
 function cargarArte(url) {
-  if (artesCargadas.has(url)) return Promise.resolve(true);
-  if (artesFallidas.has(url)) return Promise.resolve(false);
+  if (artesCargadas.has(url)) return Promise.resolve(url);
+  if (artesFallidas.has(url)) { const otra = sustitutaArte(url); return otra ? cargarArte(otra) : Promise.resolve(false); }
   if (!artesPedidas.has(url)) {
     const img = new Image();
     img.decoding = 'async';
@@ -822,7 +831,9 @@ function pintarArte(n, r, el, ctx) {
   if (c === 'mini' || c === 'maestra') {
     const u = urlArte(obra.id, c);
     ponerCompleta(u);
-    if (c === 'mini') cargarArte(u); // queda anotada: la mesa la usa mientras llega la buena
+    // Queda anotada (la mesa la usa mientras llega la buena) y, si no carga, se pone la sustituta
+    const firma = n._firma;
+    if (c === 'mini') cargarArte(u).then((bien) => { if (bien && bien !== u && n._firma === firma) ponerCompleta(bien); });
     return;
   }
   // En la mesa, la copia justa para lo que se ve; en «Tu agenda», la región a resolución de imprenta.
@@ -834,13 +845,18 @@ function pintarArte(n, r, el, ctx) {
   else {
     ponerCompleta(['pantalla', 'media', 'mini'].map((x) => urlArte(obra.id, x)).find((u) => artesCargadas.has(u)) || urlArte(obra.id, 'mini'));
     const firma = n._firma;
+    // La media pesa la mitad o menos y llega mucho antes: se ve ya nítida mientras baja la definitiva
+    const urlMedia = urlArte(obra.id, 'media');
+    let lista = objetivo === 'media' || artesCargadas.has(urlArte(obra.id, 'pantalla')) || artesCargadas.has(urlMedia);
+    if (!lista) cargarArte(urlMedia).then((bien) => { if (bien && !lista && n._firma === firma) ponerCompleta(bien); });
     cargarArte(urlObjetivo).then((bien) => {
+      if (bien) lista = true;
       if (n._firma !== firma) return;
-      if (bien) { pintarObjetivo(urlObjetivo); return; }
+      if (bien) { pintarObjetivo(bien); return; }
       // Sin copia de impresión en el almacén, la de pantalla: la mejor que da el museo
       if (objetivo === 'impresion') {
         const urlPantalla = urlArte(obra.id, 'pantalla');
-        cargarArte(urlPantalla).then((ok) => { if (ok && n._firma === firma) ponerCompleta(urlPantalla); });
+        cargarArte(urlPantalla).then((ok) => { if (ok && n._firma === firma) ponerCompleta(ok); });
       }
     });
   }
@@ -850,7 +866,7 @@ function pintarArte(n, r, el, ctx) {
     const urlPantalla = urlArte(obra.id, 'pantalla');
     setTimeout(() => {
       if (n._firma !== firma || !n.isConnected) return;
-      cargarArte(urlPantalla).then((bien) => { if (bien && n._firma === firma) ponerCompleta(urlPantalla); });
+      cargarArte(urlPantalla).then((bien) => { if (bien && n._firma === firma) ponerCompleta(bien); });
     }, 3000);
   }
 }

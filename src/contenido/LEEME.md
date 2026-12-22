@@ -103,7 +103,7 @@ En un texto, `peso` puede ser un número (100–1000), `ancho` es el ancho de la
 
 El catálogo junta todos los archivos de `arte/`. `arte/piezas.json` lleva las láminas de los kits que no estaban en `obras.json`; una obra que ya está en otro archivo no se repite.
 
-El sitio siempre pide la imagen a `/arte/<id>/<calidad>` (`mini`, `pantalla` o `maestra`). Esa ruta redirige a la copia del almacén R2 (`arte/<id>/<calidad>.jpg` dentro del prefijo configurado) si existe, y si no, al museo. La página de imprenta usa `maestra`.
+El sitio pide las copias a la red de Cloudflare, que las lee de R2 (`motor/arte-r2/LEEME.md`). Lo que allí no esté, y los originales (`maestra`), los pide a `/arte/<id>/<calidad>`. Esa ruta redirige a la copia del almacén R2 (`arte/<id>/<calidad>.jpg` dentro del prefijo configurado) si existe, y si no, al museo. La página de imprenta usa `maestra`.
 
 ## Añadir un versículo
 

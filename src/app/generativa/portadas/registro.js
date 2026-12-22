@@ -16,7 +16,7 @@
 // y nunca por encima de calidadArte si viene (las miniaturas de la bandeja piden «mini»).
 // Si quien llama no pasa urlArte, se usa la de src/comun/arte.js.
 
-import { urlArteCanvas as urlArteSitio } from '../../../comun/arte.js';
+import { urlArteCanvas as urlArteSitio, arteLlego, sustitutaArte } from '../../../comun/arte.js';
 import { A, H, esHex, limitar, lienzo2d, soltar } from './util.js';
 
 const FAMILIAS = {
@@ -149,8 +149,11 @@ function cargarImagen(url) {
     const i = new Image();
     i.crossOrigin = 'anonymous';
     i.decoding = 'async';
-    i.onload = () => ok(i);
-    i.onerror = () => mal(new Error(`no cargó la imagen ${url}`));
+    i.onload = () => { arteLlego(i.src); ok(i); };
+    i.onerror = () => {
+      const otra = sustitutaArte(i.src);
+      if (otra) i.src = `${otra}?cors=1`; else mal(new Error(`no cargó la imagen ${url}`));
+    };
     i.src = url;
   });
   p.catch(() => cache.delete(url));

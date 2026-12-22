@@ -9,9 +9,9 @@ interface Props {
   cerrada?: boolean;
 }
 import '../estilos/letras.css';
-import { OBRAS } from '../comun/arte.js';
+import { OBRAS, CDN_ARTE } from '../comun/arte.js';
 const { titulo, descripcion, sinIndexar = false, cerrada = false } = Astro.props;
-// Las obras del catálogo llegan por /arte/…, que redirige a R2 o al museo; las texturas de las portadas
+// Las obras del catálogo llegan del Worker de R2 (CDN_ARTE) o por /arte/…, que redirige a R2 o al museo; las texturas de las portadas
 // de material, de Poly Haven. Solo esos orígenes de imagen, sacados del propio catálogo.
 const ORIGENES_ARTE = [...new Set(Object.values(OBRAS).flatMap((o) => Object.values(o.fuente).filter((v) => /^https:\/\//.test(v)).map((v) => new URL(v).origin)))];
 const POLITICA = [
@@ -19,7 +19,7 @@ const POLITICA = [
   "script-src 'self'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com",
-  `img-src 'self' data: blob: https://*.r2.cloudflarestorage.com https://dl.polyhaven.org ${ORIGENES_ARTE.join(' ')}`,
+  `img-src 'self' data: blob: https://*.r2.cloudflarestorage.com https://dl.polyhaven.org ${CDN_ARTE ? new URL(CDN_ARTE).origin : ''} ${ORIGENES_ARTE.join(' ')}`,
   "connect-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",

@@ -16,7 +16,7 @@
 // Las imágenes de la receta se escriben { arte, recorte?: [x, y, w, h] } y se piden con
 // urlArte(id, calidadArte) (por defecto, la de src/comun/arte.js y la calidad «pantalla»).
 
-import { urlArteCanvas as urlArteSitio } from '../../../comun/arte.js';
+import { urlArteCanvas as urlArteSitio, sustitutaArte } from '../../../comun/arte.js';
 import { A, H, azar, color, colores, numero, limitar, cargarFuente, FAMILIAS } from './util.js';
 
 export const MOTORES_LETRAS = ['letra.ancho', 'letra.sobreimpresion', 'letra.rejilla', 'letra.apilada'];
@@ -131,6 +131,13 @@ const esperar = (i, ms) => {
 // del muestrario; eso necesita CORS (la ruta /arte redirige a R2 o al museo, que lo mandan). Si no
 // se puede, se usa la obra entera colocada para que se vea la región.
 async function imagenDe(ref, urlArte, calidad) {
+  const arte = await imagenDeCalidad(ref, urlArte, calidad);
+  if (arte || !ref || typeof ref.arte !== 'string') return arte;
+  // Si no la dio el Worker de R2, por /arte
+  const otra = sustitutaArte(urlArte(ref.arte, calidad));
+  return otra ? imagenDeCalidad(ref, () => `${otra}?cors=1`, calidad) : null;
+}
+async function imagenDeCalidad(ref, urlArte, calidad) {
   if (!ref || typeof ref !== 'object' || typeof ref.arte !== 'string' || !ARTE.test(ref.arte)) return null;
   const url = String(urlArte(ref.arte, calidad) || '').replace(/["\\\n\r]/g, encodeURIComponent);
   if (!url) return null;

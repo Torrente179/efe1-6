@@ -24,6 +24,29 @@ export const FORMATO_ARTE = { mini: 'jpg', media: 'webp', pantalla: 'jpg', impre
 // Píxeles por ancho de portada a 300 ppp (148 mm ≈ 1748 px; con margen)
 export const PX_IMPRESION = 1800;
 
+// De dónde salen las copias de R2: el Worker de motor/arte-r2, que las guarda cerca del visitante.
+// Una imagen que falle se pide por /arte; si fallan varias sin que haya llegado ninguna, el Worker está
+// caído o bloqueado y en esta visita todo vuelve a /arte.
+export const CDN_ARTE = 'https://arte.jpramirez.dev/v1';
+const FALLOS_CDN = 3;
+let cdnResponde = false;
+const sinCdn = new Set();   // direcciones de esta visita que el Worker no pudo dar
+/** Apunta que una dirección cargó. */
+export const arteLlego = (url) => { if (CDN_ARTE && url.startsWith(`${CDN_ARTE}/`)) cdnResponde = true; };
+/** Apunta que una dirección no cargó. Devuelve la de /arte que la sustituye, o '' si no era del Worker. */
+export function sustitutaArte(url) {
+  if (!CDN_ARTE || typeof url !== 'string' || !url.startsWith(`${CDN_ARTE}/`)) return '';
+  sinCdn.add(url);
+  const [id, archivo] = url.slice(CDN_ARTE.length + 1).split('/');
+  if (archivo.startsWith('r-')) return `/arte/${id}/impresion?r=${archivo.slice(2, -5)}`;
+  return `/arte/${id}/${archivo.split('.')[0]}`;
+}
+function urlCdn(id, calidad, recorte) {
+  if (!CDN_ARTE || calidad === 'maestra' || (!cdnResponde && sinCdn.size >= FALLOS_CDN) || !Object.hasOwn(OBRAS, id)) return '';
+  const url = `${CDN_ARTE}/${claveR2(id, calidad, recorte).slice('arte/'.length)}`;
+  return sinCdn.has(url) ? '' : url;
+}
+
 const hayTexto = (v) => typeof v === 'string' && v.trim() !== '';
 const esTexto = (v) => typeof v === 'string';
 // Una dirección de museo va a una cabecera Location: https y sin espacios ni comillas
@@ -93,11 +116,13 @@ export function recorteDeClave(k) {
   return v.every((n) => Number.isFinite(n) && n >= 0 && n <= 1) && v[2] > 0 && v[3] > 0 ? v : null;
 }
 
-/** Dirección del propio sitio para la imagen de una obra: /arte/<id>/<calidad>. '' si el id no vale.
+/** Dirección de la imagen de una obra: la copia de R2 en la red de Cloudflare o /arte/<id>/<calidad>. '' si el id no vale.
  *  Con calidad «impresion», `recorte` dice qué región de la obra. */
 export function urlArte(id, calidad = 'pantalla', recorte = null) {
   if (typeof id !== 'string' || !ID_ARTE.test(id)) return '';
   const c = calidadValida(calidad);
+  const cdn = urlCdn(id, c, recorte);
+  if (cdn) return cdn;
   return c === 'impresion' ? `/arte/${id}/impresion?r=${claveRecorte(recorte)}` : `/arte/${id}/${c}`;
 }
 
@@ -105,7 +130,8 @@ export function urlArte(id, calidad = 'pantalla', recorte = null) {
 export function urlArteCanvas(id, calidad = 'pantalla') {
   const c = calidad === 'impresion' ? 'pantalla' : calidad;
   const u = urlArte(id, c);
-  return u ? `${u}?cors=1` : '';
+  // El Worker permite leer sus imágenes desde cualquier página
+  return u.startsWith('/arte/') ? `${u}?cors=1` : u;
 }
 
 /** Dirección del museo para esa calidad (la que se usa mientras el almacén no tiene la copia). */

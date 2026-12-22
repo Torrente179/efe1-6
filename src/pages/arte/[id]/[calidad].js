@@ -100,7 +100,12 @@ export async function GET({ params, request, url }) {
     if (clave && (!paraCanvas || (origen && await r2LeePara(origen)))) {
       try {
         const desde = inicioSemana();
-        const url = firmarUrlR2({ metodo: 'GET', clave, expiraSegundos: SEMANA_S, desde });
+        const url = firmarUrlR2({
+          metodo: 'GET', clave, expiraSegundos: SEMANA_S, desde,
+          // Para canvas, otra dirección: si fuera la misma, el navegador reutilizaría la copia que guardó
+          // sin permiso de CORS (R2 no la marca con Vary) y la lectura fallaría
+          consulta: paraCanvas ? [['x-id', 'GetObject']] : []
+        });
         // La redirección no se guarda más allá de lo que le queda a la firma (con una hora de margen)
         const quedan = (desde.getTime() + SEMANA_S * 1000 - Date.now()) / 1000 - 3600;
         return redirigir(url, Math.min(2 * DIA_S, quedan), paraCanvas);
