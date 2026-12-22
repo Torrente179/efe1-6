@@ -218,7 +218,7 @@
     "alto": 1.1
   },
   {
-    "id": "mona-sans",
+    "id": "mona-sans", "propia": true,
     "nombre": "Mona Sans",
     "google": "Mona+Sans:wdth,wght@75..125,200..900",
     "pila": "\"Mona Sans\", system-ui, sans-serif",
@@ -343,7 +343,7 @@
     "alto": 1.05
   },
   {
-    "id": "martian-mono",
+    "id": "martian-mono", "propia": true,
     "nombre": "Martian Mono",
     "google": "Martian+Mono:wdth,wght@75..112.5,100..800",
     "pila": "\"Martian Mono\", ui-monospace, monospace",

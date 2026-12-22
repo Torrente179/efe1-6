@@ -21,4 +21,11 @@ de cada licencia está en `licencias/`. Se descargaron del repositorio
 | `caveat.ttf` | Caveat (variable) | `ofl/caveat/Caveat[wght].ttf` |
 | `dancing.ttf` | Dancing Script (variable) | `ofl/dancingscript/DancingScript[wght].ttf` |
 
+## `web/`: las letras del arranque
+
+Archivo, Mona Sans y Martian Mono en WOFF2, los mismos archivos que sirve Google Fonts, repartidos
+por alfabetos. Las usa todo el sitio desde `src/estilos/letras.css`, para no esperar a otro servidor
+antes de pintar la primera pantalla. El navegador las guarda un año (`vercel.json`): si cambias una,
+ponle otro nombre. Lo mismo vale para lo que hay en `public/nubes/` y `public/agenda3d/`.
+
 Para añadir una letra, mira `src/contenido/LEEME.md`.

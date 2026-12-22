@@ -385,7 +385,8 @@ export async function r2AceptaOrigen(origenSitio, { metodo = 'PUT', cabeceras = 
     headers: {
       Origin: origenSitio,
       'Access-Control-Request-Method': metodo,
-      'Access-Control-Request-Headers': cabeceras.join(',')
+      // Vacía no vale: R2 responde 403. Sin cabeceras propias, el navegador tampoco la envía.
+      ...(cabeceras.length ? { 'Access-Control-Request-Headers': cabeceras.join(',') } : {})
     },
     signal: AbortSignal.timeout(esperaMs)
   });

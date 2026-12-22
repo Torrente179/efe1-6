@@ -3,17 +3,19 @@
   "id": "semana-con-horas",
   "nombre": "Semana con horas",
   "para": "Profesional con citas",
-  "tono": "#e2462f",
+  "tono": "#1c1c1f",
   "quien": "Quien trabaja con citas y reuniones a hora fija y reparte la semana en bloques.",
   "semana": "Columnas por día con horas de 6:00 a 21:00, prioridades y notas.",
-  "portada": "c-diseno-actual-risografia",
+  "portada": "demo-horizonte",
   "materiales": {
    "encuadernacion": "libro",
-   "acabado": "lino",
+   "acabado": "cuero",
+   "tonoCubierta": "onix",
+   "estampado": "oro",
    "papel": "blanco",
    "cinta": true,
-   "elastico": true,
-   "tonoDetalle": "negro"
+   "elastico": false,
+   "tonoDetalle": "dorado"
   },
   "interior": {
    "paginas": [
@@ -149,10 +151,10 @@
   "id": "semana-clara",
   "nombre": "Semana clara",
   "para": "Quien escribe poco",
-  "tono": "#5b5a54",
+  "tono": "#8d9aa6",
   "quien": "Quien quiere ver la semana y el mes sin casillas ni preguntas.",
   "semana": "Columnas altas por día y una franja de puntos al pie.",
-  "portada": "c-especimenes-a-una-ti-planta",
+  "portada": "demo-paramo",
   "materiales": {
    "encuadernacion": "flexible",
    "acabado": "mate",
@@ -171,16 +173,18 @@
   "id": "metas-2027",
   "nombre": "Metas 2027",
   "para": "Quien se pone metas",
-  "tono": "#d9a98f",
+  "tono": "#1b263b",
   "quien": "Quien se pone metas para el año, las reparte por mes y lleva hábitos.",
   "semana": "Columnas por día, hábitos, prioridades y cuadrícula. Metas en cada mes.",
-  "portada": "c-arte-moderno-color-nordico",
+  "portada": "demo-cumbre",
   "materiales": {
    "encuadernacion": "libro",
-   "acabado": "terciopelo",
+   "acabado": "tela",
+   "tonoCubierta": "medianoche",
+   "estampado": "oro",
    "papel": "blanco",
    "cinta": true,
-   "elastico": true,
+   "elastico": false,
    "tonoDetalle": "dorado"
   },
   "interior": {
@@ -193,17 +197,17 @@
   "id": "dia-a-dia",
   "nombre": "Día a día",
   "para": "Quien planea cada día",
-  "tono": "#8a8b7c",
+  "tono": "#e27a5f",
   "quien": "Quien escribe a diario y quiere cada día a la vista, con hábitos y prioridades.",
   "semana": "Los siete días en columnas, hábitos de la semana, prioridades, versículo y puntos.",
-  "portada": "c-oleo-danes-silencio",
+  "portada": "demo-jardin",
   "materiales": {
    "encuadernacion": "libro",
-   "acabado": "mate",
+   "acabado": "lino",
    "papel": "blanco",
    "cinta": true,
-   "elastico": true,
-   "tonoDetalle": "crudo"
+   "elastico": false,
+   "tonoDetalle": "dorado"
   },
   "interior": {
    "paginas": "sem-panoramica",
@@ -215,13 +219,15 @@
   "id": "oracion-y-semana",
   "nombre": "Oración y semana",
   "para": "Quien ora por otros",
-  "tono": "#5e7f5a",
+  "tono": "#445948",
   "quien": "Quien ora por personas concretas, anota peticiones y respuestas y da gracias.",
   "semana": "La semana en columnas y media página de oración, con gratitud y versículo.",
-  "portada": "c-tinta-y-acuarela-montes-en-acuarela",
+  "portada": "demo-olivo",
   "materiales": {
    "encuadernacion": "libro",
-   "acabado": "lino",
+   "acabado": "tela",
+   "tonoCubierta": "salvia",
+   "estampado": "oro",
    "papel": "marfil",
    "cinta": true,
    "elastico": true,
@@ -339,16 +345,18 @@
   "id": "semana-pastoral",
   "nombre": "Semana pastoral",
   "para": "Pastor, líder o maestro",
-  "tono": "#c9993a",
+  "tono": "#592332",
   "quien": "Pastor, líder de célula o maestro que predica o enseña cada semana.",
   "semana": "La semana en columnas, notas del sermón, oración, gratitud y versículo.",
-  "portada": "c-iglesia-reformada-interior-reformado",
+  "portada": "demo-roseton",
   "materiales": {
    "encuadernacion": "libro",
-   "acabado": "lino",
+   "acabado": "tela",
+   "tonoCubierta": "borgona",
+   "estampado": "oro",
    "papel": "blanco",
    "cinta": true,
-   "elastico": true,
+   "elastico": false,
    "tonoDetalle": "dorado"
   },
   "interior": {
@@ -361,17 +369,19 @@
   "id": "semana-sobria",
   "nombre": "Semana sobria",
   "para": "Trabajo, casa e iglesia",
-  "tono": "#24365e",
+  "tono": "#7a4425",
   "quien": "Quien quiere una agenda sin flores ni frases, con campos cortos.",
   "semana": "Columnas por día, prioridades, versículo, oración y gratitud.",
-  "portada": "c-materia-lino-con-lamina",
+  "portada": "demo-espiga",
   "materiales": {
    "encuadernacion": "libro",
-   "acabado": "lino",
+   "acabado": "cuero",
+   "tonoCubierta": "cognac",
+   "estampado": "oro",
    "papel": "marfil",
    "cinta": true,
-   "elastico": true,
-   "tonoDetalle": "auto"
+   "elastico": false,
+   "tonoDetalle": "dorado"
   },
   "interior": {
    "paginas": "sem-clasica",
@@ -383,10 +393,10 @@
   "id": "casa-y-familia",
   "nombre": "Casa y familia",
   "para": "Para toda la casa",
-  "tono": "#7d8a5a",
+  "tono": "#7d8a3a",
   "quien": "Un matrimonio o una familia que comparte agenda en casa.",
   "semana": "La semana de la casa con prioridades, notas para la reunión semanal, oración y gratitud.",
-  "portada": "c-colombia-en-el-siglo-con-etiqueta",
+  "portada": "demo-cocora",
   "materiales": {
    "encuadernacion": "libro",
    "acabado": "mate",
@@ -507,10 +517,10 @@
   "id": "estudio",
   "nombre": "Estudio",
   "para": "Colegio o universidad",
-  "tono": "#d4508a",
+  "tono": "#d0672b",
   "quien": "Estudiantes de colegio o universidad: tareas, exámenes y apuntes.",
   "semana": "La semana con tareas y hábitos, y una página de cuadrícula para apuntes.",
-  "portada": "c-ciencia-de-hoy-webb",
+  "portada": "demo-cielos",
   "materiales": {
    "encuadernacion": "argolla",
    "anillo": "negro",
@@ -518,7 +528,7 @@
    "papel": "blanco",
    "cinta": false,
    "elastico": true,
-   "tonoDetalle": "auto"
+   "tonoDetalle": "negro"
   },
   "interior": {
    "paginas": [
@@ -621,17 +631,17 @@
   "id": "semana-y-cuaderno",
   "nombre": "Semana y cuaderno",
   "para": "Quien escribe y dibuja",
-  "tono": "#2f6f7a",
+  "tono": "#2f5f8f",
   "quien": "Quien escribe, dibuja y hace listas: la agenda también es su cuaderno.",
   "semana": "La semana con hábitos y prioridades, y una página entera de puntos.",
-  "portada": "c-papel-marmoleado-original",
+  "portada": "demo-ballena",
   "materiales": {
    "encuadernacion": "libro",
    "acabado": "terciopelo",
    "papel": "blanco",
    "cinta": true,
    "elastico": true,
-   "tonoDetalle": "dorado"
+   "tonoDetalle": "crudo"
   },
   "interior": {
    "paginas": [

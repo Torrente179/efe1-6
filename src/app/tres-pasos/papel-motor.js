@@ -11,6 +11,9 @@
      rotulos        { numero, texto }[]  lo que anuncia el reverso de la hoja k.
      contenedor     HTMLElement    dónde crear el lienzo de solapas, las zonas de esquina
                                    y el espaciador de scroll (por defecto document.body).
+     esquina        boolean        esquina inferior derecha levantada, que se agarra para pasar
+                                   la hoja (por defecto true). Con false la hoja descansa plana:
+                                   se pasa con el scroll, las teclas o irA/siguiente.
      esquinaAtras   boolean        zona arriba a la izquierda para traer la hoja anterior
                                    (por defecto true). Una hoja con el atributo
                                    data-pm-sin-atras la desactiva mientras está arriba.
@@ -155,6 +158,7 @@ export function crearPila(opciones = {}) {
     reversos = [],
     rotulos = [],
     contenedor = document.body,
+    esquina: conEsquina = true, // esquina inferior derecha levantada en reposo
     esquinaAtras = true,     // arrastrar desde arriba a la izquierda trae la hoja anterior
     pistaInicial = true      // la esquina se levanta sola una vez al cargar
   } = opciones;
@@ -291,7 +295,7 @@ export function crearPila(opciones = {}) {
     sucio = true;
   }
 
-  const doblez = () => (W < 820 ? 34 : 46);
+  const doblez = () => (!conEsquina ? 0 : W < 820 ? 34 : 46);
 
   // Camino de la esquina mientras el scroll despega la hoja
   function trayectoria(t) {
@@ -305,7 +309,7 @@ export function crearPila(opciones = {}) {
     const te = tramo(t, 0.03, 0.97);
     if (k >= limite && te <= 0) return [W, H];          // no se puede avanzar: sin esquina levantada
     const p = trayectoria(te);
-    if (te < 0.02 && !quieto.matches) {
+    if (conEsquina && te < 0.02 && !quieto.matches) {
       const u = (ahora - pulso) / 2000;
       if (u > 0 && u < 1) {                              // pista: la esquina se levanta sola una vez
         const e = Math.pow(Math.sin(u * Math.PI), 2) * pulsoFuerza;
@@ -573,7 +577,7 @@ export function crearPila(opciones = {}) {
   /* ---------- Estado de las hojas ---------- */
 
   function actualizarZonas() {
-    esquina.hidden = kAct >= limite || kAct >= N - 1;
+    esquina.hidden = !conEsquina || kAct >= limite || kAct >= N - 1;
     const sinAtras = !esquinaAtras || kAct < 1 || (hojas[kAct] && hojas[kAct].hasAttribute('data-pm-sin-atras'));
     atras.hidden = !!sinAtras;
     if (kAct >= 0 && kAct < N - 1) {
@@ -624,6 +628,7 @@ export function crearPila(opciones = {}) {
   }
 
   function darPista(fuerza = 0.55) {
+    if (!conEsquina) return;
     pulso = performance.now() + 120;
     pulsoFuerza = fuerza;
     pedir();
@@ -864,7 +869,7 @@ export function crearPila(opciones = {}) {
   window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse') {
       raton = { x: e.clientX, y: e.clientY };
-      const cerca = Math.hypot(W - e.clientX, H - e.clientY) < 345 || (!atras.hidden && Math.hypot(e.clientX, e.clientY) < 295);
+      const cerca = (conEsquina && Math.hypot(W - e.clientX, H - e.clientY) < 345) || (!atras.hidden && Math.hypot(e.clientX, e.clientY) < 295);
       if (cerca || ratonCerca || Pb || modo !== 'scroll') pedir();
       ratonCerca = cerca;
     }
@@ -1025,7 +1030,7 @@ export function crearPila(opciones = {}) {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => { if (vivo) { medidas = []; sucio = true; pedir(); } }).catch(() => {});
   }
-  if (pistaInicial) { pulso = performance.now() + 600; pulsoFuerza = 1; }
+  if (pistaInicial && conEsquina) { pulso = performance.now() + 600; pulsoFuerza = 1; }
   pedir();
 
   /* ---------- API ---------- */

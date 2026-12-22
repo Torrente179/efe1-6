@@ -1,0 +1,57 @@
+{
+ "id": "demo-horizonte",
+ "nombre": "Horizonte",
+ "orden": 10,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "demo-horizonte",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "rot": 0,
+   "color": "oro"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.795,
+   "w": 0.66,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "kalnia",
+   "peso": 300,
+   "tam": 0.098,
+   "espaciado": 0.12,
+   "interlinea": 1.05,
+   "mayus": true,
+   "alin": "centro",
+   "color": "oro",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.862,
+   "w": 0.4,
+   "rot": 0,
+   "texto": "2027",
+   "familia": "kalnia",
+   "peso": 400,
+   "tam": 0.03,
+   "espaciado": 0.42,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "oro"
+  }
+ ]
+}

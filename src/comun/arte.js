@@ -64,12 +64,12 @@ function leerObras(datos) {
       console.warn(`[contenido] arte/obras.json, obra ${cual}: ${fallo}. No se carga.`);
       return;
     }
-    // «local»: la copia está en el propio sitio, en public/arte-local/<id>/ (mini.jpg, pantalla.jpg y,
-    // si se puede imprimir, maestra.jpg); `pagina` es la página de la fuente, solo para el crédito
+    // «local»: la copia está en el propio sitio, en public/arte-local/<id>/ (mini.jpg, pantalla.jpg, maestra.jpg
+    // y, si `media` es true, media.webp); `pagina` es la página de la fuente, solo para el crédito
     const fuente = o.fuente.tipo === 'iiif'
       ? { tipo: 'iiif', iiif: o.fuente.iiif.replace(/\/+$/, '') }
       : o.fuente.tipo === 'local'
-        ? { tipo: 'local', pagina: esUrl(o.fuente.pagina) ? o.fuente.pagina : '' }
+        ? { tipo: 'local', media: o.fuente.media === true, pagina: esUrl(o.fuente.pagina) ? o.fuente.pagina : '' }
         : { tipo: 'url', mini: esUrl(o.fuente.mini) ? o.fuente.mini : '', pantalla: o.fuente.pantalla, maestra: o.fuente.maestra };
     obras[o.id] = Object.freeze({
       id: o.id, obra: o.obra.trim(), autor: o.autor.trim(), anio: o.anio.trim(), institucion: o.institucion.trim(),
@@ -124,7 +124,8 @@ export function urlFuente(obra, calidad = 'pantalla') {
   if (f.tipo === 'local') {
     // Una foto con la licencia pendiente no tiene copia para imprenta
     if (c === 'maestra' && obra.licenciaPendiente) return '';
-    return `/arte-local/${obra.id}/${c === 'mini' ? 'mini' : c === 'maestra' ? 'maestra' : 'pantalla'}.jpg`;
+    const archivo = c === 'maestra' ? 'maestra.jpg' : c === 'media' && f.media ? 'media.webp' : c === 'mini' ? 'mini.jpg' : 'pantalla.jpg';
+    return `/arte-local/${obra.id}/${archivo}`;
   }
   if (c === 'media' && f.tipo !== 'iiif') return f.pantalla;
   if (f.tipo === 'iiif') {

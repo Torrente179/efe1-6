@@ -76,6 +76,9 @@ sección también se puede pedir en la dirección, con `?seccion=`.
 Antes de descargar el motor, en pantallas estrechas (menos de 820 px) o equipos con poca memoria
 (4 GB o menos), la página pregunta: son 95 MB.
 
+El binario se sube a R2 comprimido con Brotli (unos 25 MB por la red) y el navegador lo guarda ya
+comprobado (Cache API, `paca-motor-avanzado`), así que solo se baja la primera vez.
+
 **Portada**
 
 1. En la mesa de trabajo, «Modo avanzado» describe la portada con todo resuelto

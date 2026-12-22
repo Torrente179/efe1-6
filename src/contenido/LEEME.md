@@ -138,7 +138,8 @@ Añade un objeto a la lista de `paletas.json`:
 
 ## Añadir una tipografía
 
-Añade un objeto a la lista de `tipografias.json`. La letra tiene que estar en Google Fonts:
+Añade un objeto a la lista de `tipografias.json`. La letra tiene que estar en Google Fonts (las que
+llevan `"propia": true` se sirven desde `public/fuentes/web/`, mira su `LEEME.md`; no lo pongas en una nueva):
 
 ```json
 {
@@ -229,3 +230,11 @@ en la mesa (el `color` del elemento) manda sobre el de la receta; los fondos gen
 - `versiculosPorMes`: doce referencias, una por mes, que tienen que existir en `versiculos.json`.
 
 Para otro año hay que hacer un archivo nuevo con sus fechas y cambiar las importaciones de `src/app/anio/motor.js` y `src/app/tres-pasos/editor.js`.
+
+## Colección Efe1:6 y fotos en el propio sitio
+
+- Las portadas del paso 2 son las plantillas `demo-*.json`. Cinco van estampadas en oro sobre tela o cuero
+  (los `materiales` están en `demos.json`): sus dibujos son las formas `demo-*.svg`, del tamaño de la portada.
+- Una forma con `"calada": true` es un dibujo de líneas: en tela y cuero se estampa aunque tenga un texto encima.
+- Una obra con `"fuente": { "tipo": "local" }` se sirve desde `public/arte-local/<id>/` (`mini.jpg`, `pantalla.jpg`,
+  `maestra.jpg` y, con `"media": true`, `media.webp`), sin depender de ningún museo.

@@ -1,0 +1,57 @@
+{
+ "id": "demo-espiga",
+ "nombre": "Espiga",
+ "orden": 14,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "terracota",
+  "liso": 4
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "demo-espiga",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "rot": 0,
+   "color": "oro"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.862,
+   "w": 0.6,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "ibarra-real-nova",
+   "peso": 500,
+   "tam": 0.1,
+   "espaciado": 0.02,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "oro",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.916,
+   "w": 0.3,
+   "rot": 0,
+   "texto": "2027",
+   "familia": "ibarra-real-nova",
+   "peso": 500,
+   "tam": 0.026,
+   "espaciado": 0.4,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "oro"
+  }
+ ]
+}

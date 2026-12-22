@@ -6,6 +6,7 @@
 // cualquier tipo de elemento, sin volver a programarlos.
 
 import { pintarElementos, esperarGenerados } from '../tres-pasos/editor.js';
+import letrasPropias from '../../estilos/letras.css?raw';
 
 const ANCHO = 1184;   // 148 mm a 8 px/mm
 const ALTO = 1680;    // 210 mm
@@ -99,13 +100,14 @@ async function incrustarImagenes(raiz) {
   await Promise.all(tareas);
 }
 
-// Las letras que usa la portada, incrustadas (solo el subconjunto latino de Google Fonts)
+// Las letras que usa la portada, incrustadas (solo el subconjunto latino): las propias del sitio
+// (letras.css) y las que se pidieron a Google Fonts
 async function letrasIncrustadas(familias) {
   const hojas = [...document.querySelectorAll('link[rel="stylesheet"][href^="https://fonts.googleapis.com"]')].map((l) => l.href);
   const bloques = [];
-  for (const href of new Set(hojas)) {
-    let css = '';
-    try { css = await (await fetch(href)).text(); } catch { continue; }
+  for (const href of ['', ...new Set(hojas)]) {
+    let css = letrasPropias;
+    if (href) { try { css = await (await fetch(href)).text(); } catch { continue; } }
     const partes = css.split(/(?=\/\* [a-z-]+ \*\/)/);
     for (const parte of partes) {
       if (!/^\/\* latin \*\//.test(parte)) continue;

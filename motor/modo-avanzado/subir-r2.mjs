@@ -4,9 +4,11 @@
 // no ejecuta otro. Nunca imprime claves ni secretos en consola.
 
 import { createHash } from 'node:crypto';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { extname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { brotliCompress, constants } from 'node:zlib';
 import { configR2 } from '../../src/servidor/entorno.js';
 import { r2Activo, r2Cabeza, r2ConfigurarCors, r2Guardar } from '../../src/servidor/r2.js';
 import { xmlCors } from '../../src/servidor/cors-r2.js';
@@ -77,20 +79,28 @@ async function principal() {
   const archivos = await listarArchivosRecursivo(ORIGEN_MOTOR);
   console.log(`[r2:motor] Subiendo ${archivos.length} archivos a r2://${bucket}/${prefijoDestino}/…`);
 
+  // El binario se sube comprimido (Brotli): baja unos 25 MB en vez de 95 y el navegador lo descomprime
+  // solo, por la cabecera Content-Encoding. La huella se comprueba sobre el binario ya descomprimido.
+  console.log('[r2:motor] Comprimiendo el binario (tarda alrededor de un minuto)…');
+  const wasmComprimido = await promisify(brotliCompress)(wasmLocal, {
+    params: { [constants.BROTLI_PARAM_QUALITY]: 9, [constants.BROTLI_PARAM_LGWIN]: 24, [constants.BROTLI_PARAM_SIZE_HINT]: wasmLocal.byteLength }
+  });
+
   for (const rutaCompleta of archivos) {
     const rel = relative(ORIGEN_MOTOR, rutaCompleta).split(sep).join(posix.sep);
     const clave = `${prefijoDestino}/${rel}`;
     const tipo = tipoMime(rel);
-    const infoLocal = await stat(rutaCompleta);
-    const bytes = await readFile(rutaCompleta);
+    const esMotor = rel === 'designcraft-web_bg.wasm';
+    const bytes = esMotor ? wasmComprimido : await readFile(rutaCompleta);
     const inicio = Date.now();
     // El binario y su código no cambian dentro de una revisión; la página y motor.json sí pueden
     const fijo = !/\.(html|json)$/.test(rel);
     await r2Guardar(clave, bytes, tipo, {
-      'cache-control': fijo ? 'public, max-age=31536000, immutable' : 'no-cache'
+      'cache-control': fijo ? 'public, max-age=31536000, immutable' : 'no-cache',
+      ...(esMotor ? { 'content-encoding': 'br' } : {})
     });
     const segs = ((Date.now() - inicio) / 1000).toFixed(1);
-    console.log(`  ✓ ${clave} (${formatoPeso(infoLocal.size)}, ${tipo}) en ${segs} s`);
+    console.log(`  ✓ ${clave} (${formatoPeso(bytes.byteLength)}, ${tipo}) en ${segs} s`);
   }
 
   const claveWasm = `${prefijoDestino}/designcraft-web_bg.wasm`;
@@ -98,7 +108,7 @@ async function principal() {
   if (!cabeza || cabeza.bytes <= 0) {
     throw new Error(`La verificación HEAD falló para ${claveWasm}.`);
   }
-  if (cabeza.bytes !== wasmLocal.byteLength || cabeza.etag !== createHash('md5').update(wasmLocal).digest('hex')) {
+  if (cabeza.bytes !== wasmComprimido.byteLength || cabeza.etag !== createHash('md5').update(wasmComprimido).digest('hex')) {
     throw new Error(`El binario que quedó en ${claveWasm} no es el que se subió.`);
   }
   console.log(`[r2:motor] Verificación HEAD completada: ${claveWasm} -> ${cabeza.bytes} bytes (${formatoPeso(cabeza.bytes)}), tipo=${cabeza.tipo}, SHA-256 ${huellaLocal}`);
