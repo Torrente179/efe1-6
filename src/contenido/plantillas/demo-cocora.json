@@ -1,0 +1,69 @@
+{
+ "id": "demo-cocora",
+ "nombre": "Cocora",
+ "orden": 17,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "bosque",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "pp-f4-valle-del-cocora-palmas-de-cera",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.489,
+   "recorte": [
+    0.1326,
+    0.0,
+    0.4696,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.858,
+   "w": 0.64,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "fraunces",
+   "peso": 420,
+   "tam": 0.12,
+   "espaciado": -0.01,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#fff6e2",
+   "ligado": "nombre",
+   "ajustar": true,
+   "halo": {
+    "color": "#0000004d",
+    "r": 0.02
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.922,
+   "w": 0.7,
+   "rot": 0,
+   "texto": "VALLE DEL COCORA · 2027",
+   "familia": "instrument-sans",
+   "peso": 600,
+   "tam": 0.0175,
+   "espaciado": 0.24,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#fff6e2",
+   "halo": {
+    "color": "#0000004d",
+    "r": 0.02
+   }
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+[
+ {
+  "id": "pp-c2-pismis-24-webb",
+  "lista": "C2",
+  "obra": "Pismis 24, Webb",
+  "autor": "NASA, ESA, CSA, and STScI, A. Pagan (STScI)",
+  "anio": "2025",
+  "institucion": "ESA/Webb",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "NASA, ESA, CSA, and STScI, A. Pagan (STScI)",
+  "credito": "Pismis 24, Webb · ESA/Webb · CC BY 4.0",
+  "px": [
+   8088,
+   11164
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://esawebb.org/images/weic2518a/",
+   "origen": "https://cdn.esawebb.org/archives/images/large/weic2518a.jpg",
+   "media": true
+  }
+ },
+ {
+  "id": "pp-f8-ballena-jorobada-saltando-mecana-choco",
+  "lista": "F8",
+  "obra": "Ballena jorobada saltando, Mecana, Chocó",
+  "autor": "Santiago Quintero Alzate",
+  "anio": "",
+  "institucion": "Pexels",
+  "licencia": "Licencia Pexels",
+  "creditoExigido": "",
+  "credito": "Santiago Quintero Alzate, Ballena jorobada saltando, Mecana, Chocó · Pexels · Licencia Pexels",
+  "px": [
+   2667,
+   4000
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.pexels.com/photo/el-salto-28123023/",
+   "origen": "https://images.pexels.com/photos/28123023/pexels-photo-28123023.jpeg",
+   "media": true
+  }
+ },
+ {
+  "id": "pp-f1-paramo-de-sumapaz-en-niebla",
+  "lista": "F1",
+  "obra": "Páramo de Sumapaz en niebla",
+  "autor": "Juan Felipe Ramírez",
+  "anio": "",
+  "institucion": "Pexels",
+  "licencia": "Licencia Pexels",
+  "creditoExigido": "",
+  "credito": "Juan Felipe Ramírez, Páramo de Sumapaz en niebla · Pexels · Licencia Pexels",
+  "px": [
+   4000,
+   6000
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://www.pexels.com/photo/paramo-de-sumapaz-28155050/",
+   "origen": "https://images.pexels.com/photos/28155050/pexels-photo-28155050.jpeg",
+   "media": true
+  },
+  "parque": "PNN Sumapaz (probable)"
+ },
+ {
+  "id": "pp-f4-valle-del-cocora-palmas-de-cera",
+  "lista": "F4",
+  "obra": "Valle del Cocora, palmas de cera",
+  "autor": "Estebanhphoto",
+  "anio": "",
+  "institucion": "Wikimedia Commons",
+  "licencia": "CC BY 4.0",
+  "creditoExigido": "Estebanhphoto, CC BY 4.0",
+  "credito": "Estebanhphoto, Valle del Cocora, palmas de cera · Wikimedia Commons · CC BY 4.0",
+  "px": [
+   6000,
+   4000
+  ],
+  "fuente": {
+   "tipo": "local",
+   "pagina": "https://commons.wikimedia.org/wiki/File:Paisaje_Valle_del_Cocora.jpg",
+   "origen": "https://upload.wikimedia.org/wikipedia/commons/0/00/Paisaje_Valle_del_Cocora.jpg",
+   "media": true
+  }
+ }
+]

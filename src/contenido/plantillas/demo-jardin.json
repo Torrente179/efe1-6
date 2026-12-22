@@ -1,0 +1,108 @@
+{
+ "id": "demo-jardin",
+ "nombre": "Aves y lirios",
+ "orden": 15,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "banda",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.06,
+   "h": 1.5,
+   "rot": 0,
+   "color": "#12343a",
+   "radio": 0
+  },
+  {
+   "tipo": "forma",
+   "forma": "demo-jardin-tallos",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "rot": 0,
+   "color": "#7ea58c"
+  },
+  {
+   "tipo": "forma",
+   "forma": "demo-jardin-aves",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "rot": 0,
+   "color": "#f7ecd6"
+  },
+  {
+   "tipo": "forma",
+   "forma": "demo-jardin-oro",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "rot": 0,
+   "color": "#e9b44c"
+  },
+  {
+   "tipo": "forma",
+   "forma": "demo-jardin-flores",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "rot": 0,
+   "color": "#e27a5f"
+  },
+  {
+   "tipo": "forma",
+   "forma": "demo-jardin-ojos",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "rot": 0,
+   "color": "#12343a"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.857,
+   "w": 0.8,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "fraunces",
+   "peso": 450,
+   "tam": 0.115,
+   "espaciado": -0.01,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f7ecd6",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.92,
+   "w": 0.6,
+   "rot": 0,
+   "texto": "AGENDA 2027",
+   "familia": "instrument-sans",
+   "peso": 600,
+   "tam": 0.021,
+   "espaciado": 0.32,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#e9b44c"
+  }
+ ]
+}

@@ -121,7 +121,7 @@ function leerFormas(datos, archivos) {
         fallo = `falta el archivo formas/${id}.svg`;
       } else {
         const dibujo = leerSvg(svg[id]);
-        if (dibujo) forma = { g: grupo, nombre, ...dibujo };
+        if (dibujo) forma = { g: grupo, nombre, ...dibujo, ...(f.calada === true ? { calada: true } : {}) };
         else fallo = `formas/${id}.svg no tiene un <svg> con viewBox y contenido`;
       }
     }
@@ -1018,7 +1018,7 @@ function vestirTexto(t, el, ctx, enEdicion, lista) {
 function formaMuda(el, lista, ctx) {
   if (!ctx.estampa || el.tipo !== 'forma' || !Array.isArray(lista)) return false;
   const f = FORMAS[el.forma];
-  if (f && f.libre && f.clase) return false; // marcos y tramas: son trazo, no tapan
+  if (f && ((f.libre && f.clase) || f.calada)) return false; // marcos, tramas y láminas caladas: son trazo, no tapan
   const esTextoEl = (e) => e.tipo === 'texto' || e.tipo === 'versiculo';
   if (el.grupo && lista.some((e) => e.grupo === el.grupo && esTextoEl(e))) return true;
   const i = lista.indexOf(el);
@@ -2405,6 +2405,8 @@ export function crearEditor(op) {
     S.sel = [];
     S.pop = null;
     const f = { ...V.fondo };
+    // Sobre tela o cuero no se imprimen fotos ni dibujos a color: una plantilla que los lleva pasa la tapa a mate
+    if (materia.estampada() && V.elementos.some((e) => e.tipo === 'imagen' || e.tipo === 'lienzo')) materia.fijar({ materiales: { acabado: 'mate' } }, 'externa');
     if (op.alAplicarFondo) { S.saltando = true; try { op.alAplicarFondo(f); } finally { S.saltando = false; } } else { S.fondoPropio = f; S.propio = true; pintarPropio(); }
     ctx = ctxVivo();
     if (S.sup !== 'portada') cambiarSuperficie('portada'); else render();
