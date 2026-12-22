@@ -70,7 +70,7 @@ function falloObra(o) {
     if (!esUrl(f.iiif) || /\/info\.json$/.test(f.iiif)) return 'fuente.iiif tiene que ser una dirección https, sin /info.json';
   } else if (f.tipo === 'url') {
     if (!esUrl(f.pantalla) || !esUrl(f.maestra)) return 'fuente.pantalla y fuente.maestra tienen que ser direcciones https';
-  } else return 'fuente.tipo tiene que ser iiif o url';
+  } else if (f.tipo !== 'local') return 'fuente.tipo tiene que ser iiif, url o local';
   return '';
 }
 
@@ -87,9 +87,13 @@ function leerObras(datos) {
       console.warn(`[contenido] arte/obras.json, obra ${cual}: ${fallo}. No se carga.`);
       return;
     }
+    // «local»: la copia está en el propio sitio, en public/arte-local/<id>/ (mini.jpg, pantalla.jpg, maestra.jpg
+    // y, si `media` es true, media.webp); `pagina` es la página de la fuente, solo para el crédito
     const fuente = o.fuente.tipo === 'iiif'
       ? { tipo: 'iiif', iiif: o.fuente.iiif.replace(/\/+$/, '') }
-      : { tipo: 'url', mini: esUrl(o.fuente.mini) ? o.fuente.mini : '', pantalla: o.fuente.pantalla, maestra: o.fuente.maestra };
+      : o.fuente.tipo === 'local'
+        ? { tipo: 'local', media: o.fuente.media === true, pagina: esUrl(o.fuente.pagina) ? o.fuente.pagina : '' }
+        : { tipo: 'url', mini: esUrl(o.fuente.mini) ? o.fuente.mini : '', pantalla: o.fuente.pantalla, maestra: o.fuente.maestra };
     obras[o.id] = Object.freeze({
       id: o.id, obra: o.obra.trim(), autor: o.autor.trim(), anio: o.anio.trim(), institucion: o.institucion.trim(),
       licencia: o.licencia.trim(), creditoExigido: (o.creditoExigido || '').trim(), credito: (o.credito || '').trim(), venta: o.venta !== false, px: [o.px[0], o.px[1]], fuente: Object.freeze(fuente)
@@ -141,6 +145,10 @@ export function urlFuente(obra, calidad = 'pantalla') {
   const c0 = calidadValida(calidad);
   const c = c0 === 'impresion' ? 'pantalla' : c0;
   const f = obra.fuente;
+  if (f.tipo === 'local') {
+    const archivo = c === 'maestra' ? 'maestra.jpg' : c === 'media' && f.media ? 'media.webp' : c === 'mini' ? 'mini.jpg' : 'pantalla.jpg';
+    return `/arte-local/${obra.id}/${archivo}`;
+  }
   if (c === 'media' && f.tipo !== 'iiif') return f.pantalla;
   if (f.tipo === 'iiif') {
     if (c === 'maestra') {

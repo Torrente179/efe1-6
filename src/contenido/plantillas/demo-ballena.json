@@ -1,0 +1,61 @@
+{
+ "id": "demo-ballena",
+ "nombre": "Ballena",
+ "orden": 19,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "mar",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "pp-f8-ballena-jorobada-saltando-mecana-choco",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.489,
+   "recorte": [
+    0.0,
+    0.0321,
+    1.0,
+    0.9465
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.17,
+   "w": 0.64,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "dmserif",
+   "peso": 400,
+   "tam": 0.19,
+   "espaciado": -0.01,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#17385a",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.268,
+   "w": 0.7,
+   "rot": 0,
+   "texto": "MECANA, CHOCÓ · 2027",
+   "familia": "instrument-sans",
+   "peso": 600,
+   "tam": 0.0185,
+   "espaciado": 0.24,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#17385a"
+  }
+ ]
+}

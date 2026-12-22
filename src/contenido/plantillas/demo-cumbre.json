@@ -1,0 +1,73 @@
+{
+ "id": "demo-cumbre",
+ "nombre": "Cumbre",
+ "orden": 11,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "demo-cumbre",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1,
+   "h": 1.4189,
+   "rot": 0,
+   "color": "oro"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.815,
+   "w": 0.74,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "fraunces",
+   "peso": 350,
+   "tam": 0.125,
+   "espaciado": 0,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "oro",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.888,
+   "w": 0.86,
+   "rot": 0,
+   "texto": "ALZARÉ MIS OJOS A LOS MONTES",
+   "familia": "instrument-sans",
+   "peso": 550,
+   "tam": 0.0185,
+   "espaciado": 0.2,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "oro"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.911,
+   "w": 0.86,
+   "rot": 0,
+   "texto": "SALMO 121:1 · 2027",
+   "familia": "instrument-sans",
+   "peso": 550,
+   "tam": 0.0185,
+   "espaciado": 0.2,
+   "interlinea": 1.05,
+   "mayus": false,
+   "alin": "centro",
+   "color": "oro"
+  }
+ ]
+}

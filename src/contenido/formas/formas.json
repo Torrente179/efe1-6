@@ -52,5 +52,15 @@
   { "id": "ph-butterfly", "nombre": "Mariposa", "grupo": "Gabinete natural", "orden": 1170 },
   { "id": "ph-drop", "nombre": "Gota", "grupo": "Gabinete natural", "orden": 1180 },
   { "id": "ph-mountains", "nombre": "Montañas", "grupo": "Gabinete natural", "orden": 1190 },
-  { "id": "ph-sun-horizon", "nombre": "Amanecer", "grupo": "Gabinete natural", "orden": 1200 }
+  { "id": "ph-sun-horizon", "nombre": "Amanecer", "grupo": "Gabinete natural", "orden": 1200 },
+  { "id": "demo-horizonte", "nombre": "Sol y horizonte", "grupo": "Láminas de portada", "orden": 2000, "calada": true },
+  { "id": "demo-cumbre", "nombre": "Cordillera", "grupo": "Láminas de portada", "orden": 2010, "calada": true },
+  { "id": "demo-olivo", "nombre": "Corona de olivo", "grupo": "Láminas de portada", "orden": 2020, "calada": true },
+  { "id": "demo-roseton", "nombre": "Rosetón", "grupo": "Láminas de portada", "orden": 2030, "calada": true },
+  { "id": "demo-espiga", "nombre": "Espiga de trigo", "grupo": "Láminas de portada", "orden": 2040, "calada": true },
+  { "id": "demo-jardin-tallos", "nombre": "Jardín: tallos", "grupo": "Láminas de portada", "orden": 2050, "calada": true },
+  { "id": "demo-jardin-aves", "nombre": "Jardín: aves", "grupo": "Láminas de portada", "orden": 2060, "calada": true },
+  { "id": "demo-jardin-oro", "nombre": "Jardín: granadas", "grupo": "Láminas de portada", "orden": 2070, "calada": true },
+  { "id": "demo-jardin-flores", "nombre": "Jardín: lirios", "grupo": "Láminas de portada", "orden": 2080, "calada": true },
+  { "id": "demo-jardin-ojos", "nombre": "Jardín: detalles", "grupo": "Láminas de portada", "orden": 2090, "calada": true }
 ]

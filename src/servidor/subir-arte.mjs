@@ -165,6 +165,8 @@ async function originalIiif(base, carpeta) {
 
 async function original(obra, carpeta) {
   const f = obra.fuente;
+  // Copia en el propio sitio (public/arte-local/<id>/maestra.jpg): se sube tal cual
+  if (f.tipo === 'local') return join(RAIZ, 'public', 'arte-local', obra.id, 'maestra.jpg');
   if (f.tipo === 'iiif') return originalIiif(f.iiif.replace(/\/+$/, ''), carpeta);
   const ruta = join(carpeta, 'original');
   try { await aArchivo(f.maestra, ruta); } catch (e) {
