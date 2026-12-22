@@ -2210,7 +2210,7 @@ cargarAvanzada();
 cargarArtesSeccion();
 // Con el primer paso ya a la vista y todo bajado, se prepara lo de los siguientes
 {
-  const empezar = () => { arranqueListo = true; prepararVecinas(); };
+  const empezar = () => { arranqueListo = true; prepararVecinas(); if (mEditor) ocioso().then(() => mEditor.precargarBandeja()); };
   if (document.readyState === 'complete') empezar(); else addEventListener('load', empezar, { once: true });
 }
 

@@ -490,6 +490,31 @@ export const PLANTILLAS = leerPlantillas(archivosPlantilla);
 // Versión k de una plantilla: 0 es la propia, 1… sus variantes
 const versionPlantilla = (P, k) => (k > 0 && P.variantes[k - 1]) || P;
 
+// Plantillas agrupadas por colección, en el orden de su primera plantilla; las que no tienen colección, al final
+function gruposPlantillas() {
+  const grupos = [];
+  for (const p of PLANTILLAS) {
+    const g = p.coleccion || 'Básicas';
+    let G = grupos.find((x) => x.g === g);
+    if (!G) grupos.push((G = { g, ps: [] }));
+    G.ps.push(p);
+  }
+  return grupos.sort((a, b) => (a.g === 'Básicas') - (b.g === 'Básicas'));
+}
+
+const ahorraDatos = () => !!(typeof navigator !== 'undefined' && navigator.connection && navigator.connection.saveData);
+// Baja, sin pintarlas, las obras de una versión de plantilla. La mesa las encuentra ya descargadas
+function precargarObras(V, calidad) {
+  if (ahorraDatos()) return Promise.resolve();
+  return Promise.all(V.elementos.filter((e) => e.tipo === 'imagen' && e.arte && OBRAS[e.arte] && !(e.mosaico > 0))
+    .map((e) => cargarArte(urlArte(e.arte, calidad === 'mesa' ? calidadMesa(e, OBRAS[e.arte], (e.w || 1) * 100, (e.h || e.w || 1) * 100) : calidad))));
+}
+/** Las miniaturas que se ven al abrir la mesa, de cuatro en cuatro para no estorbar a lo que ya se ve. */
+export async function precargarBandeja(cuantas = 16) {
+  const primeras = gruposPlantillas().flatMap((G) => G.ps).slice(0, cuantas);
+  for (let i = 0; i < primeras.length; i += 4) await Promise.all(primeras.slice(i, i + 4).map((P) => precargarObras(P, 'mini')));
+}
+
 /** Líneas de crédito de una plantilla: cada obra que usa (autor, año, institución) y las que trae escritas. */
 /** Por qué una lista de elementos no se puede pedir: 'pendiente' (foto de pago sin licencia), 'parque' u ''. */
 export function avisoVenta(elementos) {
@@ -3087,15 +3112,7 @@ export function crearEditor(op) {
     if (actual.contenido) { panel.replaceChildren(actual.contenido); return; }
     let h = '';
     if (actual.id === 'plantillas') {
-      // Agrupadas por colección, en el orden de su primera plantilla; las que no tienen colección, al final
-      const grupos = [];
-      for (const p of PLANTILLAS) {
-        const g = p.coleccion || 'Básicas';
-        let G = grupos.find((x) => x.g === g);
-        if (!G) grupos.push((G = { g, ps: [] }));
-        G.ps.push(p);
-      }
-      grupos.sort((a, b) => (a.g === 'Básicas') - (b.g === 'Básicas'));
+      const grupos = gruposPlantillas();
       const item = (p) => {
         const autores = creditoPlantilla(p).join(' · ');
         const versiones = p.variantes.length
@@ -3135,6 +3152,7 @@ export function crearEditor(op) {
   // Las miniaturas se pintan cuando entran en la bandeja visible: con muchas colecciones, pintarlas
   // todas de golpe pediría decenas de imágenes que nadie ha visto todavía
   let vigiaMinis = null;
+  let vigiaObras = null; // las siguientes solo se bajan: al desplazarse ya están
   function pintarMini(mini) {
     const P = PLANTILLAS.find((p) => p.id === mini.dataset.mini);
     if (!P) return;
@@ -3150,6 +3168,15 @@ export function crearEditor(op) {
       for (const v of vistas) if (v.isIntersecting) { vigiaMinis.unobserve(v.target); pintarMini(v.target); }
     }, { root: panel, rootMargin: '300px' });
     minis.forEach((m) => vigiaMinis.observe(m));
+    if (vigiaObras) vigiaObras.disconnect();
+    vigiaObras = new IntersectionObserver((vistas) => {
+      for (const v of vistas) if (v.isIntersecting) {
+        vigiaObras.unobserve(v.target);
+        const P = PLANTILLAS.find((p) => p.id === v.target.dataset.mini);
+        if (P) precargarObras(versionPlantilla(P, +v.target.dataset.k || 0), 'mini');
+      }
+    }, { root: panel, rootMargin: '1800px' });
+    minis.forEach((m) => vigiaObras.observe(m));
   }
   function elegirVersion(b) {
     const caja = b.closest('.ed-plantilla');
@@ -3271,6 +3298,14 @@ export function crearEditor(op) {
     window.addEventListener('pointerup', quitar);
     window.addEventListener('pointercancel', quitar);
   });
+  // Al señalar una plantilla (o apoyar el dedo) se baja su portada: al soltar ya suele estar
+  const adelantar = (ev) => {
+    const b = ev.target.closest('[data-plantilla]');
+    const P = b && PLANTILLAS.find((p) => p.id === b.dataset.plantilla);
+    if (P) precargarObras(versionPlantilla(P, +b.dataset.k || 0), 'mesa');
+  };
+  oir(panel, 'pointerover', adelantar);
+  oir(panel, 'pointerdown', adelantar);
   oir(panel, 'touchmove', (ev) => { if (tactil && ev.cancelable) ev.preventDefault(); }, { passive: false });
   oir(panel, 'contextmenu', (ev) => { if (ev.target.closest('.ed-item')) ev.preventDefault(); });
 
