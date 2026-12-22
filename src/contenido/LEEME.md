@@ -138,7 +138,8 @@ Añade un objeto a la lista de `paletas.json`:
 
 ## Añadir una tipografía
 
-Añade un objeto a la lista de `tipografias.json`. La letra tiene que estar en Google Fonts:
+Añade un objeto a la lista de `tipografias.json`. La letra tiene que estar en Google Fonts (las que
+llevan `"propia": true` se sirven desde `public/fuentes/web/`, mira su `LEEME.md`; no lo pongas en una nueva):
 
 ```json
 {

@@ -192,16 +192,28 @@ const anchos = new Map();
 
 function cargarFamilia(id) {
   const fam = FAMILIAS[id];
-  if (!fam || !fam.google || fuentes.has(id) || typeof document === 'undefined') return;
+  if (!fam || !(fam.google || fam.propia) || fuentes.has(id) || typeof document === 'undefined') return;
   fuentes.set(id, 'pedida');
+  // Las letras propias ya están declaradas en src/estilos/letras.css: solo hay que bajarlas
+  if (fam.propia && document.fonts && document.fonts.load) {
+    document.fonts.load(`500 24px "${fam.nombre}"`).then((caras) => { if (caras.length) finFamilia(id); else pedirAGoogle(id, fam); }, () => pedirAGoogle(id, fam));
+    return;
+  }
+  pedirAGoogle(id, fam);
+}
+
+function finFamilia(id) {
+  fuentes.set(id, 'lista');
+  anchos.clear();
+  for (const f of [...alCargarFuente]) { try { f(id); } catch { /* un oyente roto no detiene a los demás */ } }
+}
+
+function pedirAGoogle(id, fam) {
+  if (!fam.google) { fuentes.set(id, 'fallo'); return; }
   const enlace = document.createElement('link');
   enlace.rel = 'stylesheet';
   enlace.href = `https://fonts.googleapis.com/css2?family=${fam.google}&display=swap`;
-  const fin = () => {
-    fuentes.set(id, 'lista');
-    anchos.clear();
-    for (const f of [...alCargarFuente]) { try { f(id); } catch { /* un oyente roto no detiene a los demás */ } }
-  };
+  const fin = () => finFamilia(id);
   enlace.addEventListener('load', () => {
     if (document.fonts && document.fonts.load) document.fonts.load(`500 24px "${fam.nombre}"`).then(fin, fin); else fin();
   });
@@ -730,17 +742,29 @@ function teselaArte(obra, recorte, calidad) {
 const artesCargadas = new Set();
 const artesPedidas = new Map();
 const artesFallidas = new Set();
+// ¿Está ya en la memoria del navegador (precargada desde el HTML, o de otra vista)? Entonces se pinta
+// directamente, sin pasar por la miniatura
+function arteLista(url) {
+  if (artesCargadas.has(url)) return true;
+  if (artesFallidas.has(url) || artesPedidas.has(url)) return false;
+  const img = new Image();
+  img.src = url;
+  if (!img.complete || !img.naturalWidth) { artesPedidas.set(url, esperarArte(url, img)); return false; }
+  artesCargadas.add(url);
+  return true;
+}
+const esperarArte = (url, img) => new Promise((ok) => {
+  img.onload = () => { artesCargadas.add(url); artesPedidas.delete(url); ok(true); };
+  img.onerror = () => { artesPedidas.delete(url); artesFallidas.add(url); ok(false); };
+});
 function cargarArte(url) {
   if (artesCargadas.has(url)) return Promise.resolve(true);
   if (artesFallidas.has(url)) return Promise.resolve(false);
   if (!artesPedidas.has(url)) {
-    artesPedidas.set(url, new Promise((ok) => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => { artesCargadas.add(url); artesPedidas.delete(url); ok(true); };
-      img.onerror = () => { artesPedidas.delete(url); artesFallidas.add(url); ok(false); };
-      img.src = url;
-    }));
+    const img = new Image();
+    img.decoding = 'async';
+    artesPedidas.set(url, esperarArte(url, img));
+    img.src = url;
   }
   return artesPedidas.get(url);
 }
@@ -806,7 +830,7 @@ function pintarArte(n, r, el, ctx) {
   const objetivo = c === 'impresion' ? 'impresion' : calidadMesa(el, obra, W, H);
   const urlObjetivo = urlArte(obra.id, objetivo, el.recorte);
   const pintarObjetivo = (u) => (objetivo === 'impresion' ? ponerRegion(u) : ponerCompleta(u));
-  if (artesCargadas.has(urlObjetivo)) pintarObjetivo(urlObjetivo);
+  if (arteLista(urlObjetivo)) pintarObjetivo(urlObjetivo);
   else {
     ponerCompleta(['pantalla', 'media', 'mini'].map((x) => urlArte(obra.id, x)).find((u) => artesCargadas.has(u)) || urlArte(obra.id, 'mini'));
     const firma = n._firma;

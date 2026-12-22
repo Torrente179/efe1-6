@@ -15,6 +15,7 @@ import ajustesAgenda from '../../contenido/agenda.json';
 import DEMOS from '../../contenido/demos.json';
 import datosInterior from '../../contenido/plantillas-interior.json';
 import { crearVelo } from '../velo/nubes.js';
+import { PORTADA_INICIAL } from '../../comun/portada-inicial.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -55,7 +56,6 @@ const hash = new URLSearchParams(location.hash.length > 1 ? location.hash.slice(
 let estadoAjeno = location.hash.length > 1 ? 'pendiente' : null;
 // Portada con la que empieza quien llega por primera vez: una plantilla del catálogo (su fondo y
 // sus elementos). Sin el editor, o si la plantilla no está, se vuelve al dibujo generado.
-const PORTADA_INICIAL = 'c-costa-y-niebla-del-n-a-sangre';
 const plantillaInicial = mEditor?.PLANTILLAS?.find((P) => P.id === PORTADA_INICIAL) || null;
 const fondoInicial = plantillaInicial && TODOS.some((m) => m.id === plantillaInicial.fondo?.motivo) ? plantillaInicial.fondo : null;
 const motivoInicial = TODOS.find((m) => m.id === hash.get('m')) || (fondoInicial && TODOS.find((m) => m.id === fondoInicial.motivo)) || MOTIVOS[0];
@@ -365,9 +365,18 @@ tapa.className = 'tapa portada';
 tapa.innerHTML = '<canvas role="img" aria-label="Portada de tu agenda"></canvas><div class="capas"></div>';
 const vistaTapa = nuevaVista('tapa', HOJA.agenda, $('canvas', tapa), $('.capas', tapa));
 
+// Solo se pintan las portadas que se ven. Las de los otros pasos quedan apuntadas y se ponen al día
+// con la página quieta (prepararVecinas) o, como tarde, en cuanto su hoja empieza a asomar: así
+// escribir el nombre no repinta tres libros, ni la primera visita baja la copia de imprenta.
 function pintarCapas() {
+  for (const V of vistas) if (V.capas) V.capasPendientes = true;
+  pintarCapasPendientes(aLaVista);
+  prepararVecinas();
+}
+function pintarCapasPendientes(toca) {
   for (const V of vistas) {
-    if (!V.capas) continue;
+    if (!V.capas || !V.capasPendientes || !toca(V.hoja)) continue;
+    V.capasPendientes = false;
     const ctx = contexto(V);
     const P = ctx.P;
     if (mEditor && modelo.portada) {
@@ -584,8 +593,12 @@ estiloPanel.textContent += `
   .pfe-vacio[hidden] { display: none; }`;
 
 // ---------- Editor ----------
+// La mesa se monta cuando hace falta: con la página ya quieta, al elegir una demo o al ir a la mesa.
+// Son más de mil nodos y decenas de miniaturas que en el primer paso no se ven.
 let editor = null;
-if (mEditor) {
+let editorPendiente = false;   // hay cambios de estado que la mesa, escondida, aún no refleja
+function asegurarEditor() {
+  if (editor || !mEditor) return editor;
   editor = mEditor.crearEditor({
     contenedor: $('#editor'),
     portada: { fondo: fondoEditor, elementos: modelo.portada },
@@ -614,7 +627,15 @@ if (mEditor) {
       aplicar();
     }
   });
-} else {
+  if (avanzada) editor.portadaExterna?.(notaAvanzada(false));
+  editorPendiente = false;
+  return editor;
+}
+function refrescarEditor() {
+  if (!editor) return;
+  if (aLaVista(HOJA.mesa)) { editorPendiente = false; editor.refrescar(); } else editorPendiente = true;
+}
+if (!mEditor) {
   $('#editor').innerHTML = '<p class="editor-vacio">La mesa de trabajo no se pudo cargar.</p>';
 }
 
@@ -632,6 +653,7 @@ const reversosPuestos = [];
 function alActivar() {
   alcanzada = Math.max(alcanzada, activa);
   if (iniciado) sonido.hoja(1);
+  ponerAlDia();
   for (const b of $$('.ruta button')) {
     const i = Number(b.dataset.ir);
     if (i === activa) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
@@ -650,8 +672,29 @@ function alActivar() {
     if (enc.estado?.().abierta) enc.cerrar?.();
     Promise.resolve(enc.reproducir?.()).then(() => { if (activa === HOJA.agenda) { sonido.listo(); precalentar(); } });
   }
-  if (activa === HOJA.nombre) reanudarDemo();
+  if (activa === HOJA.nombre) reanudarDemo(); else if (iniciado) dormirDemo();
+  if (activa === HOJA.agenda) { adelantarPagina('/pedido'); adelantarPagina('/agenda-3d'); }
   despertar();
+}
+
+// Baja con prioridad mínima el código de una página a la que se puede ir desde aquí, para que al
+// abrirla ya esté. La lista sale de su propio HTML. Con ahorro de datos o conexión lenta, no.
+const adelantadas = new Set();
+async function adelantarPagina(ruta) {
+  const red = navigator.connection;
+  if (adelantadas.has(ruta) || (red && (red.saveData || /2g|3g/.test(red.effectiveType || '')))) return;
+  adelantadas.add(ruta);
+  await esperar(2500);
+  await ocioso();
+  try {
+    const doc = new DOMParser().parseFromString(await (await fetch(ruta, { priority: 'low' })).text(), 'text/html');
+    for (const n of doc.querySelectorAll('script[type="module"][src], link[rel="modulepreload"]')) {
+      const l = document.createElement('link');
+      l.rel = 'prefetch';
+      l.href = n.getAttribute('src') || n.getAttribute('href');
+      document.head.append(l);
+    }
+  } catch { /* es solo un adelanto */ }
 }
 
 function bloquear() {
@@ -662,6 +705,7 @@ function bloquear() {
 // moviendo el papel. Sin las nubes cargadas todavía, o con movimiento reducido, no hay velo.
 function irA(n) {
   const destino = limitar(n, 0, hojas.length - 1);
+  if (destino >= HOJA.mesa) asegurarEditor();
   const mover = (animado) => {
     if (pila) pila.irA(destino, { animado });
     else hojas[destino].scrollIntoView({ behavior: animado ? 'smooth' : 'auto' });
@@ -680,10 +724,12 @@ if (mPapel?.crearPila) {
       { numero: '2', texto: 'Demos' },
       { numero: '3', texto: 'Mesa de trabajo' },
       { numero: '4', texto: 'Tu agenda' }
-    ]
+    ],
+    esquina: false
   });
   pila.alCambiar((e) => {
     progreso = e.progreso;
+    ponerAlDia();
     if (e.activa !== activa) { activa = e.activa; alActivar(); }
     despertar();
   });
@@ -695,6 +741,7 @@ if (mPapel?.crearPila) {
       if (en.isIntersecting) visibles.add(i); else visibles.delete(i);
       if (en.intersectionRatio > 0.55 && i !== activa) { activa = i; progreso = i; alActivar(); }
     }
+    ponerAlDia();
     despertar();
   }, { threshold: [0, 0.55] });
   hojas.forEach((h) => vigia.observe(h));
@@ -996,6 +1043,29 @@ if (mPapel?.crearEncuadernacion) {
 // `seVe` incluye las hojas vecinas, que están a punto de verse; `aLaVista`, solo las que se ven ya
 const seVe = (i) => (pila ? Math.abs(progreso - i) < 1.02 : visibles.has(i));
 const aLaVista = (i) => (pila ? Math.abs(progreso - i) < 0.999 : visibles.has(i));
+// Pone al día lo que está a la vista (o empieza a asomar) y se dejó pendiente mientras no se veía
+function ponerAlDia() {
+  pintarCapasPendientes(aLaVista);
+  if (activa >= HOJA.mesa || aLaVista(HOJA.mesa)) {
+    asegurarEditor();
+    if (editorPendiente) refrescarEditor();
+  }
+}
+
+// Con la página quieta se adelanta el trabajo de las hojas vecinas. Cada cambio vuelve a empezar la
+// cuenta, para no competir con quien está escribiendo o pasando de hoja.
+let relojVecinas = 0;
+let arranqueListo = false;
+function prepararVecinas() {
+  if (!arranqueListo) return;
+  clearTimeout(relojVecinas);
+  relojVecinas = setTimeout(() => ocioso().then(() => {
+    if (document.hidden) return;
+    pintarCapasPendientes((i) => Math.abs(i - activa) <= 1);
+    asegurarEditor();
+  }), 700);
+}
+
 // ¿Hay a la vista una portada que siga al puntero? (los libros de los pasos 1 y 2 y la agenda cerrada)
 const portadaALaVista = () => aLaVista(HOJA.nombre) || aLaVista(HOJA.demos) || (aLaVista(HOJA.agenda) && !enc?.estado?.().abierta);
 
@@ -1202,7 +1272,7 @@ function elementosInterior(def) {
 
 function elegirDemo(id) {
   const D = DEMOS.find((x) => x.id === id);
-  if (!D || !editor) return;
+  if (!D || !asegurarEditor()) return;
   pararDemo();
   if (!antesDeDemos) {
     fijarAntes({
@@ -1338,7 +1408,7 @@ function aplicar(directo = false) {
   if (pila) reversosDe(P).forEach((c, k) => { if (reversosPuestos[k] !== c) { reversosPuestos[k] = c; pila.fijarReverso(k, c); } });
   pintarMateria();
   pintarDemos();
-  editor?.refrescar();
+  refrescarEditor();
 
   if (estado.nombre || estado.variacion || paletaElegida || M.id !== (fondoInicial ? fondoInicial.motivo : MOTIVOS[0].id) || nf) {
     const q = new URLSearchParams({ n: estado.nombre, m: M.id, p: P.id, v: String(estado.variacion), l: estado.lamina ? '1' : '0' });
@@ -1500,6 +1570,16 @@ function pararDemo() {
   aplicar();
 }
 
+// Fuera del primer paso no queda un nombre de muestra a medias: ni en la portada ni en el pedido
+function dormirDemo() {
+  if (!demo.activo) return;
+  clearTimeout(demo.reloj);
+  Object.assign(demo, { dormida: true, n: 0, fase: 'escribe' });
+  if (!fantasma) return;
+  fantasma = '';
+  aplicar();
+}
+
 function reanudarDemo() {
   if (!demo.activo || !demo.dormida || activa !== HOJA.nombre || document.hidden) return;
   demo.dormida = false;
@@ -1540,7 +1620,7 @@ $('#en-blanco').addEventListener('click', () => {
   estado.motivo = 'liso';
   estado.liso = 0;
   // La portada inicial trae una obra: en blanco queda solo la placa con el nombre
-  if (editor && mEditor) {
+  if (asegurarEditor()) {
     modelo.portada = mEditor.inicialesPortada();
     modelo.inicio = null;
     editor.fijar('portada', modelo.portada);
@@ -1608,7 +1688,7 @@ $('#reiniciar').addEventListener('click', () => {
   Object.assign(estado, { nombre: '', motivo: fondoInicial ? fondoInicial.motivo : MOTIVOS[0].id, paleta: paletaInicial(), variacion: 0, lamina: true, liso: fondoInicial ? fondoInicial.liso | 0 : 0, fechas: [] });
   paletaElegida = false;
   entrada.value = '';
-  if (mEditor) {
+  if (asegurarEditor()) {
     modelo.portada = portadaInicial();
     modelo.inicio = INICIO;
     modelo.paginas = mEditor.inicialesPaginas();
@@ -2049,6 +2129,7 @@ function notaAvanzada(confirmando) {
 }
 
 function pintarAvanzada(confirmando = false) {
+  if (avanzada) asegurarEditor();
   imgTapa.hidden = !avanzada;
   tapa.classList.toggle('con-avanzada', !!avanzada);
   if (avanzada) imgTapa.src = avanzada.url; else imgTapa.removeAttribute('src');
@@ -2127,6 +2208,11 @@ if (llegada === 'mesa') {
 }
 cargarAvanzada();
 cargarArtesSeccion();
+// Con el primer paso ya a la vista y todo bajado, se prepara lo de los siguientes
+{
+  const empezar = () => { arranqueListo = true; prepararVecinas(); };
+  if (document.readyState === 'complete') empezar(); else addEventListener('load', empezar, { once: true });
+}
 
 // Ganchos para revisar estados con capturas
 window.__demo = {

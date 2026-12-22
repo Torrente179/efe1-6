@@ -5,16 +5,42 @@ import '../estilos/base.css';
 import '../estilos/papel-motor.css';
 import '../estilos/editor.css';
 import '../estilos/tres-pasos.css';
+import LibroInicial from '../componentes/LibroInicial.astro';
+import { PORTADA_INICIAL } from '../comun/portada-inicial.js';
+
+// La obra de la portada de inicio se pide desde la cabecera, a la vez que el código
+const plantillas = Object.values(import.meta.glob('../contenido/plantillas/*.json', { eager: true, import: 'default' })) as any[];
+const plantillaInicial = plantillas.find((p) => p.id === PORTADA_INICIAL);
+const obraInicial = plantillaInicial?.elementos.find((e: any) => e.arte)?.arte || '';
 ---
 
 <Base
   titulo="Efe1:6 · Diseña tu agenda cristiana"
   descripcion="Diseña tu agenda cristiana: escribe tu nombre, elige una agenda ya armada y cámbiala a tu gusto en la mesa de trabajo. La recibes impresa."
 >
+<Fragment slot="cabeza">
+  <link rel="preload" href="/fuentes/web/mona-sans-v4-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />
+  <link rel="preload" href="/fuentes/web/martian-mono-v6-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />
+  <script is:inline define:vars={{ obraInicial }}>
+    // Quien llega sin un diseño guardado ni en la dirección ve la portada de inicio: su obra se pide ya.
+    // A quien trae el suyo no se le enseña (con-diseno, en LibroInicial.astro).
+    let nuevo = location.hash.length < 2;
+    try { nuevo = nuevo && !localStorage.getItem('paca-tres-pasos-v2') && !localStorage.getItem('paca-materia-v1') && !localStorage.getItem('paca-tres-pasos-estado-v1'); } catch {}
+    if (!nuevo) document.documentElement.classList.add('con-diseno');
+    else if (obraInicial) for (const calidad of ['mini', 'media']) {
+      const l = document.createElement('link');
+      l.rel = 'preload';
+      l.as = 'image';
+      l.href = '/arte/' + obraInicial + '/' + calidad;
+      if (calidad === 'mini') l.fetchPriority = 'high';
+      document.head.append(l);
+    }
+  </script>
+</Fragment>
 <header class="barra">
   <Marca />
   <ol class="ruta" aria-label="Pasos">
-    <li><button type="button" data-ir="0"><b>1</b><span id="r-nombre">Nombre</span></button></li>
+    <li><button type="button" data-ir="0" aria-current="step"><b>1</b><span id="r-nombre">Nombre</span></button></li>
     <li><button type="button" data-ir="1"><b>2</b><span>Demos</span></button></li>
     <li><button type="button" data-ir="2"><b>3</b><span>Mesa de trabajo</span></button></li>
     <li><button type="button" data-ir="3"><b>4</b><span>Tu agenda</span></button></li>
@@ -43,7 +69,7 @@ import '../estilos/tres-pasos.css';
           <button type="button" class="mini" id="en-blanco">Empezar con la portada en blanco</button>
         </div>
       </div>
-      <div class="atril" data-libro="nombre"></div>
+      <div class="atril" data-libro="nombre"><LibroInicial plantilla={plantillaInicial} /></div>
     </div>
   </section>
 

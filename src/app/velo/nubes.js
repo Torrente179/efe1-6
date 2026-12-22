@@ -55,6 +55,7 @@ export function crearVelo({ ruta = '/nubes/' } = {}) {
       const img = new Image();
       img.alt = '';
       img.decoding = 'async';
+      img.fetchPriority = 'low'; // la portada y las letras van antes
       img.src = `${ruta}${nombre}${sufijo}.webp`;
       await img.decode();
       img.style.cssText = `position:absolute;left:0;top:0;width:100px;height:auto;opacity:0;z-index:${capa};transform-origin:50% 50%`;

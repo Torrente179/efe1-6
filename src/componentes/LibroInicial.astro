@@ -1,0 +1,79 @@
+---
+// El libro del primer paso con la portada de inicio, ya escrito en el HTML: se ve con la primera
+// respuesta, antes de que baje el código. tres-pasos.js lo sustituye al arrancar por el libro de
+// verdad (crearLibro), que mide lo mismo y enseña lo mismo.
+//
+// Solo sabe pintar portadas de obra y textos sueltos, las cuentas son las de editor.js
+// (geometriaArte, vestirTexto). Si la portada de inicio pasa a llevar otra cosa, no pinta nada y el
+// libro aparece cuando arranca el código.
+import paletas from '../contenido/paletas.json';
+import tipografias from '../contenido/tipografias.json';
+import { OBRAS, urlArte } from '../comun/arte.js';
+
+const { plantilla } = Astro.props;
+const n = (v: number) => +v.toFixed(3);
+const paleta: any = paletas.find((p) => p.id === plantilla?.fondo?.paleta);
+
+function deImagen(e: any) {
+  const obra = (OBRAS as any)[e.arte];
+  const [x, y, rw, rh] = e.recorte || [0, 0, 1, 1];
+  const [IW, IH] = obra.px;
+  const [px, py] = e.encuadre || [0.5, 0.5];
+  const W = e.w * 100, H = (e.h ?? e.w) * 100;
+  const k = Math.max(W / (rw * IW), H / (rh * IH));
+  return `background-image:url("${urlArte(e.arte, 'media')}"),url("${urlArte(e.arte, 'mini')}");background-repeat:no-repeat;`
+    + `background-size:${n(IW * k)}cqw ${n(IH * k)}cqw;`
+    + `background-position:${n((W - rw * IW * k) * px - x * IW * k)}cqw ${n((H - rh * IH * k) * py - y * IH * k)}cqw`;
+}
+function deTexto(e: any) {
+  const f: any = tipografias.find((t) => t.id === e.familia);
+  return `font-family:${f.pila};font-size:${n(e.tam * 100)}cqw;font-weight:${e.peso};font-stretch:${e.ancho || 100}%;`
+    + `letter-spacing:${(f.tr || 0) + (e.espaciado || 0)}em;line-height:${e.interlinea || f.alto || 1.1};`
+    + `text-align:${e.alin === 'centro' ? 'center' : e.alin === 'der' ? 'right' : 'left'};text-transform:${e.mayus ? 'uppercase' : 'none'};color:${e.color}`;
+}
+const caja = (e: any, i: number) => `left:${e.x * 100}%;top:${e.y * 100}%;width:${e.w * 100}cqw;${e.h != null ? `height:${e.h * 100}cqw;` : ''}`
+  + `transform:translate(-50%,-50%) rotate(${e.rot || 0}deg);opacity:${e.opacidad ?? 1};z-index:${i + 1}`;
+
+const simples = ['tipo', 'arte', 'x', 'y', 'w', 'h', 'rot', 'recorte', 'encuadre', 'texto', 'peso', 'tam', 'ancho', 'espaciado', 'interlinea', 'alin', 'ligado', 'mayus', 'ajustar', 'color', 'opacidad', 'familia'];
+const elementos: any[] = plantilla?.elementos || [];
+const sePuede = !!paleta && elementos.length > 0 && plantilla.fondo.motivo === 'liso' && elementos.every((e) =>
+  Object.keys(e).every((k) => simples.includes(k))
+  && (e.tipo === 'imagen' ? !!(OBRAS as any)[e.arte]
+    : e.tipo === 'texto' && typeof e.peso === 'number' && /^#[0-9a-f]{6}$/i.test(e.color) && tipografias.some((t) => t.id === e.familia) && (!e.ligado || e.ligado === 'nombre')));
+const oscuro = paleta?.tonos[4];
+---
+
+{sePuede && (
+  <div class="libro-inicial" aria-hidden="true">
+    <div class="halo" style={`--halo:${paleta.tonos[0]}`}></div>
+    <div class="libro" data-enc="libro" data-anillo="laton" data-acabado="mate" data-cinta data-elastico
+      style={`--lomo:${oscuro};--lomo-tinta:#f4f1ea;--detalle:${oscuro};--papel-canto:#eadfc8;--papel-int:#f4ecdc;--grosor:0.891;--ceja:3.5px;--radio-lomo:4px;--ry:-20deg;--rx:-4deg;--esc:1;--bt:-2.2%;--oro-pos:50%`}>
+      <div class="contra"></div><div class="lomo"><span class="lomo-texto">Tu nombre · 2027</span></div>
+      <div class="canto"></div><div class="canto-pie"></div><div class="canto-cima"></div>
+      <i class="cinta"></i>
+      <div class="cara portada">
+        <div class="capas"><div class="ed-capa">
+          {elementos.map((e, i) => (
+            <div class={`ed-el ed-${e.tipo}`} style={caja(e, i)}>
+              {e.tipo === 'imagen'
+                ? <i class="ed-relleno" style={deImagen(e)}></i>
+                : <span class="ed-t" style={deTexto(e)}>{e.ligado === 'nombre' ? 'Tu nombre' : e.texto}</span>}
+            </div>
+          ))}
+        </div></div>
+        <div class="brillo"></div>
+      </div>
+      <i class="elastico"></i>
+    </div>
+    <div class="suelo"></div>
+    <div class="bajo"><span class="pista">Arrastra sobre la portada para cambiarla</span></div>
+  </div>
+)}
+
+<style is:global>
+  /* La caja no cuenta: el libro se coloca en el atril igual que el de verdad */
+  .libro-inicial { display: contents; --radio-tapa: 13.7px; }
+  /* Quien vuelve con un diseño suyo no ve antes la portada de inicio */
+  .con-diseno .libro-inicial { display: none; }
+  @media (max-width: 900px) { .libro-inicial { --radio-tapa: 7.1px; } }
+</style>

@@ -8,6 +8,7 @@ interface Props {
   // fuera del sitio (solo sus propios archivos, imágenes incrustadas y las letras de Google Fonts)
   cerrada?: boolean;
 }
+import '../estilos/letras.css';
 import { OBRAS } from '../comun/arte.js';
 const { titulo, descripcion, sinIndexar = false, cerrada = false } = Astro.props;
 // Las obras del catálogo llegan por /arte/…, que redirige a R2 o al museo; las texturas de las portadas
@@ -38,12 +39,8 @@ const POLITICA = [
     <meta name="application-name" content="Efe1:6" />
     <meta property="og:site_name" content="Efe1:6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap"
-    />
+    <link rel="preload" href="/fuentes/web/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="cabeza" />
   </head>
   <body>
     <slot />

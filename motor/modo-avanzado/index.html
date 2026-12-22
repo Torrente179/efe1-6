@@ -223,14 +223,40 @@ async function descargarComprobado(url) {
     console.error(`[motor] Huella distinta en ${new URL(url).host}: se esperaba ${HUELLA} y llegó ${huella}. No se ejecuta.`);
     throw new Error(NO_COINCIDE);
   }
+  guardarMotor(bytes);
   const compilado = compilando ? await compilando : null;
   return compilado && compilado.modulo ? compilado.modulo : WebAssembly.compile(bytes);
+}
+
+// El binario ya comprobado se guarda en este navegador con su huella por nombre: la segunda vez no se
+// vuelve a descargar. Al leerlo se comprueba la huella otra vez, y las versiones viejas se borran.
+const ALMACEN_MOTOR = 'paca-motor-avanzado';
+const CLAVE_MOTOR = `/motor-avanzado/guardado/${HUELLA}`;
+async function guardarMotor(bytes) {
+  try {
+    const almacen = await caches.open(ALMACEN_MOTOR);
+    for (const vieja of await almacen.keys()) if (new URL(vieja.url).pathname !== CLAVE_MOTOR) await almacen.delete(vieja);
+    await almacen.put(CLAVE_MOTOR, new Response(bytes, { headers: { 'Content-Type': 'application/wasm' } }));
+  } catch { /* sin sitio o sin almacén: se descargará la próxima vez */ }
+}
+async function motorGuardado() {
+  try {
+    const almacen = await caches.open(ALMACEN_MOTOR);
+    const r = await almacen.match(CLAVE_MOTOR);
+    if (!r) return null;
+    const bytes = new Uint8Array(await r.arrayBuffer());
+    if ((BYTES && bytes.byteLength !== BYTES) || await sha256Hex(bytes) !== HUELLA) { await almacen.delete(CLAVE_MOTOR); return null; }
+    avisar({ paca: 'progreso', recibido: bytes.byteLength, total: bytes.byteLength });
+    return await WebAssembly.compile(bytes);
+  } catch { return null; }
 }
 
 // Prueba ?wasm=... / wasmUrl de motor.json / /api/motor-wasm y, por último, el archivo que
 // acompaña a esta página. La primera candidata que dé la huella fijada es la que se usa.
 async function moduloDelMotor() {
   if (!HUELLA) throw new Error(SIN_HUELLA);
+  const guardado = await motorGuardado();
+  if (guardado) return guardado;
   let ultimoError = null;
   for (const url of candidatasWasm()) {
     try {

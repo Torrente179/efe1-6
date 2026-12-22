@@ -38,6 +38,7 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 | `src/pages/avanzado.astro` y `src/app/avanzado/` | Modo avanzado: lleva la portada de la mesa de trabajo a un editor de maquetación completo. |
 | `src/pages/pedido/`, `src/pages/pago-prueba.astro`, `src/pages/panel.astro` | Pedido, pago simulado, confirmación y panel privado de pedidos. |
 | `src/pages/panel/imprenta.astro` y `src/app/imprenta/` | Compone la agenda completa de un pedido, con sus fechas, y la deja lista para guardarla como PDF de imprenta. |
+| `src/componentes/LibroInicial.astro` | El libro del primer paso, ya pintado en el HTML mientras arranca el código. La portada se elige en `src/comun/portada-inicial.js`. |
 | `src/servidor/` y `src/pages/api/` | Servidor de pedidos: validación, almacén, pago y correo. Mira `src/servidor/LEEME.md`. |
 | `src/contenido/` | Plantillas, versículos, paletas, tipografías y formas, como archivos de datos. Para añadir contenido, mira su `LEEME.md`. |
 | `public/fuentes/` | Archivos de las tipografías (licencia OFL) para el modo avanzado y la imprenta. |

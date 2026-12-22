@@ -54,18 +54,27 @@ function inicioSemana(ahora = new Date()) {
   return new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate() - dia));
 }
 
+const cache = (segundos) => {
+  const mitad = Math.max(0, Math.floor(segundos / 2));
+  return { 'Cache-Control': `public, max-age=${mitad}`, 'Vercel-CDN-Cache-Control': `max-age=${mitad}` };
+};
+
 const noEncontrado = () => new Response('No existe esa imagen.', {
   status: 404,
-  headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=300' }
+  headers: { 'Content-Type': 'text/plain; charset=utf-8', ...cache(600) }
 });
 
 // Con ?cors=1 la respuesta depende del origen de la página: se marca con Vary para que ninguna caché
 // compartida dé a un origen la redirección decidida para otro
+//
+// La respuesta se guarda también en la red de Vercel, cerca de cada visitante: solo la primera
+// petición de una zona despierta la función y pregunta a R2. El plazo se reparte a medias entre esa
+// caché y el navegador, así la suma nunca pasa de lo que vale la firma.
 const redirigir = (destino, segundos, porOrigen = false) => new Response(null, {
   status: 302,
   headers: {
     Location: destino,
-    'Cache-Control': `public, max-age=${Math.max(0, Math.floor(segundos))}`,
+    ...cache(segundos),
     'Referrer-Policy': 'no-referrer',
     ...(porOrigen ? { Vary: 'Origin' } : {})
   }
@@ -94,7 +103,7 @@ export async function GET({ params, request, url }) {
         const url = firmarUrlR2({ metodo: 'GET', clave, expiraSegundos: SEMANA_S, desde });
         // La redirección no se guarda más allá de lo que le queda a la firma (con una hora de margen)
         const quedan = (desde.getTime() + SEMANA_S * 1000 - Date.now()) / 1000 - 3600;
-        return redirigir(url, Math.min(DIA_S, quedan), paraCanvas);
+        return redirigir(url, Math.min(2 * DIA_S, quedan), paraCanvas);
       } catch {
         // Sin datos de firma válidos se cae al museo
       }
@@ -103,7 +112,7 @@ export async function GET({ params, request, url }) {
   // La copia de una región solo existe en el almacén: sin ella, el editor se queda con la que ya tiene
   if (calidad === 'impresion') return noEncontrado();
   const destino = urlFuente(obra, calidad);
-  return destino ? redirigir(destino, paraCanvas ? 600 : 3600, paraCanvas) : noEncontrado();
+  return destino ? redirigir(destino, paraCanvas ? 1200 : 7200, paraCanvas) : noEncontrado();
 }
 
 export function HEAD(contexto) {
