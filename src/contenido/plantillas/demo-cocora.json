@@ -1,7 +1,7 @@
 {
  "id": "demo-cocora",
  "nombre": "Cocora",
- "orden": 17,
+ "orden": 19,
  "coleccion": "Colección Efe1:6",
  "fondo": {
   "motivo": "liso",
@@ -48,7 +48,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.922,
+   "y": 0.918,
    "w": 0.7,
    "rot": 0,
    "texto": "VALLE DEL COCORA · 2027",

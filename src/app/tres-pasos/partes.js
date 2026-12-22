@@ -16,6 +16,7 @@ const ICONO_REGLA = `<svg viewBox="0 0 20 20" width="17" height="17" ${T} aria-h
 const NOMBRE_PARTE = {
   tapa: 'Tapa', lomo: 'Lomo', contra: 'Contratapa', papel: 'Hojas', elastico: 'Cierre elástico', cinta: 'Cinta separadora', anillos: 'Anillos'
 };
+const NOMBRE_CORTO = { elastico: 'Elástico', cinta: 'Cinta' };   // en la lista del pie, donde el sitio es justo
 const NOMBRE_ENC = { libro: 'Libro cosido', argolla: 'Argolla', flexible: 'Flexible' };
 const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
 const NOMBRE_FICHA = { tono0: 'Tono 1', tono1: 'Tono 2', tono2: 'Tono 3', tono3: 'Tono 4', tono4: 'Tono 5', fondo: 'Color de fondo', acento: 'Color de acento' };
@@ -147,7 +148,7 @@ export function crearPartes(e) {
     bajo.classList.toggle('ed-canto-sel', sel === 'papel');
     bajo.classList.toggle('ed-contra-sel', sel === 'contra');
     bajo.classList.toggle('ed-cinta-sel', sel === 'cinta');
-    lista.innerHTML = visibles.map((id) => `<button type="button" data-parte="${id}" aria-pressed="${id === sel}">${NOMBRE_PARTE[id]}</button>`).join('');
+    lista.innerHTML = visibles.map((id) => `<button type="button" data-parte="${id}" aria-pressed="${id === sel}">${NOMBRE_CORTO[id] || NOMBRE_PARTE[id]}</button>`).join('');
   }
 
   function pintarMedidas() {
@@ -460,7 +461,7 @@ export function crearPartes(e) {
     /** Hueco que la mesa debe dejar libre alrededor de la superficie. */
     reservas() {
       const portada = enPortada();
-      return { abajo: portada ? (medidas ? 96 : 46) : (medidas ? 64 : 0), lados: medidas ? 62 : (portada ? 10 : 0) };
+      return { abajo: portada ? (medidas ? 96 : e.estrecho() ? 62 : 78) : (medidas ? 64 : 0), lados: medidas ? 62 : (portada ? 10 : 0) };
     },
     refrescar: () => pintar(true),
     pintarPrecio,
