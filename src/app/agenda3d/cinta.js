@@ -17,6 +17,9 @@ export class Cinta {
     this.a = new THREE.Vector3(); this.b = new THREE.Vector3();
   }
 
+  /** Tramos que ya no se ven: los tapa la hoja de encima */
+  get escondida() { return this.hondo < 0 ? DENTRO - 2 : 0; }
+
   // Tramo de dentro, en coordenadas de la agenda. marca: índice del pliego; lado: página en la que está
   dentro(B, marca, lado) {
     const M = this.M;
@@ -36,7 +39,7 @@ export class Cinta {
    */
   mover(dt, grupo, B, marca, lado, dT, tapada = 0) {
     // con hojas encima va hundida en la pila: a su altura exacta asomaría por la hoja de arriba
-    this.hondo += ((tapada ? -Math.min(0.9, tapada * this.M.TP * 0.7) : 0.3) - this.hondo) * (1 - Math.exp(-dt / 0.05));
+    this.hondo += ((tapada ? -Math.min(0.9, 0.1 + tapada * this.M.TP * 0.7) : 0.3) - this.hondo) * (1 - Math.exp(-dt / 0.05));
     this.dentro(B, marca, lado);
     const u = this.pts[DENTRO - 1], v = this.pts[DENTRO - 2];
     this.a.set(u[0], u[1], u[2]).applyMatrix4(grupo.matrixWorld);

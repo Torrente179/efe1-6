@@ -508,7 +508,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
       }
       mov = true;
     }
-    cuerpo.formarCinta(cinta.pts, cinta.anc);
+    cuerpo.formarCinta(cinta.pts, cinta.anc, cinta.escondida);
     return mov;
   }
 
@@ -537,6 +537,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     if (orbita) return;
     const e = suave(eC), a = THREE.MathUtils.degToRad(lerp(encuadre.az ?? -16, encuadre.azAbierta ?? 0, e)), p = THREE.MathUtils.degToRad(lerp(encuadre.pol ?? 42, encuadre.polAbierta ?? 24, e));
     const d = distancia(eC) + lejos, t = controles.target;
+    t.y = (encuadre.y ?? 8) + lejos * 0.42;
     camara.position.set(t.x + d * Math.sin(p) * Math.sin(a), t.y + d * Math.cos(p), t.z + d * Math.sin(p) * Math.cos(a));
     camara.lookAt(t);
   }
@@ -562,7 +563,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   function seguir(dt) {
     let m0 = seguirMarco(dt);
     if (!orbita) {
-      const quiere = libre && !libre.espera && !libre.llega ? Math.max(0, libre.p.y - c0.y) * 1.35 : 0;
+      const quiere = libre && !libre.espera && !libre.llega ? Math.max(0, libre.p.y - c0.y) * 1.6 : 0;
       if (Math.abs(quiere - lejos) > 0.05 || lejos) { lejos += (quiere - lejos) * (1 - Math.exp(-dt / 0.16)); if (!quiere && lejos < 0.05) lejos = 0; vistaAuto(); m0 = true; }
     }
     if (tapa.agarre || libre) return m0;

@@ -529,15 +529,22 @@ export function crearCuerpo(M, mats) {
   const NG = 20, matPl = mats.guarda(true);
   const plD = malla(geoTira(NG), matPl, true), plT = malla(geoTira(NG), matPl, true);
   plD.userData.parte = 'tapa'; plD.castShadow = plT.castShadow = false; grupo.add(plD, plT);
-  function actualizarPliegue(o, F, inicio, dirIni) {
+  const _pl = Array.from({ length: NG }, () => [0, 0]);
+  /** debajo: curva de la guarda cuando tiene hojas encima; sube: 1 al aire, 0 tapada por ellas */
+  function actualizarPliegue(o, F, inicio, dirIni, debajo, sube) {
     // de la cara interior de la tapa (F: marco de la pila) al arranque de la primera hoja
     const A = [F.O[0] + F.d[0] * (M.XQ + 6) + F.ni[0] * 0.02, F.O[1] + F.d[1] * (M.XQ + 6) + F.ni[1] * 0.02];
     const L = Math.hypot(A[0] - inicio[0], A[1] - inicio[1]);
     const c1 = [A[0] - F.d[0] * L * 0.45, A[1] - F.d[1] * L * 0.45], c2 = [inicio[0] + dirIni[0] * L * 0.22, inicio[1] + dirIni[1] * L * 0.22];
+    for (let i = 0; i < NG; i++) {
+      const t = i / (NG - 1), p = _pl[i], q = bez(A, c1, c2, inicio, t);
+      enCurva(M, debajo, (1 - t) * (1 - t) * 20, p);
+      p[0] = lerp(p[0], q[0], sube); p[1] = lerp(p[1], q[1], sube);
+    }
     const g = o.geometry, P = g.attributes.position.array, N = g.attributes.normal.array, V = g.attributes.duv.array, U = g.attributes.uv.array;
     let px = 0, py = 0, s = 0;
     for (let i = 0; i < NG; i++) {
-      const t = i / (NG - 1), [x, y] = bez(A, c1, c2, inicio, t), [x2, y2] = bez(A, c1, c2, inicio, Math.min(1, t + 0.01)), [x1, y1] = bez(A, c1, c2, inicio, Math.max(0, t - 0.01));
+      const [x, y] = _pl[i], [x2, y2] = _pl[Math.min(NG - 1, i + 1)], [x1, y1] = _pl[Math.max(0, i - 1)];
       const l = Math.hypot(x2 - x1, y2 - y1) || 1; if (i) s += Math.hypot(x - px, y - py); px = x; py = y;
       for (let j = 0; j < 2; j++) {
         const k = i * 2 + j;
@@ -552,6 +559,7 @@ export function crearCuerpo(M, mats) {
     g.setIndex(signo > 0 ? IDX_A : IDX_B);
     tocar(g, 'position', 'normal', 'duv', 'uv');
   }
+  let cuD, cuT;
   const IDX_A = [], IDX_B = [];
   for (let i = 0; i < NG - 1; i++) { const a = i * 2; IDX_A.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); IDX_B.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
 
@@ -663,8 +671,9 @@ export function crearCuerpo(M, mats) {
   const NCI = 34, ACI = 5.6, matCi = mats.tejido('raso');
   const gCi = geoTira(NCI), cinta = malla(gCi, matCi, true);
   cinta.userData.parte = 'cinta';
-  /** puntos: NCI × [x, y, z]; anchos: NCI × dirección del ancho */
-  function formarCinta(puntos, anchos) {
+  /** puntos: NCI × [x, y, z]; anchos: NCI × dirección del ancho; desde: tramos que tapan las hojas */
+  function formarCinta(puntos, anchos, desde = 0) {
+    gCi.setDrawRange(desde * 6, Infinity);
     const P = gCi.attributes.position.array, N = gCi.attributes.normal.array, V = gCi.attributes.duv.array;
     let s = 0;
     for (let i = 0; i < NCI; i++) {
@@ -701,8 +710,10 @@ export function crearCuerpo(M, mats) {
       actualizarPila(der, 1, B, desdeDer, T); actualizarPila(izq, -1, B, hastaIzq, T);
       const e = M.T / 2, arr = [B.centro[0] + B.u[0] * e, B.centro[1] + B.u[1] * e], aba = [B.centro[0] - B.u[0] * e, B.centro[1] - B.u[1] * e];
       // cada pliegue es la misma hoja que la guarda: pasa por encima del canto y sigue un poco sobre ella
-      actualizarPliegue(plD, B.izq, [arr[0] + B.n[0] * 1.6 + B.u[0] * 0.03, arr[1] + B.n[1] * 1.6 + B.u[1] * 0.03], B.n);
-      actualizarPliegue(plT, B.der, [aba[0] + B.n[0] * 1.6 - B.u[0] * 0.03, aba[1] + B.n[1] * 1.6 - B.u[1] * 0.03], B.n);
+      // En cuanto esa hoja se tiende de su lado, el pliegue queda debajo de ella
+      cuD = curvaHoja(M, B, -1, -1, cuD); cuT = curvaHoja(M, B, M.N, 1, cuT);
+      actualizarPliegue(plD, B.izq, [arr[0] + B.n[0] * 1.6 + B.u[0] * 0.03, arr[1] + B.n[1] * 1.6 + B.u[1] * 0.03], B.n, cuD, 1 - clamp(pasadas));
+      actualizarPliegue(plT, B.der, [aba[0] + B.n[0] * 1.6 - B.u[0] * 0.03, aba[1] + B.n[1] * 1.6 - B.u[1] * 0.03], B.n, cuT, 1 - clamp(M.N - pasadas));
       return { T, B };
     }
   };
