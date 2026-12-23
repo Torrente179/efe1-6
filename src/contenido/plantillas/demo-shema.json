@@ -1,0 +1,79 @@
+{
+ "id": "demo-shema",
+ "nombre": "Shemá",
+ "orden": 80,
+ "coleccion": "Escrito está",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "terracota",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-shema",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5243,
+   "y": 0.7136,
+   "w": 0.8973,
+   "rot": 0,
+   "texto": "Oye, Israel:\nJehová nuestro Dios,\nJehová uno es.",
+   "familia": "archivo",
+   "peso": 640,
+   "tam": 0.0703,
+   "espaciado": -0.015,
+   "interlinea": 1.08,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f8ead6",
+   "ancho": 92
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3707,
+   "y": 0.9257,
+   "w": 0.5846,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "archivo",
+   "peso": 800,
+   "tam": 0.027,
+   "espaciado": 0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#170c08",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4743,
+   "y": 0.9257,
+   "w": 0.8946,
+   "rot": 0,
+   "texto": "Deuteronomio 6:4",
+   "familia": "archivo",
+   "peso": 500,
+   "tam": 0.027,
+   "espaciado": 0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#170c08"
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+{
+ "id": "demo-en-el-principio",
+ "nombre": "En el principio",
+ "orden": 85,
+ "coleccion": "Escrito está",
+ "contra": "tono0",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 1
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-en-el-principio",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2428,
+   "y": 0.9246,
+   "w": 0.3261,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "eb-garamond",
+   "peso": 500,
+   "tam": 0.0311,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#2a1a10",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4736,
+   "y": 0.9255,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "En el principio era el Verbo. Juan 1:1",
+   "familia": "eb-garamond",
+   "peso": 400,
+   "tam": 0.0243,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#2a1a10",
+   "cursiva": true
+  }
+ ]
+}

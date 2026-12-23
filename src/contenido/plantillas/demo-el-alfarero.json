@@ -1,0 +1,78 @@
+{
+ "id": "demo-el-alfarero",
+ "nombre": "El alfarero",
+ "orden": 71,
+ "coleccion": "Tesoros de la Palabra",
+ "contra": "tono1",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 2
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-el-alfarero",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.527,
+   "y": 0.8438,
+   "w": 0.8919,
+   "rot": 0,
+   "texto": "Como el barro en la mano del alfarero,\nasí sois vosotros en mi mano",
+   "familia": "bricolage",
+   "peso": 560,
+   "tam": 0.0338,
+   "espaciado": 0.005,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#2a1a10"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3963,
+   "y": 0.9232,
+   "w": 0.6305,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "bricolage",
+   "peso": 720,
+   "tam": 0.0257,
+   "espaciado": 0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#2a1a10",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.473,
+   "y": 0.9232,
+   "w": 0.8919,
+   "rot": 0,
+   "texto": "Jeremías 18:6",
+   "familia": "bricolage",
+   "peso": 560,
+   "tam": 0.0257,
+   "espaciado": 0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#2a1a10"
+  }
+ ]
+}

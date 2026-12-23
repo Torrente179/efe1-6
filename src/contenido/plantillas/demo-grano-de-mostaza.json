@@ -1,0 +1,61 @@
+{
+ "id": "demo-grano-de-mostaza",
+ "nombre": "Grano de mostaza",
+ "orden": 17,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "terracota",
+  "liso": 3
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-grano-mostaza",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5034,
+   "y": 0.8324,
+   "w": 0.8338,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "newsreader",
+   "peso": 340,
+   "tam": 0.0649,
+   "espaciado": -0.022,
+   "interlinea": 1,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#fbeedd",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5041,
+   "y": 0.8903,
+   "w": 0.8324,
+   "rot": 0,
+   "texto": "Si tuviereis fe como un grano de mostaza\nMateo 17:20",
+   "familia": "newsreader",
+   "peso": 380,
+   "tam": 0.0236,
+   "espaciado": 0,
+   "interlinea": 1.42,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f5dfca"
+  }
+ ]
+}

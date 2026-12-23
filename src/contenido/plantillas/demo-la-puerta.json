@@ -1,0 +1,62 @@
+{
+ "id": "demo-la-puerta",
+ "nombre": "La puerta",
+ "orden": 18,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "smk-d504rp385-kms7246-tif-reconstructed",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0.1361,
+    0.008,
+    0.8472,
+    0.984
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.7196,
+   "y": 0.8419,
+   "w": 0.4392,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "cormorant-garamond",
+   "peso": 500,
+   "tam": 0.0622,
+   "espaciado": 0,
+   "interlinea": 1,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#efe9dc",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.7209,
+   "y": 0.8875,
+   "w": 0.4365,
+   "rot": 0,
+   "texto": "Yo soy la puerta. Juan 10:9",
+   "familia": "cormorant-garamond",
+   "peso": 500,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.35,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#dbd4c6",
+   "cursiva": true
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "id": "demo-mas-que-miel",
+ "nombre": "Más que miel",
+ "orden": 65,
+ "coleccion": "Tesoros de la Palabra",
+ "contra": "tono0",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 1
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-mas-que-miel",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.6074,
+   "y": 0.8353,
+   "w": 0.6284,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "gloock",
+   "peso": 400,
+   "tam": 0.0892,
+   "espaciado": -0.025,
+   "interlinea": 0.98,
+   "mayus": false,
+   "alin": "der",
+   "color": "#4a2607",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4736,
+   "y": 0.9103,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "Y dulces más que miel,\ny que la que destila del panal",
+   "familia": "newsreader",
+   "peso": 420,
+   "tam": 0.025,
+   "espaciado": 0,
+   "interlinea": 1.34,
+   "mayus": false,
+   "alin": "der",
+   "color": "#4a2607",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4736,
+   "y": 0.949,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "Salmo 19:10",
+   "familia": "newsreader",
+   "peso": 420,
+   "tam": 0.0189,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#4a2607",
+   "opacidad": 0.8
+  }
+ ]
+}

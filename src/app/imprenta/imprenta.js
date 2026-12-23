@@ -65,6 +65,7 @@ function enMilimetros() {
 // allá, o al cortar puede asomar un filo del fondo. Se alargan solo los rectángulos sin girar
 // (bandas, cajas y líneas) que tocan un borde; el resto se queda como está. `hasta` dice cuánto
 // por cada lado: 3 mm en la portada suelta y, en el pliego de tapa, hasta el borde del pliego.
+// Las fotos y los dibujos no se pueden estirar sin deformarlos: de eso se ocupa alargarEnEspejo.
 const TRES = { izq: SANGRE, der: SANGRE, arriba: SANGRE, abajo: SANGRE };
 function sangrarPortada(corte, elementos, hasta = TRES) {
   const capa = corte.querySelector('.ed-capa');
@@ -116,10 +117,11 @@ function estampaDe(info) {
   if (!esCubiertaEstampada(info.materiales)) return null;
   const base = esHex(info.colorCubiertaHex) ? info.colorCubiertaHex : '#1b263b';
   const tipo = info.materiales.estampado;
-  if (tipo === 'oro') return { tipo, base, plano: ORO_PLANO, degradado: ORO };
-  if (tipo === 'plata') return { tipo, base, plano: '#c4c9d1', degradado: PLATA };
-  if (tipo === 'blanco') return { tipo, base, plano: '#f5f2eb' };
-  return { tipo: 'relieve', base, plano: mezclar(base, '#000000', 0.36) };
+  const seco = mezclar(base, '#000000', 0.36);
+  if (tipo === 'oro') return { tipo, base, plano: ORO_PLANO, degradado: ORO, seco };
+  if (tipo === 'plata') return { tipo, base, plano: '#c4c9d1', degradado: PLATA, seco };
+  if (tipo === 'blanco') return { tipo, base, plano: '#f5f2eb', seco };
+  return { tipo: 'relieve', base, plano: seco, seco };
 }
 
 // ---------- Lectura del diseño ----------
@@ -596,12 +598,15 @@ async function componer(origen) {
   }
 
   const listaTapa = estampa ? paraEstampar(portada) : portada;
-  const listaMascara = estampa ? listaTapa : paraMascara(portada, !!mascaraArte);
+  // Lo que lleva `seco` se graba sin lámina: va en una plancha aparte, salvo que todo el estampado sea en seco
+  const listaSeco = estampa && estampa.tipo !== 'relieve' ? listaTapa.filter((el) => el.seco) : [];
+  const listaMascara = estampa ? listaTapa.filter((el) => !listaSeco.includes(el)) : paraMascara(portada, !!mascaraArte);
   const piezasOro = estampa ? listaTapa.length : portada.filter((el) => visible(el) && (esOro(el) || bordeOro(el))).length;
   // La contraportada se hace siempre en la mesa, también cuando la portada viene del modo avanzado
   const contraportada = Array.isArray(diseno.modelo.contraportada) ? diseno.modelo.contraportada : [];
   const listaAtras = estampa ? paraEstampar(contraportada) : contraportada;
-  const mascaraAtras = estampa ? listaAtras : paraMascara(contraportada, false);
+  const secoAtras = estampa && estampa.tipo !== 'relieve' ? listaAtras.filter((el) => el.seco) : [];
+  const mascaraAtras = estampa ? listaAtras.filter((el) => !secoAtras.includes(el)) : paraMascara(contraportada, false);
   const oroAtras = estampa ? listaAtras.length : contraportada.filter((el) => visible(el) && (esOro(el) || bordeOro(el))).length;
   const hayLamina = estampa ? piezasOro > 0 || tapa.conLomo : piezasOro > 0 || !!mascaraArte;
   const llevaLamina = (deMesa && hayLamina) || oroAtras > 0;
@@ -613,6 +618,7 @@ async function componer(origen) {
     lleva: llevaLamina,
     elementos: piezasOro,
     atras: oroAtras,
+    enSeco: listaSeco.length + secoAtras.length,
     arte: !!mascaraArte,
     lomo: llevaLamina && tapa.conLomo,
     aviso: null
@@ -671,7 +677,7 @@ async function componer(origen) {
   // El texto del lomo va en tinta plana (el dorado de referencia, sin degradado): con la lámina
   // o el estampado si la tapa los lleva y, si no, en claro u oscuro según el color del lomo
   const tintaLomo = estampa ? estampa.plano : lamina.lomo ? ORO_PLANO : tintaSobre(colorContra);
-  const ctxPortada = estampa ? { ...contexto, estampa: { plano: estampa.plano, degradado: estampa.degradado } } : contexto;
+  const ctxPortada = estampa ? { ...contexto, estampa: { plano: estampa.plano, degradado: estampa.degradado, seco: estampa.seco } } : contexto;
   const marcoFondo = avanzada
     ? tapa.diseno
     : { x: tapa.diseno.x - g.sangreMm, y: tapa.diseno.y - g.sangreMm, ancho: g.anchoMm + g.sangreMm * 2, alto: g.altoMm + g.sangreMm * 2 };
@@ -743,6 +749,20 @@ async function componer(origen) {
       sangrados.push([atras.pagina, mascaraAtras, hastaElBorde(tapa, rectAtras, tapa.disenoAtras)]);
     }
     if (lamina.lomo) lomos.push(pintarLomo(pliego, tapa, fisico.lomo, '#000000'));
+    if (listaSeco.length || secoAtras.length) {
+      const seco = hojaDeTapa('lamina', 'Máscara de golpe en seco, sin lámina · misma hoja que el pliego de tapa', tapa, cara);
+      const negro = { ...contexto, estampa: { plano: '#000000' } };
+      if (listaSeco.length) {
+        pintar(seco.pagina, listaSeco, negro);
+        sangrados.push([seco.pagina, listaSeco, hastaElBorde(tapa, cara)]);
+      }
+      if (secoAtras.length) {
+        const rectAtras = caraDe(tapa, 'contra');
+        const atras = paginaEnPliego(seco.pliego, rectAtras, tapa.disenoAtras);
+        pintar(atras.pagina, secoAtras, negro);
+        sangrados.push([atras.pagina, secoAtras, hastaElBorde(tapa, rectAtras, tapa.disenoAtras)]);
+      }
+    }
   }
 
   // ----- Portada suelta (la de la mesa, impresa a todo color) -----

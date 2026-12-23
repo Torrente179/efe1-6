@@ -1,0 +1,77 @@
+{
+ "id": "demo-la-sal",
+ "nombre": "La sal",
+ "orden": 62,
+ "coleccion": "Tesoros de la Palabra",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-la-sal",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.527,
+   "y": 0.8132,
+   "w": 0.8919,
+   "rot": 0,
+   "texto": "Vosotros sois\nla sal de la tierra",
+   "familia": "hanken-grotesk",
+   "peso": 300,
+   "tam": 0.0649,
+   "espaciado": -0.03,
+   "interlinea": 1.06,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f2f3f5"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4199,
+   "y": 0.9227,
+   "w": 0.6722,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "hanken-grotesk",
+   "peso": 640,
+   "tam": 0.0243,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f2f3f5",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4716,
+   "y": 0.9227,
+   "w": 0.8892,
+   "rot": 0,
+   "texto": "Mateo 5:13",
+   "familia": "hanken-grotesk",
+   "peso": 300,
+   "tam": 0.0243,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f2f3f5"
+  }
+ ]
+}

@@ -1,0 +1,139 @@
+{
+ "id": "demo-herencia",
+ "nombre": "Herencia",
+ "orden": 10,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "terracota",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "forma",
+   "forma": "marco",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.8818,
+   "h": 1.3007,
+   "rot": 0,
+   "trazo": 0.0061,
+   "color": "#7a4632",
+   "seco": true
+  },
+  {
+   "tipo": "forma",
+   "forma": "marco",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.8486,
+   "h": 1.2676,
+   "rot": 0,
+   "trazo": 0.0027,
+   "color": "#7a4632",
+   "seco": true
+  },
+  {
+   "tipo": "forma",
+   "forma": "marco",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.5973,
+   "h": 1.0162,
+   "rot": 0,
+   "trazo": 0.0027,
+   "color": "#7a4632",
+   "seco": true
+  },
+  {
+   "tipo": "forma",
+   "forma": "marco",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 0.5709,
+   "h": 0.9899,
+   "rot": 0,
+   "trazo": 0.0061,
+   "color": "#7a4632",
+   "seco": true
+  },
+  {
+   "tipo": "forma",
+   "forma": "linea",
+   "x": 0.1412,
+   "y": 0.0995,
+   "w": 0.1739,
+   "h": 0.0034,
+   "rot": 45,
+   "color": "#7a4632",
+   "seco": true
+  },
+  {
+   "tipo": "forma",
+   "forma": "linea",
+   "x": 0.8588,
+   "y": 0.0995,
+   "w": 0.1739,
+   "h": 0.0034,
+   "rot": -45,
+   "color": "#7a4632",
+   "seco": true
+  },
+  {
+   "tipo": "forma",
+   "forma": "linea",
+   "x": 0.1412,
+   "y": 0.9005,
+   "w": 0.1739,
+   "h": 0.0034,
+   "rot": -45,
+   "color": "#7a4632",
+   "seco": true
+  },
+  {
+   "tipo": "forma",
+   "forma": "linea",
+   "x": 0.8588,
+   "y": 0.9005,
+   "w": 0.1739,
+   "h": 0.0034,
+   "rot": 45,
+   "color": "#7a4632",
+   "seco": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.4497,
+   "w": 0.5,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "eb-garamond",
+   "peso": 500,
+   "tam": 0.05,
+   "espaciado": 0.16,
+   "interlinea": 1.2,
+   "mayus": true,
+   "alin": "centro",
+   "color": "oro",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.804,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "2027",
+   "familia": "eb-garamond",
+   "peso": 500,
+   "tam": 0.023,
+   "espaciado": 0.34,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "oro"
+  }
+ ]
+}

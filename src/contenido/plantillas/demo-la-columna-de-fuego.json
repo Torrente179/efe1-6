@@ -1,0 +1,62 @@
+{
+ "id": "demo-la-columna-de-fuego",
+ "nombre": "La columna de fuego",
+ "orden": 46,
+ "coleccion": "Escenas de la Biblia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-la-columna-de-fuego",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.889,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "cormorant-garamond",
+   "peso": 500,
+   "tam": 0.0865,
+   "espaciado": -0.015,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#ffe3c4",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9398,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "De noche en una columna de fuego, para alumbrarles. Éxodo 13:21",
+   "familia": "cormorant-garamond",
+   "peso": 500,
+   "tam": 0.0243,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#ffe3c4",
+   "cursiva": true
+  }
+ ]
+}

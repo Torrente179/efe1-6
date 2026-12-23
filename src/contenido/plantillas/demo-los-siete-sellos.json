@@ -1,0 +1,79 @@
+{
+ "id": "demo-los-siete-sellos",
+ "nombre": "Los siete sellos",
+ "orden": 61,
+ "coleccion": "Tesoros de la Palabra",
+ "contra": "tono0",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 1
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-los-siete-sellos",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5297,
+   "y": 0.1021,
+   "w": 0.8865,
+   "rot": 0,
+   "texto": "Y vi en la mano derecha\ndel que estaba sentado\nsobre el trono un libro",
+   "familia": "im-fell-english",
+   "peso": 400,
+   "tam": 0.0284,
+   "espaciado": 0,
+   "interlinea": 1.34,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#38220f",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3723,
+   "y": 0.8615,
+   "w": 0.5743,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "im-fell-english",
+   "peso": 400,
+   "tam": 0.0757,
+   "espaciado": -0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#38220f",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5304,
+   "y": 0.9074,
+   "w": 0.8851,
+   "rot": 0,
+   "texto": "2027",
+   "familia": "im-fell-english",
+   "peso": 400,
+   "tam": 0.0243,
+   "espaciado": 0.06,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#38220f"
+  }
+ ]
+}

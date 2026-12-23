@@ -110,12 +110,12 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, contrapor
     const [arte, arteAtras] = await Promise.all([portada(), contraportada?.() ?? null]), M = motor.M;
     if (arte && arte !== artePuesto) {
       const im = await createImageBitmap(arte.imagen);
-      tapaPuesta = arte.tipo === 'estampada' ? c.siluetaEstampado(im) : im;
+      tapaPuesta = arte.tipo === 'estampada' ? c.siluetaEstampado(im, arte.seco && await createImageBitmap(arte.seco)) : im;
       artePuesto = arte; fisPuesto = '';
     }
     if (arteAtras !== artePuestoAtras) {
       const im = arteAtras && await createImageBitmap(arteAtras.imagen);
-      atrasPuesta = im && (arteAtras.tipo === 'estampada' ? c.siluetaEstampado(im) : im);
+      atrasPuesta = im && (arteAtras.tipo === 'estampada' ? c.siluetaEstampado(im, arteAtras.seco && await createImageBitmap(arteAtras.seco)) : im);
       artePuestoAtras = arteAtras; fisPuesto = '';
     }
     const firma = JSON.stringify(fis);

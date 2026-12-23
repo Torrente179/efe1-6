@@ -1,0 +1,70 @@
+{
+ "id": "demo-un-abismo-llama-a-otro",
+ "nombre": "Un abismo llama a otro",
+ "orden": 95,
+ "coleccion": "Cuadros y cielos",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "commons-frederic-edwin-church-the-falls-of-the-t",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0.0689,
+    0.008,
+    0.8632,
+    0.984
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8771,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "libre-caslon-display",
+   "peso": 400,
+   "tam": 0.1014,
+   "espaciado": -0.018,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#fff6e2",
+   "ligado": "nombre",
+   "ajustar": true,
+   "halo": {
+    "color": "#1c120a",
+    "r": 0.05
+   }
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9366,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Un abismo llama a otro. Salmo 42:7",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#fff6e2",
+   "halo": {
+    "color": "#1c120a",
+    "r": 0.03
+   }
+  }
+ ]
+}

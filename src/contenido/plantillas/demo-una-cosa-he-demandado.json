@@ -1,0 +1,63 @@
+{
+ "id": "demo-una-cosa-he-demandado",
+ "nombre": "Una cosa he demandado",
+ "orden": 96,
+ "coleccion": "Cuadros y cielos",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "rijks-demkt",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0.0519,
+    0.008,
+    0.8829,
+    0.984
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9152,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "libre-caslon-display",
+   "peso": 400,
+   "tam": 0.0811,
+   "espaciado": -0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f3e6cb",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9615,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Una cosa he demandado a Jehová. Salmo 27:4",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.0216,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f3e6cb",
+   "opacidad": 0.9
+  }
+ ]
+}

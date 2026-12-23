@@ -370,7 +370,7 @@
   {
     "id": "ibarra-real-nova",
     "nombre": "Ibarra Real Nova",
-    "google": "Ibarra+Real+Nova:wght@400..700",
+    "google": "Ibarra+Real+Nova:ital,wght@0,400..700;1,400..700",
     "pila": "\"Ibarra Real Nova\", Georgia, serif",
     "pesos": {
       "normal": 500,
@@ -394,7 +394,7 @@
   {
     "id": "im-fell-english",
     "nombre": "IM Fell English",
-    "google": "IM+Fell+English",
+    "google": "IM+Fell+English:ital@0;1",
     "pila": "\"IM Fell English\", Georgia, serif",
     "pesos": {
       "normal": 400
@@ -501,5 +501,24 @@
     },
     "tr": 0,
     "alto": 1.12
-  }
+  },
+  { "id": "eb-garamond", "nombre": "EB Garamond", "google": "EB+Garamond:ital,wght@0,400..800;1,400..800", "pila": "\"EB Garamond\", Garamond, Georgia, serif", "pesos": {"normal": 500, "negro": 700}, "tr": 0, "alto": 1.14 },
+  { "id": "cormorant-garamond", "nombre": "Cormorant Garamond", "google": "Cormorant+Garamond:ital,wght@0,300..700;1,300..700", "pila": "\"Cormorant Garamond\", Garamond, Georgia, serif", "pesos": {"fino": 300, "normal": 500, "negro": 700}, "tr": 0, "alto": 1.1 },
+  { "id": "newsreader", "nombre": "Newsreader", "google": "Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800", "pila": "\"Newsreader\", Georgia, serif", "pesos": {"fino": 300, "normal": 400, "negro": 700}, "tr": 0, "alto": 1.14 },
+  { "id": "instrument-serif", "nombre": "Instrument Serif", "google": "Instrument+Serif:ital@0;1", "pila": "\"Instrument Serif\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.04 },
+  { "id": "libre-caslon-display", "nombre": "Libre Caslon Display", "google": "Libre+Caslon+Display", "pila": "\"Libre Caslon Display\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.08 },
+  { "id": "im-fell-great-primer", "nombre": "IM Fell Great Primer", "google": "IM+Fell+Great+Primer:ital@0;1", "pila": "\"IM Fell Great Primer\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.1 },
+  {"id": "sorts-mill-goudy", "nombre": "Sorts Mill Goudy", "google": "Sorts+Mill+Goudy:ital@0;1", "pila": "\"Sorts Mill Goudy\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.16},
+  {"id": "gloock", "nombre": "Gloock", "google": "Gloock", "pila": "\"Gloock\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.1},
+  {"id": "italiana", "nombre": "Italiana", "google": "Italiana", "pila": "\"Italiana\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.1},
+  {"id": "hanken-grotesk", "nombre": "Hanken Grotesk", "google": "Hanken+Grotesk:wght@100..900", "pila": "\"Hanken Grotesk\", system-ui, sans-serif", "pesos": {"fino": 300, "normal": 500, "negro": 800}, "tr": 0, "alto": 1.1},
+  {"id": "familjen-grotesk", "nombre": "Familjen Grotesk", "google": "Familjen+Grotesk:wght@400..700", "pila": "\"Familjen Grotesk\", system-ui, sans-serif", "pesos": {"normal": 500, "negro": 700}, "tr": 0, "alto": 1.12},
+  {"id": "unna", "nombre": "Unna", "google": "Unna", "pila": "\"Unna\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.08},
+  {"id": "marcellus", "nombre": "Marcellus", "google": "Marcellus", "pila": "\"Marcellus\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.12},
+  {"id": "spectral", "nombre": "Spectral", "google": "Spectral:ital,wght@0,300;0,400;0,700;1,400", "pila": "\"Spectral\", Georgia, serif", "pesos": {"fino": 300, "normal": 400, "negro": 700}, "tr": 0, "alto": 1.18},
+  {"id": "cardo", "nombre": "Cardo", "google": "Cardo:wght@400;700", "pila": "\"Cardo\", Georgia, serif", "pesos": {"normal": 400, "negro": 700}, "tr": 0, "alto": 1.2},
+  {"id": "young-serif", "nombre": "Young Serif", "google": "Young+Serif", "pila": "\"Young Serif\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.12},
+  {"id": "libre-caslon-text", "nombre": "Libre Caslon Text", "google": "Libre+Caslon+Text:ital@0;1", "pila": "\"Libre Caslon Text\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.2},
+  {"id": "fragment-mono", "nombre": "Fragment Mono", "google": "Fragment+Mono", "pila": "\"Fragment Mono\", ui-monospace, monospace", "pesos": {"normal": 400}, "tr": 0, "alto": 1.2},
+  {"id": "big-shoulders", "nombre": "Big Shoulders", "google": "Big+Shoulders:opsz,wght@10..72,100..900", "pila": "\"Big Shoulders\", system-ui, sans-serif", "pesos": {"fino": 300, "normal": 600, "negro": 900}, "tr": 0, "alto": 1.0}
 ]
