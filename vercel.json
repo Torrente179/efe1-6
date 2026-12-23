@@ -10,7 +10,7 @@
       ]
     },
     {
-      "source": "/nubes/(.*)",
+      "source": "/(nubes|voces)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

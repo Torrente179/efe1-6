@@ -1,44 +1,78 @@
-// El sonido de las nubes que pasan entre un paso y otro: un coro muy suave que entra con ellas y se
-// ilumina cuando se abren. Se sintetiza entero con Web Audio: no hay archivos que bajar ni
-// grabaciones con licencia.
+// El sonido de las nubes que pasan entre un paso y otro: un coro de voces reales. Mientras las nubes
+// se juntan canta lejos y apagado; cuando se abren, estalla en un «aaah» luminoso con las sopranos
+// arriba, como si se abriera el cielo.
 //
-//   const coro = crearCoro(ctx, salida);
+//   const coro = await crearCoro(ctx, salida);
 //   const pase = coro.entrar({ destino: 2, sentido: 1 });  // las nubes empiezan a juntarse
-//   pase.abrir();                                          // las nubes se abren: el acorde florece
+//   pase.abrir();                                          // las nubes se abren: «aaah»
+//
+// Las voces están en public/voces/ (licencia MIT, mira su LEEME.md): ocho notas que se afinan a las
+// que pide cada acorde.
 //
 // Para que no canse:
-// - Cada paso tiene su acorde y los cuatro forman una frase que se resuelve en «Tu agenda».
-// - Cada acorde tiene varias posiciones y no sale dos veces seguidas la misma. Los destellos, la
-//   afinación de las voces y su sitio en el estéreo se sortean cada vez.
+// - Cada paso tiene su acorde, y los cuatro forman una frase que se resuelve en «Tu agenda».
+// - Cada acorde tiene varias posiciones y no sale dos veces seguidas la misma. Las voces, su sitio en
+//   el estéreo y los destellos se sortean cada vez.
 // - Quien va y viene muchas veces seguidas lo oye cada vez más bajo, y vuelve solo a su volumen.
 //
 // `ctx` puede ser un OfflineAudioContext, para oírlo y medirlo sin abrir la página.
 
 const hz = (nota) => 440 * 2 ** ((nota - 69) / 12);
 
-// Notas MIDI, todas de Do mayor: así casan con los demás sonidos de la página (sonido.js)
+// Notas MIDI. Acordes mayores y limpios, todos de Do mayor: así casan con los demás sonidos de la
+// página (sonido.js). `nubes` son las notas de abajo, sin la tercera, que suenan con el cielo cerrado;
+// `cielo`, las que llegan al abrirse.
 const ACORDES = [
-  // 1 · Nombre: Do con séptima y novena, volver a casa
-  [[48, 55, 62, 64, 71], [52, 55, 60, 67, 74], [48, 55, 64, 71, 74]],
-  // 2 · Demos: Fa con séptima y novena, flota
-  [[53, 60, 64, 67, 72], [53, 57, 60, 67, 76], [48, 57, 60, 67, 76]],
-  // 3 · Mesa de trabajo: Sol con sexta y novena, abierto
-  [[55, 62, 64, 69, 74], [50, 55, 62, 71, 76], [55, 59, 62, 69, 76]],
-  // 4 · Tu agenda: Do con novena, llega
-  [[48, 55, 60, 67, 76], [48, 60, 64, 67, 74], [52, 55, 60, 67, 74]]
+  // 1 · Nombre: Do, volver a casa
+  [
+    { nubes: [48, 55, 60], cielo: [64, 72, 76] },
+    { nubes: [48, 55, 67], cielo: [64, 72, 79] },
+    { nubes: [55, 60, 67], cielo: [64, 76, 79] }
+  ],
+  // 2 · Demos: Fa, se eleva
+  [
+    { nubes: [53, 60, 65], cielo: [69, 72, 77] },
+    { nubes: [48, 53, 60], cielo: [69, 77, 81] },
+    { nubes: [53, 60, 72], cielo: [69, 77, 84] }
+  ],
+  // 3 · Mesa de trabajo: Sol, abierto y brillante
+  [
+    { nubes: [55, 62, 67], cielo: [71, 74, 79] },
+    { nubes: [50, 55, 62], cielo: [67, 71, 79] },
+    { nubes: [55, 62, 74], cielo: [71, 79, 83] }
+  ],
+  // 4 · Tu agenda: Do otra vez, con todo el coro
+  [
+    { nubes: [48, 55, 60], cielo: [64, 72, 76, 84] },
+    { nubes: [48, 55, 67], cielo: [64, 72, 79, 84] },
+    { nubes: [48, 60, 67], cielo: [64, 76, 79, 84] }
+  ]
 ];
-// Do, Re y Sol suenan en todos los acordes o al lado: con ellas entran las nubes, sin decir aún a dónde van
-const ABIERTAS = new Set([0, 2, 7]);
 
-const CUBRE = 1.45;         // lo que tardan las nubes en juntarse (nubes.js)
-const REVERB = 3.6;         // segundos de sala
+const VOCES = [48, 54, 60, 66, 69, 72, 75, 81]; // notas grabadas
+const CUBRE = 1.45;         // segundos que tardan las nubes en juntarse (nubes.js)
+const SALA = 4.4;           // segundos de eco
 const CANSANCIO = 40;       // segundos que tarda en olvidarse una pasada
 const NIVEL_MINIMO = 0.4;
 
 // Subida lenta al principio y al final, como un coro que respira
 const SUBIDA = Float32Array.from({ length: 33 }, (_, i) => Math.sin((i / 32) * Math.PI / 2) ** 2);
 
-export function crearCoro(ctx, salida, { azar = Math.random } = {}) {
+// Las voces se bajan una sola vez
+let bajada = null;
+export function bajarVoces(ruta = '/voces/') {
+  bajada ??= Promise.all(VOCES.map(async (nota) => {
+    const r = await fetch(`${ruta}a${nota}.mp3`);
+    if (!r.ok) throw new Error(`voz ${nota}: ${r.status}`);
+    return r.arrayBuffer();
+  })).catch((e) => { bajada = null; throw e; });
+  return bajada;
+}
+
+export async function crearCoro(ctx, salida, { azar = Math.random, ruta } = {}) {
+  const datos = await bajarVoces(ruta);
+  const tomas = new Map(await Promise.all(datos.map(async (d, i) => [VOCES[i], await ctx.decodeAudioData(d.slice(0))])));
+
   const entre = (a, b) => a + (b - a) * azar();
   const nodo = (tipo, valores = {}) => {
     const n = ctx['create' + tipo]();
@@ -48,45 +82,36 @@ export function crearCoro(ctx, salida, { azar = Math.random } = {}) {
   const panear = (x) => (ctx.createStereoPanner ? nodo('StereoPanner', { pan: x }) : nodo('Gain'));
 
   // ---------- Sala ----------
-  // Una nave grande y oscura: ruido que se apaga, y los agudos antes que los graves
+  // Una catedral: ruido que se apaga, y los agudos antes que los graves
   function sala() {
-    const n = Math.floor(ctx.sampleRate * REVERB);
+    const n = Math.floor(ctx.sampleRate * SALA);
     const b = ctx.createBuffer(2, n, ctx.sampleRate);
     for (let c = 0; c < 2; c++) {
       const d = b.getChannelData(c);
       let y = 0;
       for (let i = 0; i < n; i++) {
         const t = i / ctx.sampleRate;
-        const brillo = 0.05 + 0.5 * Math.exp(-t * 1.9);
-        y += brillo * (azar() * 2 - 1 - y);
-        d[i] = y * Math.min(1, t / 0.05) * Math.exp(-t * 1.75) * Math.min(1, (REVERB - t) / 0.4);
+        y += (0.08 + 0.6 * Math.exp(-t * 1.5)) * (azar() * 2 - 1 - y);
+        d[i] = y * Math.min(1, t / 0.04) * Math.exp(-t * 1.5) * Math.min(1, (SALA - t) / 0.5);
       }
     }
     return b;
   }
   function ruidoLargo() {
-    const n = Math.floor(ctx.sampleRate * 3);
-    const b = ctx.createBuffer(1, n, ctx.sampleRate);
+    const b = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 3), ctx.sampleRate);
     const d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = azar() * 2 - 1;
+    for (let i = 0; i < d.length; i++) d[i] = azar() * 2 - 1;
     return b;
   }
-  const mezcla = nodo('Gain', { gain: 0.6 });
-  const directo = nodo('Gain', { gain: 0.42 });
-  const humedo = nodo('Gain', { gain: 0.9 });
+  const mezcla = nodo('Gain', { gain: 0.42 });
+  const directo = nodo('Gain', { gain: 0.5 });
+  const humedo = nodo('Gain', { gain: 1 });
   const eco = nodo('Convolver', { buffer: sala() });
   const limpio = nodo('BiquadFilter', { type: 'highpass', frequency: 95, Q: 0.5 });
-  const techo = nodo('BiquadFilter', { type: 'highshelf', frequency: 5200, gain: -7 });
   mezcla.connect(directo).connect(limpio);
   mezcla.connect(eco).connect(humedo).connect(limpio);
-  limpio.connect(techo).connect(salida);
-
+  limpio.connect(salida);
   const ruido = ruidoLargo();
-  // Timbre de voz: muchos armónicos que caen deprisa; la vocal la ponen los formantes
-  const ARM = 22;
-  const im = new Float32Array(ARM);
-  for (let k = 1; k < ARM; k++) im[k] = 1 / k ** 1.55;
-  const voz = ctx.createPeriodicWave(new Float32Array(ARM), im);
 
   let anterior = null;
   let ultima = -1e9;
@@ -118,58 +143,37 @@ export function crearCoro(ctx, salida, { azar = Math.random } = {}) {
 
     const bus = nodo('Gain', { gain: nivel });
     bus.connect(mezcla);
+    // Las nubes tapan el coro: se oye apagado hasta que se abren
+    const tapa = nodo('BiquadFilter', { type: 'lowpass', frequency: 520, Q: 0.4 });
+    const luz = nodo('BiquadFilter', { type: 'highshelf', frequency: 2600, gain: 3 });
+    tapa.frequency.setValueAtTime(520, t0);
+    tapa.frequency.exponentialRampToValueAtTime(1000, t0 + cubre);
+    tapa.connect(luz).connect(bus);
     const fuentes = [];
     const arrancar = (f, t, ...resto) => { f.start(t, ...resto); fuentes.push(f); return f; };
 
-    // ---------- Vocal: de «u» con las nubes cerradas a «a» cuando se abren ----------
-    const coro = nodo('Gain', { gain: 1 });
-    const cuerpo = nodo('BiquadFilter', { type: 'lowpass', frequency: 420, Q: 0.3 });
-    const gCuerpo = nodo('Gain', { gain: 0.5 });
-    coro.connect(cuerpo).connect(gCuerpo).connect(bus);
-    const formantes = [[340, 690, 0.8, 4, 0.8], [780, 1130, 0.5, 5, 0.6], [2300, 2800, 0.12, 4, 0.9]].map(([u, a, g, q, luz]) => {
-      const f = nodo('BiquadFilter', { type: 'bandpass', frequency: u, Q: q });
-      const v = nodo('Gain', { gain: g });
-      coro.connect(f).connect(v).connect(bus);
-      return { f, u, a, v, g, luz };
-    });
-
-    // Una nota del coro: tres voces apenas desafinadas, cada una en su sitio y con su vibrato
-    function cantar(nota, t, sube, vol) {
+    // Una nota del coro: dos grupos de cantantes distintos, apenas desafinados entre sí
+    function cantar(nota, t, sube, vol, desde = 0) {
       const env = nodo('Gain', { gain: 0 });
       env.gain.setValueCurveAtTime(SUBIDA.map((v) => v * vol), t, sube);
-      env.connect(coro);
-      const centro = entre(-0.35, 0.35);
-      const vib = nodo('Oscillator', { frequency: entre(4.1, 5.4) });
-      arrancar(vib, t);
-      for (const lado of [-1, 0, 1]) {
-        const o = nodo('Oscillator', { frequency: hz(nota), detune: lado * entre(4, 9) + entre(-1.5, 1.5) });
-        o.setPeriodicWave(voz);
-        const hondo = nodo('Gain', { gain: 0 });
-        hondo.gain.setValueAtTime(0, t);
-        hondo.gain.linearRampToValueAtTime(entre(3, 6) * (lado || 1), t + sube + 0.6);
-        vib.connect(hondo).connect(o.detune);
-        const p = panear(Math.max(-1, Math.min(1, centro + lado * 0.5)));
-        o.connect(p).connect(env);
-        arrancar(o, t);
-      }
+      env.connect(tapa);
+      const cerca = [...VOCES].sort((a, b) => Math.abs(a - nota) - Math.abs(b - nota));
+      const lado = azar() < 0.5 ? -1 : 1;
+      [[cerca[0], 1, 0.3], [cerca[1], 0.6, -0.5]].forEach(([toma, parte, sitio], i) => {
+        const f = nodo('BufferSource', { buffer: tomas.get(toma) });
+        f.playbackRate.value = 2 ** ((nota - toma) / 12 + (i ? 1 : -1) * entre(2, 5) / 1200);
+        const g = nodo('Gain', { gain: parte });
+        f.connect(g).connect(panear(sitio * lado * entre(0.6, 1))).connect(env);
+        arrancar(f, t + i * entre(0.01, 0.05), desde + entre(0, 0.06));
+      });
       return { env, fin: t + sube };
     }
     // Las notas agudas, más bajas: el oído las encuentra antes
-    const peso = (nota) => 0.1 * 2 ** (-(nota - 55) / 26);
+    const peso = (nota) => 0.5 * 2 ** (-(nota - 60) / 34);
 
-    // ---------- Entran las nubes: las notas abiertas del acorde y un soplo de aire ----------
-    const notas = posicion(destino);
-    const abiertas = notas.filter((n) => ABIERTAS.has(n % 12));
-    const color = notas.filter((n) => !ABIERTAS.has(n % 12));
-    const CERRADO = 0.6;      // bajo las nubes se canta a media voz
-    const voces = abiertas.map((n) => ({ ...cantar(n, t0, cubre, peso(n) * CERRADO), luego: peso(n) }));
-
-    const base = nodo('Oscillator', { type: 'sine', frequency: hz(notas[0]) });
-    const gBase = nodo('Gain', { gain: 0 });
-    gBase.gain.setValueCurveAtTime(SUBIDA.map((v) => v * 0.05), t0, cubre);
-    base.connect(gBase).connect(bus);
-    arrancar(base, t0);
-    voces.push({ env: gBase, fin: t0 + cubre, luego: 0.075 });
+    // ---------- Entran las nubes: voces graves y lejanas, y un soplo de aire ----------
+    const { nubes, cielo } = posicion(destino);
+    const voces = nubes.map((n) => ({ ...cantar(n, t0, cubre, peso(n) * 0.5), luego: peso(n) }));
 
     const aire = nodo('BufferSource', { buffer: ruido, loop: true });
     const fAire = nodo('BiquadFilter', { type: 'bandpass', frequency: 240, Q: 0.7 });
@@ -177,77 +181,54 @@ export function crearCoro(ctx, salida, { azar = Math.random } = {}) {
     const pAire = panear(-0.5 * sentido);
     fAire.frequency.setValueAtTime(240, t0);
     fAire.frequency.linearRampToValueAtTime(560, t0 + cubre);
-    gAire.gain.setValueCurveAtTime(SUBIDA.map((v) => v * 0.05), t0, cubre);
+    gAire.gain.setValueCurveAtTime(SUBIDA.map((v) => v * 0.09), t0, cubre);
     if (pAire.pan) { pAire.pan.setValueAtTime(-0.5 * sentido, t0); pAire.pan.linearRampToValueAtTime(0.5 * sentido, t0 + cubre + 1.8); }
     aire.connect(fAire).connect(gAire).connect(pAire).connect(bus);
     arrancar(aire, t0, entre(0, 2.5));
-    voces.push({ env: gAire, fin: t0 + cubre, tau: 0.45 });
+    voces.push({ env: gAire, fin: t0 + cubre, tau: 0.4 });
 
     let abierto = false;
     let fuera = false;
 
-    // ---------- Se abren: llega la luz ----------
+    // ---------- Se abren: «aaah» ----------
     function abrir({ cuando: cu, cola = 1 } = {}) {
       if (abierto) return;
       abierto = true;
       const t = Math.max(cu ?? 0, ctx.currentTime, t0 + cubre + 0.02);
-      for (const { f, u, a, v, g, luz } of formantes) {
-        f.frequency.setValueAtTime(u, t);
-        f.frequency.linearRampToValueAtTime(a, t + 0.9);
-        v.gain.setValueAtTime(g, t);
-        v.gain.linearRampToValueAtTime(luz, t + 0.9);
-      }
+      tapa.frequency.setValueAtTime(1000, t);
+      tapa.frequency.exponentialRampToValueAtTime(12000, t + 0.45);
       for (const v of voces) {
         if (!v.luego) continue;
-        v.env.gain.setTargetAtTime(v.luego, t, 0.28);
+        v.env.gain.setTargetAtTime(v.luego, t, 0.18);
         v.fin = t + 0.8;
       }
-      cuerpo.frequency.setValueAtTime(420, t);
-      cuerpo.frequency.linearRampToValueAtTime(1500, t + 0.8);
-      cuerpo.frequency.linearRampToValueAtTime(500, t + 3);
-      color.forEach((n, i) => voces.push(cantar(n, t + i * 0.07, 0.75, peso(n) * 1.15)));
-      // Una voz más, una octava por encima, y sobre ella un brillo de vidrio frotado
-      const alta = notas[notas.length - 1 - Math.floor(azar() * 2)] + 12;
-      voces.push(cantar(alta, t + 0.2, 0.9, peso(alta) * 0.7));
-      for (const n of [notas[notas.length - 1] + 12, notas[notas.length - 2] + 24]) voces.push(brillar(n, t + entre(0.1, 0.35)));
+      // Las de arriba entran casi juntas, la más aguda la última
+      cielo.forEach((n, i) => voces.push(cantar(n, t + i * 0.05, 0.38, peso(n) * 1.25, 0.12)));
 
       // Destellos: cristal muy lejano. Suben al avanzar y bajan al volver
-      const clases = new Set(notas.map((n) => n % 12));
+      const clases = new Set(cielo.map((n) => n % 12));
       const escala = [];
-      for (let n = 79; n <= 98; n++) if (clases.has(n % 12)) escala.push(n);
-      const cuantos = Math.max(2, Math.round(entre(5, 7.4) * nivel));
-      let paso = 0;
+      for (let n = 84; n <= 100; n++) if (clases.has(n % 12)) escala.push(n);
+      const cuantos = Math.max(2, Math.round(entre(4, 6.4) * nivel));
+      let paso = 0.25;
       for (let i = 0; i < cuantos; i++) {
-        paso += entre(0.13, 0.34);
-        const k = Math.round((i / Math.max(1, cuantos - 1)) * (escala.length - 2) + entre(-1, 1));
+        const k = Math.round((i / Math.max(1, cuantos - 1)) * (escala.length - 1) + entre(-0.7, 0.7));
         const lugar = Math.max(0, Math.min(escala.length - 1, k));
-        destello(hz(escala[sentido < 0 ? escala.length - 1 - lugar : lugar]), t + paso, entre(0.016, 0.028));
+        destello(hz(escala[sentido < 0 ? escala.length - 1 - lugar : lugar]), t + paso, entre(0.02, 0.036));
+        paso += entre(0.13, 0.32);
       }
 
-      // Y se van despacio con las últimas nubes
-      const suelta = t + 0.85 * cola;
+      // Se sostiene mientras pasa la luz y se va despacio con las últimas nubes
+      const suelta = t + 1.5 * cola;
       let fin = 0;
       for (const v of voces) {
         const s = Math.max(suelta, v.fin + 0.02);
-        const tau = (v.tau || 0.62) * cola;
+        const tau = (v.tau || 0.55) * cola;
         v.env.gain.setTargetAtTime(0, s, tau);
         fin = Math.max(fin, s + tau * 7);
       }
-      for (const f of fuentes) { try { f.stop(fin); } catch { /* los destellos ya tienen su final */ } }
-      fuentes[0].onended = soltar;
-    }
-
-    function brillar(nota, t) {
-      const env = nodo('Gain', { gain: 0 });
-      const vol = 0.011;
-      env.gain.setValueCurveAtTime(SUBIDA.map((v) => v * vol), t, 0.9);
-      env.connect(bus);
-      for (const lado of [-1, 1]) {
-        const o = nodo('Oscillator', { type: 'sine', frequency: hz(nota), detune: lado * entre(3, 6) });
-        o.connect(panear(lado * 0.8)).connect(env);
-        arrancar(o, t);
-      }
-      return { env, fin: t + 0.9, tau: 0.55 };
+      for (const f of fuentes) f.stop(fin);
+      aire.onended = soltar;
     }
 
     function destello(f, t, vol) {
@@ -274,7 +255,7 @@ export function crearCoro(ctx, salida, { azar = Math.random } = {}) {
       if (!abierto) {
         abierto = true;
         for (const f of fuentes) f.stop(t + 3.5);
-        fuentes[0].onended = soltar;
+        aire.onended = soltar;
       }
     }
     function soltar() {
@@ -291,7 +272,7 @@ export function crearCoro(ctx, salida, { azar = Math.random } = {}) {
   // Al encender el sonido: una muestra corta y más baja de lo que se va a oír
   function saludar(cuando) {
     const t = Math.max(cuando ?? 0, ctx.currentTime);
-    entrar({ destino: 3, sentido: 1, cuando: t, cubre: 0.55, nivel: 0.6 }).abrir({ cuando: t + 0.6, cola: 0.6 });
+    entrar({ destino: 3, sentido: 1, cuando: t, cubre: 0.45, nivel: 0.55 }).abrir({ cuando: t + 0.5, cola: 0.6 });
   }
 
   return { entrar, saludar };

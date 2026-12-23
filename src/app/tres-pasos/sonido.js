@@ -1,6 +1,6 @@
-// Sonido opcional, apagado por defecto. Todo se sintetiza con Web Audio:
-// no hay archivos de audio. Volúmenes bajos a propósito.
-// El de las nubes vive en coro-nubes.js y solo se baja si alguien enciende el sonido.
+// Sonido opcional, apagado por defecto. Volúmenes bajos a propósito.
+// El papel y los avisos se sintetizan con Web Audio. El coro de las nubes vive en coro-nubes.js:
+// su código y sus voces solo se bajan si alguien enciende el sonido.
 const ALMACEN = 'paca-sonido';
 const VOLUMEN = 0.5;
 
@@ -9,6 +9,7 @@ export function crearSonido() {
   let ruido = null;
   let maestro = null;
   let coro = null;
+  let trayendo = null;
   let dormir = 0;
 
   // Lo que eligió la última vez. Sin elegir, apagado.
@@ -16,7 +17,7 @@ export function crearSonido() {
   try { elegido = localStorage.getItem(ALMACEN); } catch {}
   let activo = elegido === '1';
 
-  const pedirCoro = () => import('./coro-nubes.js').catch(() => null);
+  const pedirCoro = () => import('./coro-nubes.js');
 
   function preparar() {
     if (ctx) return;
@@ -40,15 +41,17 @@ export function crearSonido() {
     return true;
   }
 
-  async function traerCoro() {
-    const m = await pedirCoro();
-    if (m && ctx && !coro) coro = m.crearCoro(ctx, maestro);
-    return coro;
+  function traerCoro() {
+    trayendo ??= pedirCoro()
+      .then((m) => m.crearCoro(ctx, maestro))
+      .then((c) => (coro = c))
+      .catch(() => (trayendo = null)); // sin red no hay coro: se vuelve a pedir la próxima vez
+    return trayendo;
   }
 
   // Quien lo dejó encendido lo oye también en la próxima visita, desde su primer toque
   if (activo) {
-    (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => pedirCoro(), { timeout: 5000 });
+    (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => pedirCoro().then((m) => m.bajarVoces()).catch(() => {}), { timeout: 5000 });
     const gestos = ['pointerdown', 'pointerup', 'keydown'];
     const alTocar = () => {
       if (activo) { preparar(); despierto(); traerCoro(); }
@@ -124,13 +127,14 @@ export function crearSonido() {
     nubes(opciones) {
       if (!despierto()) return null;
       if (coro) return coro.entrar(opciones);
-      // El primer toque de la visita ya hace pasar las nubes: el coro entra en cuanto llega su código
+      // El primer toque de la visita ya hace pasar las nubes: el coro se suma en cuanto llegan sus
+      // voces. Si las nubes ya se abrieron, se queda callado: un «aaah» tarde no acompaña nada.
       let pase = null;
       let abiertas = false;
+      const desde = performance.now();
       traerCoro().then((c) => {
-        if (!activo || !c) return;
-        pase = c.entrar(opciones);
-        if (abiertas) pase.abrir();
+        if (!activo || !c || abiertas) return;
+        pase = c.entrar({ ...opciones, cubre: Math.max(0.3, opciones.cubre - (performance.now() - desde) / 1000) });
       });
       return { abrir() { abiertas = true; pase?.abrir(); } };
     },
