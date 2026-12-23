@@ -826,7 +826,9 @@ h1 {
   max-height: 100%;
   overflow-y: auto;
   scrollbar-width: none;
-  padding-right: 4px;
+  /* aire a los lados: el botón de pedir se acerca al mouse y el borde de la columna lo cortaba */
+  margin-inline: -16px;
+  padding-inline: 16px 20px;
 }
 
 #h-agenda .col-texto::-webkit-scrollbar { display: none; }
