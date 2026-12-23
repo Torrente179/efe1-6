@@ -753,8 +753,9 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 [data-viva] { touch-action: pan-y; }
 .hojeando [data-viva] { touch-action: none; }
 [data-viva] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.hojeando .agenda-viva:focus-visible { outline: none; }          /* abierta llena la hoja entera */
-.agenda-viva:focus-visible { outline: 2px solid var(--tinta, #151517); outline-offset: -6px; border-radius: 18px; }
+/* el foco se dibuja alrededor de la agenda, no del lienzo, que llena la hoja; abierta no hace falta */
+[data-viva]:has(> .agenda-viva:focus-visible) { outline: 2px solid var(--tinta, #151517); outline-offset: -6px; border-radius: 18px; }
+.hojeando [data-viva]:has(> .agenda-viva:focus-visible) { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .agenda-viva, [data-viva] > .pm-enc { transition: none; }
