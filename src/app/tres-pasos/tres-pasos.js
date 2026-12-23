@@ -111,16 +111,6 @@ const tintaPara = (P) => (luminancia(P.c.fondo) > 0.5 ? '#151517' : '#f4f1ea');
 const masOscuro = (P) => (luminancia(P.c.fondo) < luminancia(P.c.tonos[4]) ? P.hex.fondo : P.hex.tonos[4]);
 const haloDe = (P) => (luminancia(P.c.fondo) > 0.5 ? P.hex.tonos[0] : P.hex.tonos[3]);
 
-// Colores del reverso de las hojas: los tonos de la paleta que aguantan texto blanco
-function reversosDe(P) {
-  const lum = (hex) => luminancia([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
-  const aptos = [P.hex.tonos[2], P.hex.tonos[3], P.hex.tonos[4], P.hex.tonos[1], P.hex.fondo]
-    .filter((c) => lum(c) < 0.6)
-    .sort((a, b) => lum(b) - lum(a));
-  const base = aptos.length ? aptos : ['#2747f0'];
-  return hojas.slice(0, -1).map((_, k) => base[k % base.length]);
-}
-
 const colorMarca = (P, i = 0) => [P.hex.tonos[2], P.hex.tonos[3], P.hex.acento, P.hex.tonos[1]][i % 4];
 
 function partesFecha(f) {
@@ -648,11 +638,9 @@ const marcasPara = (P) => estado.fechas.map((f, k) => ({ fecha: f.fecha, texto: 
 let pila = null;
 let enc = null;
 const visibles = new Set([0]);
-const reversosPuestos = [];
 
 function alActivar() {
   alcanzada = Math.max(alcanzada, activa);
-  if (iniciado && !velo.pasando()) sonido.hoja(1); // bajo las nubes no hay roce de papel: suenan ellas
   ponerAlDia();
   for (const b of $$('.ruta button')) {
     const i = Number(b.dataset.ir);
@@ -716,8 +704,9 @@ function bloquear() {
   pila?.bloquear(activa === HOJA.mesa || bajando ? 'ambos' : false);
 }
 
-// Los botones que cambian de paso lo hacen bajo el velo de nubes; la rueda y el arrastre siguen
-// moviendo el papel. Sin las nubes cargadas todavía, o con movimiento reducido, no hay velo.
+// Los botones que cambian de paso lo hacen bajo el velo de nubes; con la rueda o el dedo,
+// una hoja se desvanece y aparece la siguiente. Sin las nubes cargadas todavía, o con movimiento
+// reducido, no hay velo.
 function irA(n) {
   const destino = limitar(n, 0, hojas.length - 1);
   if (destino >= HOJA.mesa) asegurarEditor();
@@ -735,17 +724,7 @@ function irA(n) {
 const siguiente = () => irA(activa + 1);
 
 if (mPapel?.crearPila) {
-  reversosPuestos.push(...reversosDe(paletaDe(estado.paleta)));
-  pila = mPapel.crearPila({
-    hojas,
-    reversos: reversosPuestos,
-    rotulos: [
-      { numero: '2', texto: 'Demos' },
-      { numero: '3', texto: 'Mesa de trabajo' },
-      { numero: '4', texto: 'Tu agenda' }
-    ],
-    esquina: false
-  });
+  pila = mPapel.crearPila({ hojas });
   pila.alCambiar((e) => {
     progreso = e.progreso;
     ponerAlDia();
@@ -1467,7 +1446,6 @@ function aplicar(directo = false) {
   pintarEdicion();
 
   // Motores
-  if (pila) reversosDe(P).forEach((c, k) => { if (reversosPuestos[k] !== c) { reversosPuestos[k] = c; pila.fijarReverso(k, c); } });
   pintarMateria();
   pintarDemos();
   refrescarEditor();

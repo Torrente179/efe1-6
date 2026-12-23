@@ -1,5 +1,5 @@
 /* Tu agenda en tres pasos: nombre, versículo y fecha. El primero, el nombre, vive en inicio.css.
-   El despegado de hojas vive en papel-motor.css; el año, en ../anio/motor.js. */
+   El paso de una hoja a otra vive en papel-motor.js; el año, en ../anio/motor.js. */
 
 .oculto {
   position: absolute;
@@ -1138,8 +1138,8 @@ h1 {
 
 .rotulo-cursor.visible { opacity: 1; scale: 1; }
 
-/* ---------- Entrada ligada al despegado ----------
-   --entra va de 0 a 1 mientras la hoja de encima se retira */
+/* ---------- Entrada ligada al paso de hoja ----------
+   --entra va de 0 a 1 mientras la hoja anterior se desvanece */
 .hoja-int > *, .col-texto > * { translate: 0 calc((1 - var(--entra, 1)) * var(--viaje, 26px)); }
 .col-texto > :nth-child(2) { --viaje: 36px; }
 .col-texto > :nth-child(3) { --viaje: 48px; }
