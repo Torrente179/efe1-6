@@ -435,6 +435,7 @@ estiloPanel.textContent = `
   .pf-motivo { min-height: 36px; padding: 0 12px; font-size: 13.5px; }
   .pf-motivo[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
   .pf .muestra { width: 32px; height: 32px; }
+  .pf-lisos .etq { display: block; margin-bottom: 12px; }
   .pf-lisos[hidden] { display: none; }`;
 document.head.append(estiloPanel);
 
@@ -629,7 +630,21 @@ function asegurarEditor() {
   });
   if (avanzada) editor.portadaExterna?.(notaAvanzada(false));
   editorPendiente = false;
+  if (activa >= HOJA.demos) ponerLuz();
   return editor;
+}
+// La superficie y la luz de la mesa (mesa-luz.js). Se piden desde el paso 2, en un rato libre: en el
+// primer paso no se ven y no deben quitarle nada a la carga
+let luzMesa = null;
+let luzPedida = false;
+function ponerLuz() {
+  if (luzPedida || !editor) return;
+  luzPedida = true;
+  Promise.all([import('./mesa-luz.js'), activa === HOJA.mesa ? null : new Promise((r) => (window.requestIdleCallback || setTimeout)(r))]).then(([{ crearMesaLuz }]) => {
+    const raiz = $('#editor .ed-raiz');
+    luzMesa = raiz && crearMesaLuz({ paso: $('#h-mesa'), raiz, escenario: raiz.querySelector('.ed-escenario'), libro: raiz.querySelector('.ed-caja-sup'), antesDe: raiz.querySelector('.ed-historial') });
+    luzMesa?.ver(activa === HOJA.mesa);
+  }).catch(() => {});
 }
 function refrescarEditor() {
   if (!editor) return;
@@ -664,6 +679,8 @@ function alActivar() {
   // Volver al paso 1 sin elegirla devuelve el diseño propio: en el paso 2 las demos solo se miran.
   if (activa >= HOJA.mesa) confirmarDemo();
   else if (activa < HOJA.demos && antesDeDemos) restaurarDiseno();
+  if (activa >= HOJA.demos) ponerLuz();
+  luzMesa?.ver(activa === HOJA.mesa);
   if (activa === HOJA.demos) entrarDemos();
   if (activa === HOJA.agenda && enc) {
     // Al llegar, el libro ya lleva los materiales, el lomo y el precio de ahora
