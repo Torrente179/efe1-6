@@ -142,7 +142,7 @@ export function calcularGeometria(materiales, totalPaginas = 144) {
 }
 
 
-// ¿Lleva lámina dorada la portada de este diseño? (suma al precio)
+// ¿Lleva lámina dorada la portada o la contraportada de este diseño? (suma al precio, una sola vez)
 //
 // Usa los mismos criterios que la página de imprenta al sacar la máscara de lámina
 // (src/app/imprenta/imprenta.js y oro-arte.js): se cobra lo que se estampa y nada más.
@@ -163,6 +163,13 @@ export function disenoLlevaOro(diseno, { portadaAvanzadaVerificada = null } = {}
     return mat.estampado === 'oro';
   }
 
+  // Va en lámina lo que es entero de oro: un elemento de color oro sin segundo color, o un borde
+  // de oro con grosor. Un degradado (cualquier `color2`) se imprime con las demás tintas.
+  const enLamina = (el) => !!el && typeof el === 'object' && !el.oculto &&
+    ((el.color === 'oro' && !el.color2) || (!!el.borde && el.borde.g > 0 && el.borde.color === 'oro'));
+  // La contraportada se hace siempre en la mesa, también cuando la portada viene del modo avanzado
+  if (Array.isArray(diseno.modelo?.contraportada) && diseno.modelo.contraportada.some(enLamina)) return true;
+
   // Portada del modo avanzado: llega como imagen y no lleva lámina. Lo que quede en la portada
   // de la mesa (sus elementos, su fondo) ya no es lo que se fabrica y no se cobra. Solo hay una
   // forma de serlo, la misma que mira la imprenta: `portada.origen === 'avanzado'`.
@@ -170,13 +177,9 @@ export function disenoLlevaOro(diseno, { portadaAvanzadaVerificada = null } = {}
   const esAvanzado = portadaAvanzadaVerificada === null ? diceAvanzado : (diceAvanzado && portadaAvanzadaVerificada === true);
   if (esAvanzado) return false;
 
-  // Va en lámina lo que es entero de oro: un elemento de color oro sin segundo color, o un borde
-  // de oro con grosor. Un degradado (cualquier `color2`) se imprime con las demás tintas.
   const portada = Array.isArray(diseno.modelo?.portada)
     ? diseno.modelo.portada
     : (Array.isArray(diseno.portada) ? diseno.portada : []);
-  const enLamina = (el) => !!el && typeof el === 'object' && !el.oculto &&
-    ((el.color === 'oro' && !el.color2) || (!!el.borde && el.borde.g > 0 && el.borde.color === 'oro'));
   if (portada.some(enLamina)) return true;
 
   // El arte del fondo lleva su parte en oro salvo que sea liso o se le haya quitado la lámina.
@@ -211,7 +214,7 @@ export function calcularImporte(materiales, llevaOro = false, tiendaOpcional = n
 
   const valorOro = Number(datosMateriales.detalles?.laminaDorada?.suplemento) || 14000;
   if (llevaOro && !esCubiertaEstampada(mat)) {
-    agregar('laminaDorada', datosMateriales.detalles?.laminaDorada?.nombre || 'Lámina dorada en portada', valorOro);
+    agregar('laminaDorada', datosMateriales.detalles?.laminaDorada?.nombre || 'Lámina dorada', valorOro);
   }
 
   const sumaSuplementos = suplementos.reduce((acc, s) => acc + s.valor, 0);

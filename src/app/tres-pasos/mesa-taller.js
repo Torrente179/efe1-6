@@ -182,7 +182,7 @@ export function crearTaller(e) {
     const cuantas = especial(a) ? 0 : lista().filter((x) => lleva(x, a)).length;
     const grupo = (t, dentro) => `<div class="ed-tl-grupo"><h4>${t}</h4><div class="ed-tl-fichas">${dentro}</div></div>`;
     let h = '';
-    if (propios.length) h += grupo(S.sup === 'portada' ? 'En tu portada' : 'En estas páginas', propios.map((u) => ficha(u.valor, e.NOMBRES_COLOR[u.valor] || u.valor, mismo(u.valor, a))).join(''));
+    if (propios.length) h += grupo(S.sup === 'portada' ? 'En tu portada' : S.sup === 'contraportada' ? 'En tu contraportada' : 'En estas páginas', propios.map((u) => ficha(u.valor, e.NOMBRES_COLOR[u.valor] || u.valor, mismo(u.valor, a))).join(''));
     h += grupo('Paleta', paleta.map(([k]) => ficha(k, e.NOMBRES_COLOR[k], mismo(k, a))).join(''));
     if (guardados.length) h += grupo('Míos', guardados.map((c) => ficha(c, c, mismo(c, a))).join(''));
     if (!enTapa()) {
@@ -194,7 +194,7 @@ export function crearTaller(e) {
       const hex = hexDeHsv(mezcla.hsv);
       h += `<div class="ed-tl-mezcla"><div class="ed-tl-plano" data-tl-plano tabindex="0" role="slider" aria-label="Intensidad y luz" aria-valuetext="${hex}"><i></i></div><div class="ed-tl-tono" data-tl-tono tabindex="0" role="slider" aria-label="Tono" aria-valuemin="0" aria-valuemax="360" aria-valuenow="${Math.round(mezcla.hsv[0])}"><i></i></div><label class="ed-tl-hex"><i style="background:${hex}"></i><input type="text" data-tl-hex value="${hex}" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Código del color"></label></div>`;
     }
-    if (!ab.portada && cuantas > 1) h += `<label class="ed-tl-toda"><input type="checkbox" data-tl-toda ${ab.toda ? 'checked' : ''}><span>Cambiar en toda la ${S.sup === 'portada' ? 'portada' : 'página'}</span><small>${cuantas} piezas</small></label>`;
+    if (!ab.portada && cuantas > 1) h += `<label class="ed-tl-toda"><input type="checkbox" data-tl-toda ${ab.toda ? 'checked' : ''}><span>Cambiar en toda la ${S.sup === 'portada' || S.sup === 'contraportada' ? S.sup : 'página'}</span><small>${cuantas} piezas</small></label>`;
     return `${h}<p class="ed-tl-aviso" hidden>${enTapa() ? 'Algún texto se leería poco' : 'Se lee poco sobre ese fondo'}</p>`;
   }
   const GOTERO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11.5 8.5 4 4-7 7H5V16l6.5-7.5Z"/><path d="m13 7 4 4 1.5-1.5a2.1 2.1 0 0 0 0-3l-1-1a2.1 2.1 0 0 0-3 0L13 7Z"/></svg>';
@@ -530,7 +530,7 @@ export function crearTaller(e) {
     const T = TIPOS[ab.tipo];
     const arriba = pop.querySelector('.ed-familias')?.scrollTop;
     pop.dataset.tipo = ab.tipo;
-    const titulo = enTapa() ? 'Color de la tapa' : ab.portada ? 'Cambiar este color en todo' : T.nombre;
+    const titulo = enTapa() ? (S.sup === 'contraportada' ? 'Color de la contraportada' : 'Color de la tapa') : ab.portada ? 'Cambiar este color en todo' : T.nombre;
     pop.setAttribute('aria-label', titulo);
     pop.innerHTML = `<div class="ed-tl-cab"><b>${titulo}</b><button type="button" class="ed-bt" data-tl="cerrar" aria-label="Cerrar">${icono('cerrar')}</button></div><div class="ed-tl-cuerpo">${T.html()}</div>`;
     T.luego?.();

@@ -9,7 +9,8 @@
 // cliente se guarda como imagen de píxeles), así que un elemento así se descarta sin mirarlo.
 // Todo el saneo es de coste lineal con el tamaño de lo que llega.
 // La parte física viaja con el diseño: `materiales` (objeto del catálogo), `lomo` (el texto del
-// lomo; '' = automático) y `contra` (color de la contratapa como ficha de la paleta).
+// lomo; '' = automático) y `contra` (color de la contraportada y del lomo: ficha de la paleta o
+// #rrggbb).
 
 import { normalizarMateriales } from './materiales.js';
 
@@ -23,7 +24,7 @@ const CLAVE_RETOQUE = /^(?:m(?:[0-9]|1[01])|s\d{4}-\d{2}-\d{2})$/;
 const CLAVE_AVANZADO = /^(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))$/;
 const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
 const ARCHIVO_AVANZADO = /^avanzado-(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.(?:png|pdf|designcraft)$/;
-const SUPERFICIES = ['portada', 'paginas', 'mes', 'dia', 'notas'];
+const SUPERFICIES = ['portada', 'contraportada', 'paginas', 'mes', 'dia', 'notas'];
 const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo', 'lienzo', 'letras'];
 const MOTOR = /^[a-z]+(?:\.[a-z]+)?$/;
 const MAX_ELEMENTOS = 600;
@@ -252,7 +253,7 @@ export function sanearDiseno(diseno) {
     materiales,
     // El texto del lomo viene suelto ('' = automático) o, en diseños anteriores, dentro del modelo
     lomo: typeof d.lomo === 'string' ? textoLinea(d.lomo, 60) : modelo.lomo,
-    contra: FICHAS_CONTRA.includes(d.contra) ? d.contra : 'tono4',
+    contra: FICHAS_CONTRA.includes(d.contra) ? d.contra : hex(d.contra) || 'tono4',
     estado: {
       nombre: texto(e.nombre, 60) || '',
       motivo: nombre(e.motivo) || '',

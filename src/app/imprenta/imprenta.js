@@ -1,6 +1,6 @@
 // Página de imprenta: prepara los archivos de una agenda para la imprenta y el taller.
 //   · Interior: todas las páginas a su tamaño real, con sangre (154 × 216 mm por hoja).
-//   · Pliego de tapa: contratapa, lomo y portada en una hoja, con sus marcas (tapa.js).
+//   · Pliego de tapa: contraportada, lomo y portada en una hoja, con sus marcas (tapa.js).
 //   · Máscara de lámina: la misma hoja del pliego con lo que va en lámina o estampado, en negro.
 //   · Ficha de taller: materiales, medidas y precio en una hoja A4 (ficha.js).
 //   · Portada suelta: la portada sola, como una página más.
@@ -11,7 +11,7 @@
 // El diseño llega de un pedido (/panel/imprenta#PA-XXXXXXXX, con la sesión del panel) o, sin
 // número de pedido, del diseño que este navegador preparó al pulsar «Pedir esta agenda».
 // Además de lo que pinta la mesa, el diseño puede traer `materiales`, `lomo` (texto; vacío es
-// «nombre · año») y `contra` (color de la contratapa como ficha de la paleta; por defecto tono4).
+// «nombre · año») y `contra` (color de la contraportada: ficha de la paleta o #rrggbb; por defecto tono4).
 
 import { leerPedidoLocal, leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
 import { pintarElementos, FORMAS, PALETAS, esperarGenerados } from '../tres-pasos/editor.js';
@@ -97,6 +97,7 @@ const mezclar = (a, b, t) => { const [x, y] = [canales(a), canales(b)]; return '
 const tintaSobre = (hex) => (luz(hex) > 0.5 ? TINTA : CLARO);
 
 function colorDeFicha(ficha, paleta) {
+  if (esHex(ficha)) return ficha;
   if (ficha === 'fondo') return paleta.fondo;
   if (ficha === 'acento') return paleta.acento;
   const m = /^tono([0-4])$/.exec(ficha || '');
@@ -131,8 +132,8 @@ function prepararDiseno(crudo) {
   return diseno;
 }
 
-// El texto del lomo y el color de la contratapa viajan junto al diseño. Aquí se leen del
-// diseño tal como llegó y se limpian: un texto de una línea y una ficha de la lista.
+// El texto del lomo y el color de la contraportada viajan junto al diseño. Aquí se leen del
+// diseño tal como llegó y se limpian: un texto de una línea y una ficha de la lista o un #rrggbb.
 function parteFisica(crudo, diseno) {
   const c = crudo && typeof crudo === 'object' ? crudo : {};
   const escrito = typeof c.lomo === 'string' ? c.lomo : diseno.modelo.lomo || '';
@@ -140,7 +141,7 @@ function parteFisica(crudo, diseno) {
   const nombre = String(diseno.nombre || '').trim();
   return {
     lomo: lomo || (nombre ? `${nombre} · ${ANIO}` : String(ANIO)),
-    contra: FICHAS_CONTRA.includes(c.contra) ? c.contra : 'tono4'
+    contra: FICHAS_CONTRA.includes(c.contra) || esHex(c.contra) ? c.contra : 'tono4'
   };
 }
 
@@ -384,6 +385,32 @@ async function extender(fuente, marco, zona) {
   return imagenDe(await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', 0.95)));
 }
 
+// Las fotos, las obras y los dibujos que llegan a un borde de la página siguen más allá, repetidos en
+// espejo: la tapa es más grande que la página y el papel da la vuelta al cartón
+function alargarEnEspejo(corte, elementos, hasta) {
+  const capa = corte.querySelector('.ed-capa');
+  if (!capa) return;
+  const nodos = [...capa.children];
+  elementos.forEach((el, i) => {
+    const nodo = nodos[i];
+    if (!nodo || !el || el.oculto || el.rot || el.h == null || el.radio || !(el.tipo === 'lienzo' || (el.tipo === 'imagen' && (!el.mascara || el.mascara === 'rect')))) return;
+    const w = el.w * ANCHO, h = el.h * ANCHO, cx = el.x * ANCHO, cy = el.y * ALTO;
+    const xs = [0], ys = [0];
+    if (cx - w / 2 <= 0.5) for (let x = cx - w / 2, k = -1; x > -hasta.izq; x -= w, k--) xs.push(k);
+    if (cx + w / 2 >= ANCHO - 0.5) for (let x = cx + w / 2, k = 1; x < ANCHO + hasta.der; x += w, k++) xs.push(k);
+    if (cy - h / 2 <= 0.5) for (let y = cy - h / 2, k = -1; y > -hasta.arriba; y -= h, k--) ys.push(k);
+    if (cy + h / 2 >= ALTO - 0.5) for (let y = cy + h / 2, k = 1; y < ALTO + hasta.abajo; y += h, k++) ys.push(k);
+    for (const a of xs) for (const b of ys) {
+      if (!a && !b) continue;
+      const copia = nodo.cloneNode(true);
+      const lienzos = nodo.querySelectorAll('canvas');
+      copia.querySelectorAll('canvas').forEach((c, k) => c.getContext('2d').drawImage(lienzos[k], 0, 0));
+      Object.assign(copia.style, { left: `${cx + a * w}mm`, top: `${cy + b * h}mm`, transform: `translate(-50%, -50%) scale(${(el.vx ? -1 : 1) * (a % 2 ? -1 : 1)}, ${(el.vy ? -1 : 1) * (b % 2 ? -1 : 1)})` });
+      nodo.before(copia);
+    }
+  });
+}
+
 // Una hoja con la medida del pliego de tapa: el pliego centrado y, dentro, la zona donde van
 // los elementos de la portada con la página del diseño (148 × 210) en su sitio. La zona recorta
 // lo que se sale: lo impreso llega hasta el borde del pliego (`tapa.zonaPortada`); la lámina y
@@ -391,26 +418,32 @@ async function extender(fuente, marco, zona) {
 function hojaDeTapa(parte, rotulo, tapa, rectZona) {
   const { hoja } = nuevaHoja(parte, rotulo, tapa.hoja);
   const pliego = caja('imp-tapa-pliego', { x: tapa.hoja.margen, y: tapa.hoja.margen, ancho: tapa.pliego.ancho, alto: tapa.pliego.alto });
-  const zona = caja('imp-zona', rectZona);
-  const pagina = caja('imp-diseno', { x: tapa.diseno.x - rectZona.x, y: tapa.diseno.y - rectZona.y, ancho: tapa.diseno.ancho, alto: tapa.diseno.alto });
-  pagina.dataset.anchoMm = String(tapa.diseno.ancho);
-  zona.append(pagina);
-  pliego.append(zona);
+  const { zona, pagina } = paginaEnPliego(pliego, rectZona, tapa.diseno);
   hoja.append(pliego);
   return { hoja, pliego, zona, pagina };
 }
+// La página del diseño (la de la portada o la de la contraportada) dentro de la zona que la recorta
+function paginaEnPliego(pliego, rectZona, d) {
+  const zona = caja('imp-zona', rectZona);
+  const pagina = caja('imp-diseno', { x: d.x - rectZona.x, y: d.y - rectZona.y, ancho: d.ancho, alto: d.alto });
+  pagina.dataset.anchoMm = String(d.ancho);
+  zona.append(pagina);
+  pliego.append(zona);
+  return { zona, pagina };
+}
 
-const caraDePortada = (tapa) => {
-  const p = tapa.paneles.find((x) => x.id === 'portada');
+const caraDe = (tapa, id) => {
+  const p = tapa.paneles.find((x) => x.id === id);
   return { x: p.x, y: tapa.yTapa, ancho: p.ancho, alto: tapa.altoTapa };
 };
+const caraDePortada = (tapa) => caraDe(tapa, 'portada');
 
 // Cuánto se alarga hasta el borde de su zona un bloque que toca el borde de la página
-const hastaElBorde = (tapa, zona) => ({
-  izq: tapa.diseno.x - zona.x,
-  der: zona.x + zona.ancho - (tapa.diseno.x + tapa.diseno.ancho),
-  arriba: tapa.diseno.y - zona.y,
-  abajo: zona.y + zona.alto - (tapa.diseno.y + tapa.diseno.alto)
+const hastaElBorde = (tapa, zona, d = tapa.diseno) => ({
+  izq: d.x - zona.x,
+  der: zona.x + zona.ancho - (d.x + d.ancho),
+  arriba: d.y - zona.y,
+  abajo: zona.y + zona.alto - (d.y + d.alto)
 });
 
 function pintarLomo(pliego, tapa, texto, tinta) {
@@ -541,16 +574,23 @@ async function componer(origen) {
   const listaTapa = estampa ? paraEstampar(portada) : portada;
   const listaMascara = estampa ? listaTapa : paraMascara(portada, !!mascaraArte);
   const piezasOro = estampa ? listaTapa.length : portada.filter((el) => visible(el) && (esOro(el) || bordeOro(el))).length;
+  // La contraportada se hace siempre en la mesa, también cuando la portada viene del modo avanzado
+  const contraportada = Array.isArray(diseno.modelo.contraportada) ? diseno.modelo.contraportada : [];
+  const listaAtras = estampa ? paraEstampar(contraportada) : contraportada;
+  const mascaraAtras = estampa ? listaAtras : paraMascara(contraportada, false);
+  const oroAtras = estampa ? listaAtras.length : contraportada.filter((el) => visible(el) && (esOro(el) || bordeOro(el))).length;
   const hayLamina = estampa ? piezasOro > 0 || tapa.conLomo : piezasOro > 0 || !!mascaraArte;
+  const llevaLamina = (deMesa && hayLamina) || oroAtras > 0;
   const lamina = {
     // Con pedido, vale lo que cobró el servidor; sin él (diseño de este navegador), lo que dice el diseño
     cobrada: origen.importePedido && Array.isArray(origen.importePedido.suplementos)
       ? origen.importePedido.suplementos.some((x) => x && x.id === 'laminaDorada')
       : disenoLlevaOro(diseno, { portadaAvanzadaVerificada: avanzada }),
-    lleva: deMesa && hayLamina,
+    lleva: llevaLamina,
     elementos: piezasOro,
+    atras: oroAtras,
     arte: !!mascaraArte,
-    lomo: deMesa && hayLamina && tapa.conLomo,
+    lomo: llevaLamina && tapa.conLomo,
     aviso: null
   };
   if (mascaraArte && registro.coincide === false) {
@@ -564,13 +604,13 @@ async function componer(origen) {
   // de lámina dorada solo cuenta en una tapa impresa.
   const importe = origen.dePedido ? 'el importe del pedido' : 'el precio calculado';
   if (!estampa && lamina.lleva && !lamina.cobrada) {
-    const piezas = [piezasOro ? `${piezasOro} ${piezasOro === 1 ? 'elemento' : 'elementos'} de la portada` : '', mascaraArte ? 'el oro del arte del fondo' : ''].filter(Boolean).join(' y ');
+    const piezas = [piezasOro ? `${piezasOro} ${piezasOro === 1 ? 'elemento' : 'elementos'} de la portada` : '', oroAtras ? `${oroAtras} ${oroAtras === 1 ? 'elemento' : 'elementos'} de la contraportada` : '', mascaraArte ? 'el oro del arte del fondo' : ''].filter(Boolean).join(' y ');
     lamina.sinCobrar = true;
     alertas.push(`La máscara lleva lámina dorada (${piezas}), pero ${importe} no incluye el suplemento de lámina dorada. No estampar sin que alguien lo revise: o se cobra o se quita la lámina.`);
   }
-  if (!estampa && deMesa && lamina.cobrada && !hayLamina) alertas.push(`En ${importe} va el suplemento de lámina dorada, pero ningún elemento va entero en oro (un degradado hacia el dorado se imprime, no se estampa). No hay máscara que hacer: revisar el precio.`);
+  if (!estampa && deMesa && lamina.cobrada && !llevaLamina) alertas.push(`En ${importe} va el suplemento de lámina dorada, pero ningún elemento va entero en oro (un degradado hacia el dorado se imprime, no se estampa). No hay máscara que hacer: revisar el precio.`);
   if (avanzada) avisos.push('La portada se hizo en el modo avanzado: llega como imagen, así que aquí no se puede separar su lámina. Su PDF propio está entre los archivos del pedido.');
-  if (avanzada && lamina.cobrada) alertas.push(`En ${importe} va el suplemento de lámina dorada, pero la portada es la del modo avanzado y aquí no hay máscara que hacer: revisar el precio.`);
+  if (avanzada && lamina.cobrada && !llevaLamina) alertas.push(`En ${importe} va el suplemento de lámina dorada, pero la portada es la del modo avanzado y aquí no hay máscara que hacer: revisar el precio.`);
   if (avanzada && !(fondo && fondo.imagen)) avisos.push('No está la imagen de la portada del modo avanzado: el pliego de tapa sale con la portada en blanco.');
   if (estampa) avisos.push(`Tapa de ${String(info.acabadoObj.nombreCorto || info.acabadoObj.nombre).toLowerCase()}: el pliego enseña el color del material como referencia. No se imprime; el diseño va en ${info.estampadoObj.nombre.toLowerCase()}, según la máscara.`);
 
@@ -611,6 +651,7 @@ async function componer(origen) {
   const marcoFondo = avanzada
     ? tapa.diseno
     : { x: tapa.diseno.x - g.sangreMm, y: tapa.diseno.y - g.sangreMm, ancho: g.anchoMm + g.sangreMm * 2, alto: g.altoMm + g.sangreMm * 2 };
+  const ctxAtras = { ...ctxPortada, sobre: colorContra };
   const lomos = [];
   const sangrados = [];
 
@@ -619,6 +660,7 @@ async function componer(origen) {
     const { hoja } = nuevaHoja('ficha', 'Ficha de taller · A4', { ancho: 210, alto: 297 });
     const secciones = seccionesFicha({
       materiales, tapa, paleta, paginas: resumen, lamina, lomo: fisico.lomo,
+      atras: { elementos: listaAtras.filter(visible).length, color: colorContra },
       contra: { ficha: fisico.contra, hex: colorContra }, importePedido: origen.importePedido, portadaAvanzada: avanzada
     });
     pintarFicha(hoja, { titulo: `Ficha de taller · ${origen.titulo}`, lineas: [[diseno.nombre && `Agenda de ${diseno.nombre}`, diseno.codigo && `diseño ${diseno.codigo}`].filter(Boolean).join(' · '), info.resumenCorto] }, secciones, alertas);
@@ -643,6 +685,12 @@ async function componer(origen) {
       pintar(pagina, listaTapa, ctxPortada);
       sangrados.push([pagina, listaTapa, hastaElBorde(tapa, rectZona)]);
     }
+    if (listaAtras.length) {
+      const rectAtras = estampa ? caraDe(tapa, 'contra') : tapa.zonaAtras;
+      const atras = paginaEnPliego(pliego, rectAtras, tapa.disenoAtras);
+      pintar(atras.pagina, listaAtras, ctxAtras);
+      sangrados.push([atras.pagina, listaAtras, hastaElBorde(tapa, rectAtras, tapa.disenoAtras), true]);
+    }
     lomos.push(pintarLomo(pliego, tapa, fisico.lomo, tintaLomo));
     const referencia = estampa ? ` · color de referencia del material (${info.tonoCubiertaObj ? info.tonoCubiertaObj.nombre : estampa.base}): no se imprime` : '';
     pintarMarcas(hoja, tapa, `${origen.titulo} · pliego de tapa visto por fuera · ${leyendaTapa(tapa)}${referencia}`);
@@ -660,9 +708,15 @@ async function componer(origen) {
       });
       zona.prepend(mascaraArte);
     }
-    if (listaMascara.length) {
+    if (deMesa && listaMascara.length) {
       pintar(pagina, listaMascara, estampa ? { ...contexto, estampa: { plano: '#000000' } } : contexto);
       sangrados.push([pagina, listaMascara, hastaElBorde(tapa, cara)]);
+    }
+    if (mascaraAtras.length) {
+      const rectAtras = caraDe(tapa, 'contra');
+      const atras = paginaEnPliego(pliego, rectAtras, tapa.disenoAtras);
+      pintar(atras.pagina, mascaraAtras, estampa ? { ...contexto, estampa: { plano: '#000000' } } : contexto);
+      sangrados.push([atras.pagina, mascaraAtras, hastaElBorde(tapa, rectAtras, tapa.disenoAtras)]);
     }
     if (lamina.lomo) lomos.push(pintarLomo(pliego, tapa, fisico.lomo, '#000000'));
   }
@@ -738,7 +792,10 @@ async function componer(origen) {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   for (const [destino, elementos] of conActivos) ponerActivos(destino, elementos, activos);
   enMilimetros();
-  for (const [destino, elementos, hasta] of sangrados) sangrarPortada(destino, elementos, hasta);
+  for (const [destino, elementos, hasta, conArte] of sangrados) {
+    sangrarPortada(destino, elementos, hasta);
+    if (conArte) alargarEnEspejo(destino, elementos, hasta);
+  }
   lomos.forEach(ajustarLomo);
 
   // Solo se puede guardar lo que tiene hoja

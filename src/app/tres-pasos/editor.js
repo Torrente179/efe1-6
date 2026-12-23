@@ -26,6 +26,7 @@ import { disenoLlevaOro } from '../../comun/materiales.js';
 import { OBRAS, arteLlego, sustitutaArte, urlArte, urlArteCanvas, creditoObra, artesDe, LADO_ARTE } from '../../comun/arte.js';
 import { KITS, FAMILIAS_KIT, elementosKit, miniKit, esFondoKit } from './piezas-kit.js';
 import { FAMILIA_TODAS, familiaDe, familiasCon, llano, coincide } from './catalogo.js';
+import { ideasContraportada } from './contraportada.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
 const archivosForma = import.meta.glob('../../contenido/formas/*.svg', { query: '?raw', import: 'default', eager: true });
@@ -35,11 +36,14 @@ const PAPEL = '#fbf9f4';
 const ORO = 'linear-gradient(118deg, #a8771f 0%, #d2a03a 26%, #fff2be 50%, #dcae45 72%, #946618 100%)';
 const ORO_PLANO = '#c9993a';
 const PLIEGOS = ['paginas', 'mes', 'dia', 'notas'];
-const SUPERFICIES = ['portada', ...PLIEGOS];
-const NOMBRE_SUP = { portada: 'Portada', paginas: 'Semana', mes: 'Mes', dia: 'Día', notas: 'Notas' };
-const prop = (s) => (s === 'portada' ? 148 / 210 : 296 / 210);
-const margen = (s) => (s === 'portada' ? 0.07 : 0.03);
-const anchoMM = (s) => (s === 'portada' ? 148 : 296);
+// Las dos tapas miden igual y llevan el mismo material; las páginas van de a dos, en pliegos
+const TAPAS = ['portada', 'contraportada'];
+const esTapa = (s) => TAPAS.includes(s);
+const SUPERFICIES = [...TAPAS, ...PLIEGOS];
+const NOMBRE_SUP = { portada: 'Portada', contraportada: 'Contraportada', paginas: 'Semana', mes: 'Mes', dia: 'Día', notas: 'Notas' };
+const prop = (s) => (esTapa(s) ? 148 / 210 : 296 / 210);
+const margen = (s) => (esTapa(s) ? 0.07 : 0.03);
+const anchoMM = (s) => (esTapa(s) ? 148 : 296);
 const HPL = 210 / 296;
 
 // ---------- Lectura del contenido ----------
@@ -596,7 +600,9 @@ function normalizar(c) {
     acento: esHex(p.acento) ? p.acento : PALETA_BASE.acento
   };
   const calidadArte = c && ['mini', 'pantalla', 'impresion', 'maestra'].includes(c.calidadArte) ? c.calidadArte : 'pantalla';
-  return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null, pliego: !!(c && (c.pliego || c.fecha)), estampa: estampaValida(c && c.estampa), calidadArte };
+  // `sobre`: color liso que hay debajo cuando no sale del fondo de la portada (el de la contraportada)
+  const sobre = c && esHex(c.sobre) ? c.sobre : null;
+  return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), sobre, base: sobre || colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null, pliego: !!(c && (c.pliego || c.fecha)), estampa: estampaValida(c && c.estampa), calidadArte };
 }
 
 // Estampado de una tapa de tela o cuero: { plano, degradado? }. Acaba dentro de los estilos,
@@ -1392,6 +1398,7 @@ const ICONOS = {
   'a-abajo': '<path d="M4 19h16"/><rect x="7" y="6" width="4" height="10" rx="1"/><rect x="13" y="10" width="4" height="6" rx="1"/>',
   // Herramientas de la bandeja
   't-plantillas': '<path d="M7 4h10.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8.8 4v16"/><path d="M12 8.5h4M12 11.5h2.5"/>',
+  't-ideas': '<path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a1.5 1.5 0 0 1-1.5-1.5v-13A1.5 1.5 0 0 1 7 4Z"/><path d="M15.7 4v16"/><path d="M10.5 8.2c.4 2.2 1.1 2.9 3.3 3.3-2.2.4-2.9 1.1-3.3 3.3-.4-2.2-1.1-2.9-3.3-3.3 2.2-.4 2.9-1.1 3.3-3.3Z"/>',
   't-formas': '<circle cx="8.6" cy="8.6" r="4.6"/><rect x="11.5" y="11.5" width="8.5" height="8.5" rx="1.5"/>',
   't-piezas': '<path d="M12 3.8c1.9 2.5 1.9 5 0 7.5-1.9-2.5-1.9-5 0-7.5ZM12 20.2c1.9-2.5 1.9-5 0-7.5-1.9 2.5-1.9 5 0 7.5ZM3.8 12c2.5-1.9 5-1.9 7.5 0-2.5 1.9-5 1.9-7.5 0ZM20.2 12c-2.5-1.9-5-1.9-7.5 0 2.5 1.9 5 1.9 7.5 0Z"/>',
   't-texto': '<path d="M5.5 7.5V5h13v2.5M12 5v14M9.2 19h5.6"/>',
@@ -1456,12 +1463,13 @@ export function crearEditor(op) {
     pliego: 'paginas',
     datos: {
       portada: clonar((op.portada && op.portada.elementos) || inicialesPortada()),
+      contraportada: clonar((op.contraportada && op.contraportada.elementos) || []),
       paginas: clonar((op.paginas && op.paginas.elementos) || inicialesPaginas())
     },
     sel: [], editando: null, hist: [], hi: -1, W: 0, H: 0, base: 0, pan: [0, 0],
     // zoom: el que se ve; zl: el que está escrito en la página (mientras se acerca, la diferencia la pone un transform)
     zoom: 1, zl: 1, hueco: [0, 0],
-    pestana: { portada: 'plantillas', pliego: 'modulos' },
+    pestana: { portada: 'plantillas', contraportada: 'ideas', pliego: 'modulos' },
     estrecho: false, portapapeles: null, estilo: null, vivo: true, ajustes: false,
     fondoPropio: { motivo: 'liso', paleta: 'arcilla', liso: 0, lamina: true },
     imagenes: [], espacio: false, saltando: false,
@@ -1487,7 +1495,7 @@ export function crearEditor(op) {
   const ctxVivo = () => {
     const c = { ...(leerCtx() || {}) };
     if (S.propio && !op.fondoActual) c.paleta = PALETAS[S.fondoPropio.paleta] || c.paleta;
-    return normalizar({ ...c, pliego: S.sup !== 'portada', fondo: c.fondo || leerFondo(), estampa: S.sup === 'portada' && !externa ? materia.estampa() : null, fecha: S.retoque ? fechaDeRetoque(S.retoque) : c.fecha });
+    return normalizar({ ...c, pliego: !esTapa(S.sup), fondo: c.fondo || leerFondo(), sobre: S.sup === 'contraportada' ? fis.colorContra() : null, estampa: esTapa(S.sup) && !externa ? materia.estampa() : null, fecha: S.retoque ? fechaDeRetoque(S.retoque) : c.fecha });
   };
   let ctx = ctxVivo();
 
@@ -1516,6 +1524,7 @@ export function crearEditor(op) {
       <div class="ed-barra-sup">
         <div class="ed-superficies" role="group" aria-label="Superficie">
           <button type="button" data-modo="portada" aria-pressed="true">Portada</button>
+          <button type="button" data-modo="contraportada" aria-pressed="false" aria-label="Contraportada"><span class="ed-largo">Contraportada</span><span class="ed-corto">Atrás</span></button>
           <button type="button" data-modo="paginas" aria-pressed="false">Páginas</button>
         </div>
         <label class="ed-retoque" hidden><select aria-label="Qué páginas cambias"></select></label>
@@ -1614,7 +1623,7 @@ export function crearEditor(op) {
   arteEl.draggable = false;
   superficieEl.insertBefore(arteEl, capaBase);
   function pintarArteSeccion() {
-    const clave = S.sup === 'portada' ? '' : (S.retoque && artes.has(S.retoque) ? S.retoque : S.sup);
+    const clave = esTapa(S.sup) ? '' : (S.retoque && artes.has(S.retoque) ? S.retoque : S.sup);
     const a = clave ? artes.get(clave) : null;
     arteEl.hidden = !a;
     if (!a) { arteEl.removeAttribute('src'); return; }
@@ -1647,8 +1656,8 @@ export function crearEditor(op) {
   let reloj = 0;         // cambio hecho y todavía sin anotar en el historial
   // Con la portada hecha en el modo avanzado no cuentan los elementos de la portada de la mesa
   const llevaOro = () => disenoLlevaOro(externa
-    ? { materiales: materia.materiales(), portada: { origen: 'avanzado' }, modelo: { portada: [] }, contexto: { fondo: null } }
-    : { materiales: materia.materiales(), modelo: { portada: S.datos.portada }, contexto: { fondo: leerFondo() } });
+    ? { materiales: materia.materiales(), portada: { origen: 'avanzado' }, modelo: { portada: [], contraportada: S.datos.contraportada }, contexto: { fondo: null } }
+    : { materiales: materia.materiales(), modelo: { portada: S.datos.portada, contraportada: S.datos.contraportada }, contexto: { fondo: leerFondo() } });
   const fis = crearPartes({
     raiz, escenario, mesa, cajaSup, superficieEl, barraSup: q('.ed-barra-sup'),
     superficie: () => S.sup,
@@ -1661,12 +1670,16 @@ export function crearEditor(op) {
     abrirColor: (valor, ancla) => { if (taller) taller.abrir('color', { portada: valor, ancla }); },
     externa: () => !!externa,
     abrirPestana: (id) => { if (pestanas().some((p) => p.id === id)) { S.pestana[clavePestana()] = id; pintarBandeja(); } },
+    irA: (s) => { cambiarSuperficie(s); enfocar(); },
+    // Color liso de la portada, para su filo visto por detrás. '' si lleva un dibujo o una foto
+    colorPortada: () => { const a = S.datos.portada[0]; const c = { ...ctx, estampa: null }; return a && cubreTodo(a) && !a.oculto && !a.color2 ? color(a.color, c).plano : colorPlano(leerFondo(), ctx.paleta) || ''; },
     alSeleccionar: () => { terminarEdicion(); if (S.sel.length) seleccionar([]); },
     alMedir: () => medir(),
     alCambiar: () => {
       ctx = ctxVivo();
       render();
       medir();
+      refrescarIdeas();
       if (!S.saltando) anotar(450);
     }
   });
@@ -1892,11 +1905,11 @@ export function crearEditor(op) {
   // El color de la tapa: la caja a sangre que haya debajo de todo o, si el fondo es liso, el de la paleta.
   // Con un dibujo de fondo no hay un color que cambiar: null
   function tapa() {
-    if (S.sup !== 'portada' || ctx.estampa || externa) return null;
+    if (!esTapa(S.sup) || ctx.estampa || bloqueada()) return null;
     if (lista().some((el) => esASangre(el) && (el.tipo === 'imagen' || (el.tipo === 'lienzo' && !(el.receta && el.receta.transparente))))) return null;   // la tapa no se ve
     const primera = lista()[0];
     if (primera && cubreTodo(primera) && !primera.oculto) return primera.bloqueado || primera.color === 'oro' ? null : { id: primera.id, valor: primera.color };
-    return ctx.base ? { id: null, valor: ctx.base } : null;
+    return ctx.base ? { id: null, valor: S.sup === 'contraportada' ? materia.contra() : ctx.base } : null;
   }
   let telon = null;
   function probarTapa(v) {
@@ -1910,6 +1923,8 @@ export function crearEditor(op) {
     const t = tapa();
     if (telon) telon.remove();
     if (t && t.id) { cambiar([t.id], (c) => { c.color = v; }, ms); return; }
+    // Atrás el color es el de la propia tapa, el mismo del lomo: no hace falta una pieza que la cubra
+    if (S.sup === 'contraportada') { materia.fijar({ contra: v === 'tinta' || v === 'papel' ? color(v, ctx).plano : v }, 'mesa'); if (ms === 0) anotarYa(); return; }
     lista().unshift({ id: uid(), tipo: 'forma', forma: 'caja', x: 0.5, y: 0.5, w: 1, h: +(210 / 148).toFixed(4), rot: 0, z: 0, color: v });
     render();
     anotar(ms < 0 ? 400 : ms);
@@ -1958,7 +1973,7 @@ export function crearEditor(op) {
     pintarMarco();
     pintarBarra();
     pintarAjustes();
-    if (S.sup === 'portada' && creditoEscrito != null) revisarCredito();
+    if (esTapa(S.sup) && creditoEscrito != null) revisarCredito();
   }
 
   function medir() {
@@ -1979,7 +1994,7 @@ export function crearEditor(op) {
     const m = estrecho ? 12 : 30;
     const hueco = fis.reservas();
     // En pantalla estrecha el crédito tiene su propia línea: se pone antes de medir lo que queda para la mesa
-    if (estrecho) { S.cartela = !cartela.dataset.vacia && S.sup === 'portada' && !externa ? 'pie' : ''; colocarCartela(); }
+    if (estrecho) { S.cartela = !cartela.dataset.vacia && esTapa(S.sup) && !bloqueada() ? 'pie' : ''; colocarCartela(); }
     const aw = mesa.clientWidth - m * 2 - hueco.lados * 2;
     let ah = mesa.clientHeight - m * 2 - (estrecho ? 0 : 8) - hueco.abajo;
     if (aw <= 0 || ah <= 0) return;
@@ -1987,7 +2002,7 @@ export function crearEditor(op) {
     S.base = Math.max(40, Math.min(aw, ah * p));
     // La cartela del crédito va al lado de la agenda, que cede hasta un 10 % de su tamaño para hacerle
     // sitio. Donde ni así cabe (pantalla estrecha, agenda ampliada) pasa a una línea al pie
-    S.cartela = !cartela.dataset.vacia && S.sup === 'portada' && !externa ? 'pie' : '';
+    S.cartela = !cartela.dataset.vacia && esTapa(S.sup) && !bloqueada() ? 'pie' : '';
     let lado = false;
     if (S.cartela && !estrecho) {
       const tope = mesa.clientWidth - 304;
@@ -2013,7 +2028,7 @@ export function crearEditor(op) {
     S.H = Math.round(w / p);
     // Ancho de la portada en pantalla: decide la copia de las obras. Si se amplía bastante (zoom),
     // se repintan para pedir la copia mayor
-    anchoMesa = S.sup === 'portada' ? S.W : S.W / 2;
+    anchoMesa = esTapa(S.sup) ? S.W : S.W / 2;
     if (anchoMesa > S.anchoPintado * 1.25) {
       S.anchoPintado = anchoMesa;
       for (const n of nodos.values()) n._firma = null;
@@ -2162,7 +2177,7 @@ export function crearEditor(op) {
     const l = (v, peso, nombre = '') => ({ v, peso, nombre });
     const vx = [l(W / 2, 0, 'Centro'), l(m, 2, 'Margen'), l(W - m, 2, 'Margen'), l(0, 3), l(W, 3)];
     const hy = [l(H / 2, 0, 'Centro'), l(m, 2, 'Margen'), l(H - m, 2, 'Margen'), l(0, 3), l(H, 3)];
-    if (S.sup !== 'portada') {
+    if (!esTapa(S.sup)) {
       vx[0].nombre = '';
       vx.push(l(W / 4, 1, 'Centro'), l((3 * W) / 4, 1, 'Centro'), l(W / 2 - m, 1, 'Margen'), l(W / 2 + m, 1, 'Margen'));
       if (conRejilla) {
@@ -2312,7 +2327,8 @@ export function crearEditor(op) {
         };
       },
       alClicFuera(enTapa, limpio) {
-        if (enTapa && S.sup === 'portada' && limpio && fis.seleccion() !== 'tapa') fis.seleccionar('tapa'); else fis.deseleccionar();
+        const parte = S.sup === 'contraportada' ? 'contra' : 'tapa';
+        if (enTapa && esTapa(S.sup) && limpio && fis.seleccion() !== parte) fis.seleccionar(parte); else fis.deseleccionar();
       },
       alCerrarEncuadre() { if (!S.vivo) return; pintarMarco(); pintarBarra(); }
     });
@@ -2341,9 +2357,9 @@ export function crearEditor(op) {
           if (o.tipo !== 'forma' || o.color2 || (o.opacidad != null && o.opacidad < 0.9)) return o.receta && o.receta.transparente ? ctx.base || null : null;
           return color(o.color, ctx).plano.toLowerCase();
         }
-        return (ctx.base || (S.sup === 'portada' ? ctx.paleta.fondo : PAPEL)).toLowerCase();
+        return (ctx.base || (esTapa(S.sup) ? ctx.paleta.fondo : PAPEL)).toLowerCase();
       },
-      ctxMuestra: () => ({ paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, base: ctx.base, calidadArte: 'mini' }),
+      ctxMuestra: () => ({ paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, base: ctx.base, sobre: ctx.sobre, calidadArte: 'mini' }),
       precioOro() { if (llevaOro()) return ''; const d = materia.importe(true).total - materia.importe(false).total; return d > 0 ? '$' + d.toLocaleString('es-CO') : ''; },
       piezaEn(x, y, vale) {
         for (const n of document.elementsFromPoint(x, y)) { const p = n.closest && n.closest('.ed-capa-el .ed-el'); const el = p && capaEl.contains(p) ? porId(p.dataset.id) : null; if (el && vale(el)) return el; }
@@ -2364,8 +2380,13 @@ export function crearEditor(op) {
   const nombreCorto = (el) => { if (!el) return 'Pieza'; if (el.ligado === 'nombre') return 'Nombre'; return esTexto(el) ? `«${nombreDe(el)}»` : nombreDe(el); };
 
   // ----- crear, duplicar, borrar -----
+  // En la contraportada el color de debajo puede ser cualquiera: lo que allí no se leería sale claro u oscuro, lo que contraste
+  function queSeLea(els) {
+    if (S.sup !== 'contraportada' || ctx.estampa) return;
+    for (const e of els) if (e && conColor(e) && !e.color2 && !esASangre(e) && e.color !== 'oro' && Math.abs(luz(color(e.color, ctx).plano) - luz(ctx.base)) < (esTexto(e) ? 0.4 : 0.14)) e.color = 'auto';
+  }
   function nuevoDesde(clase, clave, donde) {
-    const pg = S.sup !== 'portada';
+    const pg = !esTapa(S.sup);
     const x = donde ? limitar(donde[0], 0.02, 0.98) : pg ? 0.75 : 0.5;
     const y = donde ? limitar(donde[1], 0.02, 0.98) : pg ? 0.5 : 0.42;
     const base = { id: uid(), x, y, rot: 0, z: lista().length };
@@ -2444,7 +2465,7 @@ export function crearEditor(op) {
   // en su sitio; para tener dos, se arrastra
   const PROPS_TRAJE = ['familia', 'peso', 'estilo', 'mayus', 'espaciado', 'interlinea', 'tam', 'color', 'color2', 'ang', 'borde', 'sombra', 'halo', 'rellenoArte', 'ajustar', 'ajMin', 'ajMax'];
   function vestirElQueHay(nuevo) {
-    if (S.sup !== 'portada' || nuevo.tipo !== 'texto') return null;
+    if (!esTapa(S.sup) || nuevo.tipo !== 'texto') return null;
     const anio = (e) => e.tipo === 'texto' && !e.ligado && /^\d{4}$/.test((e.texto || '').trim());
     const igual = nuevo.ligado === 'nombre' ? (e) => e.tipo === 'texto' && e.ligado === 'nombre' : anio(nuevo) ? anio : null;
     const el = igual && (seleccion().find(igual) || lista().find((e) => igual(e) && !e.oculto && !e.bloqueado));
@@ -2465,8 +2486,9 @@ export function crearEditor(op) {
   // sale con otra semilla.
   function anadirKit(clave, donde) {
     terminarEdicion();
-    const r = elementosKit(clave, { donde, pagina: S.sup !== 'portada', nombre: ctx.nombre, nuevoId: uid, proporcion: proporcionForma });
+    const r = elementosKit(clave, { donde, pagina: !esTapa(S.sup), nombre: ctx.nombre, nuevoId: uid, proporcion: proporcionForma });
     if (!r) return null;
+    if (!r.elementos.some((e) => e.grupo)) queSeLea(r.elementos);
     if (r.fondo) {
       const l = lista();
       let i = 0;
@@ -2493,6 +2515,7 @@ export function crearEditor(op) {
     terminarEdicion();
     const el = nuevoDesde(clase, clave, donde);
     if (!el) return null;
+    queSeLea([el]);
     lista().push(el);
     S.sel = [el.id];
     render();
@@ -2512,7 +2535,7 @@ export function crearEditor(op) {
     if (i < 0) { S.imagenes.unshift({ src, ar: ar || 1, assetId: assetId || null, px: px || null }); i = 0; if (S.imagenes.length > 12) S.imagenes.length = 12; }
     else if (assetId && !S.imagenes[i].assetId) { S.imagenes[i].assetId = assetId; S.imagenes[i].px = px || null; }
     const el = anadir('imagen', String(i), donde);
-    if (S.pestana[S.sup === 'portada' ? 'portada' : 'pliego'] === 'imagenes') pintarBandeja();
+    if (S.pestana[clavePestana()] === 'imagenes') pintarBandeja();
     return el;
   }
 
@@ -2753,12 +2776,13 @@ export function crearEditor(op) {
   // Sale de las obras que hay de verdad en la portada, no solo de la plantilla: así también lo lleva un
   // diseño guardado que se vuelve a abrir. Las licencias CC BY piden decir si la imagen se cambió
   function creditoVivo() {
-    const els = S.datos.portada.filter((e) => !e.oculto);
-    const c = S.creditoPlantilla;
+    const atras = S.sup === 'contraportada';
+    const els = S.datos[atras ? 'contraportada' : 'portada'].filter((e) => !e.oculto);
+    const c = atras ? null : S.creditoPlantilla;
     const P = c && PLANTILLAS.find((p) => p.id === c.id);
     const lineas = [...new Set([...artesDe(els).map((id) => creditoObra(OBRAS[id])).filter(Boolean), ...((P && P.credito) || [])])];
     const cambiada = els.some((e) => e.arte && OBRAS[e.arte] && /^CC BY/i.test(OBRAS[e.arte].licencia || '') && (e.filtro || Object.keys(e.ajustes || {}).length > 0));
-    return { id: c ? c.id : '', nombre: c ? c.nombre : 'Imagen de tu portada', lineas, cambiada, sinVenta: avisoVenta(els) };
+    return { id: c ? c.id : '', nombre: c ? c.nombre : atras ? 'Imagen de tu contraportada' : 'Imagen de tu portada', lineas, cambiada, sinVenta: avisoVenta(els) };
   }
   let creditoEscrito = null;
   function revisarCredito() { if (JSON.stringify(creditoVivo()) !== creditoEscrito) pintarCredito(); }
@@ -3152,7 +3176,7 @@ export function crearEditor(op) {
     else if ((n = de('[data-version]'))) aplicarPlantilla(n.dataset.version, +n.dataset.k || 0);
     else if ((n = de('[data-plantilla]'))) { aplicarPlantilla(n.dataset.plantilla, +n.dataset.k || 0); abrirVersiones(n.dataset.plantilla); marcarPlantilla(); }
     else if ((n = de('[data-pliego]'))) cambiarSuperficie(n.dataset.pliego);
-    else if ((n = de('[data-modo]'))) cambiarSuperficie(n.dataset.modo === 'portada' ? 'portada' : S.pliego);
+    else if ((n = de('[data-modo]'))) cambiarSuperficie(esTapa(n.dataset.modo) ? n.dataset.modo : S.pliego);
     else if ((n = de('[data-accion]'))) { const estaba = !menu.hidden && menu.contains(n); accion(n.dataset.accion); if (estaba) cerrarMenu(); }
     else return;
     volverFoco(ev);
@@ -3160,11 +3184,12 @@ export function crearEditor(op) {
 
   oir(archivo, 'change', () => {
     const quien = S.cambiaFoto;
-    S.cambiaFoto = null;
-    if (quien && porId(quien)) cambiarFoto(quien, archivo.files[0]); else subir([...archivo.files]);
+    const atras = S.fotoAtras;
+    S.cambiaFoto = S.fotoAtras = null;
+    if (atras) fotoAtras(archivo.files[0]); else if (quien && porId(quien)) cambiarFoto(quien, archivo.files[0]); else subir([...archivo.files]);
     archivo.value = '';
   });
-  oir(archivo, 'cancel', () => { S.cambiaFoto = null; });
+  oir(archivo, 'cancel', () => { S.cambiaFoto = S.fotoAtras = null; });
 
   // Soltar archivos de imagen sobre la mesa
   oir(mesa, 'dragover', (ev) => { if (!bloqueada() && ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) { ev.preventDefault(); superficieEl.classList.add('ed-diana'); } });
@@ -3282,10 +3307,11 @@ export function crearEditor(op) {
   });
 
   // ----- bandeja -----
-  const clavePestana = () => (S.sup === 'portada' ? 'portada' : 'pliego');
+  const clavePestana = () => (esTapa(S.sup) ? S.sup : 'pliego');
   function pestanas() {
     const extra = (op.pestanas || []).map((p) => ({ id: 'x-' + p.id, titulo: p.titulo, contenido: p.contenido }));
     const fisico = S.estrecho ? [{ id: 'x-materia', titulo: 'Materiales', contenido: fis.nodoPanel }] : [];
+    if (S.sup === 'contraportada') return [{ id: 'ideas', titulo: 'Ideas' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'imagenes', titulo: 'Imágenes' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, ...fisico];
     return S.sup === 'portada'
       ? [{ id: 'plantillas', titulo: 'Plantillas' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'imagenes', titulo: 'Imágenes' }, ...extra, ...fisico]
       : [{ id: 'modulos', titulo: 'Módulos' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, { id: 'imagenes', titulo: 'Imágenes' }, ...fisico];
@@ -3310,6 +3336,8 @@ export function crearEditor(op) {
     let h = '';
     if (enPlantillas) {
       h = htmlPlantillas();
+    } else if (actual.id === 'ideas') {
+      h = htmlIdeas();
     } else if (actual.id === 'formas') {
       h = GRUPOS_FORMA.map((g) => `<h4 class="ed-rotulo">${g}</h4>` + Object.entries(FORMAS).filter(([, f]) => f.g === g)
         .map(([k, f]) => `<button type="button" class="ed-item ed-item-forma" data-clase="forma" data-clave="${k}" aria-label="${f.nombre}" title="${f.nombre}">${miniForma(k, f)}</button>`).join('')).join('');
@@ -3330,7 +3358,7 @@ export function crearEditor(op) {
         return `<button type="button" class="ed-item ed-item-mod" data-clase="modulo" data-clave="${k}"><span class="ed-mini" style="aspect-ratio:1 / ${alto.toFixed(3)}"><span class="ed-el ed-modulo" style="width:100cqw;height:${(alto * 100).toFixed(1)}cqw;--ed-u:4.6cqw"><span class="ed-mod">${m.pintar((alto * 100) / 4.6, 100 / 4.6)}</span></span></span><em>${m.nombre}</em></button>`;
       }).join('')).join('');
     } else if (actual.id === 'imagenes') {
-      h = `<button type="button" class="ed-subir" data-accion="subir">${icono('subir')}<span>Subir imagen</span></button><p class="ed-nota-img">También puedes soltar un archivo sobre la ${S.sup === 'portada' ? 'portada' : 'página'}. La imagen se queda en tu navegador.</p>`
+      h = `<button type="button" class="ed-subir" data-accion="subir">${icono('subir')}<span>Subir imagen</span></button><p class="ed-nota-img">También puedes soltar un archivo sobre la ${esTapa(S.sup) ? S.sup : 'página'}. La imagen se queda en tu navegador.</p>`
         + S.imagenes.map((m, i) => `<button type="button" class="ed-item ed-item-img" data-clase="imagen" data-clave="${i}" aria-label="Imagen ${i + 1}" style="background-image:url('${m.src}')"></button>`).join('');
     }
     panel.innerHTML = h;
@@ -3346,7 +3374,80 @@ export function crearEditor(op) {
       panel[S.estrecho ? 'scrollLeft' : 'scrollTop'] = S.altura;
     }
     if (actual.id === 'piezas') pintarMinisKit();
+    if (actual.id === 'ideas') pintarMinisIdeas();
   }
+
+  // ----- pestaña «Ideas» de la contraportada (contraportada.js) -----
+  const ideas = () => ideasContraportada({ paleta: ctx.paleta, base: ctx.base || ctx.paleta.fondo, nombre: ctx.nombre, cita: ctx.cita, estampada: !!ctx.estampa, portada: externa ? [] : S.datos.portada, luz });
+  const COLORES_ATRAS = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento', 'papel'];
+  let ideasEscritas = '';
+  const firmaIdeas = () => JSON.stringify([ctx.paleta, ctx.base, ctx.nombre, ctx.cita, ctx.estampa, S.estrecho, !!externa, ideas().map((x) => x.id)]);
+  function htmlIdeas() {
+    ideasEscritas = firmaIdeas();
+    const t = tapa();
+    const actual = t ? color(t.valor, { ...ctx, estampa: null }).plano.toLowerCase() : '';
+    const vistos = new Set();
+    const puntos = COLORES_ATRAS.filter((k) => { const h = color(k, { ...ctx, estampa: null }).plano.toLowerCase(); if (vistos.has(h)) return false; vistos.add(h); return true; });
+    const suyo = actual && !vistos.has(actual) ? [actual] : [];
+    const colores = t ? `<div class="ed-atras-color" role="group" aria-label="Color de la contraportada"><h4 class="ed-rotulo">Color</h4><div>${[...suyo, ...puntos].map((k) => { const h = color(k, { ...ctx, estampa: null }).plano.toLowerCase(); return `<button type="button" class="ed-color" data-atras-color="${k}" aria-label="${NOMBRES_COLOR[k] || k}" title="${NOMBRES_COLOR[k] || k}" aria-pressed="${h === actual}" style="background:${h}"></button>`; }).join('')}<button type="button" class="ed-atras-otro" data-atras-otro aria-haspopup="dialog"><i></i>Otro</button></div></div>` : '';
+    return colores + '<h4 class="ed-rotulo ed-atras-t">Para empezar</h4>'
+      + ideas().map((x) => `<button type="button" class="ed-idea" data-idea="${x.id}" title="${esc(x.nombre)}"><span class="ed-idea-tapa${x.foto ? ' ed-idea-foto' : ''}" data-idea-mini="${x.id}">${x.foto ? icono('subir') : ''}</span><em>${esc(x.nombre)}</em></button>`).join('');
+  }
+  function pintarMinisIdeas() {
+    const lista2 = ideas();
+    for (const m of panel.querySelectorAll('[data-idea-mini]')) {
+      const x = lista2.find((i) => i.id === m.dataset.ideaMini);
+      m.style.background = ctx.estampa ? 'var(--fis-tapa)' : ctx.base;
+      if (x && !x.foto) pintarElementos(m, x.elementos, { ...ctx, calidadArte: 'mini' });
+    }
+  }
+  function refrescarIdeas() { if (panel.classList.contains('ed-panel-ideas') && ideasEscritas !== firmaIdeas()) { const y = [panel.scrollTop, panel.scrollLeft]; panel.innerHTML = htmlIdeas(); pintarMinisIdeas(); [panel.scrollTop, panel.scrollLeft] = y; } }
+  // Una idea pone la contraportada entera. Desde ahí todo se mueve y se cambia como cualquier pieza
+  function ponerIdea(id) {
+    const x = ideas().find((i) => i.id === id);
+    if (!x) return;
+    if (x.foto) { S.fotoAtras = true; archivo.click(); return; }
+    asentar();
+    terminarEdicion();
+    const habia = lista().length > 0;
+    const grupos = new Map();
+    ponerLista(x.elementos.map((e, i) => {
+      const c = { ...clonar(e), id: uid(), z: i };
+      if (c.grupo) { if (!grupos.has(c.grupo)) grupos.set(c.grupo, 'g' + uid()); c.grupo = grupos.get(c.grupo); }
+      return c;
+    }));
+    S.sel = [];
+    render();
+    for (const e of lista()) { const n = nodos.get(e.id); if (n) { n.classList.add('ed-entra'); setTimeout(() => n.classList.remove('ed-entra'), 520); } }
+    if (confirmar() && habia) avisoBreve(x.elementos.length ? 'Contraportada cambiada' : 'Contraportada en blanco', true);
+    decir(`${x.nombre}, puesta en la contraportada`);
+  }
+  // Una foto a sangre, debajo de lo que ya haya. Sustituye a la que hubiera
+  async function fotoAtras(a) {
+    if (!a || !/^image\//.test(a.type)) return;
+    try {
+      if (/svg/.test(a.type)) a = await svgAImagen(a);
+      const [r, maestra] = await Promise.all([reducirImagen(a), procesarImagenUsuario(a).catch(() => null)]);
+      if (!S.vivo || !srcValido(r.src)) return;
+      if (S.sup !== 'contraportada') cambiarSuperficie('contraportada');
+      asentar();
+      const el = { id: uid(), tipo: 'imagen', src: r.src, ...(maestra ? { assetId: maestra.assetId, px: [maestra.anchoPx, maestra.altoPx] } : {}), ar: +r.ar.toFixed(4), mascara: 'rect', x: 0.5, y: 0.5, w: 1, h: +(210 / 148).toFixed(4), rot: 0, z: 0 };
+      ponerLista([el, ...lista().filter((e) => !(e.tipo === 'imagen' && esASangre(e)))]);
+      S.sel = [el.id];
+      render();
+      confirmar();
+      decir('Foto puesta en la contraportada');
+    } catch { avisoBreve('Esa imagen no se pudo abrir', false); }
+  }
+  oir(panel, 'click', (ev) => {
+    const b = ev.target.closest('[data-idea], [data-atras-color], [data-atras-otro]');
+    if (!b) return;
+    if (b.dataset.idea) ponerIdea(b.dataset.idea);
+    else if (b.dataset.atrasColor) { const v = b.dataset.atrasColor; ponerTapa(v, 0); const n = panel.querySelector(`[data-atras-color="${v}"]`); if (n) n.focus({ preventScroll: true }); return; }
+    else { if (taller) taller.abrir('color', { portada: '@tapa', ancla: b }); return; }
+    if (ev.detail > 0) enfocar();
+    if (S.bajo && !S.recogida && !b.dataset.atrasColor) recoger(true);
+  });
 
   // ----- pestaña «Plantillas»: colecciones, búsqueda y versiones -----
   const miniPlantilla = (id, k) => `<span class="ed-mini-plantilla" data-mini="${id}" data-k="${k}"><canvas width="296" height="420"></canvas></span>`;
@@ -3522,7 +3623,7 @@ export function crearEditor(op) {
   const proporcionForma = (f) => (FORMAS[f] && FORMAS[f].ar) || 1;
   const NOMBRE_SECCION = { fondos: 'Fondos', piezas: 'Piezas', textos: 'Textos' };
   function htmlPiezas() {
-    const pg = S.sup !== 'portada';
+    const pg = !esTapa(S.sup);
     FAMILIAS_KIT.forEach(cargarFamilia);
     return KITS.map((kit) => Object.keys(NOMBRE_SECCION).map((sec) => {
       const items = kit[sec].filter((p) => !(pg && p.soloPortada));
@@ -3706,7 +3807,7 @@ export function crearEditor(op) {
 
   // ----- superficies y tira de pliegos -----
   function pintarTira() {
-    tira.hidden = S.sup === 'portada';
+    tira.hidden = esTapa(S.sup);
     if (tira.hidden) return;
     if (!tira.firstChild) {
       tira.innerHTML = PLIEGOS.map((p) => `<button type="button" class="ed-mini-pliego" data-pliego="${p}"><span class="ed-mini-hoja" data-hoja="${p}"></span><em>${NOMBRE_SUP[p]}</em></button>`).join('');
@@ -3723,15 +3824,16 @@ export function crearEditor(op) {
     terminarEdicion();
     if (S.retoque && S.retoques[S.retoque] && !S.retoques[S.retoque].length) delete S.retoques[S.retoque];
     S.retoque = null;
+    const anterior = S.sup;
     S.sup = s;
-    if (s !== 'portada') S.pliego = s;
+    if (!esTapa(s)) S.pliego = s;
     S.sel = [];
     S.zoom = 1;
     S.pan = [0, 0];
     for (const n of nodos.values()) n.remove();
     nodos.clear();
-    raiz.dataset.superficie = s === 'portada' ? 'portada' : 'paginas';
-    raiz.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.modo === 'portada') === (s === 'portada'))));
+    const vuelta = esTapa(s) && esTapa(anterior);
+    marcarSuperficie();
     cajaSup.classList.remove('ed-cambia');
     void cajaSup.offsetWidth;
     cajaSup.classList.add('ed-cambia');
@@ -3742,6 +3844,22 @@ export function crearEditor(op) {
     render();
     pintarBandeja();
     pintarRetoque();
+    // De una tapa a la otra la agenda da la vuelta sobre la mesa
+    if (vuelta && cajaSup.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      cajaSup.classList.remove('ed-cambia');
+      const lado = s === 'contraportada' ? 1 : -1;
+      cajaSup.animate([
+        { transform: `perspective(1600px) rotateY(${88 * lado}deg)`, filter: 'brightness(0.8)' },
+        { transform: `perspective(1600px) rotateY(${-5 * lado}deg)`, filter: 'brightness(1.02)', offset: 0.72 },
+        { transform: 'perspective(1600px) rotateY(0deg)', filter: 'brightness(1)' }
+      ], { duration: 460, easing: 'cubic-bezier(0.22, 0.9, 0.3, 1)' });
+    }
+  }
+  function marcarSuperficie() {
+    raiz.dataset.superficie = esTapa(S.sup) ? 'portada' : 'paginas';
+    if (S.sup === 'contraportada') raiz.dataset.cara = 'atras'; else delete raiz.dataset.cara;
+    raiz.classList.toggle('ed-externa', bloqueada());
+    raiz.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === (esTapa(S.sup) ? S.sup : 'paginas'))));
   }
 
   // ----- retoques por página -----
@@ -3786,7 +3904,7 @@ export function crearEditor(op) {
 
   // ----- portada externa -----
   function pintarExterna() {
-    raiz.classList.toggle('ed-externa', !!externa);
+    raiz.classList.toggle('ed-externa', bloqueada());
     imgExterna.hidden = !externa;
     notaExterna.hidden = !externa;
     medir();
@@ -3852,7 +3970,7 @@ export function crearEditor(op) {
       fis.refrescar();
       pintarTira();
       const p = S.pestana[clavePestana()];
-      if (p === 'texto') pintarBandeja(); else if (p === 'plantillas' && S.sup === 'portada') pintarMinisPlantilla();
+      if (p === 'ideas') refrescarIdeas(); else if (p === 'texto') pintarBandeja(); else if (p === 'plantillas' && S.sup === 'portada') pintarMinisPlantilla();
       else if (p === 'piezas') panel.querySelectorAll('[data-kit-nombre]').forEach((s) => { s.textContent = ctx.nombre || 'Tu nombre'; });
       if (!S.saltando && S.hist[S.hi] && JSON.stringify(leerFondo()) !== S.hist[S.hi].f) confirmar(true);
     },

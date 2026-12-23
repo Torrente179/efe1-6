@@ -33,6 +33,25 @@ export function dinero(importe) {
 const megas = (bytes) => `${(bytes / 1048576).toFixed(1).replace('.', ',')} MB`;
 
 // ---------- Resumen del diseño ----------
+// La contraportada solo se enseña si lleva algo: lisa, no cuenta nada que no diga la portada
+async function pintarContraportada(pedido) {
+  const elementos = Array.isArray(pedido.modelo.contraportada) ? pedido.modelo.contraportada.filter((e) => e && !e.oculto) : [];
+  const caja = $('#pd-atras');
+  if (!elementos.length) return;
+  try {
+    const { pintarElementos } = await import('../tres-pasos/editor.js');
+    const ctx = pedido.contexto, p = ctx.paleta, f = String(pedido.contra || '');
+    const suyo = /^#[0-9a-f]{6}$/i.test(f) ? f : f === 'fondo' ? p.fondo : f === 'acento' ? p.acento : p.tonos[/^tono[0-4]$/.test(f) ? Number(f[4]) : 4];
+    const sobre = ctx.estampa ? ctx.estampa.base : suyo;
+    caja.style.background = sobre;
+    caja.hidden = false;
+    pintarElementos(caja, elementos, { ...ctx, sobre });
+  } catch (e) {
+    caja.hidden = true;
+    console.warn('No se pudo pintar la contraportada', e);
+  }
+}
+
 async function pintarPortada(pedido) {
   const caja = $('#pd-portada');
   const imagen = (blob, clase) => {
@@ -115,7 +134,7 @@ function blobDeImagenIncrustada(src) {
 // Todas las listas de elementos de un modelo: las superficies y los retoques por mes y por semana
 function listasDe(modelo) {
   const retoques = modelo.retoques && typeof modelo.retoques === 'object' && !Array.isArray(modelo.retoques) ? Object.values(modelo.retoques) : [];
-  return [modelo.portada, modelo.paginas, modelo.mes, modelo.dia, modelo.notas, ...retoques].filter(Array.isArray);
+  return [modelo.portada, modelo.contraportada, modelo.paginas, modelo.mes, modelo.dia, modelo.notas, ...retoques].filter(Array.isArray);
 }
 
 // Reúne todo lo que hay que enviar: diseno.json (el primero) y los archivos pesados.
@@ -283,6 +302,7 @@ if (!pedido || !pedido.portada || !pedido.estado || !pedido.modelo) {
   let mostrado = importeEstimado(pedido, tienda);
   pintarResumen(pedido, tienda, mostrado);
   pintarPortada(pedido);
+  pintarContraportada(pedido);
   // Obras que se pueden ver pero todavía no se venden: el pedido no sigue (el servidor también lo comprueba)
   const obrasBloqueadas = obrasSinVenta(listasDe(pedido.modelo));
   const sinVenta = obrasBloqueadas.length > 0;

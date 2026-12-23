@@ -5,7 +5,8 @@
 //   materiales  objeto normalizado del catálogo (src/comun/materiales.js):
 //               { encuadernacion, anillo, acabado, tonoCubierta, estampado, papel, cinta, elastico, tonoDetalle }
 //   lomo        texto del lomo; '' = automático («nombre · 2027»)
-//   contra      color de la contratapa, como ficha de la paleta: 'tono0'…'tono4', 'fondo' o 'acento'
+//   contra      color de la contraportada y del lomo: ficha de la paleta ('tono0'…'tono4', 'fondo' o
+//               'acento') o un color propio #rrggbb
 import {
   CATALOGO_MATERIALES, normalizarMateriales, calcularImporte, calcularGeometria, infoMateriales, esCubiertaEstampada
 } from '../../comun/materiales.js';
@@ -16,7 +17,7 @@ import ajustesAgenda from '../../contenido/agenda.json';
 const ALMACEN = 'paca-materia-v1';
 const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
 const limpiarLomo = (t) => String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
-const fichaContra = (v) => (FICHAS_CONTRA.includes(v) ? v : 'tono4');
+const fichaContra = (v) => (FICHAS_CONTRA.includes(v) ? v : typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : 'tono4');
 
 function leerGuardado() {
   try {

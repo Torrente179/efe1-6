@@ -1137,7 +1137,7 @@
 
 .ed-fis-bajo { position: absolute; inset: 0; pointer-events: none; }
 .ed-fis-bajo > i { position: absolute; display: block; }
-.ed-fis-contra { inset: 0; transform: translate(calc(6px * var(--z, 1)), calc(7px * var(--z, 1))); background: var(--fis-contra, #0f2748); border-radius: 3px 6px 6px 3px;
+.ed-fis-contra { inset: 0; transform: translate(calc(6px * var(--z, 1)), calc(7px * var(--z, 1))); background: var(--fis-abajo, #0f2748); border-radius: 3px 6px 6px 3px;
   box-shadow: var(--fis-caida); }
 .ed-fis-bloque { inset: calc(4px * var(--z, 1)) 0 0 calc(6px * var(--z, 1)); transform: translate(calc(3px * var(--z, 1)), calc(3.5px * var(--z, 1))); border-radius: 1px 2px 2px 1px;
   background: repeating-linear-gradient(90deg, rgba(120, 104, 78, 0) 0 1.4px, rgba(120, 104, 78, 0.22) 1.4px 2px), var(--fis-canto, #f1ebde); }
@@ -1903,3 +1903,62 @@
 }
 .ed-bajo .ed-tl-grupo h4 { display: none; }
 .ed-bajo .ed-tl-cab .ed-bt { height: 36px; }
+
+/* =====================================================================================
+   La agenda vista por detrás (data-cara="atras"): la misma tapa en espejo. El lomo queda a la derecha,
+   el elástico y el canto de las hojas a la izquierda, y debajo asoma la portada.
+   ===================================================================================== */
+.ed-superficies .ed-corto { display: none; }
+.ed-estrecho .ed-superficies .ed-largo { display: none; }
+.ed-estrecho .ed-superficies .ed-corto { display: inline; }
+
+.ed-raiz[data-cara="atras"] .ed-superficie { border-radius: 6px 3px 3px 6px; background: var(--fis-contra, #fff); box-shadow: 1px 1px 1.5px rgba(10, 20, 40, 0.35); transition: outline-color 150ms ease, background-color 180ms ease; }
+.ed-raiz[data-cara="atras"][data-enc="flexible"] .ed-superficie { border-radius: 12px 3px 3px 12px; }
+.ed-raiz[data-cara="atras"][data-enc="argolla"] .ed-superficie { border-radius: 4px; }
+/* El dibujo de la portada no va aquí; el telón (el color que se está probando) sí */
+.ed-raiz[data-cara="atras"] .ed-fondo { visibility: visible; }
+.ed-raiz[data-cara="atras"] .ed-fondo > :not(.ed-telon),
+.ed-raiz[data-cara="atras"] .ed-externa-img { display: none; }
+
+.ed-raiz[data-cara="atras"] .ed-fis-contra { transform: translate(calc(-6px * var(--z, 1)), calc(7px * var(--z, 1))); border-radius: 6px 3px 3px 6px; }
+.ed-raiz[data-cara="atras"] .ed-fis-bloque { inset: calc(4px * var(--z, 1)) calc(6px * var(--z, 1)) 0 0; transform: translate(calc(-3px * var(--z, 1)), calc(3.5px * var(--z, 1))); border-radius: 2px 1px 1px 2px; }
+.ed-raiz[data-cara="atras"][data-enc="flexible"] .ed-fis-contra { transform: translate(calc(-3px * var(--z, 1)), calc(3.5px * var(--z, 1))); border-radius: 12px 3px 3px 12px; }
+.ed-raiz[data-cara="atras"][data-enc="flexible"] .ed-fis-bloque { transform: translate(calc(-1.5px * var(--z, 1)), calc(2px * var(--z, 1))); border-radius: 10px 2px 2px 10px; }
+.ed-raiz[data-cara="atras"][data-enc="argolla"] .ed-fis-contra { border-radius: 4px; }
+.ed-raiz[data-cara="atras"] .ed-fis-cinta { left: auto; right: 65.5%; transform: rotate(6deg); }
+.ed-raiz[data-cara="atras"] .ed-parte-lomo { left: auto; right: 0; border-radius: 0 3px 3px 0; }
+.ed-raiz[data-cara="atras"] .ed-parte-lomo::before { left: auto; right: 62%; transform: scaleX(-1); }
+.ed-raiz[data-cara="atras"] .ed-parte-lomo::after, .ed-raiz[data-cara="atras"] .ed-parte-anillos::after { left: auto; right: 0; }
+.ed-raiz[data-cara="atras"] .ed-parte-elastico { right: auto; left: calc(7% - 5px); }
+.ed-raiz[data-cara="atras"] .ed-parte-elastico::after { right: auto; left: calc(100% + 8px); }
+.ed-raiz[data-cara="atras"] .ed-parte-anillos { left: auto; right: calc(-10px * var(--z, 1)); transform: scaleX(-1); }
+.ed-raiz[data-cara="atras"] .ed-parte-anillos::after { transform: scaleX(-1); }
+.ed-raiz[data-cara="atras"] .ed-parte-papel { left: auto; right: 100%; }
+.ed-raiz[data-cara="atras"] .ed-parte-papel::after { left: auto; right: calc(100% + 8px); }
+.ed-raiz[data-cara="atras"] .ed-parte-cinta { left: auto; right: calc(65.5% - 10px); }
+
+/* «Ideas»: el color de atrás y diseños para empezar */
+.ed-panel-ideas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 12px; align-content: start; }
+.ed-panel-ideas .ed-rotulo { grid-column: 1 / -1; margin: 0; }
+.ed-atras-color { grid-column: 1 / -1; display: grid; gap: 10px; }
+.ed-atras-color > div { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.ed-atras-color .ed-color { width: 30px; height: 30px; }
+.ed-atras-otro { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px 0 5px; border: 0; border-radius: 15px; background: rgba(21, 21, 23, 0.055); font-size: 12.5px; font-weight: 600; }
+.ed-atras-otro:hover { background: rgba(21, 21, 23, 0.1); }
+.ed-atras-otro i { width: 20px; height: 20px; border-radius: 50%; background: conic-gradient(#e8503a, #f0b63c, #6fb35a, #3f9bb8, #5a5fc7, #c2509c, #e8503a); }
+.ed-idea { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; text-align: center; }
+.ed-idea em { overflow: hidden; font-style: normal; font-size: 12px; font-weight: 550; line-height: 1.25; color: #4b4942; }
+.ed-idea-tapa { position: relative; display: grid; place-items: center; aspect-ratio: 148 / 210; overflow: hidden; container-type: inline-size; border-radius: 5px 2px 2px 5px; box-shadow: 0 0 0 0.5px rgba(74, 60, 36, 0.28), 1px 2px 3px rgba(60, 42, 12, 0.22), 3px 7px 12px -5px rgba(60, 42, 12, 0.35); transition: translate 200ms var(--suave, ease), box-shadow 200ms ease; }
+.ed-idea-tapa .ed-capa { pointer-events: none; }
+.ed-idea:hover .ed-idea-tapa { translate: 0 -3px; }
+.ed-idea-foto { background: repeating-linear-gradient(-45deg, rgba(21, 21, 23, 0.04) 0 6px, rgba(21, 21, 23, 0.075) 6px 12px), #f4efe4 !important; color: #55524a; }
+@media (prefers-reduced-motion: reduce) { .ed-idea-tapa { transition: none; } .ed-idea:hover .ed-idea-tapa { translate: none; } }
+
+.ed-estrecho .ed-panel.ed-panel-ideas { display: flex; flex-flow: row nowrap; align-items: flex-start; gap: 12px; overflow: auto hidden; }
+.ed-estrecho .ed-panel-ideas .ed-atras-t { display: none; }
+.ed-estrecho .ed-atras-color { flex: none; align-content: start; gap: 8px; padding-right: 14px; box-shadow: inset -1px 0 0 rgba(74, 60, 36, 0.14); }
+.ed-estrecho .ed-atras-color > div { display: grid; grid-template-columns: repeat(3, 38px); gap: 8px; }
+.ed-estrecho .ed-atras-color .ed-color { width: 38px; height: 38px; }
+.ed-estrecho .ed-atras-otro { grid-column: 1 / -1; height: 38px; border-radius: 19px; }
+.ed-estrecho .ed-idea { flex: none; width: 96px; }
+.ed-bajo .ed-idea { width: 72px; }

@@ -29,11 +29,12 @@ body { min-height: 100dvh; }
 [hidden] { display: none !important; }
 
 /* ---------- Resumen ---------- */
+.pd-tapas { display: flex; align-items: flex-end; gap: clamp(12px, 1.6vw, 22px); margin-top: clamp(18px, 3vh, 30px); }
 .pd-portada {
   position: relative;
+  flex: 0 1 300px;
   width: min(100%, 300px);
   aspect-ratio: 148 / 210;
-  margin-top: clamp(18px, 3vh, 30px);
   overflow: hidden;
   border-radius: 4px 12px 12px 4px;
   background: var(--papel-2);
@@ -41,6 +42,8 @@ body { min-height: 100dvh; }
 }
 
 .pd-portada img.pd-entera { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* La contraportada, vista por detrás: el lomo queda a la derecha */
+.pd-atras { flex-basis: 170px; border-radius: 12px 4px 4px 12px; }
 /* El fondo de imprenta lleva 3 mm de sangre por lado: aquí se recorta a la página */
 .pd-portada img.pd-fondo { position: absolute; left: -2.027%; top: -1.429%; width: 104.054%; height: 102.857%; max-width: none; }
 

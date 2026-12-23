@@ -15,12 +15,13 @@ const IMPRESAS = { mate: 'mate', terciopelo: 'terciopelo', lino: 'lino' };
  * @param {HTMLElement} o.hoja        hasta dónde puede salirse la sombra y el papel
  * @param {() => HTMLElement[]} o.paginas  guarda, páginas y guarda, vacías
  * @param {() => Promise<{ tipo: 'impresa' | 'estampada', imagen: Blob } | null>} o.portada
+ * @param {() => Promise<{ tipo: 'impresa' | 'estampada', imagen: Blob } | null>} [o.contraportada]  sin fondo; null si va lisa
  * @param {() => { imagen: HTMLCanvasElement, tono: string }} o.guarda  papel pegado a las tapas
  * @param {object} o.sonido
  */
-export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, sonido }) {
+export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, contraportada, guarda, sonido }) {
   let codigo = null, motor = null, vestido = null, lienzo = null;
-  let modo = 'css', turno = 0, fis = {}, fisPuesto = '', artePuesto = null, tapaPuesta = null;
+  let modo = 'css', turno = 0, fis = {}, fisPuesto = '', artePuesto = null, tapaPuesta = null, artePuestoAtras = null, atrasPuesta = null;
   let caliente = null, lista = [], medidaTaco = 0, marcoPagina = null, enPantalla = false;
   const oyentes = new Set();
   const escena = contenedor.querySelector('.pm-enc');
@@ -88,7 +89,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
       motor.hojas = lista.length / 2 + 1;
       motor.atender(false); motor.mostrar(false);
       vestido = c.crearVestido(motor, { tactil: TACTIL });
-      fisPuesto = ''; artePuesto = null; marcoPagina = null;
+      fisPuesto = ''; artePuesto = artePuestoAtras = null; marcoPagina = null;
       caliente = Promise.race([motor.calentar(), new Promise((r) => setTimeout(r, 2500))]);
     }
   }
@@ -106,11 +107,16 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
 
   // ---------- con qué va vestida ----------
   async function vestir(c) {
-    const arte = await portada(), M = motor.M;
+    const [arte, arteAtras] = await Promise.all([portada(), contraportada?.() ?? null]), M = motor.M;
     if (arte && arte !== artePuesto) {
       const im = await createImageBitmap(arte.imagen);
       tapaPuesta = arte.tipo === 'estampada' ? c.siluetaEstampado(im) : im;
       artePuesto = arte; fisPuesto = '';
+    }
+    if (arteAtras !== artePuestoAtras) {
+      const im = arteAtras && await createImageBitmap(arteAtras.imagen);
+      atrasPuesta = im && (arteAtras.tipo === 'estampada' ? c.siluetaEstampado(im) : im);
+      artePuestoAtras = arteAtras; fisPuesto = '';
     }
     const firma = JSON.stringify(fis);
     if (firma === fisPuesto) return;
@@ -121,6 +127,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
       hex: estampada ? fis.colorCubierta : contra,
       estampado: fis.estampado,
       tapa: tapaPuesta && ((g, w, h) => { if (!estampada) { g.fillStyle = contra; g.fillRect(0, 0, w, h); } c.colocarDiseno(g, w, h, tapaPuesta, M); }),
+      contra: atrasPuesta && ((g, w, h) => { if (!estampada) { g.fillStyle = contra; g.fillRect(0, 0, w, h); } c.colocarDiseno(g, w, h, atrasPuesta, M); }),
       lomo: (g, w, h) => { if (!estampada) { g.fillStyle = contra; g.fillRect(0, 0, w, h); g.fillStyle = fis.tintaLomo || '#151517'; } if (fis.lomoTexto) c.textoLomo(g, w, h, fis.lomoTexto); }
     });
     motor.papel({ hex: fis.papelHex, canto: fis.cantoHex, fibra: fis.fibra, gramaje: fis.gramaje || 100, calibre: fis.calibre });

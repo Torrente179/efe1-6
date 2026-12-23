@@ -1,4 +1,4 @@
-// La parte física de la agenda sobre la mesa de trabajo: cada pieza (tapa, lomo, contratapa,
+// La parte física de la agenda sobre la mesa de trabajo: cada pieza (tapa, lomo, contraportada,
 // hojas, elástico, cinta, anillos) se puede tocar y cambiar. También pinta la bandeja de
 // materiales y las medidas (regla, cotas y margen de seguridad), que aparecen con un clic.
 //
@@ -14,7 +14,7 @@ const T = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="
 const ICONO_REGLA = `<svg viewBox="0 0 20 20" width="17" height="17" ${T} aria-hidden="true"><rect x="2.5" y="7" width="15" height="6" rx="1.2"/><path d="M6 7v2.5M9 7v3.5M12 7v2.5M15 7v3.5"/></svg>`;
 
 const NOMBRE_PARTE = {
-  tapa: 'Tapa', lomo: 'Lomo', contra: 'Contratapa', papel: 'Hojas', elastico: 'Cierre elástico', cinta: 'Cinta separadora', anillos: 'Anillos'
+  tapa: 'Tapa', lomo: 'Lomo', contra: 'Contraportada', papel: 'Hojas', elastico: 'Cierre elástico', cinta: 'Cinta separadora', anillos: 'Anillos'
 };
 const NOMBRE_CORTO = { elastico: 'Elástico', cinta: 'Cinta' };   // en la lista del pie, donde el sitio es justo
 const NOMBRE_ENC = { libro: 'Libro cosido', argolla: 'Argolla', flexible: 'Flexible' };
@@ -47,7 +47,7 @@ export function crearPartes(e) {
     <button type="button" class="ed-parte ed-parte-elastico" data-parte="elastico" aria-label="Cierre elástico"><i></i><i></i></button>
     <button type="button" class="ed-parte ed-parte-anillos" data-parte="anillos" aria-label="Anillos">${'<i></i>'.repeat(17)}</button>
     <button type="button" class="ed-parte ed-parte-papel" data-parte="papel" aria-label="Hojas"></button>
-    <button type="button" class="ed-parte ed-parte-contra" data-parte="contra" aria-label="Contratapa"></button>
+    <button type="button" class="ed-parte ed-parte-contra" data-parte="contra" aria-label="Contraportada"></button>
     <button type="button" class="ed-parte ed-parte-cinta" data-parte="cinta" aria-label="Cinta separadora"></button>
     <div class="ed-medidas" hidden>
       <i class="ed-cota-v"><b>210 mm</b></i>
@@ -80,24 +80,29 @@ export function crearPartes(e) {
   raiz.append(lateral);
 
   // ----- lectura -----
-  const enPortada = () => e.superficie() === 'portada';
+  // Vista por detrás, la agenda es la misma tapa en espejo: el lomo queda a la derecha y el elástico a la izquierda
+  const atras = () => e.superficie() === 'contraportada';
+  const enPortada = () => e.superficie() === 'portada' || atras();
   const mat = () => materia.materiales();
   const info = () => materia.info();
   const paleta = () => e.paleta();
   const ficha = (v) => {
+    if (esHex(v)) return v;
     const p = paleta();
     if (v === 'fondo') return p.fondo;
     if (v === 'acento') return p.acento;
     const m = /^tono([0-4])$/.exec(v || '');
     return m ? p.tonos[+m[1]] : p.tonos[4];
   };
-  // Color con el que se ve la contratapa y el lomo: el del material si va estampada
+  // Color con el que se ve la contraportada y el lomo: el del material si va estampada
   const colorContra = () => (materia.estampa() ? materia.estampa().base : ficha(materia.contra()));
   const colorDetalle = () => {
     const t = info().tonoDetalleObj;
     if (t && esHex(t.hex)) return t.hex;
     return materia.estampa() ? mezclarHex(materia.estampa().base, '#000000', 0.3) : paleta().tonos[4];
   };
+  // Por detrás, lo que asoma debajo es el filo de la portada
+  const colorPortada = () => { const c = !(materia.estampa() || (e.externa && e.externa())) && e.colorPortada ? e.colorPortada() : ''; return materia.estampa() ? materia.estampa().base : c || paleta().tonos[3]; };
   const lomoVisible = () => materia.lomo() || `${e.nombre() || 'Tu nombre'} · 2027`;
   const admite = () => {
     const enc = info().encuadernacionObj;
@@ -106,7 +111,7 @@ export function crearPartes(e) {
   const partesVisibles = () => {
     if (!enPortada()) return ['papel'];
     const a = admite();
-    return ['tapa', a.lomo && 'lomo', a.anillos && 'anillos', 'contra', 'papel', a.elastico && 'elastico', a.cinta && 'cinta'].filter(Boolean);
+    return [!atras() && 'tapa', atras() && 'contra', a.lomo && 'lomo', a.anillos && 'anillos', !atras() && 'contra', 'papel', a.elastico && 'elastico', a.cinta && 'cinta'].filter(Boolean);
   };
 
   // ----- pintado de lo físico -----
@@ -122,6 +127,7 @@ export function crearPartes(e) {
     if (estampa && portada) raiz.dataset.estampada = estampa.tipo; else delete raiz.dataset.estampada;
     const s = raiz.style;
     s.setProperty('--fis-contra', colorContra());
+    s.setProperty('--fis-abajo', atras() ? colorPortada() : colorContra());
     s.setProperty('--fis-canto', i.papelObj.cantoHex || '#eadfc8');
     s.setProperty('--fis-papel', i.papelObj.hexPantalla || '#f4ecdc');
     s.setProperty('--fis-tapa', estampa ? estampa.base : 'transparent');
@@ -139,14 +145,14 @@ export function crearPartes(e) {
     parteEl('elastico').hidden = !(portada && a.elastico && m.elastico);
     parteEl('cinta').hidden = !(portada && a.cinta && m.cinta);
     bajo.querySelector('.ed-fis-cinta').hidden = !(a.cinta && m.cinta);
-    parteEl('contra').hidden = !portada;
+    parteEl('contra').hidden = !portada || atras();
     parteEl('papel').hidden = !portada;
     const visibles = partesVisibles();
     if (sel && !visibles.includes(sel)) sel = null;
     for (const b of alto.querySelectorAll('[data-parte]')) b.classList.toggle('ed-parte-sel', b.dataset.parte === sel);
-    superficieEl.classList.toggle('ed-tapa-sel', sel === 'tapa' || (sel === 'papel' && !portada));
+    superficieEl.classList.toggle('ed-tapa-sel', sel === 'tapa' || (sel === 'contra' && atras()) || (sel === 'papel' && !portada));
     bajo.classList.toggle('ed-canto-sel', sel === 'papel');
-    bajo.classList.toggle('ed-contra-sel', sel === 'contra');
+    bajo.classList.toggle('ed-contra-sel', sel === 'contra' && !atras());
     bajo.classList.toggle('ed-cinta-sel', sel === 'cinta');
     lista.innerHTML = visibles.map((id) => `<button type="button" data-parte="${id}" aria-pressed="${id === sel}">${NOMBRE_CORTO[id] || NOMBRE_PARTE[id]}</button>`).join('');
   }
@@ -265,8 +271,9 @@ export function crearPartes(e) {
   function coloresPortada() {
     const c = e.colores ? e.colores() : null;
     if (!c) return '';
-    return (c.tapa ? `<button type="button" class="ed-cap-color" data-fis="color-portada" data-v="@tapa"><i style="--c:${c.tapa}"></i><span>Color de la tapa</span></button>` : '')
-      + (c.piezas.length ? `<p class="ed-cap-t">Colores de tus piezas</p><div class="ed-cap-tonos">${c.piezas.map((x) => `<button type="button" class="ed-mat-tono" data-fis="color-portada" data-v="${esc(x.valor)}" aria-label="Cambiar el color ${esc(x.plano)} en toda la portada" title="Cambiar en toda la portada" style="--c:${x.plano}"></button>`).join('')}</div>` : '');
+    const cara = atras() ? 'contraportada' : 'portada';
+    return (c.tapa && !atras() ? `<button type="button" class="ed-cap-color" data-fis="color-portada" data-v="@tapa"><i style="--c:${c.tapa}"></i><span>Color de la tapa</span></button>` : '')
+      + (c.piezas.length ? `<p class="ed-cap-t">Colores de tus piezas</p><div class="ed-cap-tonos">${c.piezas.map((x) => `<button type="button" class="ed-mat-tono" data-fis="color-portada" data-v="${esc(x.valor)}" aria-label="Cambiar el color ${esc(x.plano)} en toda la ${cara}" title="Cambiar en toda la ${cara}" style="--c:${x.plano}"></button>`).join('')}</div>` : '');
   }
   function contenidoCapsula() {
     const m = mat();
@@ -305,12 +312,15 @@ export function crearPartes(e) {
            <p>Déjalo vacío para que lleve tu nombre y el año.</p>`;
     }
     if (sel === 'contra') {
-      if (materia.estampa()) return titulo('Contratapa', i.tonoCubiertaObj ? i.tonoCubiertaObj.nombre : '') + '<p>Va en el mismo material y tono que la tapa.</p>';
+      const disenar = atras() ? '' : '<button type="button" class="ed-cap-bt" data-fis="ir-atras">Diseñar la contraportada</button>';
+      const estampa = materia.estampa();
+      if (estampa) return titulo('Contraportada', i.tonoCubiertaObj ? i.tonoCubiertaObj.nombre : '') + '<p>Va en el mismo material y tono que la tapa. Lo que pongas en ella va estampado, sin colores ni fotos.</p>' + disenar;
       const actual = materia.contra();
-      return titulo('Contratapa')
-        + `<div class="ed-cap-vista ed-cap-vista-contra" style="--c:${colorContra()}"></div>
-           <div class="ed-cap-tonos">${FICHAS_CONTRA.map((f) => `<button type="button" class="ed-mat-tono" data-fis="contra" data-v="${f}" aria-pressed="${f === actual}" aria-label="${NOMBRE_FICHA[f]}" title="${NOMBRE_FICHA[f]}" style="--c:${ficha(f)}"></button>`).join('')}</div>
-           <p>El color de atrás sale de la paleta de tu portada.</p>`;
+      const otro = esHex(actual) ? actual : '';
+      return titulo('Contraportada')
+        + `<div class="ed-cap-tonos">${FICHAS_CONTRA.map((f) => `<button type="button" class="ed-mat-tono" data-fis="contra" data-v="${f}" aria-pressed="${f === actual}" aria-label="${NOMBRE_FICHA[f]}" title="${NOMBRE_FICHA[f]}" style="--c:${ficha(f)}"></button>`).join('')}</div>
+           ${atras() ? `<button type="button" class="ed-cap-color" data-fis="color-portada" data-v="@tapa"><i style="--c:${otro || colorContra()}"></i><span>Otro color</span></button>${coloresPortada()}` : ''}
+           <p>El lomo lleva el mismo color.</p>${disenar}`;
     }
     return '';
   }
@@ -323,7 +333,7 @@ export function crearPartes(e) {
     const r = nodo && !nodo.hidden ? nodo.getBoundingClientRect() : tapa;
     const cw = capsula.offsetWidth;
     const ch = capsula.offsetHeight;
-    const aLaIzquierda = sel === 'lomo' || sel === 'anillos';
+    const aLaIzquierda = atras() ? sel === 'elastico' || sel === 'papel' : sel === 'lomo' || sel === 'anillos';
     let x;
     let y;
     if (e.estrecho()) {
@@ -334,8 +344,8 @@ export function crearPartes(e) {
       const izquierda = tapa.left - base.left - cw - 22;
       x = aLaIzquierda && izquierda >= 6 ? izquierda : (derecha + cw <= base.width - 6 ? derecha : (izquierda >= 6 ? izquierda : base.width - cw - 8));
       y = r.top - base.top + r.height / 2 - ch / 2;
-      if (sel === 'contra') y = tapa.bottom - base.top - ch;
-      if (sel === 'tapa') y = tapa.top - base.top + 8;
+      if (sel === 'contra' && !atras()) y = tapa.bottom - base.top - ch;
+      if (sel === 'tapa' || (sel === 'contra' && atras())) y = tapa.top - base.top + 8;
     }
     capsula.style.left = Math.round(Math.max(6, Math.min(base.width - cw - 6, x))) + 'px';
     capsula.style.top = Math.round(Math.max(52, Math.min(base.height - ch - 8, y))) + 'px';
@@ -362,7 +372,7 @@ export function crearPartes(e) {
   let esperaPanel = 0;
   function pintar(conservarFoco) {
     pintarFisico();
-    const firma = JSON.stringify([materia.leer(), paleta(), enPortada(), !!(e.externa && e.externa()), sel]);
+    const firma = JSON.stringify([materia.leer(), paleta(), e.superficie(), !!(e.externa && e.externa()), sel]);
     if (firma !== firmaPanel) { firmaPanel = firma; pintarPanel(); } else {
       // Nada de la bandeja cambió, pero el arte de la portada puede haberlo hecho: las miniaturas se
       // vuelven a copiar cuando la página lleva un rato quieta
@@ -389,6 +399,7 @@ export function crearPartes(e) {
   function aplicar(clave, valor, ancla) {
     if (clave === 'cerrar') return seleccionar(null);
     if (clave === 'color-portada') { if (e.abrirColor) e.abrirColor(valor, ancla); return undefined; }
+    if (clave === 'ir-atras') { if (e.irA) e.irA('contraportada'); return undefined; }
     if (clave === 'abrir-fondo') { if (e.abrirPestana) e.abrirPestana('x-fondo'); return undefined; }
     if (clave === 'contra') return materia.fijar({ contra: valor }, 'mesa');
     if (clave === 'cinta' || clave === 'elastico') return materia.fijar({ materiales: { [clave]: valor === '1' } }, 'mesa');
@@ -419,7 +430,7 @@ export function crearPartes(e) {
     const interruptor = clave === 'cinta' || clave === 'elastico';
     aplicar(clave, v, b);
     // El control pulsado se ha rehecho: sin esto el foco cae en la página y los atajos dejan de responder
-    devolverFoco(contenedor, clave === 'cerrar' || clave === 'abrir-fondo' ? '' : interruptor ? `[data-fis="${clave}"]` : `[data-fis="${clave}"][data-v="${v}"]`);
+    devolverFoco(contenedor, ['cerrar', 'abrir-fondo', 'ir-atras'].includes(clave) ? '' : interruptor ? `[data-fis="${clave}"]` : `[data-fis="${clave}"][data-v="${v}"]`);
   };
   oir(panel, 'click', alClic);
   oir(capsula, 'click', alClic);
@@ -471,6 +482,8 @@ export function crearPartes(e) {
       return { abajo: portada ? (medidas ? 96 : e.estrecho() ? 22 : 78) : (medidas ? 64 : 0), lados: medidas ? 62 : (portada ? 10 : 0) };
     },
     refrescar: () => pintar(true),
+    /** Color #rrggbb de la contraportada y el lomo, con el que se ven. */
+    colorContra,
     pintarPrecio,
     seleccionar,
     deseleccionar: () => seleccionar(null),

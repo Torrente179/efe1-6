@@ -16,7 +16,10 @@ import '../../estilos/pedido.css';
   <main class="pd" id="pd">
     <section aria-labelledby="pd-titulo">
       <h1 class="titular" id="pd-titulo">Tu pedido</h1>
-      <div class="pd-portada" id="pd-portada" role="img" aria-label="Portada de tu agenda"></div>
+      <div class="pd-tapas">
+        <div class="pd-portada" id="pd-portada" role="img" aria-label="Portada de tu agenda"></div>
+        <div class="pd-portada pd-atras" id="pd-atras" role="img" aria-label="Contraportada de tu agenda" hidden></div>
+      </div>
       <dl class="pd-datos">
         <div><dt>Agenda</dt><dd id="pd-agenda">Agenda 2027</dd></div>
         <div><dt>Versículo</dt><dd id="pd-versiculo"></dd></div>

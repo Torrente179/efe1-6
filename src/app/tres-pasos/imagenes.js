@@ -8,7 +8,7 @@ const ALMACEN = 'imagenes';
 const LADO_MAESTRO_MAX = 2560;
 const LADO_PROXY_MAX = 960;
 const PATRON_ASSET_ID = /^img_[a-f0-9]{16,40}$/;
-const SUPERFICIES_MODELO = ['portada', 'paginas', 'mes', 'dia', 'notas'];
+const SUPERFICIES_MODELO = ['portada', 'contraportada', 'paginas', 'mes', 'dia', 'notas'];
 
 const cacheProxyUrl = new Map();
 const cacheMaestroUrl = new Map();
@@ -409,7 +409,7 @@ export async function leerBlobMaestro(assetId) {
 }
 
 /**
- * Recorre diseno?.modelo (portada, paginas, mes, dia, notas y todas las claves de retoques)
+ * Recorre diseno?.modelo (portada, contraportada, paginas, mes, dia, notas y todas las claves de retoques)
  * y devuelve la lista sin duplicados de todos los el.assetId válidos.
  */
 export function recolectarActivosDiseno(diseno) {
