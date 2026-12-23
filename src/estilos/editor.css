@@ -557,7 +557,7 @@
 }
 
 .ed-mano .ed-mesa, .ed-mano .ed-capa-el .ed-el { cursor: grab; }
-.ed-arrastrando-mesa, .ed-arrastrando-mesa * { cursor: grabbing !important; }
+.ed-arrastrando-mesa .ed-mesa { cursor: grabbing !important; }
 
 .ed-caja-sup { position: relative; flex: none; }
 .ed-caja-sup.ed-cambia { animation: ed-cambia 420ms var(--suave, ease) both; }
@@ -1483,6 +1483,10 @@
   transform-origin: 0 50%;
   transition: transform 420ms cubic-bezier(0.2, 0.9, 0.25, 1.12);
 }
+/* Lo que no se ve en la bandeja no cuenta para componer el cuadro: con más de cien portadas pintadas, mover
+   cualquier cosa sobre la mesa costaba 4 ms más */
+.ed-plantilla { content-visibility: auto; contain-intrinsic-size: auto 130px auto 226px; overflow-clip-margin: 18px; }
+.ed-estrecho .ed-plantilla { contain-intrinsic-size: auto 76px auto 130px; }
 .ed-mini-plantilla canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 /* Bisagra del lomo y brillo de la tapa */
 .ed-mini-plantilla::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
@@ -1662,7 +1666,8 @@
 .ed-moviendo .ed-asa, .ed-moviendo .ed-tallo { opacity: 0; }
 .ed-marco.ed-marco-fuera { opacity: 0; }
 
-.ed-camara .ed-caja-sup { will-change: transform; }
+/* Ampliada se queda en su propia capa: si no, cada vez que se empieza a mover habría que volver a pintarla */
+.ed-camara .ed-caja-sup, .ed-ampliada .ed-caja-sup { will-change: transform; }
 .ed-acerca .ed-sobre, .ed-acerca .ed-medidas { opacity: 0; }
 .ed-sobre, .ed-medidas { transition: opacity 100ms ease; }
 /* El grano se mezcla con toda la tapa y es lo más caro de volver a componer: descansa mientras se acerca */

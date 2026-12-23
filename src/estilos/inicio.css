@@ -296,21 +296,22 @@ html.sin-pila #h-nombre { height: 100svh; }
 #h-nombre .credito-corto { display: none; }
 
 /* ---------- La barra, sobre el cielo ----------
-   Mientras se ve esta hoja, la marca y los pasos van en blanco y sin cartela */
+   Mientras se ve esta hoja, la marca y los pasos van en blanco y sin cartela. El camino va escrito
+   entero: con un :has() abierto, cada cambio del documento volvía a calcular todos los botones */
 html:not(.pm-activo):not(.sin-pila) .barra .marca,
-html:has(#h-nombre[data-activa]) .barra .marca { color: #fff; }
+html:has(> body > main > #h-nombre[data-activa]) .barra .marca { color: #fff; }
 .barra .marca, .ruta { transition: color 300ms ease, background-color 300ms ease, border-color 300ms ease; }
 html:not(.pm-activo):not(.sin-pila) .ruta,
-html:has(#h-nombre[data-activa]) .ruta { border-color: transparent; background: transparent; }
+html:has(> body > main > #h-nombre[data-activa]) .ruta { border-color: transparent; background: transparent; }
 html:not(.pm-activo):not(.sin-pila) .ruta button:not([aria-current]),
-html:has(#h-nombre[data-activa]) .ruta button:not([aria-current]) { color: #fff; }
+html:has(> body > main > #h-nombre[data-activa]) .ruta button:not([aria-current]) { color: #fff; }
 html:not(.pm-activo):not(.sin-pila) .ruta button:not([aria-current]) b,
-html:has(#h-nombre[data-activa]) .ruta button:not([aria-current]):not(.hecho) b { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75); }
-html:has(#h-nombre[data-activa]) .ruta button.hecho:not([aria-current]) b { background: #fff; color: var(--tinta); }
+html:has(> body > main > #h-nombre[data-activa]) .ruta button:not([aria-current]):not(.hecho) b { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75); }
+html:has(> body > main > #h-nombre[data-activa]) .ruta button.hecho:not([aria-current]) b { background: #fff; color: var(--tinta); }
 html:not(.pm-activo):not(.sin-pila) .ruta button[aria-current],
-html:has(#h-nombre[data-activa]) .ruta button[aria-current] { background: var(--papel); color: var(--tinta); }
+html:has(> body > main > #h-nombre[data-activa]) .ruta button[aria-current] { background: var(--papel); color: var(--tinta); }
 html:not(.pm-activo):not(.sin-pila) .ruta button[aria-current] b,
-html:has(#h-nombre[data-activa]) .ruta button[aria-current] b { background: var(--tinta); color: var(--papel); }
+html:has(> body > main > #h-nombre[data-activa]) .ruta button[aria-current] b { background: var(--tinta); color: var(--papel); }
 
 /* ---------- Movimiento ---------- */
 @keyframes inicio-sol { from { transform: translateY(22svh) scale(0.72); opacity: 0.2; } }

@@ -3471,6 +3471,9 @@ export function crearEditor(op) {
   // Por turnos y sin parar la página: algunas portadas se dibujan con pincel y tardan. Si mientras espera
   // su turno la plantilla deja de verse (otra familia, otra búsqueda), vuelve a la vigía
   const colaMinis = new Set();
+  // Las casillas que no se ven no se pintan (content-visibility): se vigila la casilla, no lo de dentro
+  const cajaMini = (m) => m.closest('.ed-plantilla') || m;
+  const miniDe = (n) => (n.dataset.mini ? n : n.querySelector('[data-mini]'));
   let turnoMinis = 0;
   function pintarCola() {
     if (turnoMinis || !colaMinis.size) return;
@@ -3480,7 +3483,7 @@ export function crearEditor(op) {
       for (const mini of colaMinis) {
         colaMinis.delete(mini);
         if (!S.vivo || !mini.isConnected) continue;
-        if (!mini.offsetParent) { vigiaMinis.observe(mini); continue; }
+        if (!cajaMini(mini).offsetParent) { vigiaMinis.observe(cajaMini(mini)); continue; }
         pintarMini(mini);
         if (performance.now() - t > 7) break;
       }
@@ -3493,19 +3496,20 @@ export function crearEditor(op) {
     const minis = [...panel.querySelectorAll('[data-mini]')];
     if (typeof IntersectionObserver === 'undefined') { minis.forEach(pintarMini); return; }
     vigiaMinis = new IntersectionObserver((vistas) => {
-      for (const v of vistas) if (v.isIntersecting) { vigiaMinis.unobserve(v.target); colaMinis.add(v.target); }
+      for (const v of vistas) if (v.isIntersecting) { vigiaMinis.unobserve(v.target); colaMinis.add(miniDe(v.target)); }
       pintarCola();
     }, { root: panel, rootMargin: '300px' });
-    minis.forEach((m) => vigiaMinis.observe(m));
+    minis.forEach((m) => vigiaMinis.observe(cajaMini(m)));
     if (vigiaObras) vigiaObras.disconnect();
     vigiaObras = new IntersectionObserver((vistas) => {
       for (const v of vistas) if (v.isIntersecting) {
         vigiaObras.unobserve(v.target);
-        const P = PLANTILLAS.find((p) => p.id === v.target.dataset.mini);
-        if (P) precargarObras(versionPlantilla(P, +v.target.dataset.k || 0), 'mini');
+        const { mini, k } = miniDe(v.target).dataset;
+        const P = PLANTILLAS.find((p) => p.id === mini);
+        if (P) precargarObras(versionPlantilla(P, +k || 0), 'mini');
       }
     }, { root: panel, rootMargin: '1800px' });
-    minis.forEach((m) => vigiaObras.observe(m));
+    minis.forEach((m) => vigiaObras.observe(cajaMini(m)));
   }
 
   // ----- pestaña «Piezas»: kits para armar por partes (piezas-kit.js, src/contenido/kits.json) -----

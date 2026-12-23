@@ -1799,7 +1799,7 @@ if (fino) {
 }
 
 function imanes(ev) {
-  if (reducido) return;
+  if (reducido || ev.buttons) return;   // con algo en la mano (la mesa), ni se mide ni se mueve ningún botón
   for (const b of $$('.boton.iman')) {
     const r = b.getBoundingClientRect();
     if (!r.width) continue;

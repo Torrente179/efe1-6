@@ -1095,13 +1095,13 @@ export function crearManos(e) {
     quietar(140);
   }
   function gestoMesa(ev) {
-    let p0;
+    let p0; let medio;
     return {
       camara: true, umbral: 2,
-      arranca() { viaje = null; p0 = S.pan.slice(); moverCamara(false); raiz.classList.add('ed-arrastrando-mesa'); return true; },
+      arranca() { viaje = null; p0 = S.pan.slice(); medio = [mesa.clientWidth / 2, mesa.clientHeight / 2]; moverCamara(false); raiz.classList.add('ed-arrastrando-mesa'); return true; },
       cuadro() {
         const l = e.limitesPan(S.zoom);
-        S.pan = [conGoma(p0[0] + g.x - g.x0, -l[0], l[0], mesa.clientWidth / 2), conGoma(p0[1] + g.y - g.y0, -l[1], l[1], mesa.clientHeight / 2)];
+        S.pan = [conGoma(p0[0] + g.x - g.x0, -l[0], l[0], medio[0]), conGoma(p0[1] + g.y - g.y0, -l[1], l[1], medio[1])];
         return false;
       },
       pinta: pintarCamara,
