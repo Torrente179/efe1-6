@@ -22,7 +22,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.815,
+   "y": 0.805,
    "w": 0.74,
    "rot": 0,
    "texto": "Sara",
@@ -40,7 +40,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.888,
+   "y": 0.872,
    "w": 0.86,
    "rot": 0,
    "texto": "ALZARÉ MIS OJOS A LOS MONTES",
@@ -56,7 +56,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.911,
+   "y": 0.895,
    "w": 0.86,
    "rot": 0,
    "texto": "SALMO 121:1 · 2027",

@@ -1,7 +1,7 @@
 {
  "id": "demo-ballena",
  "nombre": "Ballena",
- "orden": 19,
+ "orden": 17,
  "coleccion": "Colección Efe1:6",
  "fondo": {
   "motivo": "liso",
@@ -26,7 +26,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.17,
+   "y": 0.145,
    "w": 0.64,
    "rot": 0,
    "texto": "Sara",
@@ -44,7 +44,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.268,
+   "y": 0.212,
    "w": 0.7,
    "rot": 0,
    "texto": "MECANA, CHOCÓ · 2027",

@@ -26,7 +26,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.15,
+   "y": 0.145,
    "w": 0.78,
    "rot": 0,
    "texto": "Sara",
@@ -44,7 +44,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.235,
+   "y": 0.212,
    "w": 0.8,
    "rot": 0,
    "texto": "PÁRAMO DE SUMAPAZ · 2027",
