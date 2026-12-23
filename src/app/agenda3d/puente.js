@@ -142,13 +142,14 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, r
     const c = contenedor.getBoundingClientRect(), h = hoja.getBoundingClientRect(), cw = contenedor.clientWidth, ch = contenedor.clientHeight;
     if (!c.width || !c.height || !cw || !ch) return false;
     const e = motor.estado(), plena = e.abierta || e.enMesa;
-    const k = c.width / cw, izq = (c.left - h.left) / k, arr = (c.top - h.top) / k, der = (h.right - c.right) / k, aba = (h.bottom - c.bottom) / k;
+    const k0 = c.width / cw, k = Math.abs(k0 - 1) < 0.004 ? 1 : k0;      // clientWidth viene redondeado
+    const izq = (c.left - h.left) / k, arr = (c.top - h.top) / k, der = (h.right - c.right) / k, aba = (h.bottom - c.bottom) / k;
     // cerrada, a los lados cabe además la tapa abierta: al abrirla pasa por encima de la página
     const lado = plena ? Infinity : Math.max(cw * 0.3, 265 * Math.min(cw / 208, ch / 252) - cw / 2 + 40), arriba = plena ? Infinity : ch * 0.32, abajo = plena ? Infinity : ch * 0.3;
     const [l, t, r, b] = [Math.min(izq, lado), Math.min(arr, arriba), Math.min(der, lado), Math.min(aba, abajo)].map((v) => Math.max(0, plena ? Math.ceil(v) : Math.round(v)));
     const w0 = Math.round(cw) + l + r, a0 = Math.round(ch) + t + b, fijo = ch > (h.height / k) * 0.6;
     // el lienzo: lo que se pinta, o la hoja entera
-    const X = fijo ? Math.max(0, Math.ceil(izq)) : l, Y = fijo ? Math.max(0, Math.ceil(arr)) : t, w = fijo ? Math.ceil(h.width / k) : w0, a = fijo ? Math.ceil(h.height / k) : a0;
+    const X = fijo ? Math.max(0, Math.round(izq)) : l, Y = fijo ? Math.max(0, Math.round(arr)) : t, w = fijo ? Math.round(h.width / k) : w0, a = fijo ? Math.round(h.height / k) : a0;
     const libre = { x: X, y: Y, w: cw, h: ch }, recorte = fijo && !plena ? { x: X - l, y: Y - t, w: w0, h: a0 } : null;
     Object.assign(lienzo.style, { left: -X + 'px', top: -Y + 'px', width: w + 'px', height: a + 'px' });
     // si el hueco cambió de sitio (al abrirla la página se reacomoda), la agenda va de uno a otro

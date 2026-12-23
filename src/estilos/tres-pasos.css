@@ -1371,3 +1371,10 @@ body:has(.final.de-cerca) .barra .marca { visibility: hidden; }      /* si no, c
 @media (max-width: 640px) { .lupa { width: 100vw; height: 100dvh; border-radius: 0; } .lupa-cab { padding: 10px 12px 10px 16px; } .lupa-cab p { font-size: 13px; } }
 
 a.mini { text-decoration: none; color: inherit; }
+
+/* Pantallas muy angostas: con dos dedos ya se acerca, y el precio y el pedido caben en una línea */
+@media (max-width: 359px) {
+  .final.hojeando .hojeo-zoom { display: none; }
+  #h-agenda .hojeando .avance .boton { padding: 0 12px; font-size: 13px; }
+  .final.hojeando .precio-insignia, .final.hojeando .precio-insignia > * { font-size: 14px; }
+}
