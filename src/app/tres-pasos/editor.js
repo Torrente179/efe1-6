@@ -1368,6 +1368,7 @@ async function reducirImagen(archivo) {
 
 // ---------- Iconos ----------
 const ICONOS = {
+  voltear: '<path d="M12 4.5v15" stroke-dasharray="2 2.4"/><path d="M9 6.5H6A1.5 1.5 0 0 0 4.5 8v8A1.5 1.5 0 0 0 6 17.5h3"/><path d="M15 6.5h3A1.5 1.5 0 0 1 19.5 8v5M17.3 11.2l2.2 2.2 2.2-2.2"/>',
   deshacer: '<path d="M7 8h6.5a4.5 4.5 0 0 1 0 9H9"/><path d="M10 5 7 8l3 3"/>',
   rehacer: '<path d="M17 8h-6.5a4.5 4.5 0 0 0 0 9H15"/><path d="m14 5 3 3-3 3"/>',
   frente: '<rect x="9" y="9" width="10" height="10" rx="1.6" fill="currentColor"/><path d="M5 14.5V6.6A1.6 1.6 0 0 1 6.6 5h7.9"/>',
@@ -1559,6 +1560,7 @@ export function crearEditor(op) {
             </div>
           </div>
         </div>
+        <button type="button" class="ed-voltear" data-dar-vuelta>${icono('voltear')}<span></span></button>
         <div class="ed-zoom" role="group" aria-label="Zoom">
           <button type="button" class="ed-bt" data-accion="zoom-menos" aria-label="Alejar" title="Alejar">${icono('menos')}</button>
           <button type="button" class="ed-bt ed-zoom-n" data-accion="zoom-ajustar" title="Ajustar a la mesa">100 %</button>
@@ -3178,6 +3180,7 @@ export function crearEditor(op) {
     else if ((n = de('[data-version]'))) aplicarPlantilla(n.dataset.version, +n.dataset.k || 0);
     else if ((n = de('[data-plantilla]'))) { aplicarPlantilla(n.dataset.plantilla, +n.dataset.k || 0); abrirVersiones(n.dataset.plantilla); marcarPlantilla(); }
     else if ((n = de('[data-pliego]'))) cambiarSuperficie(n.dataset.pliego);
+    else if (de('[data-dar-vuelta]')) cambiarSuperficie(S.sup === 'portada' ? 'contraportada' : 'portada');
     else if ((n = de('[data-modo]'))) cambiarSuperficie(esTapa(n.dataset.modo) ? n.dataset.modo : S.pliego);
     else if ((n = de('[data-accion]'))) { const estaba = !menu.hidden && menu.contains(n); accion(n.dataset.accion); if (estaba) cerrarMenu(); }
     else return;
@@ -3862,6 +3865,10 @@ export function crearEditor(op) {
     if (S.sup === 'contraportada') raiz.dataset.cara = 'atras'; else delete raiz.dataset.cara;
     raiz.classList.toggle('ed-externa', bloqueada());
     raiz.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === (esTapa(S.sup) ? S.sup : 'paginas'))));
+    const v = q('.ed-voltear');
+    v.hidden = !esTapa(S.sup);
+    v.querySelector('span').textContent = S.sup === 'portada' ? 'Atrás' : 'Portada';
+    v.setAttribute('aria-label', S.sup === 'portada' ? 'Atrás: ver la contraportada' : 'Portada: volver a la portada');
   }
 
   // ----- retoques por página -----
@@ -3935,7 +3942,7 @@ export function crearEditor(op) {
   });
 
   // ----- arranque -----
-  raiz.dataset.superficie = 'portada';
+  marcarSuperficie();
   const ro = new ResizeObserver(() => medir());
   ro.observe(mesa);
   ro.observe(raiz);

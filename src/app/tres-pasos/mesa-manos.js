@@ -1059,7 +1059,7 @@ export function crearManos(e) {
     motor.poner(tareaCamara);
   }
   function alRodar(ev) {
-    if (ev.target.closest('.ed-zoom, .ed-partes-lista')) return;
+    if (ev.target.closest('.ed-zoom, .ed-partes-lista, .ed-voltear')) return;
     const acerca = ev.ctrlKey || ev.metaKey;
     if (g && g.en) { ev.preventDefault(); return; }
     if (enc && enc.fijo) { ev.preventDefault(); anclar(); acercarEncuadre(Math.exp(-ev.deltaY * (Math.abs(ev.deltaY) < 40 && ev.ctrlKey ? 0.01 : 0.0018)), ev.clientX, ev.clientY); return; }
@@ -1155,7 +1155,7 @@ export function crearManos(e) {
   let toque = { id: null, t: 0 };
   function alBajarDedo(ev) {
     if (ev.pointerType !== 'touch' || e.bloqueada()) return;
-    if (ev.target.closest('.ed-zoom, .ed-partes-lista')) return;
+    if (ev.target.closest('.ed-zoom, .ed-partes-lista, .ed-voltear')) return;
     dedos.set(ev.pointerId, [ev.clientX, ev.clientY]);
     if (dedos.size !== 2 || S.editando) return;
     // El segundo dedo cambia el gesto: lo que empezó con uno vuelve a su sitio
@@ -1193,7 +1193,7 @@ export function crearManos(e) {
   }
 
   function alBajar(ev) {
-    if (ev.target.closest('.ed-zoom, .ed-partes-lista') || g) return;
+    if (ev.target.closest('.ed-zoom, .ed-partes-lista, .ed-voltear') || g) return;
     const medio = ev.button === 1;
     if (e.bloqueada()) return;
     if ((S.espacio && ev.button === 0) || medio) { ev.preventDefault(); anclar(); empezar(ev, gestoMesa(ev)); return; }

@@ -1921,9 +1921,15 @@
    La agenda vista por detrás (data-cara="atras"): la misma tapa en espejo. El lomo queda a la derecha,
    el elástico y el canto de las hojas a la izquierda, y debajo asoma la portada.
    ===================================================================================== */
-.ed-superficies .ed-corto { display: none; }
+.ed-superficies .ed-corto, .ed-voltear { display: none; }
 .ed-estrecho .ed-superficies .ed-largo { display: none; }
 .ed-estrecho .ed-superficies .ed-corto { display: inline; }
+/* En el celular no caben tres botones arriba: el primero dice la cara que se ve, y para darle la
+   vuelta a la agenda hay un botón a su lado, sobre la mesa */
+.ed-estrecho .ed-superficies [data-modo="contraportada"][aria-pressed="false"],
+.ed-estrecho[data-cara="atras"] .ed-superficies [data-modo="portada"] { display: none; }
+.ed-estrecho .ed-voltear:not([hidden]) { position: absolute; right: 6px; top: 50%; z-index: 5; display: grid; justify-items: center; gap: 1px; width: 54px; padding: 7px 0 6px; border: 0; border-radius: 16px; background: rgba(253, 252, 249, 0.94); box-shadow: 0 0 0 0.5px rgba(74, 60, 36, 0.16), 0 2px 6px -2px rgba(var(--fis-sombra), 0.28); color: var(--tinta, #151517); font-size: 11px; font-weight: 600; translate: 0 -50%; touch-action: manipulation; }
+.ed-voltear svg { display: block; width: 22px; height: 22px; }
 
 .ed-raiz[data-cara="atras"] .ed-superficie { border-radius: 6px 3px 3px 6px; background: var(--fis-contra, #fff); box-shadow: 1px 1px 1.5px rgba(10, 20, 40, 0.35); transition: outline-color 150ms ease, background-color 180ms ease; }
 .ed-raiz[data-cara="atras"][data-enc="flexible"] .ed-superficie { border-radius: 12px 3px 3px 12px; }
