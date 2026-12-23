@@ -464,7 +464,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     const g1 = cuerpo.matCgD.userData.u, g2 = cuerpo.matCgT.userData.u;
     g1.techo.value.set(izq > 0 || b < 0.02 ? 0.02 : thF === null ? b : PI - thF, M.W);
     g2.techo.value.set(izq + enAire() < N ? 0.02 : thU ?? b, M.W);
-    cuerpo.matPl.userData.u.techo.value.set(b, M.W);
+    cuerpo.matPl.userData.u.techo.value.set(b, M.W); cuerpo.matPlBajo.userData.u.techo.value.set(b, M.W);
   }
 
   function formar(dt) {

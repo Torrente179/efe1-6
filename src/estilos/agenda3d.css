@@ -100,6 +100,13 @@ button:disabled { opacity: 0.35; cursor: default; }
   .mandos .pastilla { padding: 8px 12px; font-size: 13px; }
   .mandos .pastilla.tinta { min-width: 72px; }
 }
+@media (max-width: 375px) {
+  .mandos { gap: 4px; }
+  .mandos .redondo { width: 34px; height: 34px; }
+  .mandos .pastilla { padding: 8px 10px; }
+  .mandos .pastilla.tinta { min-width: 66px; }
+  .mandos #voltear { min-width: 124px; }
+}
 @media (prefers-reduced-motion: reduce) {
   #lienzo { transition: none; }
 }

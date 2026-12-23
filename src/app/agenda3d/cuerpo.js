@@ -526,7 +526,7 @@ export function crearCuerpo(M, mats) {
   }
 
   // pliegues de las guardas: el papel que une cada tapa con el taco
-  const NG = 20, matPl = mats.guarda(true);
+  const NG = 20, matPl = mats.guarda(true), matPlBajo = mats.guarda(true);
   const plD = malla(geoTira(NG), matPl, true), plT = malla(geoTira(NG), matPl, true);
   plD.userData.parte = 'tapa'; plD.castShadow = plT.castShadow = false; grupo.add(plD, plT);
   const _pl = Array.from({ length: NG }, () => [0, 0]);
@@ -536,6 +536,8 @@ export function crearCuerpo(M, mats) {
    * la guarda cuando tiene hojas encima; sube: 1 al aire, 0 tapada por ellas
    */
   function actualizarPliegue(o, F, H, hoja, debajo, sube) {
+    // tapado por las hojas es papel como ellas: por la rendija del centro no asoma el color de la guarda
+    o.material = sube < 0.3 ? matPlBajo : matPl;
     // de la cara interior de la tapa (F: marco de la pila) a la esquina del taco, y de ahí a la hoja
     const A = [F.O[0] + F.d[0] * (M.XQ + 6) + F.ni[0] * 0.02, F.O[1] + F.d[1] * (M.XQ + 6) + F.ni[1] * 0.02];
     enCurva(M, hoja, 0.12, fin);
@@ -701,7 +703,7 @@ export function crearCuerpo(M, mats) {
   let T = null, B = null;
   return {
     grupo, M, portada, tras, giro, cinta, elastico, cgDel, cgTras, NCI, ACI,
-    matPortada, matContra, matLomo, matVuelta, matCanto, matCinta: matCi, matElastico: matEl, matCab, matCgD, matCgT, matPl,
+    matPortada, matContra, matLomo, matVuelta, matCanto, matCinta: matCi, matElastico: matEl, matCab, matCgD, matCgT, matPl, matPlBajo,
     crearHoja, formarHoja, formarCinta, actualizarElastico, der, izq,
     // la cara de arriba de cada pila, para saber sobre qué cae una hoja
     curvaDer: () => (der.o.visible ? der.curvas[NIV] : null), curvaIzq: () => (izq.o.visible ? izq.curvas[NIV] : null),
