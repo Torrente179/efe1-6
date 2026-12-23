@@ -23,6 +23,7 @@ import { datosDelArte, registrarArte, repintarArte, mascaraDelArte } from './oro
 import { seccionesFicha, pintarFicha } from './ficha.js';
 import { sanearDiseno } from '../../comun/sanear-diseno.js';
 import { sustitutaArte } from '../../comun/arte.js';
+import { creditoBiblias } from '../../comun/biblia.js';
 import { obrasSinVentaDiseno } from '../../comun/venta.js';
 import { calcularGeometria, infoMateriales, esCubiertaEstampada, disenoLlevaOro, elementosDePliego } from '../../comun/materiales.js';
 import ajustes from '../../contenido/agenda.json';
@@ -283,12 +284,15 @@ function pintarPresentacion(corte, diseno) {
   const linea = (clase, texto) => { const s = document.createElement('span'); s.className = clase; if (texto != null) s.textContent = texto; return s; };
   const pie = linea('pp-pie');
   pie.append(linea('', `Agenda ${ANIO}`), linea('pp-codigo', diseno.codigo || ''));
+  const m = diseno.modelo;
+  const biblias = creditoBiblias([m.portada, m.contraportada, m.paginas, m.mes, m.dia, m.notas, ...Object.values(m.retoques || {})]);
   marco.append(
     linea('pp-de', 'Esta agenda es de'),
     linea('pp-nombre', diseno.nombre || ''),
     linea('pp-linea'),
     linea('pp-verso', diseno.versiculo ? `«${diseno.versiculo.texto}»` : ''),
     linea('pp-ref', diseno.versiculo ? `${diseno.versiculo.cita} · Reina-Valera 1909` : ''),
+    ...(biblias ? [linea('pp-biblias', biblias)] : []),
     pie
   );
   corte.append(marco);

@@ -6,6 +6,7 @@
 
 import { pintarElementos, FORMAS, inicialesPliego, inicialesPaginas } from '../tres-pasos/editor.js';
 import { ANCHO_PT, ALTO_PT, mm } from './pagina.js';
+import { entreComillas } from '../../comun/biblia.js';
 import datosAgenda from '../../contenido/agenda.json';
 
 const ORO_PLANO = '#c9993a';
@@ -422,7 +423,7 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
     }
 
     if (el.tipo === 'texto' || el.tipo === 'versiculo') {
-      let tx = el.tipo === 'versiculo' ? `«${el.texto || ''}»` : String(el.texto || '');
+      let tx = el.tipo === 'versiculo' ? entreComillas(el) : String(el.texto || '');
       if (el.ligado === 'agenda') tx = `Agenda de ${nombreCliente}`;
       else if (tx === 'Enero') tx = MESES[mesIdx];
       else if (tx === '2027') tx = String(anio);

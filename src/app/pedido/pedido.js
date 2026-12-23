@@ -7,6 +7,7 @@ import { recolectarActivosDiseno, leerBlobMaestro, procesarImagenUsuario } from 
 import { normalizarMateriales, calcularImporte, disenoLlevaOro, infoMateriales } from '../../comun/materiales.js';
 import { enviarArchivos, FalloEnvio, MENSAJES, avisoDeAlmacen } from './envio.js';
 import { obrasSinVenta, esLicenciaPendiente } from '../../comun/venta.js';
+import { muestraVersiculo, resumirCitas, versiculosDe } from '../../comun/biblia.js';
 
 const $ = (s) => document.querySelector(s);
 const formulario = $('#pd-form');
@@ -96,16 +97,18 @@ function pintarTotal(importe, pais) {
   }
 }
 
+// Con portada del modo avanzado, la de la mesa no va en la agenda
+const versiculosDelPedido = (pedido) => versiculosDe(pedido.portada.origen === 'avanzado' ? { ...pedido.modelo, portada: null } : pedido.modelo, pedido.versiculo);
+
 function pintarResumen(pedido, tienda, importe) {
   $('#pd-agenda').textContent = pedido.nombre ? `Agenda 2027 de ${pedido.nombre}` : 'Agenda 2027';
   const v = $('#pd-versiculo');
-  if (pedido.versiculo) {
-    v.textContent = pedido.versiculo.cita;
+  const vs = versiculosDelPedido(pedido);
+  v.textContent = resumirCitas(vs) || (vs.length ? 'Con versículo' : 'Sin versículo');
+  if (vs.length === 1) {
     const texto = document.createElement('small');
-    texto.textContent = `«${pedido.versiculo.texto}»`;
+    texto.textContent = muestraVersiculo(vs[0]);
     v.append(texto);
-  } else {
-    v.textContent = 'Sin versículo';
   }
   const n = pedido.estado.fechas.length;
   $('#pd-fechas').textContent = n === 0 ? 'Sin fechas marcadas' : n === 1 ? '1 fecha marcada' : `${n} fechas marcadas`;
@@ -249,7 +252,7 @@ async function crearPedido(pedido) {
     diseno: {
       codigo: pedido.codigo,
       nombre: pedido.nombre,
-      versiculo: pedido.versiculo ? pedido.versiculo.cita : '',
+      versiculo: resumirCitas(versiculosDelPedido(pedido)),
       fechas: pedido.estado.fechas.length,
       portada: pedido.portada.origen,
       lomo: typeof pedido.lomo === 'string' ? pedido.lomo : ''

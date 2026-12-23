@@ -1,0 +1,7 @@
+[
+  { "id": "rv1909", "idioma": "es", "nombre": "Reina-Valera 1909", "comillas": ["«", "»"], "dentro": ["“", "”"], "licencia": "Dominio público", "fuente": "https://ebible.org/details.php?id=spaRV1909" },
+  { "id": "nbv", "idioma": "es", "nombre": "Nueva Biblia Viva", "comillas": ["«", "»"], "dentro": ["“", "”"], "licencia": "CC BY-SA 4.0", "fuente": "https://ebible.org/spaonbv/copyright.htm",
+    "aviso": "Biblica® Open Nueva Biblia Viva™. Copyright © 2006, 2008 by Biblica, Inc. “Biblica” es una marca registrada en la oficina de Patentes y Marcas de los Estados Unidos por Biblica, Inc. Usado con permiso. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. Licencia CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). La obra original está disponible gratis en www.biblica.com y open.bible. En las citas solo se ajustan las comillas y las rayas." },
+  { "id": "kjv", "idioma": "en", "nombre": "King James", "comillas": ["“", "”"], "dentro": ["‘", "’"], "licencia": "Dominio público", "fuente": "https://ebible.org/details.php?id=eng-kjv2006" },
+  { "id": "bsb", "idioma": "en", "nombre": "Berean Standard", "comillas": ["“", "”"], "dentro": ["‘", "’"], "licencia": "Dominio público", "fuente": "https://berean.bible/licensing.htm" }
+]

@@ -4,6 +4,7 @@
 import Base from '../layouts/Base.astro';
 import Marca from '../componentes/Marca.astro';
 import { OBRAS, creditoObra } from '../comun/arte.js';
+import { VERSIONES } from '../comun/biblia.js';
 import '../estilos/base.css';
 import '../estilos/pedido.css';
 
@@ -12,6 +13,7 @@ const LICENCIAS: Record<string, string> = {
   'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/deed.es',
   'CC BY 2.5': 'https://creativecommons.org/licenses/by/2.5/deed.es',
   'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/deed.es',
+  'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/deed.es',
   'Licencia Pexels': 'https://www.pexels.com/es-es/license/'
 };
 const todas = Object.values(OBRAS);
@@ -67,6 +69,18 @@ const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
       <h2>Resto del catálogo</h2>
       <ul class="cr-lista">
         {resto.map((o) => <li><span>{creditoObra(o)}</span></li>)}
+      </ul>
+
+      <h2 id="biblias">Textos bíblicos</h2>
+      <p class="pd-nota">Las versiones de la pestaña «Biblia» son de dominio público o tienen una licencia que permite imprimirlas y venderlas. Las palabras no se cambian; si un pasaje termina en coma o en dos puntos, se quitan. En la Reina-Valera 1909 solo se ponen al día unas tildes («á», «fué») y, en los pasajes de varios versículos, la mayúscula que queda en mitad de una frase.</p>
+      <ul class="cr-lista">
+        {VERSIONES.map((v) => (
+          <li>
+            <b>{v.nombre}</b>
+            {v.aviso && <span>{v.aviso}</span>}
+            <span>{LICENCIAS[v.licencia] ? <a href={LICENCIAS[v.licencia]} rel="license noopener">{v.licencia}</a> : v.licencia} · <a href={v.fuente} rel="noopener">fuente</a></span>
+          </li>
+        ))}
       </ul>
 
       <h2>Sonido</h2>

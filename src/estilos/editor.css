@@ -415,18 +415,6 @@
 .ed-item-num { display: grid; place-items: center; min-height: 92px; overflow: hidden; }
 .ed-item-num span { font-size: 62px; font-weight: 850; font-stretch: 122%; letter-spacing: -0.045em; line-height: 1; }
 
-.ed-item-vers { display: grid; gap: 3px; padding: 10px 12px; }
-.ed-item-vers b { font-size: 13px; font-weight: 700; }
-
-.ed-item-vers span {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  font-size: 13px;
-  color: var(--tinta-2, #55544f);
-}
-
 .ed-item-mod { display: grid; gap: 8px; align-content: start; padding: 10px; }
 .ed-item-mod em { font-style: normal; font-size: 12.5px; font-weight: 600; line-height: 1.2; }
 
@@ -1003,7 +991,6 @@
 .ed-estrecho .ed-item-texto { width: 176px; min-height: 0; }
 .ed-estrecho .ed-item-num { width: 150px; min-height: 0; }
 .ed-estrecho .ed-item-num span { font-size: 44px; }
-.ed-estrecho .ed-item-vers { width: 214px; align-content: center; }
 .ed-estrecho .ed-item-mod { width: 122px; padding: 8px; gap: 5px; }
 .ed-estrecho .ed-item-mod .ed-mini { max-height: 52px; }
 .ed-estrecho .ed-item-mod em { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1900,7 +1887,7 @@
 .ed-bajo .ed-panel-plantillas { height: 124px; padding: 9px 14px 6px; }
 .ed-bajo .ed-panel-plantillas .ed-rotulo, .ed-bajo .ed-pie-plantilla { display: none; }
 .ed-bajo .ed-panel:not(.ed-panel-plantillas, .ed-panel-extra) > .ed-item, .ed-bajo .ed-subir { height: 65px; }
-.ed-bajo .ed-panel:not(.ed-panel-plantillas, .ed-panel-extra) > :is(.ed-item-vers, .ed-item-mod) { height: 136px; }
+.ed-bajo .ed-panel:not(.ed-panel-plantillas, .ed-panel-extra) > .ed-item-mod { height: 136px; }
 .ed-raiz.ed-bajo:not(.ed-recogida, .ed-con-barra) .ed-contextual[hidden], .ed-raiz.ed-bajo.ed-con-taller .ed-contextual, .ed-raiz.ed-bajo.ed-con-taller .ed-contextual[hidden] { display: none !important; }
 /* La barra sale sobre el borde de la mesa sin correr la agenda: el segundo toque cae en la misma pieza */
 .ed-raiz.ed-bajo:not(.ed-recogida, .ed-con-taller) .ed-contextual { z-index: 21; margin-top: -52px; }
@@ -1981,3 +1968,13 @@
 .ed-estrecho .ed-atras-otro { grid-column: 1 / -1; height: 38px; border-radius: 19px; }
 .ed-estrecho .ed-idea { flex: none; width: 96px; }
 .ed-bajo .ed-idea { width: 72px; }
+
+/* ---------- Pestaña «Biblia» (lo demás, en biblia.css) ---------- */
+.ed-panel.ed-panel-biblia { display: flex; padding: 0; overflow: hidden; }
+/* En el celular la lectura pide más alto que las otras herramientas: la bandeja sube por encima de la mesa y la
+   agenda no cambia de tamaño. Recogida, queda como las demás */
+.ed-estrecho.ed-leyendo { --lectura: clamp(var(--cuerpo), 54svh, 460px); }
+.ed-estrecho.ed-leyendo .ed-cuerpo { height: var(--lectura); }
+.ed-estrecho.ed-leyendo:not(.ed-recogida) .ed-bandeja { z-index: 22; margin-top: calc(var(--cuerpo) - var(--lectura) + 6px); }
+.ed-estrecho.ed-leyendo.ed-recogida .ed-bandeja { margin-bottom: calc(-1 * var(--lectura)); }
+.ed-estrecho .ed-panel.ed-panel-biblia:not(.ed-panel-plantillas, .ed-panel-extra) { flex-flow: row nowrap; align-content: normal; gap: 0; padding: 0; overflow: hidden; }

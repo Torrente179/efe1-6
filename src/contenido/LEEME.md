@@ -9,7 +9,9 @@ falta tocar el código. Después, ejecuta `npm run build` (o `npm run dev` para 
 | `plantillas/<id>.json` | Una plantilla de portada por archivo. |
 | `plantillas/retiradas/` | Plantillas que ya no se ofrecen. El sitio solo lee `plantillas/*.json`, así que lo que está aquí no sale en la mesa; se guardan por si vuelven. |
 | `demos.json` | Las agendas terminadas del paso 2: plantilla de portada, materiales y pliegos de dentro de cada una. Cada `portada` tiene que ser una plantilla de `plantillas/`. |
-| `versiculos.json` | La lista de versículos. |
+| `versiculos.json` | Los versículos del módulo «Versículo del mes» y de las ideas de la contraportada. |
+| `biblia.json` | Los 66 libros en español y en inglés, con sus capítulos y las abreviaturas que entiende el buscador de la pestaña «Biblia». |
+| `biblia-versiones.json` | Las versiones de la Biblia que se ofrecen, con sus comillas, su licencia y el aviso que hay que imprimir. Los textos están en `public/biblia/`; para añadir una, mira su `LEEME.md`. |
 | `calendario-2027.json` | Festivos de Colombia de 2027 (fecha, nombre que se imprime y nombre oficial), fechas cristianas de la página del año y versículo de cada mes. |
 | `paletas.json` | Las paletas de color. |
 | `tipografias.json` | Las letras que se pueden elegir. |
@@ -114,7 +116,7 @@ Añade una línea al final de la lista de `versiculos.json`, con la referencia y
 { "ref": "Libro 0:0", "texto": "Texto del versículo." }
 ```
 
-- Añádelos al final.
+- Añádelos al final. En la mesa, el cliente escoge de la Biblia completa y no de esta lista.
 - El módulo «Versículo del mes» de las páginas busca por referencia el versículo de cada mes en `calendario-2027.json` (`versiculosPorMes`, de enero a diciembre). Para cambiar el de un mes, escribe ahí una referencia que exista en esta lista.
 - Las plantillas guardan su propio texto del versículo. Cambiarlo aquí no cambia las plantillas.
 

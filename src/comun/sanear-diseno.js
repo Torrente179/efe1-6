@@ -26,6 +26,7 @@ const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'ac
 const ARCHIVO_AVANZADO = /^avanzado-(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.(?:png|pdf|designcraft)$/;
 const SUPERFICIES = ['portada', 'contraportada', 'paginas', 'mes', 'dia', 'notas'];
 const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo', 'lienzo', 'letras'];
+const PASAJE = /^[A-Z0-9]{3}\.\d{1,3}\.\d{1,3}(?:-\d{1,3})?$/;
 const MOTOR = /^[a-z]+(?:\.[a-z]+)?$/;
 const MAX_ELEMENTOS = 600;
 const MAX_CLAVES_RETOQUE = 80;
@@ -96,6 +97,10 @@ function elemento(e) {
   for (const k of LOGICOS) pon(k, logico(e[k]));
   pon('texto', texto(e.texto, 4000));
   pon('ref', texto(e.ref, 160));
+  if (e.tipo === 'versiculo') {
+    pon('version', nombre(e.version));
+    if (typeof e.pasaje === 'string' && PASAJE.test(e.pasaje)) s.pasaje = e.pasaje;
+  }
   pon('color', color(e.color));
   pon('color2', color(e.color2));
   // El peso de un texto de plantilla puede ser un número (100–1000)

@@ -6,6 +6,7 @@
 //   w, h  ancho y alto en fracción del ANCHO de la superficie (se pintan en cqw)
 //   tam   tamaño de letra en fracción del ANCHO de la superficie
 //   tipo  'forma' | 'texto' | 'versiculo' | 'modulo' | 'imagen'
+//   Un versículo lleva además `version` (src/contenido/biblia-versiones.json) y `pasaje` ('PSA.23.1-3')
 // Props opcionales de aspecto: opacidad, vx, vy (voltear), color2 + ang (degradado),
 // borde { g, color }, sombra, radio; en texto: familia, peso, interlinea, espaciado.
 // Los colores se guardan como ficha ('tono0'…'tono4', 'fondo', 'acento', 'tinta',
@@ -27,6 +28,7 @@ import { OBRAS, arteLlego, sustitutaArte, urlArte, urlArteCanvas, creditoObra, a
 import { KITS, FAMILIAS_KIT, elementosKit, miniKit, esFondoKit } from './piezas-kit.js';
 import { FAMILIA_TODAS, familiaDe, familiasCon, llano, coincide } from './catalogo.js';
 import { ideasContraportada } from './contraportada.js';
+import { entreComillas } from '../../comun/biblia.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
 const archivosForma = import.meta.glob('../../contenido/formas/*.svg', { query: '?raw', import: 'default', eager: true });
@@ -275,7 +277,8 @@ function optico(id, tam, pliego) {
   return eje ? Math.round(limitar(tam * PX_PORTADA * (pliego ? 2 : 1), eje[0], eje[1])) : 0;
 }
 
-// Versículos (src/contenido/versiculos.json). Solo estos textos (Reina-Valera 1909 con ortografía actual)
+// Versículos sueltos (src/contenido/versiculos.json, Reina-Valera 1909 con ortografía actual): los usan el
+// módulo «Versículo del mes» y las ideas de la contraportada. La pestaña «Biblia» tiene la Biblia entera
 export const VERSICULOS = entradas(datosVersiculos, 'versiculos.json').filter((v, i) => {
   const fallo = !hayObjeto(v) ? 'no es un objeto' : !hayTexto(v.ref) ? 'le falta ref' : !hayTexto(v.texto) ? 'le falta texto' : '';
   if (fallo) avisoContenido(`versiculos.json, versículo n.º ${i + 1}`, fallo);
@@ -1161,7 +1164,7 @@ function formaMuda(el, lista, ctx) {
 function contenido(n, el, ctx, u, lista) {
   const auto = el.color === 'auto' ? autoDe(el, lista, ctx) : '';
   const muda = formaMuda(el, lista, ctx);
-  const firma = JSON.stringify([el.tipo, el.forma, el.color, el.color2, el.ang, el.texto, el.estilo, el.familia, el.peso, el.tam, el.mayus, el.alin, el.ligado, el.ref, el.modulo,
+  const firma = JSON.stringify([el.tipo, el.forma, el.color, el.color2, el.ang, el.texto, el.estilo, el.familia, el.peso, el.tam, el.mayus, el.alin, el.ligado, el.ref, el.version, el.modulo,
     el.radio, el.w, el.h, el.ajustar, el.ajMin, el.ajMax, el.borde, el.sombra, el.interlinea, el.espaciado, el.mascara, el.trazo, el.src ? claveImg(el.src) : 0,
     el.arte, el.recorte, el.encuadre, el.ar, el.filtro, el.ajustes, el.mezcla, el.mosaico, el.ancho, el.halo, el.rellenoArte, el.motor, el.receta, el.semilla])
     + firmaCtx(ctx) + (u || '') + auto + (muda ? 'm' : '') + (fuentes.get(el.familia) || '');
@@ -1230,7 +1233,7 @@ function contenido(n, el, ctx, u, lista) {
       n.append(t, r);
     }
     const [t, r] = n.children;
-    t.textContent = `«${el.texto}»`;
+    t.textContent = entreComillas(el);
     r.textContent = el.ref;
     vestirTexto(t, el, ctx, false, lista);
     vestirTexto(r, { ...el, familia: null, estilo: 'normal', mayus: false, tam: (el.tam || 0.04) * 0.52, interlinea: 0, espaciado: 0, borde: null }, ctx, false, lista);
@@ -1405,7 +1408,7 @@ const ICONOS = {
   't-formas': '<circle cx="8.6" cy="8.6" r="4.6"/><rect x="11.5" y="11.5" width="8.5" height="8.5" rx="1.5"/>',
   't-piezas': '<path d="M12 3.8c1.9 2.5 1.9 5 0 7.5-1.9-2.5-1.9-5 0-7.5ZM12 20.2c1.9-2.5 1.9-5 0-7.5-1.9 2.5-1.9 5 0 7.5ZM3.8 12c2.5-1.9 5-1.9 7.5 0-2.5 1.9-5 1.9-7.5 0ZM20.2 12c-2.5-1.9-5-1.9-7.5 0 2.5 1.9 5 1.9 7.5 0Z"/>',
   't-texto': '<path d="M5.5 7.5V5h13v2.5M12 5v14M9.2 19h5.6"/>',
-  't-versiculos': '<path d="M12 7c-1.8-1.5-4.3-2-8-2v12.5c3.7 0 6.2.5 8 2 1.8-1.5 4.3-2 8-2V5c-3.7 0-6.2.5-8 2ZM12 7v12.5"/>',
+  't-biblia': '<path d="M12 7c-1.8-1.5-4.3-2-8-2v12.5c3.7 0 6.2.5 8 2 1.8-1.5 4.3-2 8-2V5c-3.7 0-6.2.5-8 2ZM12 7v12.5"/>',
   't-imagenes': '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 4.7-4 3 2.5L16 11.5l4 4"/>',
   't-x-fondo': '<path d="M12 4.2c3.3 3.7 5.3 6.5 5.3 9.3a5.3 5.3 0 0 1-10.6 0c0-2.8 2-5.6 5.3-9.3Z"/><path d="M9.5 14a2.6 2.6 0 0 0 2.2 2.5"/>',
   't-x-fechas': '<rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.8v3.2M15.5 3.8v3.2"/><circle cx="12" cy="14.6" r="1.5" fill="currentColor"/>',
@@ -2346,7 +2349,7 @@ export function crearEditor(op) {
       anchoMM: () => anchoMM(S.sup),
       anchoDe(els) { const b = aabbDe(els); return (b.x1 - b.x0) / S.W; },
       plano: (v) => { const c = color(v, { ...ctx, estampa: null }).plano; return esHex(c) ? c : TINTA; },
-      textoDe: (el) => (el.tipo === 'versiculo' ? `«${el.texto}»` : textoDe(el, ctx)),
+      textoDe: (el) => (el.tipo === 'versiculo' ? entreComillas(el) : textoDe(el, ctx)),
       // Ancho de un texto tal como se ve, en fracciones de la agenda
       anchoTexto: (el) => anchoEm(el.tipo === 'versiculo' ? '«La palabra»' : textoDe(el, ctx), el, optico(tipografia(el).id, el.tam || 0.05, ctx.pliego)) * (el.tam || 0.05),
       // Lo que hay justo debajo del centro de una pieza, si es un color liso; null si es una foto o un dibujo
@@ -2420,9 +2423,9 @@ export function crearEditor(op) {
       return { ...base, tipo: 'texto', texto: 'Tu texto', estilo: e, tam, w: 0.7 * kt, mayus: false, alin: 'centro', color: 'tinta' };
     }
     if (clase === 'versiculo') {
-      const v = VERSICULOS[+clave];
+      const v = biblia && biblia.eleccion();   // lo que está subrayado en la pestaña «Biblia»
       if (!v) return null;
-      return { ...base, tipo: 'versiculo', texto: v.texto, ref: v.ref, estilo: 'normal', tam: pg ? 0.014 : 0.042, w: pg ? 0.24 : 0.74, mayus: false, alin: 'centro', color: 'tinta' };
+      return { ...base, tipo: 'versiculo', ...v, estilo: 'normal', familia: 'fraunces', peso: 'normal', tam: tamVersiculo(v.texto), w: pg ? 0.24 : 0.74, mayus: false, alin: 'centro', color: colorDeLectura() };
     }
     if (clase === 'modulo') {
       const m = MODULOS[clave];
@@ -2440,14 +2443,60 @@ export function crearEditor(op) {
     return null;
   }
 
+  // En la portada, un versículo entra con el color de los otros textos pequeños, que ya se leen sobre ese fondo.
+  // Si no hay, claro u oscuro según el color de la tapa. La lámina dorada no se pone sola: tiene precio
+  function colorDeLectura() {
+    if (!esTapa(S.sup)) return 'tinta';
+    const otros = lista().filter((e) => esTexto(e) && !e.oculto && e.color !== 'oro' && !e.color2 && !e.grupo).sort((a, b) => (a.tam || 1) - (b.tam || 1));
+    return S.sup === 'portada' && otros.length ? otros[0].color || 'tinta' : 'auto';
+  }
+  // Mapa del dibujo de la portada (tapa-clara.js): se prepara mientras se escoge el versículo
+  let mapaPortada = { firma: '', mapa: null };
+  const firmaMapa = () => (S.sup === 'portada' && !externa ? JSON.stringify([ctx.base, ctx.paleta, lista().filter((e) => !esTexto(e))]) : '');
+  const mapaVigente = () => (mapaPortada.mapa && mapaPortada.firma === firmaMapa() ? mapaPortada.mapa : null);
+  function prepararMapa() {
+    const firma = firmaMapa();
+    if (!firma || mapaPortada.firma === firma) return;
+    const este = mapaPortada = { firma, mapa: null };
+    import('./tapa-clara.js').then(({ mapaTapa }) => mapaTapa(clonar(lista()), {
+      base: ctx.base || ctx.paleta.fondo, formas: FORMAS, plano: (v) => color(v, ctx).plano, urlArte: (id) => urlArteCanvas(id, 'mini'), nodoDe: (e) => nodos.get(e.id)
+    })).then((m) => { este.mapa = m; }, () => {});
+  }
+  // Claro u oscuro, lo que contraste con lo que quedó debajo. Si el color que trae ya se lee, se respeta
+  function letraSobre(el, mapa) {
+    const c = cajaPx(el);
+    const abajo = mapa((c.cx - c.wp / 2) / S.W, (c.cy - c.hp / 2) / S.H, (c.cx + c.wp / 2) / S.W, (c.cy + c.hp / 2) / S.H).luz;
+    if (Math.abs(luz(color(el.color, ctx, autoDe(el, lista(), ctx)).plano) - abajo) >= 0.42) return;
+    el.color = abajo > 0.5 ? 'tinta' : 'papel';
+    render();
+  }
+  // Un versículo corto va grande y un pasaje largo, más pequeño, sin bajar de lo que se lee impreso (unos 7 puntos)
+  function tamVersiculo(texto) {
+    const k = Math.sqrt(140 / Math.max(40, texto.length));
+    return esTapa(S.sup) ? limitar(0.042 * k, 0.0185, 0.056) : limitar(0.014 * k, 0.0088, 0.018);
+  }
+  // Lo subrayado en la Biblia ocupa el lugar del versículo elegido, con la letra y el color que ya tenía
+  function cambiarVersiculo() {
+    const el = versiculoElegido();
+    const v = biblia && biblia.eleccion();
+    if (!el || !v) return;
+    const k = tamVersiculo(v.texto) / tamVersiculo(el.texto || '');
+    Object.assign(el, v, { tam: limitar((el.tam || tamVersiculo(v.texto)) * k, esTapa(S.sup) ? 0.0185 : 0.0088, 0.2) });
+    render();
+    confirmar();
+    avisoBreve(`Ahora dice ${v.ref}`, true, 4000);
+    decir(`Versículo cambiado por ${v.ref}`);
+  }
+
   // Un clic en la bandeja no dice dónde va la pieza. Se pone en el sitio más despejado y, entre iguales, en
   // el más cercano al de costumbre: así varios clics seguidos no dejan una pila en mitad de la tapa
-  function despejar(nuevos) {
+  function despejar(nuevos, mapa) {
     const mias = new Set(nuevos.map((e) => e.id));
     const total = S.W * S.H;
     const area = (b) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
     const estorbos = lista().filter((e) => !mias.has(e.id) && !e.oculto && !esASangre(e)).map((e) => ({ b: aabb(e), k: e.tipo === 'forma' ? 0.5 : 1 })).filter((x) => area(x.b) < total * 0.3);
-    if (!estorbos.length) return;
+    if (!estorbos.length && !mapa) return 0;
+    const cuida = nuevos.length === 1 && nuevos[0].tipo === 'versiculo' ? 3 : 1;   // un versículo pisado no se lee
     const b = aabbDe(nuevos);
     const m = margenPx();
     const mio = Math.max(1, area(b));
@@ -2456,13 +2505,18 @@ export function crearEditor(op) {
     let mejor = null;
     for (const dy of ey || [0, ...pasos(m - b.y0, S.H - m - b.y1, 36)]) for (const dx of ex || [0, ...pasos(m - b.x0, S.W - m - b.x1, 8)]) {
       let coste = Math.hypot(dx / S.W, dy / S.H) * 0.35 + (dx ? 0.05 : 0);
-      for (const { b: o, k } of estorbos) coste += (k * Math.max(0, Math.min(o.x1, b.x1 + dx) - Math.max(o.x0, b.x0 + dx)) * Math.max(0, Math.min(o.y1, b.y1 + dy) - Math.max(o.y0, b.y0 + dy))) / Math.min(mio, Math.max(1, area(o)));
-      if (!mejor || coste < mejor.coste - 1e-6) mejor = { coste, dx, dy };
+      if (!esTapa(S.sup) && b.x0 + dx < S.W * 0.49 && b.x1 + dx > S.W * 0.51) coste += 1;   // a caballo del pliegue se lee mal
+      if (mapa) coste += mapa((b.x0 + dx) / S.W, (b.y0 + dy) / S.H, (b.x1 + dx) / S.W, (b.y1 + dy) / S.H).dibujo * 1.8;
+      let pisa = 0;
+      for (const { b: o, k } of estorbos) pisa += (k * Math.max(0, Math.min(o.x1, b.x1 + dx) - Math.max(o.x0, b.x0 + dx)) * Math.max(0, Math.min(o.y1, b.y1 + dy) - Math.max(o.y0, b.y0 + dy))) / Math.min(mio, Math.max(1, area(o)));
+      coste += pisa * cuida;
+      if (!mejor || coste < mejor.coste - 1e-6) mejor = { coste, dx, dy, pisa };
     }
-    if (!mejor || (!mejor.dx && !mejor.dy)) return;
+    if (!mejor || (!mejor.dx && !mejor.dy)) return mejor ? mejor.pisa : 0;
     for (const e of nuevos) { e.x += mejor.dx / S.W; e.y += mejor.dy / S.H; }
     recolocar(nuevos);
     colocarBarra();
+    return mejor.pisa;
   }
 
   // El nombre y el año van una vez en la tapa. Un clic en otra versión de la bandeja viste el que ya está,
@@ -2523,7 +2577,17 @@ export function crearEditor(op) {
     lista().push(el);
     S.sel = [el.id];
     render();
-    if (!donde && !esASangre(el)) despejar([el]);
+    const mapa = clase === 'versiculo' ? mapaVigente() : null;
+    if (!donde && !esASangre(el)) {
+      const pisa = despejar([el], mapa);
+      // Si ni moviéndolo deja de pisar otra pieza, se estrecha: un versículo se acomoda en más líneas
+      if (clase === 'versiculo' && pisa > 0.02) {
+        el.w *= 0.8;
+        render();
+        despejar([el], mapa);
+      }
+    }
+    if (mapa && !ctx.estampa) letraSobre(el, mapa);   // en tela y cuero el color es el de la lámina
     const n = nodos.get(el.id);
     if (n) {
       n.classList.add('ed-entra');
@@ -2833,6 +2897,7 @@ export function crearEditor(op) {
   let barraEscrita = '';
   function pintarBarra() {
     const els = seleccion();
+    if (biblia && raiz.classList.contains('ed-leyendo')) { biblia.refrescar(); prepararMapa(); }
     raiz.classList.toggle('ed-con-barra', els.length > 0 && S.W > 0);
     if (!els.length || !S.W) { barra.hidden = true; barraEscrita = ''; filaBarra.innerHTML = ''; if (taller) taller.refrescar(); return; }
     const bt = (accion, etiqueta, dentro, extra = '') => `<button type="button" class="ed-bt" data-accion="${accion}" aria-label="${etiqueta}" title="${etiqueta}" ${extra}>${dentro}</button>`;
@@ -2860,10 +2925,12 @@ export function crearEditor(op) {
       }
       if (fotos && !varias && !els[0].mosaico && !ctx.estampa) p.push('<button type="button" class="ed-bt ed-bt-texto" data-accion="encuadrar" title="Acomodar la foto en su marco">Encuadrar</button>');
       const mismo = !varias || textos || fotos;
-      if (mismo && !(fotos && ctx.estampa) && els[0].tipo !== 'modulo') p.push(bv('variar', 'Otras versiones de esta pieza', 'Variar'));
+      const vers = versiculoElegido();
+      if (mismo && !(fotos && ctx.estampa) && els[0].tipo !== 'modulo' && !(vers && S.estrecho)) p.push(bv('variar', 'Otras versiones de esta pieza', 'Variar'));
+      if (vers) p.push(`<button type="button" class="ed-bt ed-bt-libro" data-accion="biblia" aria-label="Cambiar el versículo o la versión" title="Cambiar el versículo o la versión">${icono('t-biblia')}</button>`);
       if (varias && !textos) p.push(bv('alinear', 'Alinear y repartir', 'Alinear'));
-      // En el celular, los ajustes de un texto se abren tocando su tamaño o en «Más»
-      if (mismo && !(textos && S.estrecho)) p.push(bv('ajustar', 'Sombra, contorno, luz, giro…', 'Ajustar'));
+      // Los ajustes de un versículo, y en el celular los de cualquier texto, están en su tamaño y en «Más»
+      if (mismo && !vers && !(textos && S.estrecho)) p.push(bv('ajustar', 'Sombra, contorno, luz, giro…', 'Ajustar'));
       const ppp = fotos && !varias ? pppDe(els[0]) : 0;
       if (ppp && ppp < 200) p.push(`<span class="ed-aviso-ppp" title="Impresa a este tamaño se verá borrosa. Hazla más pequeña o sube una foto más grande.">Poca resolución: ${ppp} ppp</span>`);
       p.push('<i class="ed-sep"></i>');
@@ -3065,7 +3132,7 @@ export function crearEditor(op) {
     const it = (accion, texto, atajo = '', extra = '') => `<button type="button" role="menuitem" data-accion="${accion}" ${extra}><span>${texto}</span><kbd>${atajo}</kbd></button>`;
     const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     const cliente = els.length === 1 && els[0].tipo === 'imagen' && !els[0].arte;
-    menu.innerHTML = (bloqueados ? '' : it('duplicar', 'Duplicar', mod + 'D') + (cliente ? it('cambiar-foto', 'Cambiar la foto') : '') + (S.estrecho && els.every(esTexto) ? it('taller-ajustar', 'Ajustar') : '') + it('copiar-estilo', 'Copiar estilo') + it('pegar-estilo', 'Pegar estilo', '', S.estilo ? '' : 'disabled')
+    menu.innerHTML = (bloqueados ? '' : it('duplicar', 'Duplicar', mod + 'D') + (cliente ? it('cambiar-foto', 'Cambiar la foto') : '') + (versiculoElegido() ? it('biblia', 'Cambiar versículo o versión') + (S.estrecho ? it('taller-variar', 'Variar') : '') : '') + ((S.estrecho && els.every(esTexto)) || versiculoElegido() ? it('taller-ajustar', 'Ajustar') : '') + it('copiar-estilo', 'Copiar estilo') + it('pegar-estilo', 'Pegar estilo', '', S.estilo ? '' : 'disabled')
       + '<i></i>' + it('frente', 'Traer al frente') + it('atras', 'Enviar atrás') + '<i></i>')
       + it('bloquear', bloqueados ? 'Desbloquear' : 'Bloquear') + (bloqueados ? '' : it('borrar', 'Borrar', 'Supr')) + '<i></i>' + it('ajustes', 'Medidas y capas');
     menu.hidden = false;
@@ -3107,6 +3174,7 @@ export function crearEditor(op) {
       case 'foto-cancelar': manos.cerrarEncuadre(true); break;
       case 'mas': { const b = filaBarra.querySelector('[data-accion="mas"]').getBoundingClientRect(); abrirMenu(b.left, b.bottom + 6); break; }
       case 'cambiar-foto': S.cambiaFoto = S.sel[0]; archivo.click(); break;
+      case 'biblia': abrirBiblia(versiculoElegido()); break;
       case 'taller-variar': if (taller) taller.abrir('variar', { foco: true }); break;
       case 'taller-ajustar': if (taller) taller.abrir('ajustar', { foco: true }); break;
       case 'menor': aplicar((e) => { e.tam = Math.max(0.008, e.tam / 1.12); }, esTexto); break;
@@ -3221,7 +3289,10 @@ export function crearEditor(op) {
   function abrir(el) {
     if (el.tipo === 'texto') editar(el.id);
     else if (el.tipo === 'imagen' && !el.bloqueado) encuadrar(el);
-    else seleccionar([el.id]);
+    else {
+      seleccionar([el.id]);
+      if (versiculoElegido()) abrirBiblia(el);
+    }
   }
   // Acomodar la foto dentro de su marco: la mano la mueve, la rueda o dos dedos la acercan
   function encuadrar(el) {
@@ -3284,7 +3355,7 @@ export function crearEditor(op) {
     else if ((k === 'Delete' || k === 'Backspace') && hay) borrar();
     else if (k === 'Escape' && hay) seleccionar([]);
     else if (k === 'Escape' && fis.seleccion()) fis.deseleccionar();
-    else if (k === 'Enter' && (t === raiz || !t.closest('button, a, [role="slider"]')) && S.sel.length === 1 && /^(texto|imagen)$/.test(porId(S.sel[0]).tipo)) abrir(porId(S.sel[0]));
+    else if (k === 'Enter' && (t === raiz || !t.closest('button, a, [role="slider"]')) && S.sel.length === 1 && /^(texto|imagen|versiculo)$/.test(porId(S.sel[0]).tipo)) abrir(porId(S.sel[0]));
     else if ((k === 'v' || k === 'V') && !mod && !ev.altKey && hay && taller) taller.abrir('variar', { foco: true });
     else if (k.startsWith('Arrow') && hay) {
       // 0,6 mm por toque; con Mayús, 3 mm. Los toques seguidos se deshacen de una vez
@@ -3316,10 +3387,10 @@ export function crearEditor(op) {
   function pestanas() {
     const extra = (op.pestanas || []).map((p) => ({ id: 'x-' + p.id, titulo: p.titulo, contenido: p.contenido }));
     const fisico = S.estrecho ? [{ id: 'x-materia', titulo: 'Materiales', contenido: fis.nodoPanel }] : [];
-    if (S.sup === 'contraportada') return [{ id: 'ideas', titulo: 'Ideas' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'imagenes', titulo: 'Imágenes' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, ...fisico];
+    if (S.sup === 'contraportada') return [{ id: 'ideas', titulo: 'Ideas' }, { id: 'texto', titulo: 'Texto' }, { id: 'biblia', titulo: 'Biblia' }, { id: 'imagenes', titulo: 'Imágenes' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, ...fisico];
     return S.sup === 'portada'
-      ? [{ id: 'plantillas', titulo: 'Plantillas' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'imagenes', titulo: 'Imágenes' }, ...extra, ...fisico]
-      : [{ id: 'modulos', titulo: 'Módulos' }, { id: 'texto', titulo: 'Texto' }, { id: 'versiculos', titulo: 'Versículos' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, { id: 'imagenes', titulo: 'Imágenes' }, ...fisico];
+      ? [{ id: 'plantillas', titulo: 'Plantillas' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, { id: 'texto', titulo: 'Texto' }, { id: 'biblia', titulo: 'Biblia' }, { id: 'imagenes', titulo: 'Imágenes' }, ...extra, ...fisico]
+      : [{ id: 'modulos', titulo: 'Módulos' }, { id: 'texto', titulo: 'Texto' }, { id: 'biblia', titulo: 'Biblia' }, { id: 'formas', titulo: 'Formas' }, { id: 'piezas', titulo: 'Piezas' }, { id: 'imagenes', titulo: 'Imágenes' }, ...fisico];
   }
 
   const miniForma = (k, f) => (f.libre
@@ -3337,6 +3408,8 @@ export function crearEditor(op) {
     panel.className = 'ed-panel ed-panel-' + (actual.contenido ? 'extra' : actual.id);
     const enPlantillas = actual.id === 'plantillas';
     catalogo.hidden = !enPlantillas;
+    raiz.classList.toggle('ed-leyendo', actual.id === 'biblia');
+    if (actual.id === 'biblia') { ponerBiblia(); return; }
     if (actual.contenido) { panel.replaceChildren(actual.contenido); panel.scrollTop = panel.scrollLeft = 0; return; }
     let h = '';
     if (enPlantillas) {
@@ -3355,8 +3428,6 @@ export function crearEditor(op) {
         + Object.entries(FAMILIAS).filter(([k]) => k !== 'archivo').map(([k, f]) => `<button type="button" class="ed-item ed-item-texto" data-clase="texto" data-clave="f:${k}"><span style="font-family:${f.pila.replace(/"/g, "'")};font-weight:${f.pesos.normal}">${f.nombre}</span></button>`).join('');
     } else if (actual.id === 'piezas') {
       h = htmlPiezas();
-    } else if (actual.id === 'versiculos') {
-      h = VERSICULOS.map((v, i) => `<button type="button" class="ed-item ed-item-vers" data-clase="versiculo" data-clave="${i}"><b>${v.ref}</b><span>${v.texto}</span></button>`).join('');
     } else if (actual.id === 'modulos') {
       h = GRUPOS_MODULO.map((g) => `<h4 class="ed-rotulo">${g}</h4>` + Object.entries(MODULOS).filter(([, m]) => m.g === g).map(([k, m]) => {
         const alto = Math.min(0.9, m.h / m.w);
@@ -3380,6 +3451,45 @@ export function crearEditor(op) {
     }
     if (actual.id === 'piezas') pintarMinisKit();
     if (actual.id === 'ideas') pintarMinisIdeas();
+  }
+
+  // ----- pestaña «Biblia» (biblia.js) -----
+  // Se carga al abrirla. El versículo elegido en la agenda se puede cambiar por otro o pasar a otra versión
+  let biblia = null;
+  let trayendoBiblia = null;
+  const versiculoElegido = () => { const els = seleccion(); return els.length === 1 && els[0].tipo === 'versiculo' && !els[0].bloqueado ? els[0] : null; };
+  function ponerBiblia() {
+    if (biblia) {
+      if (biblia.nodo.parentNode !== panel) panel.replaceChildren(biblia.nodo);
+      biblia.refrescar();
+      prepararMapa();
+      return;
+    }
+    panel.innerHTML = '<div class="bib"><div class="bib-hoja"><div class="bib-espera"></div></div></div>';
+    cargarFamilia('fraunces');
+    trayendoBiblia ||= import('./biblia.js').then(({ crearBiblia }) => {
+      if (!S.vivo) return;
+      biblia = crearBiblia({
+        icono, decir,
+        cita: ctx.cita,
+        lugar: () => (esTapa(S.sup) ? 'la ' + S.sup : 'la página'),
+        elegido: versiculoElegido,
+        fueArrastre: () => { const si = arrastroBandeja; arrastroBandeja = false; return si; },
+        cambiar() { cambiarVersiculo(); enfocar(); if (S.estrecho) recoger(true); }
+      });
+      if (raiz.classList.contains('ed-leyendo')) ponerBiblia();
+    }).catch(() => {
+      trayendoBiblia = null;
+      if (S.vivo && raiz.classList.contains('ed-leyendo')) panel.innerHTML = '<p class="bib-aviso">La Biblia no se pudo abrir. Revisa la conexión y toca «Biblia» otra vez.</p>';
+    });
+    return trayendoBiblia;
+  }
+  async function abrirBiblia(el) {
+    S.pestana[clavePestana()] = 'biblia';
+    pintarBandeja();
+    if (S.estrecho && S.recogida) recoger(false);
+    if (!biblia) await trayendoBiblia;
+    if (biblia && el && S.vivo) biblia.abrir(el);
   }
 
   // ----- pestaña «Ideas» de la contraportada (contraportada.js) -----
@@ -3719,7 +3829,7 @@ export function crearEditor(op) {
   let esperaRecoger = 0;
   oir(raiz, 'pointerdown', () => { clearTimeout(esperaRecoger); terminarViajes(); }, true);
   oir(mesa, 'pointerup', () => {
-    if (!S.estrecho || S.recogida || (S.recogioSola && !S.bajo)) return;
+    if (!S.estrecho || S.recogida || (S.recogioSola && !S.bajo && !raiz.classList.contains('ed-leyendo'))) return;
     esperaRecoger = setTimeout(() => {
       if (!S.vivo || !S.estrecho || S.recogida || S.editando || !seleccion().length || (manos && manos.ocupada())) return;
       S.recogioSola = true;
@@ -3737,11 +3847,15 @@ export function crearEditor(op) {
     const crear = (e) => {
       arrastroBandeja = true;
       terminarEdicion();
-      fantasma = it.cloneNode(true);
+      const deBiblia = it.dataset.clave === '@';
+      if (deBiblia) biblia.subrayar(it);   // también se arrastra un versículo sin haberlo tocado antes
+      fantasma = deBiblia ? biblia.fantasma() : it.cloneNode(true);
       fantasma.classList.add('ed-fantasma');
-      const r = it.getBoundingClientRect();
-      fantasma.style.width = r.width + 'px';
-      fantasma.style.height = r.height + 'px';
+      if (!deBiblia) {
+        const r = it.getBoundingClientRect();
+        fantasma.style.width = r.width + 'px';
+        fantasma.style.height = r.height + 'px';
+      }
       document.body.append(fantasma);
       raiz.classList.add('ed-soltando');
       fantasma.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%) rotate(-3deg)`;
@@ -3770,9 +3884,9 @@ export function crearEditor(op) {
   }
 
   oir(panel, 'pointerdown', (ev) => {
-    const it = ev.target.closest('.ed-item[data-clase]');
-    if (!it || ev.button > 0) return;
+    const it = ev.target.closest('.ed-item[data-clase], .bib-v');
     arrastroBandeja = false;
+    if (!it || ev.button > 0 || (ev.pointerType === 'touch' && it.getAttribute('aria-pressed') === 'false')) return;
     if (ev.pointerType !== 'touch') { ev.preventDefault(); arrastreDesde(it, ev, false); return; }
     const x0 = ev.clientX;
     const y0 = ev.clientY;
@@ -3799,7 +3913,7 @@ export function crearEditor(op) {
   oir(panel, 'pointerover', adelantar);
   oir(panel, 'pointerdown', adelantar);
   oir(panel, 'touchmove', (ev) => { if (tactil && ev.cancelable) ev.preventDefault(); }, { passive: false });
-  oir(panel, 'contextmenu', (ev) => { if (ev.target.closest('.ed-item')) ev.preventDefault(); });
+  oir(panel, 'contextmenu', (ev) => { if (ev.target.closest('.ed-item, .bib-v')) ev.preventDefault(); });
 
   oir(panel, 'click', (ev) => {
     const it = ev.target.closest('.ed-item[data-clase]');
@@ -3807,7 +3921,7 @@ export function crearEditor(op) {
     if (arrastroBandeja) { arrastroBandeja = false; return; }
     anadir(it.dataset.clase, it.dataset.clave);
     if (ev.detail > 0) enfocar();
-    if (S.bajo && !S.recogida) recoger(true);
+    if ((S.bajo || (S.estrecho && it.dataset.clave === '@')) && !S.recogida) recoger(true);
   });
 
   // ----- superficies y tira de pliegos -----

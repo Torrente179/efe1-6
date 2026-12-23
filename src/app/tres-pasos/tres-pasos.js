@@ -10,6 +10,7 @@ import {
 } from '../avanzado/traspaso.js';
 import { materia, mezclarHex } from './materia.js';
 import { disenoLlevaOro, elementosDePliego } from '../../comun/materiales.js';
+import { muestraVersiculo, resumirCitas, versiculosDe } from '../../comun/biblia.js';
 import { componerAgenda } from '../imprenta/componer.js';
 import ajustesAgenda from '../../contenido/agenda.json';
 import DEMOS from '../../contenido/demos.json';
@@ -1460,7 +1461,7 @@ function aplicar(directo = false) {
   $('#r-nombre').textContent = estado.nombre || 'Nombre';
   const nf = estado.fechas.length;
   $('#res-nombre').textContent = nombre || 'Sin nombre todavía';
-  $('#res-vers').innerHTML = M.cita ? `${M.cita}<small>«${M.texto}»</small>` : 'Sin versículo en la portada';
+  pintarVersiculos();
   const resFecha = $('#res-fecha');
   resFecha.textContent = nf === 0 ? 'Sin fechas marcadas' : nf === 1 ? fechaLarga(estado.fechas[0].fecha) : `${nf} fechas marcadas`;
   if (nf) {
@@ -1498,7 +1499,19 @@ function aplicar(directo = false) {
   despertar();
 }
 
+function pintarVersiculos() {
+  const M = motivoDe(estado.motivo);
+  const vs = versiculosDe(avanzada ? { ...modelo, portada: null } : modelo, M.cita ? M : null);
+  const dd = $('#res-vers');
+  dd.textContent = resumirCitas(vs) || (vs.length ? 'Con versículo' : 'Sin versículo');
+  if (vs.length !== 1) return;
+  const texto = document.createElement('small');
+  texto.textContent = muestraVersiculo(vs[0]);
+  dd.append(texto);
+}
+
 function pintarEdicion() {
+  pintarVersiculos();
   const el = $('#res-edicion');
   if (!modelo.portada) { el.textContent = avanzada ? 'Portada del modo avanzado' : 'Plantilla inicial'; return; }
   const n = modelo.portada.length;
