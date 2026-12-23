@@ -126,8 +126,10 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
     if (!motor) return false;
     const c = contenedor.getBoundingClientRect(), h = hoja.getBoundingClientRect(), cw = contenedor.clientWidth, ch = contenedor.clientHeight;
     if (!c.width || !c.height || !cw || !ch) return false;
-    const k = c.width / cw, izq = Math.min((c.left - h.left) / k, cw * 0.3), arr = Math.min((c.top - h.top) / k, ch * 0.32), der = (h.right - c.right) / k, aba = (h.bottom - c.bottom) / k;
-    const [l, t, r, b] = [izq, arr, Math.min(der, cw * 0.3), Math.min(aba, ch * 0.3)].map((v) => Math.max(0, Math.round(v)));
+    const k = c.width / cw, izq = (c.left - h.left) / k, arr = (c.top - h.top) / k, der = (h.right - c.right) / k, aba = (h.bottom - c.bottom) / k;
+    // cerrada, a los lados cabe además la tapa abierta: al abrirla pasa por encima de la página
+    const lado = Math.max(cw * 0.3, motor.estado().abierta ? 0 : 265 * Math.min(cw / 208, ch / 252) - cw / 2 + 40);
+    const [l, t, r, b] = [Math.min(izq, lado), Math.min(arr, ch * 0.32), Math.min(der, lado), Math.min(aba, ch * 0.3)].map((v) => Math.max(0, Math.round(v)));
     const w = Math.round(cw) + l + r, a = Math.round(ch) + t + b, libre = { x: l, y: t, w: cw, h: ch };
     Object.assign(lienzo.style, { left: -l + 'px', top: -t + 'px', width: w + 'px', height: a + 'px' });
     // si el hueco cambió de sitio (al abrirla la página se reacomoda), la agenda va de uno a otro
@@ -212,7 +214,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
       return fin;
     },
     reiniciar() { salir(); enc.reiniciar(); },
-    fijar(v) { salir(); enc.fijar(v); },
+    fijar(v) { salir(); enc.fijar(v); if (enc.estado().t >= 1) entrar(); },
     ladear(...a) { if (!es3d()) enc.ladear(...a); },
     actualizar(cambios = {}) {
       Object.assign(fis, cambios);

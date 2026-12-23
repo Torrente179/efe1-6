@@ -358,7 +358,7 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     });
   }
   const centroMesa = { value: new THREE.Vector2(30, 0) };
-  let suelo;
+  let suelo; const orilla = { value: new THREE.Vector3(1, 1, 1) };       // lienzo en píxeles y ancho en que se funde
   if (mesa) {
     const mat = conLuces(new THREE.MeshStandardMaterial({ roughness: 0.55, transparent: true }), taps);
     const previo = mat.onBeforeCompile;
@@ -382,9 +382,14 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     const previo = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
       previo(sh, r);
+      sh.uniforms.orilla = orilla;
       sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 orilla;')
         .replace('#include <opaque_fragment>', `float cuartoG = reflectedLight.indirectDiffuse.g * PI, queda = ( reflectedLight.directDiffuse.g * PI + cuartoG ) / ( luzLibre + cuartoG );
-          gl_FragColor = vec4( vec3( 0.052, 0.034, 0.02 ), clamp( 1.0 - queda, 0.0, 1.0 ) * 0.7 );`);
+          gl_FragColor = vec4( vec3( 0.052, 0.034, 0.02 ), clamp( 1.0 - queda, 0.0, 1.0 ) * 0.7 );
+          // cerca de la orilla del lienzo la sombra se pierde, para que no se le vea el corte
+          vec2 hastaBorde = min( gl_FragCoord.xy, orilla.xy - gl_FragCoord.xy );
+          gl_FragColor.a *= smoothstep( 0.0, orilla.z, min( hastaBorde.x, hastaBorde.y ) );`);
     };
     suelo = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), mat);
     suelo.receiveShadow = true;
@@ -484,6 +489,7 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     renderer.autoClear = true;
   }
 
+  const medirOrilla = () => { renderer.getDrawingBufferSize(tam); orilla.value.set(tam.x, tam.y, 48 * renderer.getPixelRatio()); };
   function dibujar(formaCambio = true) {
     cuadros = 0; mostrado = 0;
     if (formaCambio) sombraVieja = true;
@@ -518,8 +524,8 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
       if (!mesa) suelo.position.set(x, 0, z);
       colocarSol(); sombraVieja = true;
     },
-    densidad(dpr) { renderer.setPixelRatio(dpr); cuadros = 0; mostrado = 0; },
-    tamano(w, h, dpr) { renderer.setPixelRatio(Math.min(dpr, dprMax)); renderer.setSize(w, h, false); cuadros = 0; mostrado = 0; },
+    densidad(dpr) { renderer.setPixelRatio(dpr); medirOrilla(); cuadros = 0; mostrado = 0; },
+    tamano(w, h, dpr) { renderer.setPixelRatio(Math.min(dpr, dprMax)); renderer.setSize(w, h, false); medirOrilla(); cuadros = 0; mostrado = 0; },
     destruir() {
       rtCuadro?.dispose(); rtSuma.forEach((t) => t?.dispose()); rtA.dispose(); rtB.dispose();
       escena.environment?.dispose();

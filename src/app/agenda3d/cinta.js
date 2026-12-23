@@ -13,14 +13,14 @@ export class Cinta {
     this.anc = Array.from({ length: total }, () => [1, 0, 0]);
     this.p = Array.from({ length: this.n }, () => new THREE.Vector3());
     this.q = this.p.map((v) => v.clone());
-    this.curva = null; this.puesta = false; this.lado = 1; this.viaje = 1;
+    this.curva = null; this.hondo = 0.3; this.puesta = false; this.lado = 1; this.viaje = 1;
     this.a = new THREE.Vector3(); this.b = new THREE.Vector3();
   }
 
   // Tramo de dentro, en coordenadas de la agenda. marca: índice del pliego; lado: página en la que está
   dentro(B, marca, lado) {
     const M = this.M;
-    this.curva = curvaHoja(M, B, marca - 0.5, lado, this.curva || undefined, 0.3);
+    this.curva = curvaHoja(M, B, marca - 0.5, lado, this.curva || undefined, this.hondo);
     for (let k = 0; k < DENTRO; k++) {
       const t = k / (DENTRO - 1), z = lerp(-M.H / 2 - 0.4, M.H / 2 + 0.6, t);
       const s = 5 + 19 * Math.pow(t, 0.8) + 2.6 * Math.sin(t * 5.2);
@@ -34,7 +34,9 @@ export class Cinta {
   /**
    * grupo: el Object3D de la agenda (para pasar de la agenda al mundo y volver). Devuelve true si se movió.
    */
-  mover(dt, grupo, B, marca, lado, dT) {
+  mover(dt, grupo, B, marca, lado, dT, tapada = 0) {
+    // con hojas encima va hundida en la pila: a su altura exacta asomaría por la hoja de arriba
+    this.hondo += ((tapada ? -Math.min(0.9, tapada * this.M.TP * 0.7) : 0.3) - this.hondo) * (1 - Math.exp(-dt / 0.05));
     this.dentro(B, marca, lado);
     const u = this.pts[DENTRO - 1], v = this.pts[DENTRO - 2];
     this.a.set(u[0], u[1], u[2]).applyMatrix4(grupo.matrixWorld);
