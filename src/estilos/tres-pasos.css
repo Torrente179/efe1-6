@@ -1059,7 +1059,9 @@ h1 {
 .final.hojeando .avance .boton { min-height: 42px; padding: 0 18px; font-size: 14.5px; }
 
 /* La mesa llena toda la hoja, por debajo de la barra y de los meses */
-.final.hojeando .final-cab, .final.hojeando .avance, .final.hojeando > .hojeo-salto { z-index: 3; }
+.final.hojeando .final-cab, .final.hojeando .avance, .final.hojeando > .hojeo-salto { z-index: 3; transition: opacity 200ms ease, visibility 0s; }
+/* De cerca solo queda la página y con qué pasarla */
+.final.de-cerca .final-cab, .final.de-cerca .avance, .final.de-cerca > .hojeo-salto { opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s 200ms; }
 .final.hojeando .manejo-pista { padding: 5px 14px; border-radius: 999px; background: rgba(255, 253, 249, 0.82); color: var(--tinta); }
 
 /* Barra rápida de pestañas de secciones y meses encima de la agenda abierta */

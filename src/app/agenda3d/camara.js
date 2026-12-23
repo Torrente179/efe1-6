@@ -28,7 +28,7 @@ export function crearCamara(camara, encuadre) {
 
   function distancia() {
     const e = suave(s.e), t = TAN;
-    const quieta = Math.max(lerp(104, 160, e) / (t * libreH), lerp(126, 116, e) / (t * libreV)) + 60;
+    const quieta = Math.max(lerp(104, 160, e) / (t * libreH) + 60, lerp(126, 110, e) / (t * libreV) + lerp(60, 32, e));
     const enMano = Math.max(98 / (t * libreH), 118 / (t * libreV)) + 96;
     return lerp(quieta, enMano, s.alza) * holgura;
   }

@@ -1071,6 +1071,7 @@ if (mPapel?.crearEncuadernacion) {
     enc.alHojear?.(({ abierta, pliego, total, primero = pliego <= 0, ultimo = pliego >= total - 1, enBlanco = false, modo, cara = 'frente', zoom = 1, zoomMax = 1 }) => {
       const en3d = modo === '3d';
       if (hojeando !== !!abierta) { hojeando = !!abierta; pasos = 0; cajaFinal.classList.toggle('hojeando', hojeando); bloquear(); } else if (abierta) pasos++;
+      cajaFinal.classList.toggle('de-cerca', !!abierta && zoom > 1);
       $('#hojeo').hidden = !abierta;
       salto.hidden = !abierta || secciones.length < 2;
       $('#hojeo-pos').textContent = abierta ? (enBlanco ? 'Hoja en blanco' : textoPosicion(pliego)) : '';

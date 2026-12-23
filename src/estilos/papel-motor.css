@@ -753,6 +753,7 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 [data-viva] { touch-action: pan-y; }
 .hojeando [data-viva] { touch-action: none; }
 [data-viva] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.hojeando .agenda-viva:focus-visible { outline: none; }          /* abierta llena la hoja entera */
 .agenda-viva:focus-visible { outline: 2px solid var(--tinta, #151517); outline-offset: -6px; border-radius: 18px; }
 
 @media (prefers-reduced-motion: reduce) {

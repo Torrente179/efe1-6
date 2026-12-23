@@ -859,8 +859,8 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
       const w = clamp(rapidez(A?.hist, 0), -14, 14), hecho = tapa.beta;
       // con un poco del camino hecho ya se entiende la intención: la mano termina el gesto
       if (A) manoTapa(!cancelado && (w > 1.5 || (w > -1.5 && hecho > PI * 0.14)));
-    } else {
-      // hoja o cierre: basta un arrastre corto; si al final se devolvió, no pasa nada
+    } else if (a.tipo === 'hoja' || a.tipo === 'cierre') {
+      // basta un arrastre corto; si al final se devolvió, no pasa nada
       const va = -(a.x - a.x0) * a.signo, v = -vx * a.signo;
       const pasa = !cancelado && v > -140 && va > 0 && (v > 260 || (va >= 22 && va > a.max * 0.6));
       if (a.tipo === 'cierre') { tapa.agarre = null; manoTapa(!pasa); }
@@ -884,11 +884,11 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
 
   // Rueda y trackpad, con la agenda abierta: en vertical acerca hacia el puntero; en horizontal pasa
   // la hoja, o corre la página si se está viendo de cerca
-  let corrida = 0, ultimaRueda = 0, gastada = false;
+  let corrida = 0, ultimaRueda = 0, gastada = false, valle = 0;
   function rodar(ev) {
     if (!atiende || !seAbrio) return;
     ev.preventDefault(); ev.stopPropagation();
-    const u = ev.deltaMode === 1 ? 18 : ev.deltaMode === 2 ? 300 : 1, dx = ev.deltaX * u, dy = ev.deltaY * u, t = ahora();
+    const u = ev.deltaMode === 1 ? 18 : ev.deltaMode === 2 ? 300 : 1, dx = ev.deltaX * u, dy = ev.deltaY * u, t = hora(ev);
     if (t - ultimaRueda > 170) { corrida = 0; gastada = false; }
     ultimaRueda = t;
     const [px, py] = enLienzo(ev);
@@ -899,7 +899,10 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
       const k = vista.enPlano(px, py, altoPagina(), _v).x - vista.enPlano(px - 1, py, altoPagina(), _v2).x;
       vista.correr(dx * k, dy * k); vistaSucia = true;
     } else {
-      corrida += dx;
+      // una hoja por gesto, sin contar la inercia del trackpad; si vuelve a empujar, es otro gesto
+      const m = Math.abs(dx);
+      if (gastada && m > valle * 2.5 + 10) { gastada = false; corrida = 0; }
+      corrida += dx; valle = gastada ? Math.min(valle, m) : m;
       if (!gastada && Math.abs(corrida) > 44) { gastada = true; if (corrida > 0) adelante(); else atras(); }
     }
     despertar();
@@ -924,8 +927,11 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
 
   // ---------- bucle ----------
   // Solo corre mientras algo se mueve o la foto se está revelando
-  let cuadro = 0, ultimo = 0, lentos = 0, dprPleno = 1, dprAhora = 1, detenido = false, visible = true;
-  function despertar() { if (!cuadro && !detenido && visible) { ultimo = 0; cuadro = requestAnimationFrame(bucle); } }
+  let cuadro = 0, ultimo = 0, lentos = 0, dprPleno = 1, dprAhora = 1, detenido = false, visible = true, dentro = false, otra = false;
+  function despertar() {
+    if (dentro) { otra = true; return; }                       // ya está corriendo: que siga, sin un segundo bucle
+    if (!cuadro && !detenido && visible) { ultimo = 0; cuadro = requestAnimationFrame(bucle); }
+  }
   function avanzar(dt) {
     pasarPorEncima();
     if (arrastre) aplicarMano();
@@ -951,7 +957,13 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
     if (g !== dichoFinas) { dichoFinas = g; afinar(); }
   }
   function bucle(t) {
-    cuadro = 0;
+    cuadro = 0; dentro = true; otra = false;
+    let sigue = false;
+    try { sigue = pintarCuadro(t); } finally { dentro = false; }
+    if ((sigue || otra) && !detenido && visible) cuadro = requestAnimationFrame(bucle);
+  }
+  /** Un cuadro. Devuelve true mientras quede algo por mover o por revelar */
+  function pintarCuadro(t) {
     const dt = ultimo ? Math.min(0.034, Math.max(0.001, (t - ultimo) / 1000)) : 1 / 60, real = ultimo ? t - ultimo : 16;
     ultimo = t;
     const vivo = avanzar(dt), luz = pasoMesa(dt), mov = seguir(dt) || luz;
@@ -960,12 +972,11 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
       if (!vieneDeQuieta) { lentos = real > 21 ? lentos + 1 : Math.max(0, lentos - 0.34); if (lentos > 5 && dprAhora > 1) { dprAhora = Math.max(1, dprAhora * 0.8); est.densidad(dprAhora); lentos = 0; } }
       vieneDeQuieta = false;
       est.dibujar(sombra); vistaSucia = false; sombra = false;
-      cuadro = requestAnimationFrame(bucle);
-      return;
+      return true;
     }
-    if (vivo || cintaViva) { cuadro = requestAnimationFrame(bucle); return; }
+    if (vivo || cintaViva) return true;
     if (!vieneDeQuieta) { vieneDeQuieta = true; lentos = 0; if (dprAhora !== dprPleno) { dprAhora = dprPleno; est.densidad(dprPleno); est.dibujar(true); } }
-    if (est.revelar(tactil ? 1 : 2)) cuadro = requestAnimationFrame(bucle);
+    return est.revelar(tactil ? 1 : 2);
   }
 
   // ---------- tamaño ----------
