@@ -618,8 +618,12 @@ function luz(hex) {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 }
 
+// Una caja de color a sangre debajo de todo: es el color de la tapa (el que pone un kit o el que elige el cliente)
+const cubreTodo = (e) => e.tipo === 'forma' && e.forma === 'caja' && !e.grupo && !e.rot && e.w >= 0.98 && e.h >= 210 / 148 - 0.02 && Math.abs(e.x - 0.5) < 0.03 && Math.abs(e.y - 0.5) < 0.03;
+
 function autoDe(el, lista, ctx) {
   let base = ctx.base || ctx.paleta.fondo;
+  if (lista && lista[0] && lista[0] !== el && cubreTodo(lista[0]) && !lista[0].color2) base = color(lista[0].color, ctx).plano;
   if (el.grupo && lista) {
     const caja = lista.find((e) => e.grupo === el.grupo && e.tipo === 'forma');
     if (caja) base = caja.color === 'oro' ? '#e9c46a' : color(caja.color, ctx).plano;
@@ -1135,6 +1139,7 @@ function formaMuda(el, lista, ctx) {
   if (f && ((f.libre && f.clase) || f.calada)) return false; // marcos, tramas y láminas caladas: son trazo, no tapan
   const esTextoEl = (e) => e.tipo === 'texto' || e.tipo === 'versiculo';
   if (el.grupo && lista.some((e) => e.grupo === el.grupo && esTextoEl(e))) return true;
+  if (cubreTodo(el)) return true; // el color de la tapa: en tela o cuero lo pone el material
   const i = lista.indexOf(el);
   const mx = el.w / 2;
   const my = ((el.h != null ? el.h : el.w) / 2) * (148 / 210);
@@ -1150,7 +1155,7 @@ function contenido(n, el, ctx, u, lista) {
   const muda = formaMuda(el, lista, ctx);
   const firma = JSON.stringify([el.tipo, el.forma, el.color, el.color2, el.ang, el.texto, el.estilo, el.familia, el.peso, el.tam, el.mayus, el.alin, el.ligado, el.ref, el.modulo,
     el.radio, el.w, el.h, el.ajustar, el.ajMin, el.ajMax, el.borde, el.sombra, el.interlinea, el.espaciado, el.mascara, el.trazo, el.src ? claveImg(el.src) : 0,
-    el.arte, el.recorte, el.encuadre, el.filtro, el.ajustes, el.mezcla, el.mosaico, el.ancho, el.halo, el.rellenoArte, el.motor, el.receta, el.semilla])
+    el.arte, el.recorte, el.encuadre, el.ar, el.filtro, el.ajustes, el.mezcla, el.mosaico, el.ancho, el.halo, el.rellenoArte, el.motor, el.receta, el.semilla])
     + firmaCtx(ctx) + (u || '') + auto + (muda ? 'm' : '') + (fuentes.get(el.familia) || '');
   if (n._firma === firma) return;
   n._firma = firma;
@@ -1165,10 +1170,18 @@ function contenido(n, el, ctx, u, lista) {
     r.removeAttribute('data-oro');
     if (el.tipo === 'imagen') {
       if (el.arte && Object.hasOwn(OBRAS, el.arte)) pintarArte(n, r, el, ctx);
-      else if (srcValido(el.src)) s.backgroundImage = `url("${el.src}")`;
+      else if (srcValido(el.src)) {
+        s.backgroundImage = `url("${el.src}")`;
+        // Foto del cliente reencuadrada: la región se mide con su proporción (`ar`), sin depender de la copia
+        if (el.recorte && hayNumero(el.ar) && el.ar > 0) {
+          const g = geometriaArte({ px: [el.ar * 1000, 1000] }, el.recorte, el.encuadre, el.w * 100, (el.h != null ? el.h : el.w) * 100);
+          s.backgroundSize = g.tam;
+          s.backgroundPosition = g.pos;
+        }
+      }
       // Sobre tela o cuero no se imprimen fotos: se ve apagada en la mesa, en el libro y en el pedido por igual
       if (ctx.estampa) s.filter = 'grayscale(1) opacity(0.16)';
-      else if (el.arte) s.filter = filtroArte(el);
+      else if (el.filtro || el.ajustes) s.filter = filtroArte(el);
       const m = el.mascara || 'rect';
       s.borderRadius = m === 'circulo' ? '50%' : m === 'arco' ? '999cqw 999cqw 0 0' : m === 'redondo' ? (el.radio || 0.03) * 100 + 'cqw' : (el.radio || 0) * 100 + 'cqw';
       if (borde) s.boxShadow = `0 0 0 ${borde.g}cqw ${borde.c}`;
@@ -1364,6 +1377,7 @@ const ICONOS = {
   mas: '<path d="M6 12h12M12 6v12"/>',
   ajustes: '<path d="M5 8h9M18 8h1M5 16h1M10 16h9"/><circle cx="16" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>',
   cerrar: '<path d="m7 7 10 10M17 7 7 17"/>',
+  puntos: '<circle cx="6.5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="17.5" cy="12" r="1.3" fill="currentColor"/>',
   ayuda: '<circle cx="12" cy="12" r="8"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.3 2.1c-.8.4-1.1.9-1.1 1.8"/><path d="M12 16.4v.1"/>',
   mascara: '<rect x="4.5" y="4.5" width="15" height="15" rx="2"/><circle cx="12" cy="12" r="4.5"/>',
   subir: '<path d="M12 16V5M8 9l4-4 4 4M5 19h14"/>',
@@ -1448,7 +1462,7 @@ export function crearEditor(op) {
     // zoom: el que se ve; zl: el que está escrito en la página (mientras se acerca, la diferencia la pone un transform)
     zoom: 1, zl: 1, hueco: [0, 0],
     pestana: { portada: 'plantillas', pliego: 'modulos' },
-    estrecho: false, portapapeles: null, estilo: null, vivo: true, ajustes: false, pop: null,
+    estrecho: false, portapapeles: null, estilo: null, vivo: true, ajustes: false,
     fondoPropio: { motivo: 'liso', paleta: 'arcilla', liso: 0, lamina: true },
     imagenes: [], espacio: false, saltando: false,
     // Bandeja de plantillas: familia y búsqueda activas, plantilla con las versiones a la vista y altura
@@ -1541,7 +1555,7 @@ export function crearEditor(op) {
       </div>
       <div class="ed-tira" hidden></div>
       <aside class="ed-cartela" aria-label="Crédito de la portada" hidden></aside>
-      <div class="ed-contextual" hidden></div>
+      <div class="ed-contextual" hidden><div class="ed-fila-bt" role="toolbar" aria-label="Lo que has elegido"></div></div>
       <aside class="ed-ajustes" aria-label="Ajustes y capas" hidden></aside>
       <div class="ed-ficha-ayuda" hidden></div>
       <div class="ed-menu" role="menu" hidden></div>
@@ -1572,8 +1586,11 @@ export function crearEditor(op) {
   const lazo = q('.ed-lazo');
   const roce = q('.ed-roce');
   const barra = q('.ed-contextual');
+  const filaBarra = q('.ed-fila-bt');
   const tira = q('.ed-tira');
+  // Medidas y capas se abre sobre la columna de materiales: la agenda no se mueve ni se encoge
   const panelAj = q('.ed-ajustes');
+  raiz.append(panelAj);
   const fichaAyuda = q('.ed-ficha-ayuda');
   const menu = q('.ed-menu');
   const avisoEl = q('.ed-aviso');
@@ -1623,7 +1640,12 @@ export function crearEditor(op) {
 
   // La parte física: piezas tocables, bandeja de materiales y medidas (partes.js)
   let manos = null;      // gestos y cámara (mesa-manos.js), que llegan con la mesa
+  let taller = null;     // color, letra, variaciones y ajustes (mesa-taller.js), que llegan con ella
   let reloj = 0;         // cambio hecho y todavía sin anotar en el historial
+  // Con la portada hecha en el modo avanzado no cuentan los elementos de la portada de la mesa
+  const llevaOro = () => disenoLlevaOro(externa
+    ? { materiales: materia.materiales(), portada: { origen: 'avanzado' }, modelo: { portada: [] }, contexto: { fondo: null } }
+    : { materiales: materia.materiales(), modelo: { portada: S.datos.portada }, contexto: { fondo: leerFondo() } });
   const fis = crearPartes({
     raiz, escenario, mesa, cajaSup, superficieEl, barraSup: q('.ed-barra-sup'),
     superficie: () => S.sup,
@@ -1631,10 +1653,9 @@ export function crearEditor(op) {
     nombre: () => ctx.nombre,
     fondoLienzo: () => fondoEl.querySelector('canvas'),
     estrecho: () => S.estrecho,
-    // Con la portada hecha en el modo avanzado no cuentan los elementos de la portada de la mesa
-    llevaOro: () => disenoLlevaOro(externa
-      ? { materiales: materia.materiales(), portada: { origen: 'avanzado' }, modelo: { portada: [] }, contexto: { fondo: null } }
-      : { materiales: materia.materiales(), modelo: { portada: S.datos.portada }, contexto: { fondo: leerFondo() } }),
+    llevaOro,
+    colores: () => (taller ? taller.colores() : null),
+    abrirColor: (valor, ancla) => { if (taller) taller.abrir('color', { portada: valor, ancla }); },
     externa: () => !!externa,
     abrirPestana: (id) => { if (pestanas().some((p) => p.id === id)) { S.pestana[clavePestana()] = id; pintarBandeja(); } },
     alSeleccionar: () => { terminarEdicion(); if (S.sel.length) seleccionar([]); },
@@ -1829,6 +1850,7 @@ export function crearEditor(op) {
     S.sel = S.sel.filter((id) => porId(id));
     render();
     if (viejas) manos.viajar(loQueViaja(viejas));
+    if (fis.seleccion() === 'tapa') fis.refrescar();
     pintarHistorial();
     pintarTira();
     fis.pintarPrecio();
@@ -1839,6 +1861,64 @@ export function crearEditor(op) {
   function pintarHistorial() {
     q('[data-accion="deshacer"]').disabled = S.hi <= 0;
     q('[data-accion="rehacer"]').disabled = S.hi >= S.hist.length - 1;
+  }
+
+  // ----- vista previa -----
+  // Lo que se está probando se pinta sobre las piezas y nunca entra en el diseño: guardar, deshacer o
+  // encuadernar a mitad de una prueba da el diseño de verdad
+  let prueba = null;     // { ids, fn }
+  const copiaDe = (el) => { const c = { ...el }; for (const k of ['borde', 'halo', 'ajustes', 'filtro', 'receta', 'recorte', 'encuadre']) if (c[k] && typeof c[k] === 'object') c[k] = clonar(c[k]); return c; };
+  function vestirPrueba() {
+    const l = lista().map((el) => { if (!prueba.ids.has(el.id)) return el; const c = copiaDe(el); prueba.fn(c); return c; });
+    l.forEach((el) => { const n = prueba.ids.has(el.id) && nodos.get(el.id); if (n) { colocar(n, el); contenido(n, el, ctx, 0, l); } });
+    marco.classList.add('ed-probando');
+  }
+  function probar(ids, fn) {
+    const otros = prueba ? [...prueba.ids].filter((id) => !ids.includes(id)) : [];
+    prueba = ids.length ? { ids: new Set(ids), fn } : null;
+    desvestir(otros);
+    if (prueba) vestirPrueba(); else marco.classList.remove('ed-probando');
+  }
+  function desvestir(ids) { for (const id of ids) { const el = porId(id); const n = nodos.get(id); if (el && n) { colocar(n, el); contenido(n, el, ctx, 0, lista()); } } }
+  // El color de la tapa: la caja a sangre que haya debajo de todo o, si el fondo es liso, el de la paleta.
+  // Con un dibujo de fondo no hay un color que cambiar: null
+  function tapa() {
+    if (S.sup !== 'portada' || ctx.estampa || externa) return null;
+    if (lista().some((el) => esASangre(el) && (el.tipo === 'imagen' || (el.tipo === 'lienzo' && !(el.receta && el.receta.transparente))))) return null;   // la tapa no se ve
+    const primera = lista()[0];
+    if (primera && cubreTodo(primera) && !primera.oculto) return primera.bloqueado || primera.color === 'oro' ? null : { id: primera.id, valor: primera.color };
+    return ctx.base ? { id: null, valor: ctx.base } : null;
+  }
+  let telon = null;
+  function probarTapa(v) {
+    const t = tapa();
+    if (t && t.id) { probar([t.id], (c) => { c.color = v; }); return; }
+    if (!telon) { telon = document.createElement('div'); telon.className = 'ed-telon'; }
+    telon.style.background = v === 'oro' ? ORO : color(v, ctx).plano;
+    if (!telon.isConnected) fondoEl.append(telon);
+  }
+  function ponerTapa(v, ms) {
+    const t = tapa();
+    if (telon) telon.remove();
+    if (t && t.id) { cambiar([t.id], (c) => { c.color = v; }, ms); return; }
+    lista().unshift({ id: uid(), tipo: 'forma', forma: 'caja', x: 0.5, y: 0.5, w: 1, h: +(210 / 148).toFixed(4), rot: 0, z: 0, color: v });
+    render();
+    anotar(ms < 0 ? 400 : ms);
+    if (fis.seleccion() === 'tapa') fis.refrescar();
+  }
+  function soltarPrueba() { if (telon) telon.remove(); if (!prueba) return; const { ids } = prueba; prueba = null; desvestir(ids); marco.classList.remove('ed-probando'); }
+  // Cambio de verdad. `ms`: cuánto se espera a que venga otro para anotarlos juntos; -1, no se anota todavía
+  function cambiar(ids, fn, ms = 0) {
+    prueba = null;
+    marco.classList.remove('ed-probando');
+    if (manos) manos.motor.terminar();
+    const els = ids.map(porId).filter((el) => el && !el.bloqueado);
+    if (!els.length) return;
+    els.forEach(fn);
+    if (ms < 0) { recolocar(els); return; }
+    render();
+    anotar(ms);
+    if (fis.seleccion() === 'tapa') fis.refrescar();   // sus colores de portada
   }
 
   // ----- pintado -----
@@ -1864,6 +1944,7 @@ export function crearEditor(op) {
       vistos.add(el.id);
     });
     for (const [id, n] of nodos) if (!vistos.has(id)) { if (manos) manos.olvidar(id); n.remove(); nodos.delete(id); }
+    if (prueba) vestirPrueba();
     superficieEl.classList.toggle('ed-con-sel', S.sel.length > 0);
     pintarMarco();
     pintarBarra();
@@ -1997,7 +2078,6 @@ export function crearEditor(op) {
   function seleccionar(ids) {
     S.sel = ids.filter((id) => porId(id));
     if (S.sel.length) fis.deseleccionar();
-    S.pop = null;
     superficieEl.classList.toggle('ed-con-sel', S.sel.length > 0);
     pintarMarco();
     pintarBarra();
@@ -2135,7 +2215,7 @@ export function crearEditor(op) {
   // ----- gestos -----
   // La mano, la cámara y su física viven en mesa-manos.js. No hacen falta hasta que la mesa está a la vista,
   // así que no pesan en la primera página
-  const importarManos = () => import('./mesa-manos.js').then(({ crearManos }) => {
+  const importarManos = () => Promise.all([import('./mesa-manos.js'), import('./mesa-taller.js'), import('./mesa-fisica.js')]).then(([{ crearManos }, { crearTaller }, { reducido }]) => {
     if (!S.vivo || manos) return;
     manos = crearManos({
       S, raiz, escenario, mesa, cajaSup, superficieEl, capaEl, marco, grados, guiaV, guiaH, lazo, roce, nodos,
@@ -2143,7 +2223,7 @@ export function crearEditor(op) {
       ctx: () => ctx, anchoMM: () => anchoMM(S.sup), bloqueada, limitesPan, rotuloZoom, medir, render, pintarMarco, recolocar,
       colocar, vestir: (el) => { const n = nodos.get(el.id); if (n) contenido(n, el, ctx, 0, lista()); },
       instantanea: instantaneaDe, transformar, restaurar, asentar, anotar, decir, pista, enfocar, terminarEdicion, cerrarMenu: () => cerrarMenu(), abrirMenu, abrir,
-      antesDeMover() { roce.hidden = true; cerrarMenu(); S.pop = null; anotarYa(); },
+      antesDeMover() { roce.hidden = true; cerrarMenu(); if (taller) taller.cerrar(); anotarYa(); },
       alReposar() { pintarMarco(); if (S.sel.length) { pintarBarra(); sincronizarAjustes(); } anotarYa(); },
       colocarBarra,
       dejarCopia(els) {
@@ -2183,9 +2263,51 @@ export function crearEditor(op) {
       alClicFuera(enTapa, limpio) {
         if (enTapa && S.sup === 'portada' && limpio && fis.seleccion() !== 'tapa') fis.seleccionar('tapa'); else fis.deseleccionar();
       },
-      alCerrarEncuadre() { pintarMarco(); pintarBarra(); }
+      alCerrarEncuadre() { if (!S.vivo) return; pintarMarco(); pintarBarra(); }
     });
     if (S.zoom !== 1) medir();
+    taller = crearTaller({
+      S, raiz, escenario, barra, icono, nodos, lista, porId, seleccion, conColor, esTexto, esASangre, unidades, aabbDe, nombreDe, enfocar, decir, retroceder, anotar,
+      probar, soltarPrueba, cambiar, copiaDe, tapa, probarTapa, ponerTapa, pintarElementos, cargarFamilia, tipografia, FAMILIAS, ESTILOS, FORMAS, NOMBRE_PESO, NOMBRES_COLOR, ORO, fichas, reducido,
+      instantanea: instantaneaDe,
+      superficie: () => superficieEl,
+      prop: () => prop(S.sup),
+      anchoMM: () => anchoMM(S.sup),
+      anchoDe(els) { const b = aabbDe(els); return (b.x1 - b.x0) / S.W; },
+      plano: (v) => { const c = color(v, { ...ctx, estampa: null }).plano; return esHex(c) ? c : TINTA; },
+      textoDe: (el) => (el.tipo === 'versiculo' ? `«${el.texto}»` : textoDe(el, ctx)),
+      // Ancho de un texto tal como se ve, en fracciones de la agenda
+      anchoTexto: (el) => anchoEm(el.tipo === 'versiculo' ? '«La palabra»' : textoDe(el, ctx), el, optico(tipografia(el).id, el.tam || 0.05, ctx.pliego)) * (el.tam || 0.05),
+      // Lo que hay justo debajo del centro de una pieza, si es un color liso; null si es una foto o un dibujo
+      fondoBajo(el) {
+        const l = lista();
+        const k = S.W / S.H;
+        for (let i = l.indexOf(el) - 1; i >= 0; i--) {
+          const o = l[i];
+          if (o.oculto || esTexto(o) || Math.abs(o.x - el.x) > o.w / 2 || Math.abs(o.y - el.y) > ((o.h != null ? o.h : o.w) / 2) * k) continue;
+          if (o.tipo === 'forma' && FORMAS[o.forma] && !FORMAS[o.forma].libre) continue;   // un dibujo calado deja ver lo de abajo
+          if (o.tipo === 'forma' && FORMAS[o.forma] && FORMAS[o.forma].clase) continue;
+          if (o.tipo !== 'forma' || o.color2 || (o.opacidad != null && o.opacidad < 0.9)) return o.receta && o.receta.transparente ? ctx.base || null : null;
+          return color(o.color, ctx).plano.toLowerCase();
+        }
+        return (ctx.base || (S.sup === 'portada' ? ctx.paleta.fondo : PAPEL)).toLowerCase();
+      },
+      ctxMuestra: () => ({ paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, base: ctx.base, calidadArte: 'mini' }),
+      precioOro() { if (llevaOro()) return ''; const d = materia.importe(true).total - materia.importe(false).total; return d > 0 ? '$' + d.toLocaleString('es-CO') : ''; },
+      piezaEn(x, y, vale) {
+        for (const n of document.elementsFromPoint(x, y)) { const p = n.closest && n.closest('.ed-capa-el .ed-el'); const el = p && capaEl.contains(p) ? porId(p.dataset.id) : null; if (el && vale(el)) return el; }
+        return null;
+      },
+      escalar(ini, k) {
+        if (!ini.centro) { const b = aabbDe(ini.map((i) => i.e)); ini.centro = ini.length > 1 ? [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2] : [ini[0].px, ini[0].py]; }
+        transformar(ini, ini.centro, k, 0);
+        recolocar(ini.map((i) => i.e));
+      },
+      fijarCampo: aplicarCampo,
+      alAjustar() { sincronizarAjustes(); pintarBarra(); },
+      alCambiarSitio: () => medir()
+    });
+    pintarBarra();
   });
   importarManos().catch(() => setTimeout(() => { if (S.vivo && !manos) importarManos().catch(() => {}); }, 1500));
   const nombreCorto = (el) => { if (!el) return 'Pieza'; if (el.ligado === 'nombre') return 'Nombre'; return esTexto(el) ? `«${nombreDe(el)}»` : nombreDe(el); };
@@ -2281,7 +2403,6 @@ export function crearEditor(op) {
     for (const c of PROPS_TRAJE) if (nuevo[c] === undefined) delete el[c]; else el[c] = clonar(nuevo[c]);
     if (el.tam) el.tam *= k;
     S.sel = [el.id];
-    S.pop = null;
     render();
     anotar(0);
     avisoBreve(nuevo.ligado === 'nombre' ? 'Tu nombre cambió de letra' : 'El año cambió de letra', true, 4000);
@@ -2306,7 +2427,6 @@ export function crearEditor(op) {
       lista().push(...r.elementos);
     }
     S.sel = r.elementos.map((e) => e.id);
-    S.pop = null;
     render();
     if (!donde && !r.fondo) despejar(r.elementos);
     for (const e of r.elementos) {
@@ -2324,7 +2444,6 @@ export function crearEditor(op) {
     if (!el) return null;
     lista().push(el);
     S.sel = [el.id];
-    S.pop = null;
     render();
     if (!donde && !esASangre(el)) despejar([el]);
     const n = nodos.get(el.id);
@@ -2381,6 +2500,22 @@ export function crearEditor(op) {
     }
   }
 
+  // Otra foto en el mismo marco: conserva sitio, tamaño y forma; el encuadre empieza de nuevo
+  async function cambiarFoto(id, a) {
+    if (!a || !/^image\//.test(a.type)) return;
+    try {
+      if (/svg/.test(a.type)) a = await svgAImagen(a);
+      const [r, maestra] = await Promise.all([reducirImagen(a), procesarImagenUsuario(a).catch(() => null)]);
+      if (!srcValido(r.src)) return;
+      cambiar([id], (el) => {
+        el.src = r.src;
+        for (const k of ['assetId', 'px', 'ar', 'recorte', 'encuadre']) delete el[k];
+        if (maestra) { el.assetId = maestra.assetId; el.px = [maestra.anchoPx, maestra.altoPx]; }
+        el.ar = +r.ar.toFixed(4);
+      }, 0);
+    } catch { /* archivo ilegible: se queda la de antes */ }
+  }
+
   function copias(els, salto) {
     const grupos = new Map();
     return els.map((e) => {
@@ -2409,7 +2544,6 @@ export function crearEditor(op) {
     if (!ids.size) return;
     ponerLista(lista().filter((e) => !ids.has(e.id)));
     S.sel = S.sel.filter((id) => !ids.has(id));
-    S.pop = null;
     render();
     confirmar();
   }
@@ -2550,7 +2684,6 @@ export function crearEditor(op) {
       return c;
     });
     S.sel = [];
-    S.pop = null;
     const f = { ...V.fondo };
     // Sobre tela o cuero no se imprimen fotos ni dibujos a color: una plantilla que los lleva pasa la tapa a mate
     if (materia.estampada() && V.elementos.some((e) => e.tipo === 'imagen' || e.tipo === 'lienzo')) materia.fijar({ materiales: { acabado: 'mate' } }, 'externa');
@@ -2596,34 +2729,6 @@ export function crearEditor(op) {
   const muestras = (atributo, actual, conNinguno) => (conNinguno ? `<button type="button" class="ed-color ed-ninguno" ${atributo}="" aria-label="Ninguno" title="Ninguno" aria-pressed="${!actual}"></button>` : '')
     + fichas().map(([k, v]) => `<button type="button" class="ed-color" ${atributo}="${k}" aria-label="${NOMBRES_COLOR[k]}" title="${NOMBRES_COLOR[k]}" aria-pressed="${k === actual}" style="background:${v}"></button>`).join('');
 
-  function contenidoPop(nombre) {
-    const els = seleccion();
-    if (nombre === 'color') {
-      const actual = (els.find((e) => e.tipo === 'forma') || els.find(conColor) || {}).color;
-      const libre = esHex(actual) ? actual : color(actual, { ...ctx, estampa: null }).plano;
-      return `<div class="ed-colores">${muestras('data-color', actual)}</div>`
-        + `<label class="ed-color-libre"><input type="color" data-color-libre value="${esHex(libre) ? libre : '#151517'}" aria-label="Otro color"><span>Otro color</span></label>`;
-    }
-    if (nombre === 'letra') {
-      const e0 = els.find(esTexto) || {};
-      const fam = e0.familia && FAMILIAS[e0.familia] ? e0.familia : 'archivo';
-      Object.keys(FAMILIAS).forEach(cargarFamilia);
-      let h = '<div class="ed-letra"><div class="ed-familias">' + Object.entries(FAMILIAS).map(([k, f]) => `<button type="button" class="ed-familia" data-familia="${k}" aria-pressed="${k === fam}" style="font-family:${f.pila.replace(/"/g, "'")}">${f.nombre}</button>`).join('') + '</div><div class="ed-variantes">';
-      if (fam === 'archivo') {
-        h += Object.entries(ESTILOS).map(([k, e]) => `<button type="button" class="ed-estilo" data-estilo="${k}" aria-pressed="${k === (e0.estilo || 'normal')}" style="font-weight:${e.peso};font-stretch:${e.ancho}%;${e.contorno ? '-webkit-text-stroke:0.6px var(--tinta, #151517);color:transparent;' : ''}">${e.nombre}</button>`).join('');
-      } else {
-        const pesos = FAMILIAS[fam].pesos;
-        h += Object.keys(pesos).map((k) => `<button type="button" class="ed-estilo" data-peso="${k}" aria-pressed="${k === (pesos[e0.peso] ? e0.peso : 'normal')}" style="font-family:${FAMILIAS[fam].pila.replace(/"/g, "'")};font-weight:${pesos[k]}">${NOMBRE_PESO[k]}</button>`).join('');
-      }
-      return h + '</div></div>';
-    }
-    if (nombre === 'mascara') {
-      const actual = (els.find((e) => e.tipo === 'imagen') || {}).mascara || 'rect';
-      return '<div class="ed-mascaras">' + [['rect', 'Rectángulo'], ['redondo', 'Redondeado'], ['circulo', 'Círculo'], ['arco', 'Arco']].map(([k, n]) => `<button type="button" class="ed-mascara" data-mascara="${k}" aria-pressed="${k === actual}"><i class="ed-m-${k}"></i><span>${n}</span></button>`).join('') + '</div>';
-    }
-    return '';
-  }
-
   // Puntos por pulgada con que saldría impresa una imagen a su tamaño actual (0 si no se sabe)
   function pppDe(el) {
     if (!Array.isArray(el.px) || !(el.px[0] > 0) || !(el.px[1] > 0)) return 0;
@@ -2632,44 +2737,51 @@ export function crearEditor(op) {
     return Math.round(el.px[0] / (anchoVisto / 25.4));
   }
 
+  // La barra dice qué se puede hacer con lo elegido, siete botones como mucho. Lo demás está en «Más»
+  let barraEscrita = '';
   function pintarBarra() {
     const els = seleccion();
-    if (!els.length || !S.W) { barra.hidden = true; barra.innerHTML = ''; return; }
-    const todosTexto = els.every(esTexto);
-    const algunColor = els.some(conColor);
-    const imagen = els.every((e) => e.tipo === 'imagen');
-    const bloqueados = els.every((e) => e.bloqueado);
-    const agrupados = els.some((e) => e.grupo);
-    const unGrupo = els.length > 1 && !(els[0].grupo && els.every((e) => e.grupo === els[0].grupo));
-    const p = [];
+    if (!els.length || !S.W) { barra.hidden = true; barraEscrita = ''; filaBarra.innerHTML = ''; if (taller) taller.refrescar(); return; }
     const bt = (accion, etiqueta, dentro, extra = '') => `<button type="button" class="ed-bt" data-accion="${accion}" aria-label="${etiqueta}" title="${etiqueta}" ${extra}>${dentro}</button>`;
-    if (!bloqueados) {
-      if (algunColor && !ctx.estampa) {
+    const bv = (tipo, etiqueta, dentro, extra = '') => `<button type="button" class="ed-bt ed-bt-texto" data-taller="${tipo}" aria-haspopup="dialog" aria-expanded="false" title="${etiqueta}" ${extra}>${dentro}</button>`;
+    const p = [];
+    if (manos && manos.encuadrando()) {
+      p.push('<span class="ed-barra-nota">Arrastra la foto</span>', bt('foto-lejos', 'Alejar la foto', icono('menos')), bt('foto-cerca', 'Acercar la foto', icono('mas')), '<i class="ed-sep"></i>',
+        '<button type="button" class="ed-bt ed-bt-texto" data-accion="foto-cancelar">Cancelar</button>', '<button type="button" class="ed-bt ed-bt-texto ed-bt-listo" data-accion="foto-lista">Listo</button>');
+    } else if (els.every((e) => e.bloqueado)) {
+      p.push('<button type="button" class="ed-bt ed-bt-texto" data-accion="bloquear">Desbloquear</button>', bt('mas', 'Más opciones', icono('puntos')));
+    } else {
+      const textos = els.every(esTexto);
+      const fotos = els.every((e) => e.tipo === 'imagen');
+      const varias = els.length > 1;
+      const unGrupo = varias && !!els[0].grupo && els.every((e) => e.grupo === els[0].grupo);
+      if (els.some(conColor) && !ctx.estampa) {
         const ref = els.find((e) => e.tipo === 'forma') || els.find(conColor);
         const c = relleno(ref, ctx, ref.color === 'auto' ? autoDe(ref, lista(), ctx) : null);
-        p.push(bt('color', 'Color', `<i class="ed-gota" style="background:${c.css}"></i>`));
+        p.push(`<button type="button" class="ed-bt" data-taller="color" aria-haspopup="dialog" aria-expanded="false" aria-label="Color" title="Color"><i class="ed-gota" style="background:${c.css}"></i></button>`);
       }
-      if (todosTexto) {
+      if (textos) {
         const f = tipografia(els[0]);
-        p.push(`<button type="button" class="ed-bt ed-bt-texto" data-accion="letra" aria-label="Tipo de letra" title="Tipo de letra">${f.id === 'archivo' ? f.nombre : FAMILIAS[f.id].nombre}</button>`);
-        p.push(bt('menor', 'Letra más pequeña', icono('menos')), bt('mayor', 'Letra más grande', icono('mas')));
+        p.push(bv('letra', 'Tipo de letra', `<span class="ed-bt-corto">${f.id === 'archivo' ? f.nombre : FAMILIAS[f.id].nombre}</span>`));
+        if (taller && !varias) p.push(bv('ajustar', 'Tamaño: desliza para cambiarlo', taller.letrero('tam', taller.valor('tam')), 'data-desliza="tam" aria-label="Tamaño"'));
       }
-      if (imagen) p.push(bt('mascara', 'Forma de la imagen', icono('mascara')));
-      const ppp = imagen && els.length === 1 ? pppDe(els[0]) : 0;
+      if (fotos && !varias && !els[0].mosaico && !ctx.estampa) p.push('<button type="button" class="ed-bt ed-bt-texto" data-accion="encuadrar" title="Acomodar la foto en su marco">Encuadrar</button>');
+      const mismo = !varias || textos || fotos;
+      if (mismo && !(fotos && ctx.estampa) && els[0].tipo !== 'modulo') p.push(bv('variar', 'Otras versiones de esta pieza', 'Variar'));
+      if (varias && !textos) p.push(bv('alinear', 'Alinear y repartir', 'Alinear'));
+      if (mismo) p.push(bv('ajustar', 'Sombra, contorno, luz, giro…', 'Ajustar'));
+      const ppp = fotos && !varias ? pppDe(els[0]) : 0;
       if (ppp && ppp < 200) p.push(`<span class="ed-aviso-ppp" title="Impresa a este tamaño se verá borrosa. Hazla más pequeña o sube una foto más grande.">Poca resolución: ${ppp} ppp</span>`);
       p.push('<i class="ed-sep"></i>');
-      p.push(bt('duplicar', 'Duplicar', icono('duplicar')));
-      if (unGrupo) p.push(bt('agrupar', 'Agrupar', icono('agrupar')));
-      else if (agrupados) p.push(bt('desagrupar', 'Desagrupar', icono('desagrupar')));
-      p.push(bt('borrar', 'Borrar', icono('borrar')));
-    } else {
-      p.push(bt('bloquear', 'Desbloquear', icono('candado'), 'aria-pressed="true"'));
+      if (varias) p.push(unGrupo ? bt('desagrupar', 'Desagrupar', icono('desagrupar')) : bt('agrupar', 'Agrupar', icono('agrupar')));
+      else if (!textos && !esASangre(els[0])) p.push(bt('duplicar', 'Duplicar', icono('duplicar')));
+      p.push(bt('borrar', 'Borrar', icono('borrar')), bt('mas', 'Más opciones', icono('puntos'), 'aria-haspopup="menu"'));
     }
-    p.push(`<button type="button" class="ed-bt ed-bt-texto" data-accion="ajustes" aria-pressed="${S.ajustes}" title="Ajustes y capas">Más</button>`);
-    barra.innerHTML = `<div class="ed-fila-bt">${p.join('')}</div><div class="ed-pop" hidden></div>`;
+    const h = p.join('');
+    if (h !== barraEscrita) { barraEscrita = h; filaBarra.innerHTML = h; }
     barra.hidden = false;
-    if (S.pop) { const h = contenidoPop(S.pop); if (h) { const pop = barra.querySelector('.ed-pop'); pop.innerHTML = h; pop.hidden = false; } else S.pop = null; }
     colocarBarra();
+    if (taller) taller.refrescar();
   }
 
   function colocarBarra() {
@@ -2678,25 +2790,20 @@ export function crearEditor(op) {
     const b = aabbDe(seleccion());
     const rs = superficieEl.getBoundingClientRect();
     const re = escenario.getBoundingClientRect();
-    const fila = barra.querySelector('.ed-fila-bt');
-    if (!fila) return;
     const ancho = barra.offsetWidth;
-    const alto = fila.offsetHeight;
+    const alto = filaBarra.offsetHeight;
     const ox = rs.left - re.left;
     const oy = rs.top - re.top;
-    const limiteX = re.width - (S.ajustes ? 292 : 0);
+    // Por encima de la lista de partes, que vive al pie de la mesa
+    const suelo = re.height - 62;
     let x = ox + (b.x0 + b.x1) / 2 - ancho / 2;
     let y = oy + b.y0 - alto - 46;
     if (y < 58) y = oy + b.y1 + 22;
-    if (y + alto > re.height - 8) y = Math.max(58, re.height - alto - 8);
-    x = limitar(x, 8, Math.max(8, limiteX - ancho - 8));
+    if (y + alto > suelo) y = Math.max(58, suelo - alto);
+    x = limitar(x, 8, Math.max(8, re.width - ancho - 8));
     barra.style.left = Math.round(x) + 'px';
     barra.style.top = Math.round(y) + 'px';
-  }
-
-  function alternarPop(nombre) {
-    S.pop = S.pop === nombre ? null : nombre;
-    pintarBarra();
+    if (taller) taller.colocar();
   }
 
   // ----- panel de ajustes -----
@@ -2720,7 +2827,7 @@ export function crearEditor(op) {
     if (panelAj.contains(document.activeElement) && document.activeElement.matches('input') && S.ajustando) return;
     const els = seleccion();
     const uno = els.length === 1 ? els[0] : null;
-    let h = `<div class="ed-aj-cab"><b>Ajustes</b><button type="button" class="ed-bt" data-accion="ajustes" aria-label="Cerrar ajustes">${icono('cerrar')}</button></div><div class="ed-aj-cuerpo">`;
+    let h = `<div class="ed-aj-cab"><b>Medidas y capas</b><button type="button" class="ed-bt" data-accion="ajustes" aria-label="Cerrar ajustes">${icono('cerrar')}</button></div><div class="ed-aj-cuerpo">`;
     if (els.length) {
       const e0 = els[0];
       if (uno) {
@@ -2788,6 +2895,12 @@ export function crearEditor(op) {
       else if (c === 'sombra' && e.tipo !== 'modulo') { if (valor <= 0) delete e.sombra; else e.sombra = valor / 1000; }
       else if (c === 'borde' && e.tipo !== 'modulo') { if (valor <= 0) delete e.borde; else e.borde = { g: valor / 1000, color: (e.borde && e.borde.color) || 'tinta' }; }
       else if (c === 'ang') e.ang = valor;
+      else if (c === 'trazo' && e.tipo === 'forma') e.trazo = valor / 1000;
+      else if (/^(brillo|contraste|saturacion)$/.test(c) && e.tipo === 'imagen') {
+        const a = { ...(e.ajustes || {}) };
+        if (Math.abs(valor - 100) < 0.5) delete a[c]; else a[c] = valor / 100;
+        if (Object.keys(a).length) e.ajustes = a; else delete e.ajustes;
+      }
       else if (c === 'interlinea' && esTexto(e)) e.interlinea = valor / 100;
       else if (c === 'espaciado' && esTexto(e)) { if (!valor) delete e.espaciado; else e.espaciado = valor / 100; }
     }
@@ -2857,9 +2970,10 @@ export function crearEditor(op) {
     const bloqueados = els.every((e) => e.bloqueado);
     const it = (accion, texto, atajo = '', extra = '') => `<button type="button" role="menuitem" data-accion="${accion}" ${extra}><span>${texto}</span><kbd>${atajo}</kbd></button>`;
     const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
-    menu.innerHTML = (bloqueados ? '' : it('duplicar', 'Duplicar', mod + 'D') + it('copiar-estilo', 'Copiar estilo') + it('pegar-estilo', 'Pegar estilo', '', S.estilo ? '' : 'disabled')
+    const cliente = els.length === 1 && els[0].tipo === 'imagen' && !els[0].arte;
+    menu.innerHTML = (bloqueados ? '' : it('duplicar', 'Duplicar', mod + 'D') + (cliente ? it('cambiar-foto', 'Cambiar la foto') : '') + it('copiar-estilo', 'Copiar estilo') + it('pegar-estilo', 'Pegar estilo', '', S.estilo ? '' : 'disabled')
       + '<i></i>' + it('frente', 'Traer al frente') + it('atras', 'Enviar atrás') + '<i></i>')
-      + it('bloquear', bloqueados ? 'Desbloquear' : 'Bloquear') + (bloqueados ? '' : it('borrar', 'Borrar', 'Supr'));
+      + it('bloquear', bloqueados ? 'Desbloquear' : 'Bloquear') + (bloqueados ? '' : it('borrar', 'Borrar', 'Supr')) + '<i></i>' + it('ajustes', 'Medidas y capas');
     menu.hidden = false;
     const re = escenario.getBoundingClientRect();
     menu.style.left = limitar(x - re.left, 6, re.width - menu.offsetWidth - 6) + 'px';
@@ -2890,7 +3004,15 @@ export function crearEditor(op) {
     switch (nombre) {
       case 'deshacer': retroceder(-1); break;
       case 'rehacer': retroceder(1); break;
-      case 'color': case 'letra': case 'mascara': alternarPop(nombre); break;
+      case 'encuadrar': encuadrar(seleccion()[0]); break;
+      case 'foto-cerca': manos.acercarEncuadre(1.15); break;
+      case 'foto-lejos': manos.acercarEncuadre(1 / 1.15); break;
+      case 'foto-lista': manos.cerrarEncuadre(); break;
+      case 'foto-cancelar': manos.cerrarEncuadre(true); break;
+      case 'mas': { const b = filaBarra.querySelector('[data-accion="mas"]').getBoundingClientRect(); abrirMenu(b.left, b.bottom + 6); break; }
+      case 'cambiar-foto': S.cambiaFoto = S.sel[0]; archivo.click(); break;
+      case 'taller-variar': if (taller) taller.abrir('variar', { foco: true }); break;
+      case 'taller-ajustar': if (taller) taller.abrir('ajustar', { foco: true }); break;
       case 'menor': aplicar((e) => { e.tam = Math.max(0.008, e.tam / 1.12); }, esTexto); break;
       case 'mayor': aplicar((e) => { e.tam = Math.min(0.6, e.tam * 1.12); }, esTexto); break;
       case 'mayus': aplicar((e) => { e.mayus = !e.mayus; }, esTexto); break;
@@ -2926,7 +3048,7 @@ export function crearEditor(op) {
           }
         }, (e) => e.tipo !== 'modulo');
         break;
-      case 'ajustes': S.ajustes = !S.ajustes; if (S.ajustes) { fichaAyuda.hidden = true; q('.ed-historial [data-accion="ayuda"]').setAttribute('aria-pressed', 'false'); } pintarAjustes(); pintarBarra(); medir(); break;
+      case 'ajustes': S.ajustes = !S.ajustes; if (S.ajustes) { fichaAyuda.hidden = true; q('.ed-historial [data-accion="ayuda"]').setAttribute('aria-pressed', 'false'); } pintarAjustes(); break;
       case 'ayuda': {
         const abrir = fichaAyuda.hidden;
         if (abrir) pintarAyuda();
@@ -2951,17 +3073,7 @@ export function crearEditor(op) {
     const de = (sel) => { const n = t.closest(sel); return n && raiz.contains(n) ? n : null; };
     let n;
     if (!menu.hidden && !menu.contains(t)) cerrarMenu();
-    if ((n = de('[data-color]')) && barra.contains(n)) {
-      const mixta = seleccion().some((e) => e.tipo === 'forma') && seleccion().some(esTexto);
-      aplicar((e) => { e.color = n.dataset.color; }, mixta ? (e) => e.tipo === 'forma' : conColor);
-    } else if ((n = de('[data-familia]'))) {
-      const id = n.dataset.familia;
-      cargarFamilia(id);
-      aplicar((e) => { if (id === 'archivo') { delete e.familia; delete e.peso; } else { e.familia = id; if (!FAMILIAS[id].pesos[e.peso]) e.peso = 'normal'; } }, esTexto);
-    } else if ((n = de('[data-estilo]'))) aplicar((e) => { e.estilo = n.dataset.estilo; delete e.familia; }, esTexto);
-    else if ((n = de('[data-peso]'))) aplicar((e) => { e.peso = n.dataset.peso; }, esTexto);
-    else if ((n = de('[data-mascara]'))) aplicar((e) => { e.mascara = n.dataset.mascara; if (e.mascara === 'circulo') e.h = e.w; }, (e) => e.tipo === 'imagen');
-    else if ((n = de('[data-alinear]'))) alinear(n.dataset.alinear);
+    if ((n = de('[data-alinear]'))) alinear(n.dataset.alinear);
     else if ((n = de('[data-distribuir]'))) distribuir(n.dataset.distribuir);
     else if ((n = de('[data-voltear]'))) aplicar((e) => { const k = n.dataset.voltear === 'h' ? 'vx' : 'vy'; if (e[k]) delete e[k]; else e[k] = true; }, (e) => !esTexto(e));
     else if ((n = de('[data-alin]'))) aplicar((e) => { e.alin = n.dataset.alin; }, esTexto);
@@ -2978,7 +3090,13 @@ export function crearEditor(op) {
     volverFoco(ev);
   });
 
-  oir(archivo, 'change', () => { subir([...archivo.files]); archivo.value = ''; });
+  oir(archivo, 'change', () => {
+    const quien = S.cambiaFoto;
+    S.cambiaFoto = null;
+    if (quien && porId(quien)) cambiarFoto(quien, archivo.files[0]); else subir([...archivo.files]);
+    archivo.value = '';
+  });
+  oir(archivo, 'cancel', () => { S.cambiaFoto = null; });
 
   // Soltar archivos de imagen sobre la mesa
   oir(mesa, 'dragover', (ev) => { if (!bloqueada() && ev.dataTransfer && [...ev.dataTransfer.types].includes('Files')) { ev.preventDefault(); superficieEl.classList.add('ed-diana'); } });
@@ -2991,25 +3109,8 @@ export function crearEditor(op) {
     subir([...ev.dataTransfer.files], [(ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height]);
   });
 
-  // Evita que un clic en la barra quite el foco del texto que se está escribiendo
-  oir(barra, 'pointerdown', (ev) => { if (S.editando && !ev.target.closest('[data-color-libre]')) ev.preventDefault(); });
-
-  // Color libre: mientras se mueve el selector se repinta solo lo elegido; al soltar se confirma
-  oir(barra, 'input', (ev) => {
-    const c = ev.target.closest('[data-color-libre]');
-    if (!c || !esHex(c.value)) return;
-    const mixta = seleccion().some((e) => e.tipo === 'forma') && seleccion().some(esTexto);
-    for (const e of seleccion()) {
-      if (e.bloqueado || !(mixta ? e.tipo === 'forma' : conColor(e))) continue;
-      e.color = c.value;
-      const n = nodos.get(e.id);
-      if (n) contenido(n, e, ctx, 0, lista());
-    }
-    const gota = barra.querySelector('.ed-gota');
-    if (gota) gota.style.background = c.value;
-    anotar(400);
-  });
-  oir(barra, 'change', (ev) => { if (ev.target.closest('[data-color-libre]')) { render(); anotar(0); } });
+  // Un clic en la barra no quita el foco del texto que se está escribiendo
+  oir(barra, 'pointerdown', (ev) => { if (S.editando) ev.preventDefault(); });
 
   // ----- punteros sobre la superficie -----
   oir(capaEl, 'pointermove', (ev) => {
@@ -3021,7 +3122,19 @@ export function crearEditor(op) {
 
   function abrir(el) {
     if (el.tipo === 'texto') editar(el.id);
+    else if (el.tipo === 'imagen' && !el.bloqueado) encuadrar(el);
     else seleccionar([el.id]);
+  }
+  // Acomodar la foto dentro de su marco: la mano la mueve, la rueda o dos dedos la acercan
+  function encuadrar(el) {
+    if (!manos || !el || el.tipo !== 'imagen') return;
+    asentar();
+    if (S.sel.length !== 1 || S.sel[0] !== el.id) seleccionar([el.id]);
+    if (taller) taller.cerrar();
+    if (!manos.encuadrar(porId(el.id))) return;
+    pintarBarra();
+    enfocar();
+    decir('Acomoda la foto con las flechas, más y menos. Intro termina');
   }
 
   // ----- teclado -----
@@ -3039,6 +3152,15 @@ export function crearEditor(op) {
     const hay = S.sel.length > 0;
     let hecho = true;
     if (k === 'Escape' && !menu.hidden) cerrarMenu();
+    else if (manos && manos.encuadrando() && !mod) {
+      const d = ev.shiftKey ? 0.05 : 0.01;
+      if (k === 'Enter') manos.cerrarEncuadre();
+      else if (k === 'Escape') manos.cerrarEncuadre(true);
+      else if (k.startsWith('Arrow')) manos.moverEncuadre(k === 'ArrowLeft' ? -d : k === 'ArrowRight' ? d : 0, k === 'ArrowUp' ? -d : k === 'ArrowDown' ? d : 0);
+      else if (k === '+' || k === '=') manos.acercarEncuadre(1.05);
+      else if (k === '-') manos.acercarEncuadre(1 / 1.05);
+      else hecho = false;
+    } else if (k === 'Escape' && taller && taller.abierto()) taller.cerrar(true);
     else if (k === ' ' && t === raiz) { S.espacio = true; raiz.classList.add('ed-mano'); }
     else if (k === 'Tab' && t === raiz && !mod) {
       const us = unidades(lista().filter((e) => !e.oculto));
@@ -3064,7 +3186,8 @@ export function crearEditor(op) {
     else if ((k === 'Delete' || k === 'Backspace') && hay) borrar();
     else if (k === 'Escape' && hay) seleccionar([]);
     else if (k === 'Escape' && fis.seleccion()) fis.deseleccionar();
-    else if (k === 'Enter' && S.sel.length === 1 && porId(S.sel[0]).tipo === 'texto') editar(S.sel[0]);
+    else if (k === 'Enter' && S.sel.length === 1 && /^(texto|imagen)$/.test(porId(S.sel[0]).tipo)) abrir(porId(S.sel[0]));
+    else if ((k === 'v' || k === 'V') && !mod && !ev.altKey && hay && taller) taller.abrir('variar', { foco: true });
     else if (k.startsWith('Arrow') && hay) {
       // 0,6 mm por toque; con Mayús, 3 mm. Los toques seguidos se deshacen de una vez
       const d = (ev.shiftKey ? 3 : 0.6) / anchoMM(S.sup);
@@ -3474,7 +3597,6 @@ export function crearEditor(op) {
     S.sup = s;
     if (s !== 'portada') S.pliego = s;
     S.sel = [];
-    S.pop = null;
     S.zoom = 1;
     S.pan = [0, 0];
     for (const n of nodos.values()) n.remove();
@@ -3525,7 +3647,6 @@ export function crearEditor(op) {
     if (S.retoque && S.retoques[S.retoque] && !S.retoques[S.retoque].length) delete S.retoques[S.retoque];
     S.retoque = nueva;
     S.sel = [];
-    S.pop = null;
     for (const n of nodos.values()) n.remove();
     nodos.clear();
     ctx = ctxVivo();
@@ -3617,7 +3738,6 @@ export function crearEditor(op) {
       if (externa) {
         terminarEdicion();
         S.sel = [];
-        S.pop = null;
         if (S.ajustes) accion('ajustes');
         // Una portada hecha fuera es una imagen impresa: no puede ir sobre tela ni cuero
         if (materia.estampada()) materia.fijar({ materiales: { acabado: 'mate' } }, 'externa');
@@ -3669,6 +3789,7 @@ export function crearEditor(op) {
       clearTimeout(reloj);
       clearTimeout(relojAviso);
       if (manos) manos.destruir();
+      if (taller) taller.destruir();
       for (const a of artes.values()) URL.revokeObjectURL(a.url);
       fis.destruir();
       ro.disconnect();

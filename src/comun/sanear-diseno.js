@@ -125,13 +125,15 @@ function elemento(e) {
     if (!tieneAsset && !tieneSrc && !arte) return null;
     if (tieneAsset) s.assetId = e.assetId;
     if (tieneSrc) s.src = e.src;
-    if (arte) {
-      s.arte = arte;
+    if (arte) s.arte = arte;
+    // Las fotos del cliente también se reencuadran y se ajustan. Su recorte solo vale con la proporción
+    // de la foto entera (`ar`): sin ella no se sabe qué región es
+    if (arte || s.ar > 0) {
       pon('recorte', fracciones(e.recorte, 4));
       pon('encuadre', fracciones(e.encuadre, 2));
-      pon('filtro', filtro(e.filtro));
-      pon('ajustes', ajustes(e.ajustes));
     }
+    pon('filtro', filtro(e.filtro));
+    pon('ajustes', ajustes(e.ajustes));
   }
   return s;
 }

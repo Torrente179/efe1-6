@@ -261,6 +261,13 @@ export function crearPartes(e) {
   }
 
   // ----- cápsula de la parte elegida -----
+  // Los colores que ya usa la portada: tocar uno lo cambia en todas las piezas a la vez
+  function coloresPortada() {
+    const c = e.colores ? e.colores() : null;
+    if (!c) return '';
+    return (c.tapa ? `<button type="button" class="ed-cap-color" data-fis="color-portada" data-v="@tapa"><i style="--c:${c.tapa}"></i><span>Color de la tapa</span></button>` : '')
+      + (c.piezas.length ? `<p class="ed-cap-t">Colores de tus piezas</p><div class="ed-cap-tonos">${c.piezas.map((x) => `<button type="button" class="ed-mat-tono" data-fis="color-portada" data-v="${esc(x.valor)}" aria-label="Cambiar el color ${esc(x.plano)} en toda la portada" title="Cambiar en toda la portada" style="--c:${x.plano}"></button>`).join('')}</div>` : '');
+  }
   function contenidoCapsula() {
     const m = mat();
     const i = info();
@@ -276,7 +283,7 @@ export function crearPartes(e) {
       return titulo('Tapa', i.acabadoObj.nombreCorto || i.acabadoObj.nombre)
         + (estampa
           ? '<p>Sobre tela y cuero el diseño va estampado, sin colores ni fotos. Elige el tono y el estampado en la bandeja de materiales.</p>'
-          : '<p>El arte, los colores y la lámina dorada se cambian en «Fondo». El acabado, en la bandeja de materiales.</p><button type="button" class="ed-cap-bt" data-fis="abrir-fondo">Cambiar el fondo</button>');
+          : coloresPortada() + '<p>El arte y la lámina dorada se cambian en «Fondo». El acabado, en la bandeja de materiales.</p><button type="button" class="ed-cap-bt" data-fis="abrir-fondo">Cambiar el fondo</button>');
     }
     if (sel === 'elastico' || sel === 'cinta') {
       return titulo(NOMBRE_PARTE[sel], i.tonoDetalleObj.nombre) + quitar(sel, sel === 'cinta' ? 'Lleva cinta' : 'Lleva elástico') + tonosDetalle
@@ -379,8 +386,9 @@ export function crearPartes(e) {
   }
 
   // ----- cambios -----
-  function aplicar(clave, valor) {
+  function aplicar(clave, valor, ancla) {
     if (clave === 'cerrar') return seleccionar(null);
+    if (clave === 'color-portada') { if (e.abrirColor) e.abrirColor(valor, ancla); return undefined; }
     if (clave === 'abrir-fondo') { if (e.abrirPestana) e.abrirPestana('x-fondo'); return undefined; }
     if (clave === 'contra') return materia.fijar({ contra: valor }, 'mesa');
     if (clave === 'cinta' || clave === 'elastico') return materia.fijar({ materiales: { [clave]: valor === '1' } }, 'mesa');
@@ -409,7 +417,7 @@ export function crearPartes(e) {
     const contenedor = ev.currentTarget;
     const { fis: clave, v } = b.dataset;
     const interruptor = clave === 'cinta' || clave === 'elastico';
-    aplicar(clave, v);
+    aplicar(clave, v, b);
     // El control pulsado se ha rehecho: sin esto el foco cae en la página y los atajos dejan de responder
     devolverFoco(contenedor, clave === 'cerrar' || clave === 'abrir-fondo' ? '' : interruptor ? `[data-fis="${clave}"]` : `[data-fis="${clave}"][data-v="${v}"]`);
   };
