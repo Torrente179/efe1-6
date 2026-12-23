@@ -40,11 +40,15 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
 
   // Las páginas se dibujan de a una. Las que ya se ven, enseguida; las vecinas esperan a que no se
   // mueva nada, porque copiar una página cuesta más de lo que cabe en un cuadro
-  const pedidas = []; let pintando = false;
+  const pedidas = []; let pintando = false, enTurno = null;
   function pedirPagina(n, urge) {
     const i = n - 1;                               // cara 2 = página 1; las dos primeras son la hoja en blanco
     if (i < 1 || i > lista.length - 2) return null;
-    return new Promise((res) => { pedidas.push({ d: lista[i], res, urge }); turnarse(); });
+    const d = lista[i], ya = enTurno?.d === d ? enTurno : pedidas.find((p) => p.d === d);
+    if (ya) { ya.urge ||= urge; return ya.promesa; }
+    const p = { d, urge }; p.promesa = new Promise((r) => { p.res = r; });
+    pedidas.push(p); turnarse();
+    return p.promesa;
   }
   async function turnarse() {
     if (pintando) return;
@@ -53,8 +57,10 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
     while (pedidas.length) {
       let k = pedidas.findLastIndex((p) => p.urge);
       if (k < 0) { if (motor?.estado().moviendo) { await pausa(80); continue; } k = 0; }
-      const [{ d, res }] = pedidas.splice(k, 1);
+      [enTurno] = pedidas.splice(k, 1);
+      const { d, res } = enTurno;
       try { res(await rasterizarPagina(d, TACTIL ? 6 : 8)); } catch (e) { console.warn('No se pudo pintar una página', e); res(null); }
+      enTurno = null;
       await pausa(0);
     }
     pintando = false;

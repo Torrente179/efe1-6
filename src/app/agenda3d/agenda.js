@@ -30,7 +30,8 @@ const BLANCA = null;
  * @param {object} [o.medidas]     tacoMm, cartonMm… (forma.js)
  * @param {number} [o.hojas]       hojas físicas, con la primera y la última en blanco
  * @param {(n: number, urge: boolean) => (HTMLCanvasElement|ImageBitmap|null|Promise<HTMLCanvasElement|null>)} o.pagina
- *        cara n: 2i es el frente de la hoja i y 2i + 1 su dorso. null: en blanco. urge: ya está a la vista
+ *        cara n: 2i es el frente de la hoja i y 2i + 1 su dorso. null: en blanco. urge: ya está a la
+ *        vista; si se había pedido sin prisa, se vuelve a llamar con urge
  * @param {(e: object) => void} [o.alCambiar]  estado visible: abierta, pasadas, base
  * @param {(tipo: string, fuerza: number) => void} [o.alSonar]
  */
@@ -99,22 +100,24 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     if (n < 0 || n >= 2 * N) return BLANCA;
     let p = paginas.get(n);
     if (!p) {
-      p = { tex: null, uso: 0 };
+      p = { tex: null, uso: turno + 1, urge };
       paginas.set(n, p);
       const v = version, poner = (img) => {
-        if (v !== version || !img || !paginas.has(n)) return;
+        if (v !== version || !img || paginas.get(n) !== p) return;
         const t = img.isTexture ? img : new THREE.CanvasTexture(img);
         t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
         renderer.initTexture(t);
         p.tex = t; vestirHojas(); despertar();
       };
       const r = pagina?.(n, urge);
-      if (r && typeof r.then === 'function') r.then(poner, () => {}); else poner(r);
+      if (r && typeof r.then === 'function') { p.falta = true; r.then(poner, () => {}); } else poner(r);
       if (paginas.size > TOPE) {
         const viejas = [...paginas].sort((a, b) => a[1].uso - b[1].uso);
         for (const [k, q] of viejas) { if (paginas.size <= TOPE || q.uso >= turno - 3) break; q.tex?.dispose(); paginas.delete(k); }
       }
     }
+    // se había pedido sin prisa y ya se está viendo: pasa adelante
+    if (urge && !p.urge) { p.urge = true; if (p.falta && !p.tex) pagina(n, true); }
     p.uso = ++turno;
     return p.tex;
   }
