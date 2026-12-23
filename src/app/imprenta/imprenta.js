@@ -405,7 +405,9 @@ function alargarEnEspejo(corte, elementos, hasta) {
       const copia = nodo.cloneNode(true);
       const lienzos = nodo.querySelectorAll('canvas');
       copia.querySelectorAll('canvas').forEach((c, k) => c.getContext('2d').drawImage(lienzos[k], 0, 0));
-      Object.assign(copia.style, { left: `${cx + a * w}mm`, top: `${cy + b * h}mm`, transform: `translate(-50%, -50%) scale(${(el.vx ? -1 : 1) * (a % 2 ? -1 : 1)}, ${(el.vy ? -1 : 1) * (b % 2 ? -1 : 1)})` });
+      // Cada copia se mete 0,6 mm bajo su vecina: el navegador deja sin pintar el último filo de la
+      // imagen y, sin eso, asoma una raya entre las dos
+      Object.assign(copia.style, { left: `${cx + a * (w - 0.6)}mm`, top: `${cy + b * (h - 0.6)}mm`, transform: `translate(-50%, -50%) scale(${(el.vx ? -1 : 1) * (a % 2 ? -1 : 1)}, ${(el.vy ? -1 : 1) * (b % 2 ? -1 : 1)})` });
       nodo.before(copia);
     }
   });
