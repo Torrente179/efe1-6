@@ -530,14 +530,18 @@ export function crearCuerpo(M, mats) {
   const plD = malla(geoTira(NG), matPl, true), plT = malla(geoTira(NG), matPl, true);
   plD.userData.parte = 'tapa'; plD.castShadow = plT.castShadow = false; grupo.add(plD, plT);
   const _pl = Array.from({ length: NG }, () => [0, 0]);
-  /** debajo: curva de la guarda cuando tiene hojas encima; sube: 1 al aire, 0 tapada por ellas */
-  function actualizarPliegue(o, F, inicio, dirIni, debajo, sube) {
-    // de la cara interior de la tapa (F: marco de la pila) al arranque de la primera hoja
+  const fin = [0, 0];
+  /**
+   * F y H: marcos de su tapa y de la pila en la que sigue; hoja: curva de esa hoja; debajo: curva de
+   * la guarda cuando tiene hojas encima; sube: 1 al aire, 0 tapada por ellas
+   */
+  function actualizarPliegue(o, F, H, hoja, debajo, sube) {
+    // de la cara interior de la tapa (F: marco de la pila) a la esquina del taco, y de ahí a la hoja
     const A = [F.O[0] + F.d[0] * (M.XQ + 6) + F.ni[0] * 0.02, F.O[1] + F.d[1] * (M.XQ + 6) + F.ni[1] * 0.02];
-    const L = Math.hypot(A[0] - inicio[0], A[1] - inicio[1]);
-    const c1 = [A[0] - F.d[0] * L * 0.45, A[1] - F.d[1] * L * 0.45], c2 = [inicio[0] + dirIni[0] * L * 0.22, inicio[1] + dirIni[1] * L * 0.22];
+    enCurva(M, hoja, 0.12, fin);
+    const L = Math.hypot(A[0] - fin[0], A[1] - fin[1]), c2 = [fin[0] - H.d[0] * L * 0.25, fin[1] - H.d[1] * L * 0.25], c1 = [A[0] - F.d[0] * L * 0.45, A[1] - F.d[1] * L * 0.45];
     for (let i = 0; i < NG; i++) {
-      const t = i / (NG - 1), p = _pl[i], q = bez(A, c1, c2, inicio, t);
+      const t = i / (NG - 1), p = _pl[i], q = bez(A, c1, c2, fin, t);
       enCurva(M, debajo, (1 - t) * (1 - t) * 20, p);
       p[0] = lerp(p[0], q[0], sube); p[1] = lerp(p[1], q[1], sube);
     }
@@ -559,7 +563,7 @@ export function crearCuerpo(M, mats) {
     g.setIndex(signo > 0 ? IDX_A : IDX_B);
     tocar(g, 'position', 'normal', 'duv', 'uv');
   }
-  let cuD, cuT;
+  let cuD, cuT, hoD, hoT;
   const IDX_A = [], IDX_B = [];
   for (let i = 0; i < NG - 1; i++) { const a = i * 2; IDX_A.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); IDX_B.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
 
@@ -708,12 +712,12 @@ export function crearCuerpo(M, mats) {
       giro.position.set(T.Q[0], T.Q[1], 0); giro.rotation.z = beta;
       actualizarLomo(T); actualizarCosido(B);
       actualizarPila(der, 1, B, desdeDer, T); actualizarPila(izq, -1, B, hastaIzq, T);
-      const e = M.T / 2, arr = [B.centro[0] + B.u[0] * e, B.centro[1] + B.u[1] * e], aba = [B.centro[0] - B.u[0] * e, B.centro[1] - B.u[1] * e];
-      // cada pliegue es la misma hoja que la guarda: pasa por encima del canto y sigue un poco sobre ella
-      // En cuanto esa hoja se tiende de su lado, el pliegue queda debajo de ella
+      // cada pliegue es la misma hoja que la guarda: va de la tapa a la esquina del taco y sigue en ella.
+      // En cuanto esa hoja se tiende de su lado, el pliegue queda debajo
       cuD = curvaHoja(M, B, -1, -1, cuD); cuT = curvaHoja(M, B, M.N, 1, cuT);
-      actualizarPliegue(plD, B.izq, [arr[0] + B.n[0] * 1.6 + B.u[0] * 0.03, arr[1] + B.n[1] * 1.6 + B.u[1] * 0.03], B.n, cuD, 1 - clamp(pasadas));
-      actualizarPliegue(plT, B.der, [aba[0] + B.n[0] * 1.6 - B.u[0] * 0.03, aba[1] + B.n[1] * 1.6 - B.u[1] * 0.03], B.n, cuT, 1 - clamp(M.N - pasadas));
+      hoD = curvaHoja(M, B, -0.5, 1, hoD, 0.05); hoT = curvaHoja(M, B, M.N - 0.5, -1, hoT, 0.05);
+      actualizarPliegue(plD, B.izq, B.der, hoD, cuD, 1 - clamp(pasadas));
+      actualizarPliegue(plT, B.der, B.izq, hoT, cuT, 1 - clamp(M.N - pasadas));
       return { T, B };
     }
   };
