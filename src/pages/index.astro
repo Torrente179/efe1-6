@@ -145,12 +145,6 @@ const imagenesIniciales = obraInicial ? ['mini', 'media'].map((c) => urlArte(obr
             <small id="precio-detalle"></small>
           </div>
         </div>
-        <div class="hojeo" id="hojeo" hidden>
-          <button type="button" class="mini" id="hojeo-ant">Anterior</button>
-          <span id="hojeo-pos" aria-live="polite"></span>
-          <button type="button" class="mini" id="hojeo-sig">Siguiente</button>
-          <button type="button" class="mini" id="hojeo-cerrar">Cerrar la agenda</button>
-        </div>
         <section class="bandeja-material" id="bandeja-material" aria-label="Material y encuadernación"></section>
         <dl class="resumen">
           <div><dt>Nombre</dt><dd id="res-nombre"></dd></div>
@@ -164,7 +158,6 @@ const imagenesIniciales = obraInicial ? ['mini', 'media'].map((c) => urlArte(obr
           <a class="boton iman" href="#" id="ir-editor">Pedir esta agenda</a>
           <button type="button" class="mini" id="hojear" hidden>Abrir y hojear</button>
           <button type="button" class="mini" id="ver-cerca">Ver la portada de cerca</button>
-          <a class="mini" href="/agenda-3d" id="ver-3d">Verla en 3D</a>
           <button type="button" class="mini" data-ir="2">Volver a la mesa de trabajo</button>
           <button type="button" class="mini" id="reiniciar">Empezar de nuevo</button>
         </div>
@@ -180,7 +173,28 @@ const imagenesIniciales = obraInicial ? ['mini', 'media'].map((c) => urlArte(obr
         <p class="despues" id="despues">La imprimimos y la encuadernamos con este diseño, y la enviamos a tu casa. Recibes la confirmación del pedido por correo.</p>
       </div>
       <nav class="hojeo-salto" id="hojeo-salto" aria-label="Saltar a sección de la agenda" hidden></nav>
-      <div class="mesa" id="encuadernacion" data-cursor="Mueve"></div>
+      <div class="puesto">
+        <div class="mesa" id="encuadernacion" data-cursor="Mueve"></div>
+        <div class="manejo" id="manejo">
+          <div class="caras" id="caras" role="group" aria-label="Lado de la agenda" hidden>
+            <button type="button" data-cara="frente">Frente</button>
+            <button type="button" data-cara="lomo">Lomo</button>
+            <button type="button" data-cara="canto">Canto</button>
+            <button type="button" data-cara="atras">Atrás</button>
+          </div>
+          <div class="hojeo" id="hojeo" role="group" aria-label="Páginas de la agenda" hidden>
+            <button type="button" id="hojeo-ant"><span>Anterior</span></button>
+            <span id="hojeo-pos" aria-live="polite"></span>
+            <button type="button" id="hojeo-sig"><span>Siguiente</span></button>
+            <span class="hojeo-zoom" id="hojeo-zoom" role="group" aria-label="Tamaño" hidden>
+              <button type="button" id="hojeo-menos" aria-label="Alejar">&minus;</button>
+              <button type="button" id="hojeo-mas" aria-label="Acercar">+</button>
+            </span>
+            <button type="button" id="hojeo-cerrar">Cerrar</button>
+          </div>
+          <p class="manejo-pista" id="manejo-pista" hidden></p>
+        </div>
+      </div>
     </div>
   </section>
 </main>

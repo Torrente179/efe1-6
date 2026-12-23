@@ -16,9 +16,11 @@ const IMPRESAS = { mate: 'mate', terciopelo: 'terciopelo', lino: 'lino' };
  * @param {() => HTMLElement[]} o.paginas  guarda, páginas y guarda, vacías
  * @param {() => Promise<{ tipo: 'impresa' | 'estampada', imagen: Blob } | null>} o.portada
  * @param {() => { imagen: HTMLCanvasElement, tono: string }} o.guarda  papel pegado a las tapas
+ * @param {(texto: string) => void} o.rotular  lo que dice el rótulo que sigue al cursor
+ * @param {() => boolean} [o.enTurno]  ¿la página está en el paso de la agenda? Fuera de él no toma las teclas
  * @param {object} o.sonido
  */
-export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, sonido }) {
+export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, rotular = () => {}, enTurno: esElPaso = () => true, sonido }) {
   let codigo = null, motor = null, vestido = null, lienzo = null;
   let modo = 'css', turno = 0, fis = {}, fisPuesto = '', artePuesto = null, tapaPuesta = null;
   let caliente = null, lista = [], medidaTaco = 0, marcoPagina = null, enPantalla = false;
@@ -28,7 +30,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
   const avisar = (e) => { for (const f of oyentes) f(e); };
   enc.alHojear?.((e) => {
     if (modo !== 'css') return;
-    avisar(e);
+    avisar({ ...e, modo });
     if (!e.abierta) entrar();                      // se abrió antes de que llegara el motor: al cerrarla, entra
   });
 
@@ -41,12 +43,12 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
   // Las páginas se dibujan de a una. Las que ya se ven, enseguida; las vecinas esperan a que no se
   // mueva nada, porque copiar una página cuesta más de lo que cabe en un cuadro
   const pedidas = []; let pintando = false, enTurno = null;
-  function pedirPagina(n, urge) {
+  function pedirPagina(n, urge, fina = false) {
     const i = n - 1;                               // cara 2 = página 1; las dos primeras son la hoja en blanco
     if (i < 1 || i > lista.length - 2) return null;
-    const d = lista[i], ya = enTurno?.d === d ? enTurno : pedidas.find((p) => p.d === d);
+    const d = lista[i], misma = (p) => p?.d === d && p.fina === fina, ya = misma(enTurno) ? enTurno : pedidas.find(misma);
     if (ya) { ya.urge ||= urge; return ya.promesa; }
-    const p = { d, urge }; p.promesa = new Promise((r) => { p.res = r; });
+    const p = { d, urge, fina }; p.promesa = new Promise((r) => { p.res = r; });
     pedidas.push(p); turnarse();
     return p.promesa;
   }
@@ -58,8 +60,9 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
       let k = pedidas.findLastIndex((p) => p.urge);
       if (k < 0) { if (motor?.estado().moviendo) { await pausa(80); continue; } k = 0; }
       [enTurno] = pedidas.splice(k, 1);
-      const { d, res } = enTurno;
-      try { res(await rasterizarPagina(d, TACTIL ? 6 : 8)); } catch (e) { console.warn('No se pudo pintar una página', e); res(null); }
+      const { d, res, fina } = enTurno;
+      // fina: para leerla de cerca
+      try { res(await rasterizarPagina(d, TACTIL ? (fina ? 11 : 6) : fina ? 16 : 8)); } catch (e) { console.warn('No se pudo pintar una página', e); res(null); }
       enTurno = null;
       await pausa(0);
     }
@@ -74,16 +77,15 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
       lienzo.className = 'agenda-viva';
       lienzo.tabIndex = -1;
       lienzo.setAttribute('role', 'group');
-      lienzo.setAttribute('aria-label', 'Agenda. Con las flechas izquierda y derecha se pasan las páginas.');
+      lienzo.setAttribute('aria-label', 'Agenda en 3D. Cerrada, las flechas la giran y Entrar la abre. Abierta, las flechas pasan las páginas, más y menos acercan, y Escape la cierra.');
       lienzo.setAttribute('data-teclas-propias', '');
-      lienzo.addEventListener('keydown', teclas);
       contenedor.append(lienzo);
       medidaTaco = fis.tacoMm;
       motor = c.crearAgenda({
-        lienzo, zona: contenedor, mesa: false, orbita: false, tactil: TACTIL,
+        lienzo, zona: contenedor, tactil: TACTIL,
         medidas: { tacoMm: fis.tacoMm, cejaMm: fis.cejaMm, radioMm: fis.radioMm }, hojas: lista.length / 2 + 1,
-        encuadre: { az: -15, pol: 36, azAbierta: 0, polAbierta: 20, y: 6 },
-        pagina: pedirPagina, alCambiar: alMover, alSonar: sonar
+        encuadre: { az: -15, pol: 36, azAbierta: 0, polAbierta: 15, y: 6 },
+        pagina: pedirPagina, alCambiar: alMover, alApuntar: apuntar, alSonar: sonar
       });
       motor.hojas = lista.length / 2 + 1;
       motor.atender(false); motor.mostrar(false);
@@ -132,15 +134,17 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
   }
 
   // ---------- sitio en la página ----------
-  // El lienzo es más grande que el hueco de la agenda: ahí caben la sombra y las hojas que se levantan
+  // Cerrada, el lienzo es algo más grande que el hueco de la agenda: ahí cabe la sombra. Abierta, llena
+  // la hoja del paso, porque debajo aparece la mesa.
   function ajustar() {
     if (!motor) return false;
     const c = contenedor.getBoundingClientRect(), h = hoja.getBoundingClientRect(), cw = contenedor.clientWidth, ch = contenedor.clientHeight;
     if (!c.width || !c.height || !cw || !ch) return false;
+    const e = motor.estado(), plena = e.abierta || e.enMesa;
     const k = c.width / cw, izq = (c.left - h.left) / k, arr = (c.top - h.top) / k, der = (h.right - c.right) / k, aba = (h.bottom - c.bottom) / k;
     // cerrada, a los lados cabe además la tapa abierta: al abrirla pasa por encima de la página
-    const lado = Math.max(cw * 0.3, motor.estado().abierta ? 0 : 265 * Math.min(cw / 208, ch / 252) - cw / 2 + 40);
-    const [l, t, r, b] = [Math.min(izq, lado), Math.min(arr, ch * 0.32), Math.min(der, lado), Math.min(aba, ch * 0.3)].map((v) => Math.max(0, Math.round(v)));
+    const lado = plena ? Infinity : Math.max(cw * 0.3, 265 * Math.min(cw / 208, ch / 252) - cw / 2 + 40), arriba = plena ? Infinity : ch * 0.32, abajo = plena ? Infinity : ch * 0.3;
+    const [l, t, r, b] = [Math.min(izq, lado), Math.min(arr, arriba), Math.min(der, lado), Math.min(aba, abajo)].map((v) => Math.max(0, plena ? Math.ceil(v) : Math.round(v)));
     const w = Math.round(cw) + l + r, a = Math.round(ch) + t + b, libre = { x: l, y: t, w: cw, h: ch };
     Object.assign(lienzo.style, { left: -l + 'px', top: -t + 'px', width: w + 'px', height: a + 'px' });
     // si el hueco cambió de sitio (al abrirla la página se reacomoda), la agenda va de uno a otro
@@ -170,46 +174,78 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
     else motor.enMano({ ...centro, escala: v('--pm-bw') / motor.M.WB, giro: [v('--pm-rx'), v('--pm-ry'), v('--pm-rz')] });
     lienzo.tabIndex = 0;
     contenedor.toggleAttribute('data-viva', true);
-    contenedor.dataset.cursor = 'Tómala';
-    setTimeout(() => { if (modo === '3d' && mio === turno) { motor.posar(); motor.atender(true); } }, quieto.matches ? 0 : 280);
+    setTimeout(() => { if (modo === '3d' && mio === turno) { motor.posar(); motor.atender(true); contar(true); motor.est.traerMesa(); } }, quieto.matches ? 0 : 280);
   }
   function salir() {
     turno++;
     if (modo !== '3d') return;
     const abierta = motor.estado().abierta;
-    modo = 'css'; enPantalla = false; marcoPagina = null;
+    modo = 'css'; enPantalla = false; marcoPagina = null; plena = false;
     contenedor.toggleAttribute('data-viva', false);
     lienzo.tabIndex = -1;
-    motor.atender(false); motor.poner({ beta: 0, pasadas: 0, b: 1 }); motor.mostrar(false);
-    if (abierta) avisar({ abierta: false, pliego: 0, total: 0 });
+    motor.atender(false); motor.enMesa(false); motor.poner({ beta: 0, pasadas: 0, b: 1 }); motor.mostrar(false);
+    apuntar(null); previo = '';
+    avisar({ abierta: false, pliego: 0, total: 0, modo });
   }
 
   // ---------- lo que pasa en la agenda, contado como lo espera la página ----------
   // pliego 0 = guarda y primera página, igual que en la de CSS; la hoja en blanco es el −1
-  let previo = '';
+  let previo = '', plena = false;
   function estado3d() {
     const s = motor.estado();
-    return { abierta: s.abierta, pliego: s.pasadas - 1, total: s.hojas - 1, primero: s.pasadas <= 0, ultimo: s.pasadas >= s.hojas, enBlanco: s.pasadas === 0 || s.pasadas === s.hojas };
+    return {
+      modo, abierta: s.abierta, pliego: s.pasadas - 1, total: s.hojas - 1, primero: s.pasadas <= 0, ultimo: s.pasadas >= s.hojas, enBlanco: s.pasadas === 0 || s.pasadas === s.hojas,
+      cara: s.cara, zoom: s.zoom, zoomMax: s.zoomMax
+    };
   }
-  function alMover() {
+  function contar(si = false) {
     if (modo !== '3d') return;
-    const e = estado3d(), f = `${e.abierta} ${e.abierta && e.pliego}`;
-    if (f === previo) return;
+    const e = estado3d(), f = [e.abierta, e.abierta && e.pliego, e.cara, e.zoom].join();
+    if (f === previo && !si) return;
     previo = f; avisar(e);
   }
+  function alMover(s) {
+    if (modo !== '3d') return;
+    // al abrirla el lienzo crece hasta llenar la hoja y aparece la mesa; al cerrarla se va la mesa y,
+    // cuando ya no se ve, vuelve a su tamaño
+    const p = s.abierta || s.enMesa;
+    if (s.abierta && !plena) lienzo.focus({ preventScroll: true });
+    contar();
+    if (p !== plena) { plena = p; ajustar(); }
+    motor.enMesa(s.abierta);
+  }
+
+  // Lo que se puede hacer con lo que hay bajo el mouse. El rótulo de las páginas se retira cuando ya
+  // se vio cómo se pasan; el cursor sigue diciéndolo.
+  const DICE = { libro: 'Arrastra para girarla', borde: 'Ábrela', sig: 'Siguiente', ant: 'Anterior', cerrar: 'Cerrar', cerca: '', fondo: '' };
+  let vistas = 0;
+  function apuntar(z) {
+    if (z) contenedor.dataset.sobre = z; else delete contenedor.dataset.sobre;
+    rotular((z === 'sig' || z === 'ant') && vistas > 3 ? '' : DICE[z] || '');
+  }
   function sonar(tipo, f) {
+    if (tipo === 'hoja' || tipo === 'roce') vistas++;
     if (tipo === 'roce') sonido.hoja(f); else if (tipo === 'posa') sonido.hoja(f * 0.4);
     else if (tipo === 'tapa' || tipo === 'mesa') sonido.golpe?.(f); else if (tipo === 'tela') sonido.roce?.(f); else if (tipo === 'elastico') sonido.chasquido?.(f);
   }
+  // Abierta, las flechas pasan páginas aunque el foco esté en un botón o en ninguna parte; cerrada, solo
+  // si el foco está en ella, porque ahí las flechas cambian de paso
   function teclas(ev) {
-    if (modo !== '3d' || ev.altKey || ev.metaKey || ev.ctrlKey) return;
-    const ab = motor.estado().abierta, hacer = {
-      ArrowRight: ab && motor.adelante, PageDown: ab && motor.adelante, ArrowLeft: ab && motor.atras, PageUp: ab && motor.atras,
-      Home: ab && (() => motor.irA(0)), End: ab && (() => motor.irA(motor.hojas)), Escape: ab && motor.cerrar,
-      Enter: !ab && motor.abrir, ' ': ab ? motor.adelante : motor.abrir
-    }[ev.key];
-    if (hacer) { ev.preventDefault(); hacer(); }
+    if (modo !== '3d' || ev.defaultPrevented || ev.altKey || ev.metaKey || ev.ctrlKey) return;
+    const { abierta: ab, zoom } = motor.estado(), de = ev.target;
+    if (de !== lienzo && (!ab || !esElPaso() || de.closest?.('input, textarea, select, dialog, [contenteditable]') || ((ev.key === ' ' || ev.key === 'Enter') && de.closest?.('button, a')))) return;
+    const hacer = (ab ? {
+      ArrowRight: motor.adelante, PageDown: motor.adelante, ' ': motor.adelante, ArrowLeft: motor.atras, PageUp: motor.atras,
+      Home: () => motor.irA(0), End: () => motor.irA(motor.hojas), Escape: zoom > 1 ? motor.enderezar : motor.cerrar,
+      '+': () => motor.acercar(1), '=': () => motor.acercar(1), '-': () => motor.acercar(-1), 0: motor.enderezar
+    } : { Enter: motor.abrir, ' ': motor.abrir, ArrowRight: () => motor.siguienteCara(1), ArrowLeft: () => motor.siguienteCara(-1), Escape: () => motor.mirar('frente') })[ev.key];
+    if (hacer) { ev.preventDefault(); ev.stopPropagation(); hacer(); }
   }
+
+  document.addEventListener('keydown', teclas);
+  // el clic no le quita el foco: así las flechas siguen siendo suyas
+  const alPisar = (ev) => { if (modo === '3d') { ev.preventDefault(); if (motor.estado().abierta) lienzo.focus({ preventScroll: true }); } };
+  contenedor.addEventListener('mousedown', alPisar);
 
   const es3d = () => modo === '3d';
   return {
@@ -244,10 +280,14 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
     cerrar() { if (es3d()) motor.cerrar(); else return enc.cerrar(); },
     pasar(n) { if (es3d()) (n > 0 ? motor.adelante : motor.atras)(); else return enc.pasar(n); },
     irAPliego(n) { if (es3d()) motor.irA(n + 1); else return enc.irAPliego(n); },
+    /** Enseña un lado de la agenda: 'frente', 'lomo', 'canto' o 'atras'. Solo la agenda 3D da la vuelta. */
+    mirar(cara) { if (es3d()) motor.mirar(cara); },
+    /** Abierta, se acerca (n > 0) o se aleja un paso */
+    acercar(n) { if (es3d()) motor.acercar(n); },
     alHojear(fn) { oyentes.add(fn); return () => oyentes.delete(fn); },
     refrescarPaginas() { if (es3d()) { lista = paginas(); if (motor.hojas !== lista.length / 2 + 1) { salir(); entrar(); } else motor.repintar(); } else enc.refrescarPaginas(); },
     estado() { const e = enc.estado(); return es3d() ? { ...e, ...estado3d(), t: 1 } : e; },
     get motor() { return motor; }, get modo() { return modo; },
-    destruir() { salir(); vigia?.disconnect(); desmontar(); enc.destruir(); }
+    destruir() { salir(); vigia?.disconnect(); document.removeEventListener('keydown', teclas); contenedor.removeEventListener('mousedown', alPisar); desmontar(); enc.destruir(); }
   };
 }

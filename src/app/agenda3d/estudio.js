@@ -218,7 +218,7 @@ function dibujarCelosia() {
   return t;
 }
 
-export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }) {
+export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
   parchear();
   const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -286,7 +286,7 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
   sol.shadow.intensity = 0.93;                             // lo que rebota y lo que deja pasar el papel
   techo.shadow.radius = (0.15 * FONDO) / LADO;             // cada punto del techo vale por un trozo de cielo
   COMUNES.celosia.value ||= dibujarCelosia();
-  COMUNES.celosiaFuerza.value = mesa ? 0.42 : 0;
+  COMUNES.celosiaFuerza.value = 0;
 
   // Hacia dónde mira la luz y cuánto la ladea quien mueve el puntero o el celular
   const mira = new THREE.Vector3(30, 0, 0), ladeo = { x: 0, z: 0 };
@@ -343,60 +343,57 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
       planoBlur.visible = false;
     }
     renderer.setRenderTarget(null);
-    for (const o of sinSombra) o.visible = true;
+    vestirSuelo();
     plano.visible = COMUNES.modoFoto.value === 0;
   }
 
-  // ---------- mesa ----------
+  // ---------- dónde se apoya ----------
+  // Cerrada, en la propia página: solo se pinta su sombra. Al abrirla aparece debajo una mesa de
+  // roble junto a la ventana. `ambiente` (0…1) lleva de una a otra.
   const madera = { value: new THREE.DataTexture(new Uint8Array([214, 190, 158, 255]), 1, 1) };
   madera.value.colorSpace = THREE.SRGBColorSpace; madera.value.needsUpdate = true;
-  let alLlegar = () => {};
-  if (mesa) {
-    new THREE.TextureLoader().load('/agenda3d/mesa/roble.webp', (t) => {
+  let alLlegar = () => {}, traida = null, ambiente = 0;
+  function traerMesa() {
+    return (traida ||= new THREE.TextureLoader().loadAsync('/agenda3d/mesa/roble.webp').then((t) => {
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
       renderer.initTexture(t); madera.value.dispose(); madera.value = t; alLlegar();
-    });
+    }).catch(() => { traida = null; }));
   }
-  const centroMesa = { value: new THREE.Vector2(30, 0) };
-  let suelo; const orilla = { value: new THREE.Vector3(1, 1, 1) };       // lienzo en píxeles y ancho en que se funde
-  if (mesa) {
-    const mat = conLuces(new THREE.MeshStandardMaterial({ roughness: 0.55, transparent: true }), taps);
-    const previo = mat.onBeforeCompile;
-    mat.onBeforeCompile = (sh, r) => {
-      previo(sh, r);
-      sh.uniforms.centroMesa = centroMesa; sh.uniforms.madera = madera;
-      // la mesa se funde con el fondo de la página a lo lejos
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMesa = position.xz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa; uniform vec2 centroMesa; uniform sampler2D madera;')
-        .replace('#include <map_fragment>', 'vec3 roble = texture2D( madera, vec2( vMesa.x * 0.985 - vMesa.y * 0.174, vMesa.x * 0.174 + vMesa.y * 0.985 ) / 1200.0 + vec2( 0.13, 0.055 ) ).rgb;\nroble = mix( vec3( dot( roble, vec3( 0.3, 0.59, 0.11 ) ) ), roble, 0.78 ) * vec3( 1.02, 1.03, 1.05 );\ndiffuseColor.rgb = roble;')
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness + ( 0.62 - roble.g ) * 0.5;')
-        .replace('#include <opaque_fragment>', 'diffuseColor.a *= 1.0 - smoothstep( 520.0, 1250.0, length( ( vMesa - centroMesa ) * vec2( 0.86, 1.0 ) ) );\n#include <opaque_fragment>');
-    };
-    suelo = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), mat);
-    suelo.receiveShadow = true;
-  } else {
-    // sin mesa: la agenda se apoya en la propia página y solo se pinta su sombra. La sombra es la
-    // parte de la luz que falta, con la ventana y el techo como en el resto de la escena.
-    const mat = conLuces(new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true }), taps);
-    mat.defines.MIDE_SOMBRA = 1;
-    const previo = mat.onBeforeCompile;
-    mat.onBeforeCompile = (sh, r) => {
-      previo(sh, r);
-      sh.uniforms.orilla = orilla;
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform vec3 orilla;')
-        .replace('#include <opaque_fragment>', `float cuartoG = reflectedLight.indirectDiffuse.g * PI, queda = ( reflectedLight.directDiffuse.g * PI + cuartoG ) / ( luzLibre + cuartoG );
-          gl_FragColor = vec4( vec3( 0.052, 0.034, 0.02 ), clamp( 1.0 - queda, 0.0, 1.0 ) * 0.7 );
-          // cerca de la orilla del lienzo la sombra se pierde, para que no se le vea el corte
-          vec2 hastaBorde = min( gl_FragCoord.xy, orilla.xy - gl_FragCoord.xy );
-          gl_FragColor.a *= smoothstep( 0.0, orilla.z, min( hastaBorde.x, hastaBorde.y ) );`);
-    };
-    suelo = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), mat);
-    suelo.receiveShadow = true;
-  }
-  suelo.renderOrder = -1;
-  sinSombra.push(suelo);
-  escena.add(suelo);
+  const centroMesa = { value: new THREE.Vector2(30, 0) }, presencia = { value: 0 };
+  const orilla = { value: new THREE.Vector3(1, 1, 1) };                  // lienzo en píxeles y ancho en que se funde
+  const plancha = (lado, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(lado, lado).rotateX(-Math.PI / 2), mat); m.receiveShadow = true; m.renderOrder = -1; sinSombra.push(m); escena.add(m); return m; };
+
+  const matRoble = conLuces(new THREE.MeshStandardMaterial({ roughness: 0.55, transparent: true, depthWrite: false }), taps), previoRoble = matRoble.onBeforeCompile;
+  matRoble.onBeforeCompile = (sh, r) => {
+    previoRoble(sh, r);
+    Object.assign(sh.uniforms, { centroMesa, madera, presencia });
+    // la mesa se funde con el fondo de la página a lo lejos
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMesa = position.xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa; uniform vec2 centroMesa; uniform sampler2D madera; uniform float presencia;')
+      .replace('#include <map_fragment>', 'vec3 roble = texture2D( madera, vec2( vMesa.x * 0.985 - vMesa.y * 0.174, vMesa.x * 0.174 + vMesa.y * 0.985 ) / 1200.0 + vec2( 0.13, 0.055 ) ).rgb;\nroble = mix( vec3( dot( roble, vec3( 0.3, 0.59, 0.11 ) ) ), roble, 0.78 ) * vec3( 1.02, 1.03, 1.05 );\ndiffuseColor.rgb = roble;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness + ( 0.62 - roble.g ) * 0.5;')
+      .replace('#include <opaque_fragment>', 'diffuseColor.a *= presencia * ( 1.0 - smoothstep( 520.0, 1250.0, length( ( vMesa - centroMesa ) * vec2( 0.86, 1.0 ) ) ) );\n#include <opaque_fragment>');
+  };
+  const roble = plancha(3000, matRoble);
+
+  // La sombra sobre la página es la parte de la luz que falta, con la ventana y el techo como en el
+  // resto de la escena
+  const matPagina = conLuces(new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true }), taps), previoPagina = matPagina.onBeforeCompile;
+  matPagina.defines.MIDE_SOMBRA = 1;
+  matPagina.onBeforeCompile = (sh, r) => {
+    previoPagina(sh, r);
+    Object.assign(sh.uniforms, { orilla, presencia });
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform vec3 orilla; uniform float presencia;')
+      .replace('#include <opaque_fragment>', `float cuartoG = reflectedLight.indirectDiffuse.g * PI, queda = ( reflectedLight.directDiffuse.g * PI + cuartoG ) / ( luzLibre + cuartoG );
+        gl_FragColor = vec4( vec3( 0.052, 0.034, 0.02 ), clamp( 1.0 - queda, 0.0, 1.0 ) * 0.7 * ( 1.0 - presencia ) );
+        // cerca de la orilla del lienzo la sombra se pierde, para que no se le vea el corte
+        vec2 hastaBorde = min( gl_FragCoord.xy, orilla.xy - gl_FragCoord.xy );
+        gl_FragColor.a *= smoothstep( 0.0, orilla.z, min( hastaBorde.x, hastaBorde.y ) );`);
+  };
+  const suelo = plancha(1400, matPagina);
+  function vestirSuelo() { roble.visible = ambiente > 0; suelo.visible = ambiente < 1; }
+  vestirSuelo();
 
   // ---------- foto: suma de cuadros ----------
   const flotante = renderer.extensions.has('EXT_color_buffer_float') ? THREE.FloatType : THREE.HalfFloatType;
@@ -510,8 +507,11 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     return cuadros < TOTAL || mostrado < 1;
   }
   return {
-    THREE, renderer, escena, camara, sol, suelo, taps, ladeo, mira, sinSombra, VENTANA,
-    dibujar, revelar,
+    THREE, renderer, escena, camara, sol, taps, ladeo, mira, sinSombra, VENTANA,
+    dibujar, revelar, traerMesa,
+    /** 0: apoyada en la página; 1: en la mesa de roble, con la sombra de la ventana */
+    get ambiente() { return ambiente; },
+    set ambiente(v) { ambiente = v; presencia.value = v * v * (3 - 2 * v); COMUNES.celosiaFuerza.value = 0.42 * presencia.value; vestirSuelo(); },
     /** Compila los sombreadores de los dos modos sin trabar la página, y estrena todo con un dibujo */
     async calentar() {
       const vivo = renderer.compileAsync(escena, camara);
@@ -530,7 +530,7 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     /** La luz, la mesa y la sombra de contacto acompañan a la agenda si cambia de sitio */
     seguir(x, z) {
       mira.set(x, 0, z); grupoSombra.position.set(x, 0, z); centroMesa.value.set(x, z);
-      if (!mesa) suelo.position.set(x, 0, z);
+      suelo.position.set(x, 0, z);
       colocarSol(); sombraVieja = true;
     },
     densidad(dpr) { renderer.setPixelRatio(dpr); medirOrilla(); cuadros = 0; mostrado = 0; },

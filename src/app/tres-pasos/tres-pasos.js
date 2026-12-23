@@ -6,7 +6,7 @@ import { MOTIVOS, TODOS, PALETAS, Lienzo, codigo, luminancia, limitar, lerp } fr
 import { crearSonido } from './sonido.js';
 import {
   guardarTraspaso, leerPortadaAvanzada, borrarPortadaAvanzada, guardarPedidoLocal,
-  leerTodosArtesAvanzados, borrarArteAvanzado, SECCIONES_AVANZADO, guardarVista3d
+  leerTodosArtesAvanzados, borrarArteAvanzado, SECCIONES_AVANZADO
 } from '../avanzado/traspaso.js';
 import { materia, mezclarHex } from './materia.js';
 import { disenoLlevaOro, elementosDePliego } from '../../comun/materiales.js';
@@ -676,7 +676,7 @@ function alActivar() {
   }
   cielo.activar(activa === HOJA.nombre);
   if (activa === HOJA.nombre) reanudarDemo(); else if (iniciado) dormirDemo();
-  if (activa === HOJA.agenda) { adelantarPagina('/pedido'); adelantarPagina('/agenda-3d'); }
+  if (activa === HOJA.agenda) adelantarPagina('/pedido');
   if (activa === HOJA.mesa) adelantarAgenda();
   despertar();
 }
@@ -713,7 +713,8 @@ async function adelantarAgenda() {
 }
 
 function bloquear() {
-  pila?.bloquear(activa === HOJA.mesa || bajando ? 'ambos' : false);
+  // con la agenda abierta la rueda acerca y las flechas pasan páginas: el paso no se mueve
+  pila?.bloquear(activa === HOJA.mesa || bajando || (hojeando && activa === HOJA.agenda) ? 'ambos' : false);
 }
 
 // Los botones que cambian de paso lo hacen bajo el velo de nubes; la rueda y el arrastre siguen
@@ -780,6 +781,7 @@ let firmaEstructura = '';
 let selloFechas = '';
 let fotoAnio = { firma: '', promesa: null };
 const salto = $('#hojeo-salto');
+let hojeando = false;                             // la agenda del último paso está abierta
 // Cede el turno al navegador para no bloquear un cuadro con trabajo pesado
 const ocioso = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 300 }) : setTimeout(r, 30)));
 
@@ -1022,7 +1024,7 @@ async function precalentar() {
   if (activa === HOJA.agenda) fotoDelAnio();
 }
 
-// La portada como imagen: la estampan o la imprimen el paso «Tu agenda» y el visor 3D. En tela o
+// La portada como imagen: la estampa o la imprime la agenda 3D del paso «Tu agenda». En tela o
 // cuero va sola, sin fondo, y quien la recibe la convierte en estampado; impresa, va con su fondo.
 let fotoTapa = { firma: '', promesa: null };
 function imagenPortada() {
@@ -1069,13 +1071,16 @@ if (mPapel?.crearEncuadernacion) {
   if (enc.abrir) {
     const cajaFinal = $('#h-agenda .hoja-int');
     enc = conAgenda3d(enc, {
-      contenedor: $('#encuadernacion'), hoja: $('#h-agenda'), paginas: prepararPaginas, portada: imagenPortada, guarda: imagenGuarda, sonido
+      contenedor: $('#encuadernacion'), hoja: $('#h-agenda'), paginas: prepararPaginas, portada: imagenPortada, guarda: imagenGuarda, sonido, rotular: rotularAgenda, enTurno: () => activa === HOJA.agenda
     });
     $('#hojear').hidden = false;
     $('#hojear').addEventListener('click', () => enc.abrir());
     $('#hojeo-cerrar').addEventListener('click', () => enc.cerrar());
     $('#hojeo-ant').addEventListener('click', () => enc.pasar(-1));
     $('#hojeo-sig').addEventListener('click', () => enc.pasar(1));
+    $('#hojeo-menos').addEventListener('click', () => enc.acercar(-1));
+    $('#hojeo-mas').addEventListener('click', () => enc.acercar(1));
+    $('#caras').addEventListener('click', (ev) => { const b = ev.target.closest('[data-cara]'); if (b) enc.mirar(b.dataset.cara); });
     salto.addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-salto]');
       const sec = b && secciones[Number(b.dataset.salto)];
@@ -1083,16 +1088,29 @@ if (mPapel?.crearEncuadernacion) {
       marcarSalto(sec.pliego);
       enc.irAPliego(sec.pliego);
     });
-    enc.alHojear?.(({ abierta, pliego, total, primero = pliego <= 0, ultimo = pliego >= total - 1, enBlanco = false }) => {
-      cajaFinal.classList.toggle('hojeando', !!abierta);
+    let pasos = 0;
+    enc.alHojear?.(({ abierta, pliego, total, primero = pliego <= 0, ultimo = pliego >= total - 1, enBlanco = false, modo, cara = 'frente', zoom = 1, zoomMax = 1 }) => {
+      const en3d = modo === '3d';
+      if (hojeando !== !!abierta) { hojeando = !!abierta; pasos = 0; cajaFinal.classList.toggle('hojeando', hojeando); bloquear(); } else if (abierta) pasos++;
       $('#hojeo').hidden = !abierta;
       salto.hidden = !abierta || secciones.length < 2;
       $('#hojeo-pos').textContent = abierta ? (enBlanco ? 'Hoja en blanco' : textoPosicion(pliego)) : '';
       $('#hojeo-ant').disabled = primero;
       $('#hojeo-sig').disabled = ultimo;
-      $('#encuadernacion').dataset.cursor = abierta ? 'Arrastra la página' : enc.modo === '3d' ? 'Tómala' : 'Abre la agenda';
+      $('#hojeo-zoom').hidden = !en3d;
+      $('#hojeo-menos').disabled = zoom <= 1;
+      $('#hojeo-mas').disabled = zoom >= zoomMax;
+      $('#caras').hidden = !en3d || !!abierta;
+      for (const b of $$('#caras [data-cara]')) b.setAttribute('aria-pressed', String(b.dataset.cara === cara));
+      // cómo se maneja, hasta que se nota que ya se sabe
+      const pista = $('#manejo-pista');
+      pista.hidden = !en3d || (abierta && pasos > 3);
+      pista.textContent = !abierta ? (fino ? 'Arrastra para girarla. Un clic la abre.' : 'Deslízala de lado para girarla. Tócala para abrirla.')
+        : zoom > 1 ? (fino ? 'Arrastra para recorrer la página.' : 'Desliza para recorrer la página.')
+        : fino ? 'Arrastra o haz clic en una página para pasarla. Con la rueda te acercas.' : 'Desliza la página para pasarla. Con dos dedos te acercas.';
+      if (!en3d) $('#encuadernacion').dataset.cursor = abierta ? 'Arrastra la página' : 'Abre la agenda';
       // la agenda 3D suena sola, con cada hoja que se mueve
-      if (abierta) { marcarSalto(Math.max(0, pliego)); if (enc.modo !== '3d') sonido.hoja(0.8); }
+      if (abierta) { marcarSalto(Math.max(0, pliego)); if (!en3d) sonido.hoja(0.8); }
     });
   }
 } else {
@@ -1844,6 +1862,14 @@ function conArrastre(el, lienzo) {
 // ---------- Rótulo que sigue al cursor y botones con imán ----------
 const rotulo = $('.rotulo-cursor');
 const cursor = { x: 0, y: 0, rx: 0, ry: 0 };
+// La agenda 3D dice qué se puede hacer con lo que tiene debajo el cursor, sin esperar a que salga y entre
+function rotularAgenda(texto) {
+  const el = $('#encuadernacion');
+  el.dataset.cursor = texto;
+  if (!fino || !el.matches(':hover')) return;
+  if (texto) { rotulo.textContent = texto; pedirCuadro(); }
+  rotulo.classList.toggle('visible', !!texto);
+}
 
 if (fino) {
   document.addEventListener('pointerover', (ev) => {
@@ -2060,39 +2086,6 @@ async function abrirModoAvanzado() {
   location.href = '/avanzado';
 }
 $('#modo-avanzado')?.addEventListener('click', abrirModoAvanzado);
-
-// «Verla en 3D»: la portada de la mesa viaja al visor (/agenda-3d) como imagen, junto con la parte
-// física que ya calcula la página (grosor del taco, lomo, contratapa, cinta y papel).
-$('#ver-3d')?.addEventListener('click', async (ev) => {
-  ev.preventDefault();
-  const enlace = ev.currentTarget;
-  if (enlace.dataset.ocupado) return;
-  enlace.dataset.ocupado = '1';
-  const rotulo = enlace.textContent;
-  enlace.textContent = 'Preparando…';
-  try {
-    const P = paletaDe(estado.paleta);
-    const F = fisicoDe(P);
-    const papel = F.info.papelObj;
-    const datos = {
-      version: 1,
-      fecha: Date.now(),
-      nombre: nombreActivo(),
-      fisico: {
-        materiales: F.mat, contra: F.contra, detalle: F.detalle, lomo: F.lomo, tintaLomo: F.tintaLomo, tacoMm: F.geo.tacoMm,
-        papel: { id: papel.id, hex: papel.hexPantalla, canto: papel.cantoHex, calibre: papel.calibreMm, gramaje: papel.gramaje }
-      }
-    };
-    Object.assign(datos, await imagenPortada());
-    await guardarVista3d(datos);
-  } catch (e) {
-    // Sin la imagen, el visor enseña la agenda con el nombre estampado
-    console.warn('No se pudo preparar la portada para el visor 3D', e);
-  }
-  enlace.textContent = rotulo;
-  delete enlace.dataset.ocupado;
-  location.href = enlace.href;
-});
 
 // Nota que el editor enseña en lugar de las herramientas de la portada
 function notaAvanzada(confirmando) {

@@ -1,43 +1,51 @@
-// Agenda 3D: une forma, papel, cuerpo, luz y mano. La usan el visor (/agenda-3d) y el paso
-// «Tu agenda». Quien la crea le da el lienzo, las medidas y una función que pinta páginas.
+// Agenda 3D: une forma, papel, cuerpo, luz, cámara y mano. Quien la crea le da el lienzo, las
+// medidas y una función que pinta páginas.
 //
-// Cómo se maneja
-//   tapa      se toma por el canto y gira en su bisagra; al soltarla sigue su impulso y su peso
-//   hoja      se toma de cualquier punto; el papel se curva desde ahí (papel.js)
-//   agenda    cerrada y tomada del centro se levanta, se ladea y se le da la vuelta
-//   fondo     gira la vista; rueda o dos dedos, acercan
+// Cómo se maneja, con el mouse o con el dedo
+//   cerrada   arrastrar la levanta y la gira como un objeto en la mano; se queda como la dejen.
+//             Un clic la abre. Con el mouse, el borde de la tapa también se puede tomar y abrir
+//   abierta   arrastrar a la izquierda o a la derecha pasa la hoja, desde cualquier punto; un clic
+//             en una página pasa hacia ese lado. En la primera y la última, la cierra
+//   de cerca  rueda, dos dedos o acercar(): arrastrar recorre la página en vez de pasar la hoja
+//   fondo     abierta, arrastrar fuera de las páginas (o en vertical) ladea la vista
 // Con todo quieto se revela la «foto» (estudio.js) y deja de pintar.
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { crearEstudio } from './estudio.js';
 import { crearCuerpo, crearMateriales } from './cuerpo.js';
 import { clamp, curvaHoja, enCurva, lerp, medidas, pintarSuelo, poseTapa, suave } from './forma.js';
 import { caminoMano, constantesPapel, Hoja, idx, NC, NF, separar, SUELO0, SUELON } from './papel.js';
+import { crearCamara, ZOOM_MAX } from './camara.js';
 import { CajaRigida } from './cuerpo-rigido.js';
 import { Cinta } from './cinta.js';
 
-const PI = Math.PI;
+const PI = Math.PI, RAD = PI / 180;
 const FIS_TAPA = { G: 97, amort: 1.2, aire: 0.12, fricEst: 3.5, fricDin: 0.8, rebAbre: 0.14, rebCierra: 0.07 };
 const BLANCA = null;
+// En la mano: cuánto se inclina al verla de frente, y el giro con que se enseña cada lado
+const CASA = -13 * RAD, CARAS = { frente: 0, lomo: 64 * RAD, atras: PI, canto: -60 * RAD };
+const ORDEN = ['frente', 'canto', 'atras', 'lomo'];
+const vuelta = (a) => a - 2 * PI * Math.round(a / (2 * PI));       // el mismo giro, entre −π y π
 
 /**
  * @param {object} o
  * @param {HTMLCanvasElement} o.lienzo
  * @param {HTMLElement} [o.zona]   quién recibe el puntero; por defecto, el lienzo
- * @param {boolean} [o.mesa]       con mesa (visor) o apoyada en la propia página
- * @param {boolean} [o.orbita]     arrastrar el fondo gira la vista. Sin ella la cámara va sola, de
- *        encuadre { az, pol } cerrada a encuadre { azAbierta, polAbierta } abierta
  * @param {object} [o.medidas]     tacoMm, cartonMm… (forma.js)
  * @param {number} [o.hojas]       hojas físicas, con la primera y la última en blanco
- * @param {(n: number, urge: boolean) => (HTMLCanvasElement|ImageBitmap|null|Promise<HTMLCanvasElement|null>)} o.pagina
+ * @param {(n: number, urge: boolean, fina: boolean) => (HTMLCanvasElement|ImageBitmap|null|Promise<HTMLCanvasElement|null>)} o.pagina
  *        cara n: 2i es el frente de la hoja i y 2i + 1 su dorso. null: en blanco. urge: ya está a la
- *        vista; si se había pedido sin prisa, se vuelve a llamar con urge
- * @param {(e: object) => void} [o.alCambiar]  estado visible: abierta, pasadas, base
+ *        vista; si se había pedido sin prisa, se vuelve a llamar con urge. fina: con más puntos,
+ *        para leerla de cerca
+ * @param {(e: object) => void} [o.alCambiar]  estado visible: abierta, pasadas, cara, zoom…
+ * @param {(zona: string|null) => void} [o.alApuntar]  sobre qué está el mouse: 'libro' (cerrada),
+ *        'borde' (el de la tapa), 'sig', 'ant', 'cerrar', 'cerca' (acercada), 'fondo'
  * @param {(tipo: string, fuerza: number) => void} [o.alSonar]
+ * @param {object} [o.encuadre]    az y pol cerrada, azAbierta y polAbierta (camara.js)
  */
-export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med = {}, hojas: N = 74, pagina, alCambiar = () => {}, alSonar = () => {}, tactil = matchMedia('(pointer: coarse)').matches, dprMax = tactil ? 1.75 : 2, puntosMax = tactil ? 3.2e6 : 9e6, orbita = true, encuadre = {} }) {
-  const est = crearEstudio({ lienzo, mesa, tactil, dprMax });
+export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N = 74, pagina, alCambiar = () => {}, alApuntar = () => {}, alSonar = () => {}, tactil = matchMedia('(pointer: coarse)').matches, dprMax = tactil ? 1.75 : 2, puntosMax = tactil ? 3.2e6 : 9e6, encuadre = {} }) {
+  const est = crearEstudio({ lienzo, tactil, dprMax });
   const { renderer, escena, camara } = est;
+  const vista = crearCamara(camara, encuadre);
   const ANISO = Math.min(tactil ? 4 : 12, renderer.capabilities.getMaxAnisotropy());
   const M = medidas({ ...med, hojas: N });
   const mats = crearMateriales(est.taps, ANISO); mats.anisotropia();
@@ -60,7 +68,8 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   let elast = 0, conElastico = true;
   let formaSucia = true, vistaSucia = true;
   const enAire = () => vuelo.reduce((n, h) => n + h.grupo, 0);
-  const cerrada = () => tapa.beta < 1e-3 && !tapa.agarre && !tapa.auto;
+  // con la tapa apenas despegada, porque el mouse pasa por su borde, sigue cerrada
+  const cerrada = () => (tapa.beta < 1e-3 || tapa.levanta > 0) && !tapa.agarre && !tapa.auto;
   const abierta = () => tapa.beta > PI - 1e-3 && !tapa.agarre && !tapa.auto;
   let seAbrio = false;              // para la página: cambia al soltar la tapa o cuando pasa sola de la mitad
 
@@ -96,19 +105,19 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   // Texturas de las páginas: se piden cuando hacen falta y se guardan las últimas
   const paginas = new Map(); let turno = 0, version = 0;
   const TOPE = tactil ? 14 : 22;
+  function estrenar(p, n, img) {
+    const t = img.isTexture ? img : new THREE.CanvasTexture(img), antes = p.tex;
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
+    renderer.initTexture(t);
+    p.tex = t; vestirHojas(); antes?.dispose(); despertar();
+  }
   function textura(n, urge = true) {
     if (n < 0 || n >= 2 * N) return BLANCA;
     let p = paginas.get(n);
     if (!p) {
       p = { tex: null, uso: turno + 1, urge };
       paginas.set(n, p);
-      const v = version, poner = (img) => {
-        if (v !== version || !img || paginas.get(n) !== p) return;
-        const t = img.isTexture ? img : new THREE.CanvasTexture(img);
-        t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO;
-        renderer.initTexture(t);
-        p.tex = t; vestirHojas(); despertar();
-      };
+      const v = version, poner = (img) => { if (v === version && img && paginas.get(n) === p && !p.fina) estrenar(p, n, img); };
       const r = pagina?.(n, urge);
       if (r && typeof r.then === 'function') { p.falta = true; r.then(poner, () => {}); } else poner(r);
       if (paginas.size > TOPE) {
@@ -120,6 +129,25 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     if (urge && !p.urge) { p.urge = true; if (p.falta && !p.tex) pagina(n, true); }
     p.uso = ++turno;
     return p.tex;
+  }
+  // De cerca, las dos páginas que se ven se vuelven a pintar con más puntos. Pesan: al pasar la hoja
+  // o alejarse se sueltan y vuelven a pedirse como las demás
+  let relojFinas = 0;
+  function afinar() {
+    clearTimeout(relojFinas);
+    const d = izq + enAire(), van = vista.zoom > 1.4 && !vuelo.length ? [2 * izq - 1, 2 * d] : [];
+    let suelta = false;
+    for (const [n, p] of [...paginas]) if (p.fina && p.tex && !van.includes(n)) { p.tex.dispose(); paginas.delete(n); suelta = true; }
+    if (suelta) vestirHojas();
+    if (!van.length) return;
+    relojFinas = setTimeout(async () => {
+      for (const n of van) {
+        const p = paginas.get(n), v = version;
+        if (!p?.tex || p.fina) continue;
+        const img = await pagina(n, true, true);
+        if (img && v === version && paginas.get(n) === p && vista.zoom > 1.4) { p.fina = true; estrenar(p, n, img); }
+      }
+    }, 220);
   }
   const BL = arribaDer.material.userData.u.cara.value;
   // En una ráfaga nadie alcanza a leer las hojas que corren: llevan una página ya pintada en vez de
@@ -197,16 +225,17 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     T.levantaObj = 0; T.levanta = 0; T.agarre = null;
     T.auto = { t: 0, dur: abrir ? 0.46 : 0.42, desde: T.beta, hasta: abrir ? 1.95 : 1.15, salida: abrir ? 1.8 : -1.8 };
     prepararTapa();
+    if (!abrir) vista.enderezar();
     despertar();
   }
   // Al empezar a abrir, las hojas quedan del lado de la tapa que no se mueve
   function prepararTapa() {
-    if (tapa.beta < 0.02) { izq = base > 0 ? 0 : N; vestirHojas(); anticipar(); }
+    if (tapa.beta < 0.05) { izq = base > 0 ? 0 : N; vestirHojas(); anticipar(); }
   }
   let cola = [];                    // lo que falta por hacer después de lo que se está moviendo
-  const ocupada = () => !!(tapa.agarre || tapa.auto || tapa.w || vuelo.length || libre);
+  const ocupada = () => !!(tapa.agarre || tapa.auto || tapa.w || vuelo.length || rafaga || libre);
   function adelante() {
-    if (cerrada()) { if (base > 0) manoTapa(true); return; }
+    if (cerrada()) { if (base > 0) abrir(); return; }
     if (!abierta() || libre) return;
     if (izq + enAire() < N) pasarSola(1);
     else if (!vuelo.length) { base = -1; manoTapa(false); }
@@ -219,25 +248,24 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   }
   function cerrar() {
     if (cerrada() || tapa.auto || tapa.agarre) return;
-    if (vuelo.length) { cola = [cerrar]; return; }
+    if (vuelo.length || rafaga) { cola = [cerrar]; return; }
     if (abierta()) base = izq >= N ? -1 : 1;
     manoTapa(false);
   }
-  function abrir() { if (libre) { cola = [abrir]; return; } if (cerrada()) manoTapa(true); }
-  /** Le da la vuelta: de la portada a la contraportada y al revés. Abierta, primero la cierra. */
-  function voltear() {
-    if (libre) return;
-    if (!cerrada()) { cola = [voltear]; cerrar(); return; }
-    tomarLibro();
-    libre.auto = { t: 0, dur: 0.95, desde: base > 0 ? 0 : PI, x: libre.caja.p.x };
-    alSonar('tela', 0.6); despertar();
+  /** Siempre por la portada: si está en la mano o boca abajo, primero la pone como debe ir */
+  function abrir() {
+    if (!cerrada()) return;
+    if (!libre && base > 0) { manoTapa(true); return; }
+    if (!libre?.espera && !libre?.llega) mirar('frente');
+    cola = [abrir];
+    despertar();
   }
   /** Va a un pliego: `n` hojas a la izquierda. Lejos, deja correr las hojas como con el pulgar */
   function irA(n, { suave: anim = true } = {}) {
     n = clamp(Math.round(n), 0, N);
     if (!anim || quieto.matches || !abierta()) {
       if (vuelo.length) { vuelo.forEach((h) => guardarMalla(h.malla)); vuelo = []; }
-      izq = n; vestirHojas(); anticipar(); formaSucia = true; despertar(); alCambiar(estado());
+      izq = n; vestirHojas(); anticipar(); formaSucia = true; despertar();
       return;
     }
     const d = n - (izq + (vuelo.length ? enAire() : 0));
@@ -260,17 +288,80 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     colocarLibro();
     const caja = new CajaRigida((M.W + M.CEJA - M.XS + 1) / 2, M.C + M.T / 2, M.HB / 2);
     caja.q.copy(libro.quaternion); caja.p.copy(c0).applyQuaternion(caja.q).add(libro.position);
-    libre = { caja, get p() { return caja.p; }, get q() { return caja.q; }, auto: null, mano: null, ro: base > 0 ? 0 : PI };
-    caja.mano = { p: caja.p.clone(), q: caja.q.clone(), wp: 17, wq: 19 };
-    tapa.levanta = tapa.levantaObj = 0;
+    libre = { caja, get p() { return caja.p; }, get q() { return caja.q; }, giro: null, llega: null };
+    caja.mano = { p: caja.p.clone(), q: caja.q.clone(), wp: 20, wq: 26 };
+    tapa.beta = tapa.levanta = tapa.levantaObj = 0;
     return libre;
   }
-  function llevar(ro, cab, x, alto) {
-    const m = libre.caja.mano;
-    m.q.setFromAxisAngle(EJE_X, cab).multiply(_q.setFromAxisAngle(EJE_Z, ro));
-    m.p.set(x, alto + libre.caja.extension(m.q), cab * 14);
-    libre.ro = ro;
+
+  // Girarla: `y` da la vuelta alrededor del alto de la agenda y `p` la inclina, medidos desde quien
+  // mira; con los dos en cero se ve la portada de frente. Al tomarla sale de como estaba (acostada,
+  // de cualquier lado) y en un instante queda derecha en la mano: `dp` y `resto` son lo que falta.
+  const DE_FRENTE = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, -1, 0)));
+  const DE_VUELTA = DE_FRENTE.clone().invert(), EJE_Y = new THREE.Vector3(0, 1, 0), NADA = new THREE.Quaternion();
+  const ENDEREZA = 0.36, INCLINA = 78 * RAD;
+  function girar() {
+    if (!libre) { tomarLibro(); alSonar('tela', 0.5); }
+    const L = libre, c = L.caja;
+    if (L.giro) { L.quieta = false; return L.giro; }
+    const rel = camara.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(c.q).multiply(DE_VUELTA);
+    const alto = new THREE.Vector3(0, 1, 0).applyQuaternion(rel), p = Math.atan2(alto.z, Math.max(alto.y, 1e-4));
+    const cara = new THREE.Vector3(0, 0, 1).applyQuaternion(rel).applyAxisAngle(EJE_X, -p), y = Math.atan2(cara.x, cara.z);
+    const resto = new THREE.Quaternion().setFromAxisAngle(EJE_X, p).multiply(_q.setFromAxisAngle(EJE_Y, y)).invert().multiply(rel);
+    Object.assign(L, { espera: false, llega: null, deMano: false, sono: false, quieta: false });
+    c.mano ||= { p: c.p.clone(), q: c.q.clone() };
+    Object.assign(c.mano, { wp: 20, wq: 26 });
+    return (L.giro = { y, p: CASA, dp: p - CASA, resto, falta: 1, vy: 0, vp: 0, obj: null, tomada: false });
   }
+  const _qg = new THREE.Quaternion();
+  function pasoGiro(dt) {
+    const L = libre, G = L.giro, c = L.caja;
+    if (G.obj) {
+      // hacia la cara pedida, con un resorte que no se pasa
+      const w = 9, O = G.obj;
+      for (const [k, v, o] of [['y', 'vy', O.y], ['p', 'vp', O.p]]) { const d = G[k] - o, t = (G[v] + w * d) * dt, e = Math.exp(-w * dt); G[v] = (G[v] - w * t) * e; G[k] = o + (d + t) * e; }
+      if (O.posar && Math.abs(G.y - O.y) < 0.55 && Math.abs(G.p - O.p) < 0.4) { aterrizar(); return; }
+      if (Math.abs(G.y - O.y) + Math.abs(G.p - O.p) < 1e-3 && Math.abs(G.vy) < 0.01) { G.y = O.y; G.p = O.p; G.obj = null; G.vy = G.vp = 0; }
+    } else if (!G.tomada && (G.vy || G.vp)) {
+      // sigue un poco con el impulso que llevaba
+      G.y += G.vy * dt; G.p += G.vp * dt;
+      const f = Math.exp(-dt / 0.24); G.vy *= f; G.vp *= f;
+      if (Math.hypot(G.vy, G.vp) < 0.03) G.vy = G.vp = 0;
+    }
+    if (Math.abs(G.p) > INCLINA) { G.p = Math.sign(G.p) * INCLINA; G.vp = 0; }
+    G.falta = Math.max(0, G.falta - dt / ENDEREZA);
+    const k = suave(G.falta), m = c.mano;
+    camara.getWorldQuaternion(m.q).multiply(_qg.setFromAxisAngle(EJE_X, G.p + G.dp * k)).multiply(_qg.setFromAxisAngle(EJE_Y, G.y)).multiply(_qg.copy(NADA).slerp(G.resto, k)).multiply(DE_FRENTE);
+    m.p.set(vista.estado.x, c.extension(m.q) + 16, 0);
+    c.paso(dt);
+    const quieta = !G.tomada && !G.obj && !G.vy && !G.vp && !G.falta && c.v.length() < 0.6 && c.w.length() < 0.006 && c.p.distanceTo(m.p) < 0.05;
+    if (quieta) { c.p.copy(m.p); c.q.copy(m.q); c.v.set(0, 0, 0); c.w.set(0, 0, 0); L.quieta = true; }
+  }
+  function aterrizar() {
+    const L = libre, c = L.caja;
+    base = 1; X = 0;
+    L.giro = null; L.quieta = false;
+    L.llega = { t: 0, dur: 0.46, p0: c.p.clone(), q0: c.q.clone(), p1: c0.clone().setY(c0.y + 2.2), q1: new THREE.Quaternion() };
+  }
+  /** Qué lado se ve: 'frente', 'lomo', 'canto' o 'atras' */
+  function cara() {
+    const G = libre?.giro;
+    if (!G) return libre || base > 0 || !cerrada() ? 'frente' : 'atras';
+    const y = vuelta(G.obj ? G.obj.y : G.y), a = Math.abs(y);
+    return a < 0.6 ? 'frente' : a > 2.35 ? 'atras' : y > 0 ? 'lomo' : 'canto';
+  }
+  /** Enseña un lado de la agenda. Abierta, primero la cierra. De frente vuelve a su sitio */
+  function mirar(lado) {
+    if (!(lado in CARAS) || tapa.agarre) return;
+    if (!cerrada()) { cerrar(); cola.push(() => mirar(lado)); return; }
+    if (lado === 'frente' && (libre ? libre.llega || libre.espera : base > 0)) return;
+    cola = [];
+    const G = girar(), y = CARAS[lado];
+    G.obj = { y: y + 2 * PI * Math.round((G.y - y) / (2 * PI)), p: CASA, posar: lado === 'frente' };
+    despertar();
+  }
+  const siguienteCara = (n) => mirar(ORDEN[(ORDEN.indexOf(cara()) + n + 4) % 4]);
+
   /**
    * La pone en la mano, cerrada y mirando a quien la ve: centro (x, y) del lienzo, puntos por
    * milímetro y giro en grados con los ejes de CSS. `posar` la deja en su sitio.
@@ -278,11 +369,11 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   function enMano({ x, y, escala, giro: [gx, gy, gz] }) {
     if (vuelo.length) { vuelo.forEach((h) => guardarMalla(h.malla)); vuelo = []; }
     Object.assign(tapa, { beta: 0, w: 0, agarre: null, auto: null, levanta: 0, levantaObj: 0 });
-    base = 1; X = 0; izq = 0; rafaga = null; cola = []; eC = 0; lejos = 0; seAbrio = false; cx = centroX(0); vestirHojas();
-    controles.target.x = cx; vistaAuto(); camara.updateMatrixWorld(true);
+    base = 1; X = 0; izq = 0; rafaga = null; cola = []; seAbrio = false; mesaObj = est.ambiente = 0; vestirHojas();
+    vista.fijar(0, centroX(0));
     if (!libre) tomarLibro();
     rect = { left: 0, top: 0, width: tamL.w, height: tamL.h };
-    const c = libre.caja, D = tamL.H / 2 / (Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) * escala);
+    const c = libre.caja, D = vista.alto / 2 / (Math.tan(camara.fov * RAD / 2) * escala);
     const d = THREE.MathUtils.degToRad, e = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(); camara.matrixWorld.extractBasis(e, a, b);
     apuntar(x, y); c.p.copy(rayo.ray.direction).multiplyScalar(-D / rayo.ray.direction.dot(b)).add(rayo.ray.origin);
     // ejes de CSS (x derecha, y abajo, z hacia quien mira) en el mundo; la agenda tiene su x a la
@@ -295,7 +386,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     c.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(gira([1, 0, 0]), gira([0, 0, 1]), gira([0, 1, 0])));
     c.v.set(0, 0, 0); c.w.set(0, 0, 0);
     c.mano = { p: c.p.clone(), q: c.q.clone(), wp: 26, wq: 26 };
-    Object.assign(libre, { auto: null, posar: null, mano: null, ro: 0, sono: false, llega: null, espera: true, deMano: true });
+    Object.assign(libre, { giro: null, quieta: false, sono: false, llega: null, espera: true, deMano: true });
     elast = 0; primera = formaSucia = vistaSucia = true;
     colocarLibro(); formar(0); cinta.puesta = false; for (let k = 0; k < 50; k++) moverCinta(1 / 60);
     est.dibujar(true); despertar();
@@ -310,24 +401,13 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   }
   function pasoLibre(dt) {
     const L = libre, c = L.caja;
-    if (L.espera && !L.mano) return;
+    if (L.espera || L.quieta) return;
+    if (L.giro) { pasoGiro(dt); if (L.giro) return; }
     if (L.llega) {
       const A = L.llega; A.t += dt;
       const u = clamp(A.t / A.dur), k = u * u * u * (u * (6 * u - 15) + 10), g = clamp(u * 1.12), kg = g * g * (3 - 2 * g);
       if (c.mano) { c.mano.p.lerpVectors(A.p0, A.p1, k); c.mano.q.slerpQuaternions(A.q0, A.q1, kg); c.mano.p.y = Math.max(c.mano.p.y, c.extension(c.mano.q) + 1.5); }
       if (u >= 1 && c.p.y - c.extension() < 5) { c.mano = null; L.llega = null; }
-    } else if (L.auto) {
-      const A = L.auto; A.t += dt;
-      const u = clamp(A.t / A.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-      const alto = 46 * Math.pow(Math.sin(PI * clamp(u * 1.06)), 0.8);
-      if (c.mano) llevar(A.desde + PI * e, -0.16 * Math.sin(PI * u), A.x, Math.max(1.5, alto));
-      if (u >= 1 && c.mano && Math.abs(c.p.y - c.extension()) < 9) c.mano = null;
-    } else if (L.posar && c.mano) {
-      // la mano la acompaña hasta casi tocar la mesa y la suelta
-      const P = L.posar; P.t += dt;
-      const k = suave(clamp(P.t / P.dur));
-      llevar(lerp(P.ro0, P.ro, k), lerp(P.cab0, 0, k), P.x, lerp(P.alto, 3, Math.pow(k, 1.6)));
-      if (P.t >= P.dur && c.p.y - c.extension() < 11) c.mano = null;
     }
     const antes = c.v.y, toca = c.paso(dt);
     if (toca && !c.mano && antes < -40 && !L.sono) { L.sono = true; alSonar('mesa', Math.min(1, -antes / 260)); }
@@ -335,7 +415,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     if (r) {
       base = r;
       X = r > 0 ? c.p.x - c0.x : c.p.x + c0.x - Qpi[0] - Q0[0];
-      libre = null; formaSucia = true; alCambiar(estado());
+      libre = null; formaSucia = true;
     }
   }
 
@@ -431,7 +511,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     let cambio = false;
     while (vuelo.length && vuelo[0].lista > 0) { const h = vuelo.shift(); izq += h.grupo; guardarMalla(h.malla); cambio = true; }
     while (vuelo.length && vuelo[vuelo.length - 1].lista < 0) { const h = vuelo.pop(); guardarMalla(h.malla); cambio = true; }
-    if (cambio) { vestirHojas(); if (!vuelo.length) anticipar(); formaSucia = true; alCambiar(estado()); }
+    if (cambio) { vestirHojas(); if (!vuelo.length) anticipar(); formaSucia = true; }
   }
 
   // Hoja de una ráfaga: se dibuja con una curva calculada, sin simular
@@ -517,73 +597,23 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   }
 
   // ---------- encuadre ----------
-  // sin órbita la cámara va sola y el arrastre del fondo queda para la página
-  const controles = orbita ? new OrbitControls(camara, lienzo) : { target: new THREE.Vector3(), update() { return false; }, addEventListener() {}, dispose() {} };
-  if (orbita) Object.assign(controles, { enableDamping: true, dampingFactor: 0.075, enablePan: false, enableZoom: orbita, enableRotate: orbita, minDistance: 150, maxDistance: 1500, minPolarAngle: 0.02, maxPolarAngle: THREE.MathUtils.degToRad(86), rotateSpeed: 0.65, zoomSpeed: 0.8 });
-  let lejos = 0;                                  // con la agenda en alto la cámara se aparta, para que quepa
-  let libreV = 1, libreH = 1, eC = 0, cx = 0;     // parte de la vista que no tapan los mandos
-  const tamL = { w: 1, h: 1, H: 1 };              // lienzo, y alto de la vista entera
-  let marco = null, marcoObj = null;              // zona libre del lienzo donde va la agenda
-  const holgura = encuadre.holgura || 1;
-  function distancia(e) {
-    // la esfera que contiene la agenda, algo achatada: vista desde arriba no necesita tanto
-    const r = lerp(142, 196, e), t = Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2);
-    // con la cámara fija se sabe cómo se ve: se ajusta a su silueta y aprovecha el sitio
-    if (!orbita) { const k = suave(e); return (Math.max(lerp(104, 160, k) / (t * libreH), lerp(126, 118, k) / (t * libreV)) + 60) * holgura; }
-    return (r / Math.sin(Math.min(Math.atan(t * libreV) * 1.06, Math.atan(t * libreH) * 0.93))) * 0.94 * holgura;
-  }
-  function escalar(k) {
-    if (!isFinite(k) || Math.abs(k - 1) < 1e-6) return;
-    camara.position.sub(controles.target).multiplyScalar(k).add(controles.target);
-  }
-  function correr(dx) { controles.target.x += dx; camara.position.x += dx; }
-  function vistaAuto() {
-    if (orbita) return;
-    const e = suave(eC), a = THREE.MathUtils.degToRad(lerp(encuadre.az ?? -16, encuadre.azAbierta ?? 0, e)), p = THREE.MathUtils.degToRad(lerp(encuadre.pol ?? 42, encuadre.polAbierta ?? 24, e));
-    const d = distancia(eC) + lejos, t = controles.target;
-    t.y = (encuadre.y ?? 8) + lejos * 0.42;
-    camara.position.set(t.x + d * Math.sin(p) * Math.sin(a), t.y + d * Math.cos(p), t.z + d * Math.sin(p) * Math.cos(a));
-    camara.lookAt(t);
-  }
-  // La vista entera se abre alrededor del centro de la zona libre
-  function encuadrar() {
-    const { w, h } = tamL, mx = marco.x + marco.w / 2, my = marco.y + marco.h / 2, W = 2 * Math.max(mx, w - mx), H = 2 * Math.max(my, h - my);
-    const antes = tamL.lista ? distancia(eC) : 0;
-    tamL.H = H; camara.aspect = W / H;
-    if (Math.abs(W - w) > 0.5 || Math.abs(H - h) > 0.5) camara.setViewOffset(W, H, W / 2 - mx, H / 2 - my, w, h); else camara.clearViewOffset();
-    camara.updateProjectionMatrix();
-    libreV = marco.h / H; libreH = marco.w / H;
-    if (tamL.lista) { if (orbita) escalar(distancia(eC) / antes); else vistaAuto(); }
-    tamL.lista = true; vistaSucia = true;
-  }
-  function seguirMarco(dt) {
-    if (!marcoObj) return false;
-    const k = 1 - Math.exp(-dt / 0.13); let falta = 0;
-    for (const j of ['x', 'y', 'w', 'h']) { const d = marcoObj[j] - marco[j]; falta = Math.max(falta, Math.abs(d)); marco[j] += d * k; }
-    if (falta < 0.4) { marco = marcoObj; marcoObj = null; }
-    encuadrar();
-    return true;
-  }
+  const tamL = { w: 1, h: 1, dpr: 0 };
   function seguir(dt) {
-    let m0 = seguirMarco(dt);
-    if (!orbita) {
-      const quiere = libre && !libre.espera && !libre.llega ? Math.max(0, libre.p.y - c0.y) * 1.6 : 0;
-      if (Math.abs(quiere - lejos) > 0.05 || lejos) { lejos += (quiere - lejos) * (1 - Math.exp(-dt / 0.16)); if (!quiere && lejos < 0.05) lejos = 0; vistaAuto(); m0 = true; }
-    }
-    if (tapa.agarre || libre) return m0;
-    const e = tapa.beta / PI, m = centroX(e), k = 1 - Math.exp(-dt / 0.24);
-    const de = e - eC, dx = m - cx;
-    if (Math.abs(de) < 2e-4 && Math.abs(dx) < 0.05) return m0;
-    const e2 = Math.abs(de) < 1e-3 ? e : eC + de * k, x2 = Math.abs(dx) < 0.1 ? m : cx + dx * k;
-    if (orbita) { escalar(distancia(e2) / distancia(eC)); correr(x2 - cx); } else controles.target.x += x2 - cx;
-    eC = e2; cx = x2; vistaAuto();
-    est.seguir(cx - 40, 0); formaSucia = true;
-    return true;
+    const e = tapa.beta / PI, x0 = vista.estado.x, espera = tapa.agarre || libre?.espera;
+    const mov = vista.avanzar(dt, {
+      e: espera ? undefined : e, x: espera || libre?.giro ? undefined : centroX(e),
+      enMano: !!libre?.giro, alto: libre ? Math.max(0, libre.p.y - c0.y) : 0
+    });
+    if (vista.estado.x !== x0) { est.seguir(vista.estado.x - 40, 0); sombra = true; }
+    return mov;
   }
-  function vista(az, pol, k = 1) {
-    const a = THREE.MathUtils.degToRad(az), p = THREE.MathUtils.degToRad(pol), d = distancia(eC) * k, t = controles.target;
-    camara.position.set(t.x + d * Math.sin(p) * Math.sin(a), t.y + d * Math.cos(p), t.z + d * Math.sin(p) * Math.cos(a));
-    controles.update(); despertar();
+  // La mesa de roble aparece al abrirla y se va al cerrarla
+  let mesaObj = 0;
+  function pasoMesa(dt) {
+    const d = mesaObj - est.ambiente;
+    if (!d) return false;
+    est.ambiente = quieto.matches || Math.abs(d) < 0.01 ? mesaObj : est.ambiente + Math.sign(d) * Math.min(Math.abs(d), dt / 0.6);
+    return true;
   }
 
   // ---------- la mano ----------
@@ -594,30 +624,28 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   function aPantalla(v) { v.project(camara); return [(v.x + 1) / 2 * rect.width, (1 - v.y) / 2 * rect.height]; }
   const tocables = () => [cuerpo.portada, cuerpo.tras, cuerpo.cgDel, cuerpo.cgTras, arribaDer, arribaIzq, cuerpo.der.o, cuerpo.izq.o, ...libro.children.filter((o) => o.userData.parte === 'lomo'), ...vuelo.map((h) => h.malla)].filter((o) => o.visible);
   function tocar(px, py) { return apuntar(px, py).intersectObjects(tocables(), false)[0] || null; }
+  const altoPagina = () => M.C + M.T / 2;
 
-  /** Qué se toma en este punto: { tipo: 'tapa' | 'hoja' | 'libro' } o null (se gira la vista) */
-  function queAgarra(px, py) {
+  /**
+   * Qué hay en este punto. Cerrada: { zona: 'libro' | 'borde' }. Abierta: { zona: 'sig' | 'ant' |
+   * 'cerrar' } con `lado` (1 la página derecha, −1 la izquierda) y si es la ceja de la tapa. Fuera
+   * de la agenda, null.
+   */
+  function queHay(px, py) {
     if (libre?.espera) return null;
-    if (libre) { const t = tocar(px, py); return t ? { tipo: 'libro', hit: t } : null; }
     const hit = tocar(px, py);
     if (!hit) return null;
     const p = libro.worldToLocal(_v.copy(hit.point)).clone(), parte = hit.object.userData.parte;
-    if (hit.object.userData.hoja) return { tipo: 'hoja', h: hit.object.userData.hoja, p };
     if (abierta()) {
-      const medio = cuerpo.B.centro[0], ladoDer = p.x > medio, d = izq + enAire();
-      if (parte === 'pagina' || parte === 'taco') {
-        if (ladoDer) return d < N ? { tipo: 'hoja', signo: 1, p } : null;
-        return izq > 0 ? { tipo: 'hoja', signo: -1, p } : null;
-      }
-      if (vuelo.length) return null;
-      if (parte === 'lomo') return null;
-      return { tipo: 'tapa', base: ladoDer ? -1 : 1, p };
+      const medio = vista.enPlano(px, py, altoPagina(), _v2).x - (libro.position.x + cuerpo.B.centro[0]), lado = medio > 0 ? 1 : -1;
+      const deTapa = !hit.object.userData.hoja && parte !== 'pagina' && parte !== 'taco' && parte !== 'lomo';
+      // donde ya no queda papel se ve la guarda: es parte de la página, no de la ceja
+      const ceja = deTapa && (Math.abs(medio) > M.W + 0.5 || Math.abs(p.z) > M.H / 2 + 0.3);
+      const fin = lado > 0 ? izq + enAire() >= N : izq <= 0;
+      return { zona: ceja || fin ? 'cerrar' : lado > 0 ? 'sig' : 'ant', lado, ceja, p, r: Math.abs(medio), enPagina: parte === 'pagina' || parte === 'taco' };
     }
-    if (tapa.beta > 0.02 && !cerrada()) return { tipo: 'tapa', base, p };
-    // cerrada: el borde de delante abre, el resto la toma entera
-    const u = (p.x - M.XQ) / M.WB;
-    if (parte === 'taco' || u > 0.66) return { tipo: 'tapa', base, p, canto: u };
-    return { tipo: 'libro', hit, p };
+    if (!cerrada() || libre) return { zona: 'libro', p };
+    return { zona: !tactil && (p.x - M.XQ) / M.WB > 0.9 ? 'borde' : 'libro', p };
   }
 
   // Dónde queda en pantalla el punto tomado de la tapa con la tapa a `beta`
@@ -662,151 +690,237 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     manoEn(h, A.f, A.c, x, Math.max(y, yb - 2), _ro.z + _rd.z * t);
   }
 
-  let arrastre = null; const dedos = new Set();
+  let arrastre = null; const dedos = new Map(); let pellizco = null;
   const ahora = () => performance.now();
+  // la hora del gesto, no la del momento en que se atiende: si la página iba atrasada, un clic sigue
+  // siendo un clic
+  const hora = (ev) => ev.timeStamp || ahora();
   let atiende = true;                             // con la agenda escondida no toma nada
+  const anchoPagina = () => Math.abs(aPantalla(_v.set(X + M.W, M.C, 0))[0] - aPantalla(_v2.set(X, M.C, 0))[0]) || 300;
+
   function bajar(ev) {
-    if (!atiende) return;
-    dedos.add(ev.pointerId);
-    if (dedos.size > 1) { if (arrastre) soltar({ pointerId: arrastre.id }, true); return; }
-    if (ev.pointerType === 'mouse' && ev.button !== 0) return;
-    const [px, py] = enLienzo(ev), q = queAgarra(px, py);
-    if (!q) return;
-    ev.stopImmediatePropagation(); ev.preventDefault?.();
-    try { zona.setPointerCapture(ev.pointerId); } catch { /* puntero sintético */ }
-    zona.classList.add('arrastrando');
+    if (!atiende || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    const [px, py] = enLienzo(ev);
+    dedos.set(ev.pointerId, [px, py]);
+    if (dedos.size === 2 && seAbrio) { empezarPellizco(); return; }
+    if (dedos.size > 1 || arrastre) return;
+    // cerrada, el lienzo entero sirve para girarla; abierta, el fondo ladea la vista
+    arrastre = { id: ev.pointerId, dedo: ev.pointerType !== 'mouse', tipo: null, q: queHay(px, py), x0: px, y0: py, x: px, y: py, t0: hora(ev), hist: [[px, py, hora(ev)]] };
     cola = [];
-    arrastre = { ...q, id: ev.pointerId, x0: px, y0: py, x: px, y: py, t0: ahora(), movio: false, hist: [] };
-    if (q.tipo === 'tapa') {
-      if (q.base !== base && abierta()) base = q.base;
-      // el punto, en coordenadas de la tapa que se mueve
-      let A;
-      if (base > 0) { const T = poseTapa(M, tapa.beta), dx = q.p.x - T.Q[0], dy = q.p.y - T.Q[1], c = Math.cos(tapa.beta), s = Math.sin(tapa.beta); A = { x: Math.max(40, dx * c + dy * s), y: clamp(-dx * s + dy * c, -M.C, M.C), z: q.p.z }; }
-      else A = { x: Math.max(40, q.p.x - M.XQ), y: clamp(q.p.y - M.C / 2, -M.C, M.C), z: q.p.z };
-      prepararTapa();
-      Object.assign(tapa, { auto: null, w: 0, levanta: 0, levantaObj: 0, agarre: A });
-      A.inicio = tapa.beta; A.desfase = tapa.beta - anguloMano(puntoTapa(0, A), puntoTapa(PI, A), puntoTapa(PI / 2, A), px, py);
-    } else if (q.tipo === 'hoja') {
-      let h = q.h;
-      if (!h) { h = levantarHoja(q.signo); if (!h) { arrastre = null; return; } apartarCinta(q.signo, h); darFisica(h); vestirHojas(); anticipar(); alSonar('roce', 0.5); }
-      if (h.rapida) { arrastre = null; zona.classList.remove('arrastrando'); return; }
-      h.auto = null; h.posando = 0; h.lista = 0;
-      arrastre.h = h;
-      // el nudo de la rejilla más cercano al punto tomado
-      let mejor = 1e9, f = 0, c = NC;
-      for (let i = 0; i <= NF; i++) for (let j = 4; j <= NC; j++) { const k = idx(i, j) * 3, d = (h.fis.p[k] - q.p.x) ** 2 + (h.fis.p[k + 1] - q.p.y) ** 2 + (h.fis.p[k + 2] - q.p.z) ** 2; if (d < mejor) { mejor = d; f = i; c = j; } }
-      bisagraDe(h);
-      h.agarrada = { f, c, z: q.p.z, dy: Math.max(-M.T, q.p.y - E.by) }; arrastre.c0 = c;
-      if (h.av > 0.03 && h.av < 0.97) h.agarrada.dy = 0;
-    } else {
-      if (!libre) tomarLibro();
-      const L = libre;
-      L.auto = L.posar = L.llega = null; L.sono = false;
-      L.caja.mano ||= { p: L.caja.p.clone(), q: L.caja.q.clone(), wp: 17, wq: 19 };
-      Object.assign(L.caja.mano, { wp: 17, wq: 19 });
-      const r = L.ro;
-      L.mano = { ro0: r, x: L.caja.p.x, ancho: Math.abs(aPantalla(_v.set(centroX(0) + M.W / 2, 0, 0))[0] - aPantalla(_v2.set(centroX(0) - M.W / 2, 0, 0))[0]) || 300, cab: 0 };
-      alSonar('tela', 0.5);
-    }
+    const G = libre?.giro;
+    if (G) { G.vy = G.vp = 0; G.obj = null; }
+    vista.impulso(0, 0);
+    if (!arrastre.dedo) zona.classList.add('arrastrando');
     despertar();
   }
+
+  // Con el puntero ya en marcha se sabe qué quería hacer
+  function decidir(a) {
+    const dx = a.x - a.x0, dy = a.y - a.y0, ax = Math.abs(dx), ay = Math.abs(dy);
+    if (Math.hypot(dx, dy) < (a.dedo ? 9 : 4)) return;
+    if (cerrada() || libre) {
+      // en la pantalla táctil, un gesto vertical desplaza la página
+      if (a.dedo && !libre?.giro && ay > ax) return;
+      if (a.q?.zona === 'borde' && !libre) { tomarTapa(a); return; }
+      if (libre?.espera) return;
+      const G = girar(); G.tomada = true; G.obj = null;
+      Object.assign(a, { tipo: 'giro', g0: [G.y, G.p], x0: a.x, y0: a.y, paso: PI / clamp(vista.marco.w * 0.72, 220, 420) });
+    } else if (!abierta()) return;                // va abriéndose o cerrándose sola: se espera
+    else if (vista.zoom > 1) { a.tipo = 'pasear'; a.P = vista.enPlano(a.x, a.y, altoPagina()); a.x0 = a.x; a.y0 = a.y; }
+    else if (!a.q || ay > ax * 1.8) { Object.assign(a, { tipo: 'ladear', x0: a.x, y0: a.y, v0: [vista.estado.azObj, vista.estado.polObj] }); }
+    else empezarPaso(a, dx < 0 ? 1 : -1);
+    if (a.tipo) { try { zona.setPointerCapture(a.id); } catch { /* puntero sintético */ } }
+  }
+
+  // El borde de la tapa cerrada sigue al puntero de verdad
+  function tomarTapa(a) {
+    let A;
+    if (base > 0) { const T = poseTapa(M, tapa.beta), dx = a.q.p.x - T.Q[0], dy = a.q.p.y - T.Q[1], c = Math.cos(tapa.beta), s = Math.sin(tapa.beta); A = { x: Math.max(40, dx * c + dy * s), y: clamp(-dx * s + dy * c, -M.C, M.C), z: a.q.p.z }; }
+    else A = { x: Math.max(40, a.q.p.x - M.XQ), y: clamp(a.q.p.y - M.C / 2, -M.C, M.C), z: a.q.p.z };
+    prepararTapa();
+    Object.assign(tapa, { auto: null, w: 0, levanta: 0, levantaObj: 0, agarre: A });
+    A.inicio = tapa.beta; A.desfase = tapa.beta - anguloMano(puntoTapa(0, A), puntoTapa(PI, A), puntoTapa(PI / 2, A), a.x0, a.y0);
+    a.tipo = 'tapa';
+  }
+
+  // Pasar la hoja: manda hacia dónde se arrastra, no de dónde se tomó. Si el puntero está sobre el
+  // papel que se va a mover, lo lleva de ese punto; si no, lo lleva una mano que recorre lo mismo.
+  function empezarPaso(a, signo) {
+    const ancho = anchoPagina(), m = vista.marco;
+    // lo que falta hasta la orilla alcanza para pasarla entera
+    a.recorrido = clamp((signo > 0 ? a.x0 - m.x : m.x + m.w - a.x0) * 0.85, 120, ancho * 1.1);
+    a.signo = signo; a.max = 0;
+    const cierra = a.q.ceja ? (a.q.lado > 0 ? 1 : -1) === signo : signo > 0 ? izq + enAire() >= N : izq <= 0;
+    if (cierra) {
+      if (vuelo.length || rafaga) return;
+      base = signo > 0 ? -1 : 1;
+      Object.assign(tapa, { auto: null, w: 0, agarre: { inicio: PI } });
+      a.tipo = 'cierre';
+      return;
+    }
+    if (rafaga) return;
+    const h = levantarHoja(signo);
+    if (!h) return;
+    apartarCinta(signo, h); darFisica(h); vestirHojas(); anticipar(); alSonar('roce', 0.5);
+    Object.assign(h, { auto: null, posando: 0, lista: 0 });
+    a.tipo = 'hoja'; a.h = h;
+    let f = Math.round(clamp((a.q.p.z / M.H + 0.5)) * NF), c = NC, dy = 0;
+    if (a.q.lado === signo && a.q.enPagina && a.q.r > M.W * 0.4) {
+      // el nudo de la rejilla más cercano al punto tomado
+      let mejor = 1e9;
+      for (let i = 0; i <= NF; i++) for (let j = 4; j <= NC; j++) { const k = idx(i, j) * 3, d = (h.fis.p[k] - a.q.p.x) ** 2 + (h.fis.p[k + 1] - a.q.p.y) ** 2 + (h.fis.p[k + 2] - a.q.p.z) ** 2; if (d < mejor) { mejor = d; f = i; c = j; } }
+      bisagraDe(h); dy = Math.max(-M.T, a.q.p.y - E.by);
+    } else {
+      const y = altoPagina(), z = clamp(a.q.p.z, -M.H / 2, M.H / 2), en = (x) => aPantalla(_v.set(libro.position.x + cuerpo.B.centro[0] + x, y, z).clone());
+      a.de = en(signo * M.W * 0.985); a.a = en(-signo * M.W * 0.9);
+    }
+    h.agarrada = { f, c, z: a.q.p.z, dy }; a.c0 = c;
+  }
+
+  function empezarPellizco() {
+    if (arrastre) soltar({ pointerId: arrastre.id }, true);
+    const [A, B] = [...dedos.values()], mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+    pellizco = { d: Math.max(30, Math.hypot(A[0] - B[0], A[1] - B[1])), z: vista.zoom, P: vista.enPlano(mx, my, altoPagina()) };
+  }
+  function pellizcar() {
+    const [A, B] = [...dedos.values()], mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+    vista.acercar(pellizco.z * Math.hypot(A[0] - B[0], A[1] - B[1]) / pellizco.d, mx, my, altoPagina(), { ya: true });
+    vista.llevar(pellizco.P, mx, my);
+    vistaSucia = true; despertar();
+  }
+
   function mover(ev) {
     if (!atiende) return;
     const [px, py] = enLienzo(ev);
+    if (dedos.has(ev.pointerId)) dedos.set(ev.pointerId, [px, py]);
+    if (pellizco) { if (dedos.size === 2) pellizcar(); return; }
     if (!arrastre) { encima = ev.pointerType === 'mouse' ? [px, py] : null; if (encima) despertar(); return; }
     if (ev.pointerId !== arrastre.id) return;
-    const a = arrastre;
-    if (Math.hypot(px - a.x0, py - a.y0) > 5) a.movio = true;
+    const a = arrastre, n = a.hist.length, t = hora(ev);
     a.x = px; a.y = py;
-    const n = a.hist.length; if (!n || ahora() - a.hist[n - 1][2] > 7) a.hist.push([px, py, ahora()]);
-    while (a.hist.length > 2 && ahora() - a.hist[0][2] > 90) a.hist.shift();
+    if (!n || t - a.hist[n - 1][2] > 7) a.hist.push([px, py, t]);
+    while (a.hist.length > 2 && t - a.hist[0][2] > 90) a.hist.shift();
+    if (!a.tipo) decidir(a);
     despertar();
   }
   // La mano se aplica una vez por cuadro, con la última posición del puntero
   function aplicarMano() {
-    const a = arrastre;
-    if (!a) return;
-    if (a.tipo === 'tapa') {
+    const a = arrastre, dx = a.x - a.x0, dy = a.y - a.y0;
+    if (a.tipo === 'giro') {
+      const G = libre?.giro;
+      if (!G) return;
+      G.y = a.g0[0] + dx * a.paso; G.p = clamp(a.g0[1] + dy * a.paso, -INCLINA, INCLINA); libre.quieta = false;
+    } else if (a.tipo === 'pasear') { vista.llevar(a.P, a.x, a.y); vistaSucia = true; }
+    else if (a.tipo === 'ladear') vista.ladear(a.v0[0] - dx * 0.32, a.v0[1] - dy * 0.32);
+    else if (a.tipo === 'tapa') {
       const A = tapa.agarre; if (!A) return;
       const b = anguloMano(puntoTapa(0, A), puntoTapa(PI, A), puntoTapa(PI / 2, A), a.x, a.y);
       // el pequeño desfase del punto tomado se va perdiendo: la tapa no salta al tocarla
-      const obj = clamp(b + A.desfase * clamp(1 - Math.abs(b - A.inicio) * 1.5), 0, PI), prev = tapa.beta;
-      tapa.beta = lerp(tapa.beta, obj, a.movio ? 0.6 : 0.25);
-      (A.hist ||= []).push([tapa.beta, ahora()]); while (A.hist.length > 2 && ahora() - A.hist[0][1] > 90) A.hist.shift();
-      if (tapa.beta !== prev) formaSucia = true;
-    } else if (a.tipo === 'hoja') { if (a.movio || a.h.av > 0.03) manoHoja(a.h, a.x, a.y); }
-    else if (libre?.mano) {
-      const m = libre.mano, dx = a.x - a.x0, dy = a.y - a.y0, u = dx / m.ancho;
-      // girarla cuesta un poco al principio: se siente el peso antes de que ceda
-      const giro = -Math.sign(u) * PI * (Math.abs(u) < 0.12 ? u * u / 0.24 : Math.abs(u) - 0.06) * 0.95;
-      m.cab = 0.95 * Math.tanh((dy / m.ancho) * 1.5); m.giro = giro;
-      llevar(m.ro0 + (a.movio ? giro : 0), a.movio ? m.cab : 0, m.x + dx / m.ancho * 26, a.movio ? 30 : 9);
+      moverTapa(clamp(b + A.desfase * clamp(1 - Math.abs(b - A.inicio) * 1.5), 0, PI));
+    } else if (a.tipo === 'cierre') { a.max = Math.max(a.max, -dx * a.signo); moverTapa(PI * (1 - clamp(-dx * a.signo / a.recorrido))); }
+    else if (a.tipo === 'hoja') {
+      a.max = Math.max(a.max, -dx * a.signo);
+      if (!a.de) { manoHoja(a.h, a.x, a.y); return; }
+      const u = clamp(-dx * a.signo / a.recorrido);
+      manoHoja(a.h, lerp(a.de[0], a.a[0], u), lerp(a.de[1], a.a[1], u) + dy * 0.4);
     }
   }
-  const rapidez = (hist, k) => { if (!hist || hist.length < 2) return 0; const a = hist[0], b = hist[hist.length - 1], t = hist[0].length - 1; if (ahora() - b[t] > 80 || b[t] - a[t] < 6) return 0; return (b[k] - a[k]) / ((b[t] - a[t]) / 1000); };
+  function moverTapa(obj) {
+    const A = tapa.agarre, prev = tapa.beta;
+    if (!A) return;
+    tapa.beta = lerp(tapa.beta, obj, 0.6);
+    (A.hist ||= []).push([tapa.beta, ahora()]); while (A.hist.length > 2 && ahora() - A.hist[0][1] > 90) A.hist.shift();
+    if (tapa.beta !== prev) formaSucia = true;
+  }
+  const rapidez = (hist, k, fin = ahora()) => { if (!hist || hist.length < 2) return 0; const a = hist[0], b = hist[hist.length - 1], t = hist[0].length - 1; if (fin - b[t] > 80 || b[t] - a[t] < 6) return 0; return (b[k] - a[k]) / ((b[t] - a[t]) / 1000); };
+
   function soltar(ev, forzado = false) {
-    dedos.delete(ev.pointerId);
-    if (!arrastre || (!forzado && ev.pointerId !== arrastre.id)) return;
-    const a = arrastre; arrastre = null; zona.classList.remove('arrastrando');
-    if (a.movio && a.tipo === 'tapa') { arrastre = a; aplicarMano(); arrastre = null; }
-    const toque = !a.movio && ahora() - a.t0 < 450, vx = rapidez(a.hist, 0), av = a.x - a.x0, gesto = ahora() - a.t0 < 320 && Math.abs(av) >= 32;
-    if (a.tipo === 'tapa') {
-      const w = clamp(rapidez(tapa.agarre?.hist, 0), -14, 14), A = tapa.agarre; tapa.agarre = null;
-      const haciaAbrir = base > 0 ? av < 0 : av > 0;
-      if (toque) manoTapa(A.inicio < PI / 2);
-      else if (gesto) manoTapa(haciaAbrir);
+    const cancelado = forzado || ev.type === 'pointercancel';
+    if (!forzado) dedos.delete(ev.pointerId);
+    if (pellizco) { if (!dedos.size) { pellizco = null; if (vista.zoom < 1.08) vista.enderezar(); despertar(); } return; }
+    const a = arrastre;
+    if (!a || (!forzado && ev.pointerId !== a.id)) return;
+    arrastre = null; zona.classList.remove('arrastrando');
+    const fin = hora(ev), vx = rapidez(a.hist, 0, fin), vy = rapidez(a.hist, 1, fin);
+    if (!a.tipo) { if (!cancelado && fin - a.t0 < 900 && Math.hypot(a.x - a.x0, a.y - a.y0) < 12) tocarla(a); }
+    else if (a.tipo === 'giro') {
+      const G = libre?.giro;
+      if (G) {
+        G.tomada = false; G.vy = clamp(vx * a.paso, -14, 14); G.vp = clamp(vy * a.paso, -8, 8);
+        // si queda casi como estaba, vuelve a su sitio
+        const y = vuelta(G.y + G.vy * 0.24), p = G.p + G.vp * 0.24;
+        if (Math.abs(y) < 0.17 && Math.abs(p - CASA) < 0.4) mirar('frente');
+      }
+    } else if (a.tipo === 'pasear') {
+      const k = vista.enPlano(a.x, a.y, altoPagina(), _v).x - vista.enPlano(a.x - 1, a.y, altoPagina(), _v2).x;
+      vista.impulso(-vx * k, -vy * k);
+    } else if (a.tipo === 'tapa') {
+      const A = tapa.agarre; tapa.agarre = null;
+      const w = clamp(rapidez(A?.hist, 0), -14, 14), hecho = tapa.beta;
+      // con un poco del camino hecho ya se entiende la intención: la mano termina el gesto
+      if (A) manoTapa(!cancelado && (w > 1.5 || (w > -1.5 && hecho > PI * 0.14)));
+    } else {
+      // hoja o cierre: basta un arrastre corto; si al final se devolvió, no pasa nada
+      const va = -(a.x - a.x0) * a.signo, v = -vx * a.signo;
+      const pasa = !cancelado && v > -140 && va > 0 && (v > 260 || (va >= 22 && va > a.max * 0.6));
+      if (a.tipo === 'cierre') { tapa.agarre = null; manoTapa(!pasa); }
       else {
-        // con un tercio del camino hecho ya se entiende la intención: la mano termina el gesto
-        const abria = A.inicio < PI / 2, hecho = abria ? tapa.beta : PI - tapa.beta, p = tapa.beta + w * 0.14;
-        if (Math.abs(w) > 1.5 ? (p > PI / 2) !== (tapa.beta > PI / 2) || w > 0 === abria && hecho > PI * 0.2 : hecho > PI * 0.36) manoTapa(Math.abs(w) > 1.5 ? w > 0 : abria);
-        else tapa.w = w || (tapa.beta < PI / 2 ? -0.01 : 0.01);
-      }
-    } else if (a.tipo === 'hoja') {
-      const h = a.h; h.agarrada = null; h.fis.agarre = null;
-      const sola = (haciaIzq) => { h.signo = haciaIzq ? 1 : -1; const t = haciaIzq ? h.av : 1 - h.av; h.auto = { t: 0, dur: 0.62 * (1 - 0.6 * t), f: NF - 1, z: M.H / 2 - M.H / NF, desde: Math.min(0.78, t) }; };
-      const inicioDer = a.signo ? a.signo > 0 : h.av < 0.5;
-      // el papel llega un poco después que la mano: cuenta lo que haya avanzado más de los dos
-      if (a.movio) {
-        bisagraDe(h); apuntar(a.x, a.y); _inv.copy(libro.matrixWorld).invert(); _ro.copy(rayo.ray.origin).applyMatrix4(_inv); _rd.copy(rayo.ray.direction).transformDirection(_inv);
-        const x = _ro.x + _rd.x * ((M.C + M.T / 2 - _ro.y) / _rd.y), mano = Math.acos(clamp((x - E.bx) / Math.max(20, (a.c0 / NC) * M.W), -1, 1)) / PI;
-        h.av = inicioDer ? Math.max(h.av, mano) : Math.min(h.av, mano);
-      }
-      if (toque) { if (a.signo) { sola(inicioDer); alSonar('hoja', 1); } }
-      else {
-        // hacia dónde iría con el impulso que lleva
-        const ancho = Math.abs(aPantalla(_v.set(X + M.W, M.C, 0))[0] - aPantalla(_v2.set(X, M.C, 0))[0]) || 300;
-        const pr = h.av - (vx / ancho) * 0.1;
-        if ((gesto && (av < 0) === inicioDer) || (pr > 0.5) !== (h.av > 0.5)) { sola(gesto ? av < 0 : pr > 0.5); alSonar('hoja', 0.8); }
-        else {
-          // la misma idea en el papel: pasada una cuarta parte, sigue hacia donde iba
-          const hecho = inicioDer ? h.av : 1 - h.av, atras_ = inicioDer ? vx > 60 : vx < -60;
-          if (hecho > 0.24 && !atras_ && hecho < 0.94) sola(inicioDer); else if (h.av > 0.3 && h.av < 0.7) sola(!inicioDer);
-          alSonar('hoja', 0.5);
-        }
-      }
-    } else if (libre) {
-      const L = libre, m = L.mano; L.mano = null;
-      if (toque) {
-        // un toque en la tapa cerrada la abre; la agenda no llega a despegarse
-        L.posar = { t: 0, dur: 0.12, ro0: L.ro, ro: Math.round(L.ro / PI) * PI, cab0: 0, x: m.x, alto: 4 }; cola = [abrir];
-      } else {
-        const wr = clamp(-(vx / m.ancho) * PI, -16, 16), ro = Math.round((L.ro + wr * 0.15) / PI) * PI;
-        const falta = Math.abs(ro - L.ro);
-        L.posar = { t: 0, dur: 0.24 + 0.17 * falta, ro0: L.ro, ro, cab0: m.cab, x: L.caja.mano.p.x, alto: 30 };
+        const h = a.h, izquierda = (a.signo > 0) === pasa, t = clamp(izquierda ? h.av : 1 - h.av);
+        h.agarrada = null; h.fis.agarre = null; h.signo = izquierda ? 1 : -1;
+        h.auto = { t: 0, dur: 0.58 * (1 - 0.6 * t), f: NF - 1, z: M.H / 2 - M.H / NF, desde: Math.min(0.78, t) };
+        alSonar('hoja', pasa ? 1 : 0.4);
       }
     }
     despertar();
   }
-
-  // cursor, y la tapa que se despega un pelo al pasar por su canto
-  let encima = null;
-  function pasarPorEncima() {
-    if (arrastre || !encima) return;
-    const q = queAgarra(encima[0], encima[1]); encima = null;
-    zona.style.cursor = q ? 'grab' : '';
-    tapa.levantaObj = q?.tipo === 'tapa' && tapa.beta < 0.1 && !libre ? 0.028 : 0;
+  // Un clic, o un toque con el dedo
+  function tocarla(a) {
+    if (cerrada() || libre) { if (a.q) abrir(); return; }
+    if (!a.q) { if (a.t0 - ultimoFondo < 420) vista.enderezar(); ultimoFondo = a.t0; return; }
+    if (vista.zoom > 1 || !abierta()) return;
+    if (a.q.ceja) cerrar(); else if (a.q.lado > 0) adelante(); else atras();
   }
-  const fuera = () => { encima = null; tapa.levantaObj = 0; if (!arrastre) zona.style.cursor = ''; despertar(); };
+  let ultimoFondo = 0;
+
+  // Rueda y trackpad, con la agenda abierta: en vertical acerca hacia el puntero; en horizontal pasa
+  // la hoja, o corre la página si se está viendo de cerca
+  let corrida = 0, ultimaRueda = 0, gastada = false;
+  function rodar(ev) {
+    if (!atiende || !seAbrio) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const u = ev.deltaMode === 1 ? 18 : ev.deltaMode === 2 ? 300 : 1, dx = ev.deltaX * u, dy = ev.deltaY * u, t = ahora();
+    if (t - ultimaRueda > 170) { corrida = 0; gastada = false; }
+    ultimaRueda = t;
+    const [px, py] = enLienzo(ev);
+    if (ev.ctrlKey || Math.abs(dy) >= Math.abs(dx)) {
+      if (Math.abs(dy) < 0.01) return;
+      vista.acercar(vista.zoom * Math.exp(-clamp(dy, -140, 140) * (ev.ctrlKey ? 0.011 : 0.0026)), px, py, altoPagina());
+    } else if (vista.zoom > 1) {
+      const k = vista.enPlano(px, py, altoPagina(), _v).x - vista.enPlano(px - 1, py, altoPagina(), _v2).x;
+      vista.correr(dx * k, dy * k); vistaSucia = true;
+    } else {
+      corrida += dx;
+      if (!gastada && Math.abs(corrida) > 44) { gastada = true; if (corrida > 0) adelante(); else atras(); }
+    }
+    despertar();
+  }
+  /** Se acerca (n > 0) o se aleja un paso, desde el centro */
+  function acercar(n) {
+    if (!seAbrio) return;
+    const m = vista.marco, z = n > 0 ? vista.zoom * 1.6 : vista.zoom / 1.6;
+    vista.acercar(z, m.x + m.w / 2, m.y + m.h / 2, altoPagina()); despertar();
+  }
+
+  // Sobre qué está el mouse: la tapa se despega un pelo al pasar por su borde
+  let encima = null, apuntada = null;
+  function pasarPorEncima() {
+    if (arrastre || !encima || pellizco) return;
+    const q = queHay(encima[0], encima[1]); encima = null;
+    decirZona(seAbrio ? (vista.zoom > 1 ? 'cerca' : q?.zona || 'fondo') : q?.zona || (libre?.giro ? 'libro' : null));
+    tapa.levantaObj = q?.zona === 'borde' ? 0.03 : 0;
+  }
+  function decirZona(z) { if (z !== apuntada) { apuntada = z; alApuntar(z); } }
+  const fuera = () => { encima = null; tapa.levantaObj = 0; if (!arrastre) decirZona(null); despertar(); };
 
   // ---------- bucle ----------
   // Solo corre mientras algo se mueve o la foto se está revelando
@@ -815,9 +929,9 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   function avanzar(dt) {
     pasarPorEncima();
     if (arrastre) aplicarMano();
-    const b0 = tapa.beta, l0 = !!libre;
+    const b0 = tapa.beta, l0 = !!libre && !libre.quieta;
     if (libre) pasoLibre(dt); else pasoTapa(dt);
-    const seMueve = tapa.beta !== b0 || l0 || !!libre || vuelo.length > 0 || !!rafaga || !!tapa.agarre;
+    const seMueve = tapa.beta !== b0 || l0 || (!!libre && !libre.quieta) || vuelo.length > 0 || !!rafaga || !!tapa.agarre;
     if (vuelo.length || rafaga) pasoHojas(dt);
     if (seMueve || formaSucia || primera || (elast > 0 && elast < 1) || (elast === 1) !== (tapa.beta > 0.03 || !conElastico)) { colocarLibro(); formaSucia = formar(dt) || seMueve; if (vuelo.length) asentarHojas(dt); vistaSucia = true; sombra = true; }
     if (seMueve || cintaViva) { cintaViva = moverCinta(dt); if (cintaViva || seMueve) { vistaSucia = true; sombra = true; } }
@@ -825,17 +939,22 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     if (cola.length && !ocupada()) { const f = cola.shift(); f(); }
     const ab = tapa.beta > PI / 2, gira = !tapa.agarre && ab !== seAbrio;
     if (gira) seAbrio = ab;
-    if (seMueve !== movia || gira) { movia = seMueve; alCambiar(estado()); }
+    movia = seMueve;
+    avisar();
     return seMueve;
   }
-  let cintaViva = true, sombra = true, movia = false, vieneDeQuieta = true;
+  let cintaViva = true, sombra = true, movia = false, vieneDeQuieta = true, dicho = '', dichoFinas = '';
+  function avisar() {
+    const f = [seAbrio, izq + enAire(), movia, cara(), vista.zoom, est.ambiente > 0, !!libre].join();
+    if (f !== dicho) { dicho = f; alCambiar(estado()); }
+    const g = [vista.zoom > 1.4, izq, vuelo.length].join();
+    if (g !== dichoFinas) { dichoFinas = g; afinar(); }
+  }
   function bucle(t) {
     cuadro = 0;
     const dt = ultimo ? Math.min(0.034, Math.max(0.001, (t - ultimo) / 1000)) : 1 / 60, real = ultimo ? t - ultimo : 16;
     ultimo = t;
-    const vivo = avanzar(dt);
-    let mov = controles.update();
-    mov = seguir(dt) || mov;
+    const vivo = avanzar(dt), luz = pasoMesa(dt), mov = seguir(dt) || luz;
     if (mov || vistaSucia) {
       // si el equipo no da abasto en movimiento, se pinta con menos puntos; quieta vuelve a la nitidez plena
       if (!vieneDeQuieta) { lentos = real > 21 ? lentos + 1 : Math.max(0, lentos - 0.34); if (lentos > 5 && dprAhora > 1) { dprAhora = Math.max(1, dprAhora * 0.8); est.densidad(dprAhora); lentos = 0; } }
@@ -860,28 +979,17 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     dprPleno = Math.min(window.devicePixelRatio || 1, dprMax, Math.sqrt(puntosMax / (w * h))); dprAhora = dprPleno;
     if (tamL.w !== w || tamL.h !== h || primerAjuste || tamL.dpr !== dprPleno) est.tamano(w, h, dprPleno);
     Object.assign(tamL, { w, h, dpr: dprPleno });
-    const nueva = { ...zonaLibre };
-    if (desde && !primerAjuste && !quieto.matches) { marco = { ...desde }; marcoObj = nueva; } else { marco = nueva; marcoObj = null; }
-    encuadrar();
-    if (primerAjuste) {
-      primerAjuste = false; cx = centroX(0); controles.target.set(cx, encuadre.y ?? 8, encuadre.z ?? 0);
-      est.seguir(cx - 40, 0);
-      if (orbita) vista(encuadre.az ?? -16, encuadre.pol ?? 42); else vistaAuto();
-    }
+    vista.tamano(w, h, { ...zonaLibre }, primerAjuste || quieto.matches ? null : desde);
+    if (primerAjuste) { primerAjuste = false; vista.fijar(0, centroX(0)); est.seguir(vista.estado.x - 40, 0); }
     vistaSucia = true; formaSucia = true; despertar();
   }
 
-  // con el dedo sobre la agenda la página no se desplaza; fuera de ella, sí
-  const dedoEnAgenda = (ev) => { if (arrastre && ev.cancelable) ev.preventDefault(); };
-  const oyentes = [[zona, 'pointerdown', bajar, { capture: true }], [zona, 'pointermove', mover], [zona, 'pointerup', soltar], [zona, 'pointercancel', soltar], [zona, 'pointerleave', fuera],
-    ...(orbita ? [] : [[zona, 'touchstart', dedoEnAgenda, { passive: false }], [zona, 'touchmove', dedoEnAgenda, { passive: false }]]),
+  const oyentes = [[zona, 'pointerdown', bajar], [zona, 'pointermove', mover], [zona, 'pointerup', soltar], [zona, 'pointercancel', soltar], [zona, 'pointerleave', fuera], [zona, 'wheel', rodar, { passive: false }],
     [lienzo, 'webglcontextrestored', () => { formaSucia = vistaSucia = true; est.dibujar(true); despertar(); }]];
   for (const [o, e, f, op] of oyentes) o.addEventListener(e, f, op);
-  controles.addEventListener('change', () => { vistaSucia = true; despertar(); });
-  controles.addEventListener('start', despertar);
 
   function estado() {
-    return { abierta: seAbrio, cerrada: tapa.beta < 0.02, base, pasadas: izq + enAire(), hojas: N, moviendo: movia, enMano: !!libre };
+    return { abierta: seAbrio, cerrada: tapa.beta < 0.02, base, pasadas: izq + enAire(), hojas: N, moviendo: movia, enMano: !!libre, cara: cara(), zoom: vista.zoom, zoomMax: ZOOM_MAX, enMesa: est.ambiente > 0 };
   }
 
   let texGuarda = null, texTono = null;
@@ -899,8 +1007,12 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   // ---------- vestido ----------
   colocarLibro();
   const api = {
-    THREE, est, M, mats, cuerpo, controles, renderer, camara, escena, libro, ANISO, estado, despertar,
-    adelante, atras, abrir, cerrar, voltear, irA, vista, tamano, enMano, posar,
+    THREE, est, M, mats, cuerpo, renderer, camara, escena, libro, ANISO, estado, despertar,
+    adelante, atras, abrir, cerrar, irA, mirar, siguienteCara, acercar, tamano, enMano, posar,
+    /** Vuelve a la vista de siempre, sin acercamiento ni ladeo */
+    enderezar() { vista.enderezar(); despertar(); },
+    /** Con `si`, debajo aparece la mesa de roble; sin ella, queda apoyada en la página */
+    enMesa(si) { if (si) est.traerMesa(); mesaObj = si ? 1 : 0; despertar(); },
     papel(p) { mats.papel(p); cuerpo.matCanto.userData.u.colorCanto.value.set(p.canto); K = constantesPapel(p); E.K = K; api.repintar(); },
     cinta(hex, si = true) { cuerpo.matCinta.userData.u.tinta.value.set(hex); cuerpo.cinta.visible = si; vistaSucia = sombra = true; despertar(); },
     elastico(hex, si = true) { cuerpo.matElastico.userData.u.tinta.value.set(hex); conElastico = si; formaSucia = true; despertar(); },
@@ -919,8 +1031,8 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     },
     cambiado() { vistaSucia = formaSucia = sombra = true; despertar(); },
     pausa(si) { detenido = si; if (si) { cancelAnimationFrame(cuadro); cuadro = 0; } else despertar(); },
-    atender(si) { atiende = si; if (!si) { zona.style.cursor = ''; if (arrastre) soltar({ pointerId: arrastre.id }, true); } },
-    get marco() { return { ...marco }; },
+    atender(si) { atiende = si; if (!si) { if (arrastre) soltar({ pointerId: arrastre.id }, true); dedos.clear(); pellizco = null; decirZona(null); } },
+    get marco() { return vista.marco; },
     /** Deja listos los sombreadores antes de que haga falta pintar: la primera vez tardan */
     calentar: () => est.calentar(),
     /** Pinta en este mismo cuadro: al cambiar de tamaño el lienzo queda en blanco */
@@ -929,14 +1041,14 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     guardas(img, tono = '#ffffff') { ponerGuardas(img, tono); },
     mostrar(si) { visible = si; if (!si) { cancelAnimationFrame(cuadro); cuadro = 0; } else despertar(); },
     /** Para pruebas: adelanta el tiempo sin esperar al navegador */
-    simular(s, dt = 1 / 60) { for (let t = 0; t < s; t += dt) { avanzar(dt); controles.update(); seguir(dt); } est.dibujar(true); vistaSucia = false; },
+    simular(s, dt = 1 / 60) { for (let t = 0; t < s; t += dt) { avanzar(dt); pasoMesa(dt); seguir(dt); } est.dibujar(true); vistaSucia = false; },
     poner({ beta, pasadas, b }) { if (b) base = b; if (beta !== undefined) { tapa.beta = beta; tapa.w = 0; tapa.auto = null; elast = beta > 0.03 ? 1 : 0; primera = true; } if (pasadas !== undefined) izq = pasadas; vestirHojas(); formaSucia = true; cintaViva = true; avanzar(1 / 60); for (let k = 0; k < 40; k++) seguir(0.1); est.dibujar(true); },
     // para pruebas: por dentro
-    _: { tapa, vuelo: () => vuelo, libre: () => libre, queAgarra, paginas, get izq() { return izq; } },
+    _: { tapa, vista, vuelo: () => vuelo, libre: () => libre, queHay, paginas, get izq() { return izq; } },
     destruir() {
-      detenido = true; cancelAnimationFrame(cuadro); clearTimeout(previo);
+      detenido = true; cancelAnimationFrame(cuadro); clearTimeout(previo); clearTimeout(relojFinas);
       for (const [o, e, f, op] of oyentes) o.removeEventListener(e, f, op);
-      controles.dispose(); for (const p of paginas.values()) p.tex?.dispose(); texGuarda?.dispose(); texTono?.dispose(); mats.destruir(); est.destruir();
+      for (const p of paginas.values()) p.tex?.dispose(); texGuarda?.dispose(); texTono?.dispose(); mats.destruir(); est.destruir();
     }
   };
   return api;

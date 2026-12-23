@@ -796,7 +796,16 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 }
 [data-viva] > .agenda-viva { opacity: 1; }
 [data-viva] > .pm-enc { opacity: 0; visibility: hidden; transition: opacity 200ms ease 90ms, visibility 0s 300ms; }
+/* qué hace el mouse en cada sitio (puente.js) */
+[data-viva] { cursor: grab; }
+[data-viva][data-sobre="borde"], [data-viva][data-sobre="cerrar"] { cursor: pointer; }
+[data-viva][data-sobre="sig"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23151517' fill-opacity='.86' stroke='%23fff' stroke-opacity='.7'/%3E%3Cpath d='M17 13l7 7-7 7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, e-resize; }
+[data-viva][data-sobre="ant"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%23151517' fill-opacity='.86' stroke='%23fff' stroke-opacity='.7'/%3E%3Cpath d='M23 13l-7 7 7 7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 20 20, w-resize; }
+[data-viva][data-sobre="fondo"] { cursor: move; }
 [data-viva].arrastrando, [data-viva].arrastrando * { cursor: grabbing !important; }
+/* cerrada, un gesto vertical sigue desplazando la página; abierta, todos son de la agenda */
+[data-viva] { touch-action: pan-y; }
+.hojeando [data-viva] { touch-action: none; }
 [data-viva] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .agenda-viva:focus-visible { outline: 2px solid var(--tinta, #151517); outline-offset: -6px; border-radius: 18px; }
 

@@ -1,4 +1,4 @@
-// La portada de la mesa de trabajo convertida en una imagen, para el visor 3D.
+// La portada de la mesa de trabajo convertida en una imagen, para la agenda 3D.
 // Se pinta con el mismo editor (pintarElementos) en una caja fuera de la pantalla y se copia tal
 // como la dibuja el navegador: cada nodo con su estilo calculado en línea, las letras de Google
 // Fonts y las imágenes incrustadas, todo dentro de un SVG (foreignObject) que se dibuja en un

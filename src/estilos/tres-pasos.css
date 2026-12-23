@@ -985,39 +985,82 @@ h1 {
 #h-agenda .avance .mini { min-height: 38px; padding: 0 14px; font-size: 13.5px; }
 
 .mesa { position: relative; align-self: stretch; min-height: 320px; }
+/* La agenda y, debajo, con qué se maneja */
+.puesto { display: flex; flex-direction: column; align-self: stretch; min-width: 0; min-height: 0; gap: 10px; }
+.puesto .mesa { flex: 1 1 0; }
+
+.manejo { position: relative; z-index: 3; display: grid; justify-items: center; gap: 8px; min-height: 40px; }
+.manejo-pista { margin: 0; font-size: 13px; color: var(--tinta-2); text-align: center; }
+.manejo-pista[hidden], .caras[hidden], .hojeo[hidden], .hojeo-zoom[hidden], #hojear[hidden], .hojeo-salto[hidden] { display: none; }
+
+.caras, .hojeo {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--linea);
+  background: rgba(255, 253, 249, 0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 10px 26px -16px rgba(36, 26, 10, 0.4);
+}
+.caras button, .hojeo button {
+  flex: none;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--tinta);
+  white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.caras button:hover, .hojeo button:hover:not(:disabled) { background: rgba(21, 21, 23, 0.07); }
+.caras button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
+.hojeo button:disabled { opacity: 0.35; }
+.hojeo-zoom { display: inline-flex; margin: 0 6px; padding: 0 6px; border-inline: 1px solid var(--linea); }
+.hojeo-zoom button { min-width: 36px; padding: 0; font-size: 18px; font-weight: 500; line-height: 1; }
+#hojeo-pos { min-width: 12.5em; padding: 0 6px; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
 
 /* Agenda abierta: el libro ocupa toda la hoja, el texto pasa a barra y aparece el salto por mes */
 .hoja-int.final.hojeando {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
-  row-gap: clamp(6px, 1.2vh, 12px);
-  align-items: stretch;
-}
-
-.final.hojeando .col-texto {
-  display: flex;
-  flex-wrap: wrap;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px 18px;
   align-items: center;
-  gap: 8px 18px;
-  overflow: visible;
+  padding-bottom: 18px;
 }
+.final.hojeando .col-texto { display: contents; }
+.final.hojeando .final-cab { grid-area: 1 / 1; }
+.final.hojeando .hojeo-salto { grid-area: 1 / 2; }
+.final.hojeando .avance { grid-area: 1 / 3; }
+.final.hojeando .puesto { grid-area: 2 / 1 / auto / -1; }
 
-.final.hojeando .col-texto > * { margin: 0; }
-.final.hojeando .final-cab { gap: 10px 14px; }
-.final.hojeando .titular { font-size: clamp(22px, 2.2vw, 34px); }
+.final.hojeando .titular {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .final.hojeando .precio-insignia { flex-direction: row; align-items: baseline; gap: 8px; padding: 5px 12px; border-radius: 999px; }
 .final.hojeando .bandeja-material,
 .final.hojeando .resumen,
 .final.hojeando .despues,
+.final.hojeando #ver-cerca,
 .final.hojeando #hojear,
 .final.hojeando #reiniciar,
 .final.hojeando [data-ir] { display: none; }
-.final.hojeando .avance { margin-left: auto; }
+#h-agenda .hojeando .avance { margin: 0; }
 .final.hojeando .avance .boton { min-height: 42px; padding: 0 18px; font-size: 14.5px; }
 
-.hojeo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.hojeo[hidden], #hojear[hidden], .hojeo-salto[hidden] { display: none; }
-#hojeo-pos { min-width: 11em; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
+/* La mesa llena toda la hoja, por debajo de la barra y de los meses */
+.final.hojeando .final-cab, .final.hojeando .avance, .final.hojeando > .hojeo-salto { z-index: 3; }
+.final.hojeando .manejo-pista { padding: 5px 14px; border-radius: 999px; background: rgba(255, 253, 249, 0.82); color: var(--tinta); }
 
 /* Barra rápida de pestañas de secciones y meses encima de la agenda abierta */
 .hojeo-salto {
@@ -1146,7 +1189,8 @@ h1 {
 .col-texto > :nth-child(4) { --viaje: 60px; }
 .col-texto > :nth-child(5) { --viaje: 72px; }
 .hoja-int > .col-texto { translate: none; }
-.hoja-int > .atril, .hoja-int > .mesa { translate: none; scale: calc(0.93 + 0.07 * var(--entra, 1)); }
+.hoja-int > .puesto { translate: none; }
+.hoja-int > .atril, .puesto > .mesa { translate: none; scale: calc(0.93 + 0.07 * var(--entra, 1)); }
 .boton.iman { translate: var(--mx, 0) calc(var(--my, 0px) + (1 - var(--entra, 1)) * var(--viaje, 26px)); }
 
 /* ---------- Pantallas bajas ---------- */
@@ -1158,6 +1202,11 @@ h1 {
 }
 
 /* ---------- Pantallas estrechas ---------- */
+@media (min-width: 901px) and (max-width: 1240px) {
+  .hoja-int.final.hojeando { grid-template-rows: auto auto minmax(0, 1fr); }
+  .final.hojeando .hojeo-salto { grid-area: 2 / 1 / auto / -1; }
+  .final.hojeando .puesto { grid-row: 3; }
+}
 @media (max-width: 900px) {
   .ruta { gap: 0; padding: 3px; }
   .ruta button { padding: 0 5px; min-height: 36px; }
@@ -1231,7 +1280,15 @@ h1 {
   #h-agenda .final-cab { order: 1; }
   /* El titular deja sitio al precio en la misma línea: lo que se gana en alto es para la agenda */
   #h-agenda .titular { font-size: clamp(28px, 8vw, 52px); }
-  #h-agenda .mesa { order: 2; flex: 1 1 0; min-height: 190px; max-height: 34svh; }
+  #h-agenda .puesto { order: 2; flex: 1 1 0; min-height: 210px; max-height: 42svh; gap: 6px; }
+  #h-agenda .mesa { min-height: 120px; }
+  .caras button, .hojeo button { padding: 0 11px; }
+  .hojeo-zoom { margin: 0 2px; padding: 0 2px; }
+  /* en el celular, flechas: el texto se queda para los lectores de pantalla */
+  #hojeo-ant span, #hojeo-sig span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #hojeo-ant, #hojeo-sig { min-width: 40px; padding: 0; font-size: 22px; font-weight: 500; line-height: 1; }
+  #hojeo-ant::before { content: '\2039' / ''; }
+  #hojeo-sig::before { content: '\203A' / ''; }
   /* Material: una sola fila que se desliza con el dedo. Las medidas y la cuenta se quedan para
      las pantallas anchas, y la fila «Material» del resumen sobra porque dice lo mismo. */
   #h-agenda .bandeja-material {
@@ -1255,19 +1312,23 @@ h1 {
   #h-agenda .resumen { order: 4; }
   #h-agenda .avance { order: 5; }
   #h-agenda .despues { display: none; }
-  .final.hojeando .col-texto { display: flex; }
-  #h-agenda .hojeando .final-cab { order: 1; }
-  #h-agenda .hojeando .titular { font-size: 22px; }
-  #h-agenda .hojeando .mini, #h-agenda .hojeando .boton { min-height: 38px; padding: 0 12px; font-size: 13.5px; }
-  #h-agenda .hojeando .col-texto { gap: 6px 10px; }
-  /* Con #h-agenda delante: las reglas de arriba llevan el identificador y, sin él, ganaban a
-     estas (la barra de meses quedaba debajo de la agenda y la agenda no podía crecer) */
-  #h-agenda .hojeando .hojeo { order: 2; }
-  #h-agenda .hojeando .avance { order: 3; margin-left: 0; }
+  /* Abierta: precio y pedido en una línea, los meses debajo y lo demás para la agenda */
+  .hoja-int.final.hojeando {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 8px 10px;
+    padding: 62px 10px 14px;
+  }
+  .final.hojeando .avance { grid-area: 1 / 2; justify-content: flex-end; }
+  .final.hojeando .hojeo-salto { grid-area: 2 / 1 / auto / -1; }
+  #h-agenda .hojeando .puesto { grid-area: 3 / 1 / auto / -1; min-height: 0; max-height: none; }
+  #h-agenda .hojeando .avance .boton { min-height: 40px; padding: 0 16px; font-size: 14px; white-space: nowrap; }
+  .final.hojeando .precio-insignia small { display: none; }
   #h-agenda .hojeando .bandeja-material { display: none; }
-  #h-agenda .hojeando .hojeo-salto { order: 4; }
-  #h-agenda .hojeando .mesa { order: 5; max-height: none; }
-  #hojeo-pos { min-width: 0; }
+  #hojeo-pos { min-width: 0; padding: 0 2px; font-size: 12.5px; white-space: nowrap; }
+  /* a la mesa se vuelve con la barra de pasos: el sitio es para la agenda */
+  #h-agenda .avance [data-ir] { display: none; }
   .resumen > div { grid-template-columns: 6.5em minmax(0, 1fr); padding: 6px 0; }
   .resumen dt { font-size: 13px; }
   .resumen dd { font-size: 16px; }

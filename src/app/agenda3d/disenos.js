@@ -1,4 +1,4 @@
-// Lo que va pintado en la tapa y el lomo de la agenda 3D. Lo usan el visor y el paso «Tu agenda».
+// Lo que va pintado en la tapa y el lomo de la agenda 3D.
 // Cada función pinta con el color que ya tenga el lienzo: blanco si es la máscara de un estampado.
 
 export function ajustarFuente(g, texto, peso, tam, max) {
