@@ -194,10 +194,13 @@ export function crearManos(e) {
     return im;
   }
   // Línea más cercana a los bordes o al centro de una caja que se desplaza
-  const buscadorDe = (valores, lineas) => (d, radio) => {
+  // `largo`: lado de la agenda. Una línea que dejaría el centro de la pieza fuera no llama
+  const buscadorDe = (a, b, lineas, largo) => (d, radio) => {
     let mejor = null;
-    for (const v of valores) for (const l of lineas) {
+    const c = (a + b) / 2;
+    for (const v of [a, c, b]) for (const l of lineas) {
       const falta = l.v - v - d;
+      if (c + l.v - v < Math.min(0, c) || c + l.v - v > Math.max(largo, c)) continue;
       if (Math.abs(falta) <= radio && (!mejor || Math.abs(falta) + l.peso < mejor.f)) mejor = { meta: l.v - v, linea: l, f: Math.abs(falta) + l.peso };
     }
     return mejor;
@@ -316,8 +319,8 @@ export function crearManos(e) {
         if (armado) mano = [x - p0[0], y - p0[1]];
         else mano = [conGoma(cx + x - p0[0], Math.min(0, cx), Math.max(S.W, cx), 90) - cx, conGoma(cy + y - p0[1], Math.min(0, cy), Math.max(S.H, cy), 90) - cy];
         const suelto = armado || g.libre || Math.hypot(vx, vy) > 900;
-        let viva = hx.paso(mano[0], suelto ? null : buscadorDe([caja.x0, cx, caja.x1], L.vx), dt);
-        viva = hy.paso(mano[1], suelto ? null : buscadorDe([caja.y0, cy, caja.y1], L.hy), dt) || viva;
+        let viva = hx.paso(mano[0], suelto ? null : buscadorDe(caja.x0, caja.x1, L.vx, S.W), dt);
+        viva = hy.paso(mano[1], suelto ? null : buscadorDe(caja.y0, caja.y1, L.hy, S.H), dt) || viva;
         const inclina = els.length > 1 || reducido() || Math.abs(vx) < 120 ? 0 : limitar(vx * clase.inclina, -clase.tope, clase.tope);
         for (const p of ini) {
           p.I.meta = inclina;
@@ -403,7 +406,7 @@ export function crearManos(e) {
       const m = e.margenPx();
       // La inercia no saca la pieza de los márgenes, salvo que ya estuviera fuera o no quepa
       if (b - a <= largo - 2 * m) d = limitar(d, Math.min(im.v, m - a), Math.max(im.v, largo - m - b));
-      const l = buscadorDe([a, (a + b) / 2, b], lineas)(d, 28);
+      const l = buscadorDe(a, b, lineas, largo)(d, 28);
       if (l) return [l.meta, l.linea];
     }
     const c = (a + b) / 2;

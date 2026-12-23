@@ -1942,8 +1942,10 @@ export function crearEditor(op) {
   // Hasta dónde se puede mover la agenda ampliada
   function limitesPan(z) {
     if (z <= 1) return [0, 0];
+    // Como poco, lo que hace falta para que cualquier punto de la agenda se quede bajo el puntero al acercar
     const w = S.base * z;
-    return [Math.max(0, (w - S.hueco[0]) / 2 + 60), Math.max(0, (w / prop(S.sup) - S.hueco[1]) / 2 + 60)];
+    const h = w / prop(S.sup);
+    return [Math.max((w - S.base) / 2, (w - S.hueco[0]) / 2 + 60), Math.max((h - h / z) / 2, (h - S.hueco[1]) / 2 + 60)];
   }
   let zoomEscrito = '';
   function rotuloZoom() { const t = Math.round(S.zoom * 100) + ' %'; if (t !== zoomEscrito) { zoomEscrito = t; q('.ed-zoom-n').textContent = t; } }
@@ -2027,8 +2029,8 @@ export function crearEditor(op) {
     const H = S.H;
     const m = margenPx();
     const l = (v, peso, nombre = '') => ({ v, peso, nombre });
-    const vx = [l(W / 2, 0, 'Centro'), l(m, 1, 'Margen'), l(W - m, 1, 'Margen'), l(0, 2), l(W, 2)];
-    const hy = [l(H / 2, 0, 'Centro'), l(m, 1, 'Margen'), l(H - m, 1, 'Margen'), l(0, 2), l(H, 2)];
+    const vx = [l(W / 2, 0, 'Centro'), l(m, 2, 'Margen'), l(W - m, 2, 'Margen'), l(0, 3), l(W, 3)];
+    const hy = [l(H / 2, 0, 'Centro'), l(m, 2, 'Margen'), l(H - m, 2, 'Margen'), l(0, 3), l(H, 3)];
     if (S.sup !== 'portada') {
       vx[0].nombre = '';
       vx.push(l(W / 4, 1, 'Centro'), l((3 * W) / 4, 1, 'Centro'), l(W / 2 - m, 1, 'Margen'), l(W / 2 + m, 1, 'Margen'));
@@ -2040,8 +2042,8 @@ export function crearEditor(op) {
     for (const e of lista()) {
       if (excluir.has(e.id) || e.oculto || esASangre(e)) continue;
       const b = aabb(e);
-      vx.push(l(b.x0, 3), l((b.x0 + b.x1) / 2, 2), l(b.x1, 3));
-      hy.push(l(b.y0, 3), l((b.y0 + b.y1) / 2, 2), l(b.y1, 3));
+      vx.push(l(b.x0, 5), l((b.x0 + b.x1) / 2, 4), l(b.x1, 5));
+      hy.push(l(b.y0, 5), l((b.y0 + b.y1) / 2, 4), l(b.y1, 5));
     }
     return { vx, hy };
   }
@@ -2240,6 +2242,52 @@ export function crearEditor(op) {
     return null;
   }
 
+  // Un clic en la bandeja no dice dónde va la pieza. Se pone en el sitio más despejado y, entre iguales, en
+  // el más cercano al de costumbre: así varios clics seguidos no dejan una pila en mitad de la tapa
+  function despejar(nuevos) {
+    const mias = new Set(nuevos.map((e) => e.id));
+    const total = S.W * S.H;
+    const area = (b) => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
+    const estorbos = lista().filter((e) => !mias.has(e.id) && !e.oculto && !esASangre(e)).map((e) => ({ b: aabb(e), k: e.tipo === 'forma' ? 0.5 : 1 })).filter((x) => area(x.b) < total * 0.3);
+    if (!estorbos.length) return;
+    const b = aabbDe(nuevos);
+    const m = margenPx();
+    const mio = Math.max(1, area(b));
+    const [ex, ey] = [b.x0 < m || b.x1 > S.W - m ? [0] : null, b.y1 - b.y0 > S.H - 2 * m ? [0] : null];
+    const pasos = (a, z, n) => Array.from({ length: n + 1 }, (_, i) => a + ((z - a) * i) / n);
+    let mejor = null;
+    for (const dy of ey || [0, ...pasos(m - b.y0, S.H - m - b.y1, 36)]) for (const dx of ex || [0, ...pasos(m - b.x0, S.W - m - b.x1, 8)]) {
+      let coste = Math.hypot(dx / S.W, dy / S.H) * 0.35 + (dx ? 0.05 : 0);
+      for (const { b: o, k } of estorbos) coste += (k * Math.max(0, Math.min(o.x1, b.x1 + dx) - Math.max(o.x0, b.x0 + dx)) * Math.max(0, Math.min(o.y1, b.y1 + dy) - Math.max(o.y0, b.y0 + dy))) / Math.min(mio, Math.max(1, area(o)));
+      if (!mejor || coste < mejor.coste - 1e-6) mejor = { coste, dx, dy };
+    }
+    if (!mejor || (!mejor.dx && !mejor.dy)) return;
+    for (const e of nuevos) { e.x += mejor.dx / S.W; e.y += mejor.dy / S.H; }
+    recolocar(nuevos);
+    colocarBarra();
+  }
+
+  // El nombre y el año van una vez en la tapa. Un clic en otra versión de la bandeja viste el que ya está,
+  // en su sitio; para tener dos, se arrastra
+  const PROPS_TRAJE = ['familia', 'peso', 'estilo', 'mayus', 'espaciado', 'interlinea', 'tam', 'color', 'color2', 'ang', 'borde', 'sombra', 'halo', 'rellenoArte', 'ajustar', 'ajMin', 'ajMax'];
+  function vestirElQueHay(nuevo) {
+    if (S.sup !== 'portada' || nuevo.tipo !== 'texto') return null;
+    const anio = (e) => e.tipo === 'texto' && !e.ligado && /^\d{4}$/.test((e.texto || '').trim());
+    const igual = nuevo.ligado === 'nombre' ? (e) => e.tipo === 'texto' && e.ligado === 'nombre' : anio(nuevo) ? anio : null;
+    const el = igual && (seleccion().find(igual) || lista().find((e) => igual(e) && !e.oculto && !e.bloqueado));
+    if (!el) return null;
+    // El tamaño del traje se ajusta al ancho que ya ocupa
+    const k = Math.min(1, el.w / nuevo.w);
+    for (const c of PROPS_TRAJE) if (nuevo[c] === undefined) delete el[c]; else el[c] = clonar(nuevo[c]);
+    if (el.tam) el.tam *= k;
+    S.sel = [el.id];
+    S.pop = null;
+    render();
+    anotar(0);
+    avisoBreve(nuevo.ligado === 'nombre' ? 'Tu nombre cambió de letra' : 'El año cambió de letra', true, 4000);
+    return el;
+  }
+
   // Pieza de un kit: uno o varios elementos (agrupados). Un fondo va a sangre debajo de todo y
   // sustituye a los fondos a sangre que ya hubiera abajo (lienzo, obra o caja de color); cada vez
   // sale con otra semilla.
@@ -2252,10 +2300,15 @@ export function crearEditor(op) {
       let i = 0;
       while (i < l.length && esFondoKit(l[i])) i++;
       ponerLista([...r.elementos, ...l.slice(i)]);
-    } else lista().push(...r.elementos);
+    } else {
+      const vestido = !donde && r.elementos.length === 1 ? vestirElQueHay(r.elementos[0]) : null;
+      if (vestido) return vestido;
+      lista().push(...r.elementos);
+    }
     S.sel = r.elementos.map((e) => e.id);
     S.pop = null;
     render();
+    if (!donde && !r.fondo) despejar(r.elementos);
     for (const e of r.elementos) {
       const n = nodos.get(e.id);
       if (n) { n.classList.add('ed-entra'); setTimeout(() => n.classList.remove('ed-entra'), 520); }
@@ -2273,6 +2326,7 @@ export function crearEditor(op) {
     S.sel = [el.id];
     S.pop = null;
     render();
+    if (!donde && !esASangre(el)) despejar([el]);
     const n = nodos.get(el.id);
     if (n) {
       n.classList.add('ed-entra');
