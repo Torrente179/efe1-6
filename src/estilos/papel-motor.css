@@ -781,3 +781,25 @@ html.pm-fijo { overflow: hidden; touch-action: pinch-zoom; }
 @media (prefers-reduced-motion: reduce) {
   .pm-enc[data-presentada] .pm-vaiven { animation: none; }
 }
+
+/* ---------- Agenda 3D (agenda3d/puente.js) ----------
+   Su lienzo va encima de la agenda de CSS y se sale del hueco para la sombra y las hojas que se
+   levantan. No recibe el puntero: lo atiende el contenedor. */
+.agenda-viva {
+  position: absolute;
+  z-index: 2;
+  max-width: none;
+  pointer-events: none;
+  opacity: 0;
+  outline: none;
+  transition: opacity 260ms ease;
+}
+[data-viva] > .agenda-viva { opacity: 1; }
+[data-viva] > .pm-enc { opacity: 0; visibility: hidden; transition: opacity 200ms ease 90ms, visibility 0s 300ms; }
+[data-viva].arrastrando, [data-viva].arrastrando * { cursor: grabbing !important; }
+[data-viva] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.agenda-viva:focus-visible { outline: 2px solid var(--tinta, #151517); outline-offset: -6px; border-radius: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .agenda-viva, [data-viva] > .pm-enc { transition: none; }
+}

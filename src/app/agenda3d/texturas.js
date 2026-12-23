@@ -12,7 +12,6 @@ function azar(semilla) {
 const suave = (t) => t * t * (3 - 2 * t);
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 // valores sRGB 0–255 tal cual (THREE.Color los pasaría a lineal y el lienzo saldría oscuro)
-const hexARgb = (hex) => { const h = hex.replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
 
 // Ruido de valor que se repite sin costuras: rejilla gx × gy dentro de una baldosa n × n
 function ruidoBaldosa(n, gx, gy, semilla) {
@@ -141,167 +140,6 @@ export function detallePapel({ n = 512, semilla = 9, fibra = false } = {}) {
   return texturaDetalle(alt, n, fibra ? 1.4 : 0.8);
 }
 
-// ---------- cantos de las hojas: una franja por hoja, una línea más marcada por cuadernillo ----------
-export function texturaCanto(hojas, colorHex, semilla = 4) {
-  const r = azar(semilla);
-  const base = hexARgb(colorHex);
-  const datos = new Uint8Array(4 * hojas * 4);
-  for (let y = 0; y < hojas; y++) {
-    let k = 0.9 + 0.14 * r();
-    if (y % 8 === 0) k *= 0.86;            // pliegue del cuadernillo (16 páginas = 8 hojas)
-    for (let x = 0; x < 4; x++) {
-      const i = (y * 4 + x) * 4;
-      datos[i] = Math.min(255, base[0] * k); datos[i + 1] = Math.min(255, base[1] * k); datos[i + 2] = Math.min(255, base[2] * k); datos[i + 3] = 255;
-    }
-  }
-  const t = new THREE.DataTexture(datos, 4, hojas, THREE.RGBAFormat);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
-  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
-  t.generateMipmaps = true;
-  t.needsUpdate = true;
-  return t;
-}
-
-// ---------- estampado ----------
-// dibujar(ctx, ancho, alto) pinta en blanco lo estampado. Devuelve los mapas del material:
-// color, rugosidad/metal (R = máscara del estampado, G = rugosidad, B = metal), relieve y brillo de la tela.
-const ESTAMPADO = {
-  // La lámina "dorada" es aluminio al vacío bajo una laca amarilla; la plateada, bajo laca clara.
-  // Color de metal medido (physicallybased.info: oro F0 1,06/0,77/0,31; aluminio 0,92) y capa de laca encima.
-  oro: { color: '#f6d78f', rugosidad: 0.22, metal: 1, hondo: 0.45, ancho: 1, capa: 1, capaRug: 0.06 },
-  plata: { color: '#eceef1', rugosidad: 0.2, metal: 1, hondo: 0.45, ancho: 1, capa: 1, capaRug: 0.06 },
-  blanco: { color: '#f5f2eb', rugosidad: 0.42, metal: 0, hondo: -0.3, ancho: 1, capa: 1, capaRug: 0.05 },   // tinta UV en relieve, brillante
-  relieve: { color: null, rugosidad: 0.62, metal: 0, hondo: 0.9, ancho: 2, capa: 0, capaRug: 0.45 },
-};
-
-function desenfoque(src, w, h, r) {
-  const tmp = new Float32Array(w * h), out = new Float32Array(w * h);
-  const ventana = 2 * r + 1;
-  for (let y = 0; y < h; y++) {
-    let s = 0;
-    for (let x = -r; x <= r; x++) s += src[y * w + Math.min(w - 1, Math.max(0, x))];
-    for (let x = 0; x < w; x++) {
-      tmp[y * w + x] = s / ventana;
-      s += src[y * w + Math.min(w - 1, x + r + 1)] - src[y * w + Math.max(0, x - r)];
-    }
-  }
-  for (let x = 0; x < w; x++) {
-    let s = 0;
-    for (let y = -r; y <= r; y++) s += tmp[Math.min(h - 1, Math.max(0, y)) * w + x];
-    for (let y = 0; y < h; y++) {
-      out[y * w + x] = s / ventana;
-      s += tmp[Math.min(h - 1, y + r + 1) * w + x] - tmp[Math.max(0, y - r) * w + x];
-    }
-  }
-  return out;
-}
-
-
-export function mapasEstampado({ ancho, alto, dibujar, base, tipo, rugosidadBase, brillo, capaBase = 0, capaRugBase = 0.45 }, previos) {
-  const conf = ESTAMPADO[tipo] || ESTAMPADO.oro;
-  const lienzo = document.createElement('canvas');
-  lienzo.width = ancho; lienzo.height = alto;
-  const ctx = lienzo.getContext('2d', { willReadFrequently: true });
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ancho, alto);
-  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#fff';
-  dibujar(ctx, ancho, alto);
-  const px = ctx.getImageData(0, 0, ancho, alto).data;
-  const m = new Float32Array(ancho * alto);
-  for (let i = 0; i < m.length; i++) m[i] = px[i * 4] / 255;
-  const radio = Math.max(1, Math.round(conf.ancho));
-  const b = desenfoque(desenfoque(m, ancho, alto, radio), ancho, alto, radio);
-
-  const cBase = hexARgb(base);
-  const cLam = conf.color ? hexARgb(conf.color) : cBase.map((v) => v * 0.8);
-  const cBrillo = hexARgb(brillo);
-  const ruido = ruidoBaldosa(256, 9, 9, 41);
-
-  const imgColor = ctx.createImageData(ancho, alto);
-  const imgOrm = ctx.createImageData(ancho, alto);
-  const imgNorm = ctx.createImageData(ancho, alto);
-  const imgBrillo = ctx.createImageData(ancho, alto);
-  const imgCapa = ctx.createImageData(ancho, alto);
-  const fuerza = 9 * conf.hondo;
-  for (let y = 0; y < alto; y++) {
-    for (let x = 0; x < ancho; x++) {
-      const i = y * ancho + x, o = i * 4;
-      const k = m[i];
-      // teñido irregular de la tela: ±3 %
-      const mancha = 0.97 + 0.06 * ruido[((y >> 2) % 256) * 256 + ((x >> 2) % 256)];
-      for (let c = 0; c < 3; c++) imgColor.data[o + c] = (cBase[c] * mancha) * (1 - k) + cLam[c] * k;
-      imgColor.data[o + 3] = 255;
-      imgOrm.data[o] = k * 255;
-      imgOrm.data[o + 1] = (rugosidadBase * (1 - k) + conf.rugosidad * k) * 255;
-      imgOrm.data[o + 2] = conf.metal * k * 255;
-      imgOrm.data[o + 3] = 255;
-      // relieve: el estampado se hunde (o la tinta blanca sobresale un poco)
-      const xl = Math.max(0, x - 1), xr = Math.min(ancho - 1, x + 1);
-      const yu = Math.max(0, y - 1), yd = Math.min(alto - 1, y + 1);
-      const dx = (b[y * ancho + xr] - b[y * ancho + xl]) * 0.5;
-      const dy = (b[yd * ancho + x] - b[yu * ancho + x]) * 0.5;
-      // altura = -b·hondo; fila hacia abajo = v decreciente (CanvasTexture con flipY)
-      let nx = dx * fuerza, ny = -dy * fuerza, nz = 1;
-      const l = Math.hypot(nx, ny, nz);
-      imgNorm.data[o] = (nx / l * 0.5 + 0.5) * 255;
-      imgNorm.data[o + 1] = (ny / l * 0.5 + 0.5) * 255;
-      imgNorm.data[o + 2] = (nz / l * 0.5 + 0.5) * 255;
-      imgNorm.data[o + 3] = 255;
-      for (let c = 0; c < 3; c++) imgBrillo.data[o + c] = cBrillo[c] * (1 - k);
-      imgBrillo.data[o + 3] = 255;
-      imgCapa.data[o] = (capaBase * (1 - k) + conf.capa * k) * 255;
-      imgCapa.data[o + 1] = (capaRugBase * (1 - k) + conf.capaRug * k) * 255;
-      imgCapa.data[o + 2] = 0; imgCapa.data[o + 3] = 255;
-    }
-  }
-  const hacer = (img, espacio, previa) => {
-    const cv = previa ? previa.image : document.createElement('canvas');
-    cv.width = ancho; cv.height = alto;
-    cv.getContext('2d').putImageData(img, 0, 0);
-    const t = previa || new THREE.CanvasTexture(cv);
-    t.colorSpace = espacio;
-    t.anisotropy = 8;
-    t.needsUpdate = true;
-    return t;
-  };
-  return {
-    map: hacer(imgColor, THREE.SRGBColorSpace, previos?.map),
-    orm: hacer(imgOrm, THREE.NoColorSpace, previos?.orm),
-    normal: hacer(imgNorm, THREE.NoColorSpace, previos?.normal),
-    brillo: hacer(imgBrillo, THREE.SRGBColorSpace, previos?.brillo),
-    capa: hacer(imgCapa, THREE.NoColorSpace, previos?.capa),
-  };
-}
-
-// ---------- tapa impresa ----------
-// Papel impreso y laminado sobre el cartón: el color sale del dibujo, sin metal ni relieve; la
-// rugosidad es la del laminado (mate, soft-touch) y el brillo aterciopelado solo en soft-touch.
-export function mapasImpresos({ ancho, alto, dibujar, rugosidad, brillo = '#000000' }, previos) {
-  const hacer = (pintar, espacio, previa) => {
-    const cv = previa ? previa.image : document.createElement('canvas');
-    cv.width = ancho; cv.height = alto;
-    const g = cv.getContext('2d');
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.globalCompositeOperation = 'source-over';
-    g.globalAlpha = 1;
-    pintar(g);
-    const t = previa || new THREE.CanvasTexture(cv);
-    t.colorSpace = espacio;
-    t.anisotropy = 8;
-    t.needsUpdate = true;
-    return t;
-  };
-  const plano = (color) => (g) => { g.fillStyle = color; g.fillRect(0, 0, ancho, alto); };
-  const r = Math.round(rugosidad * 255);
-  return {
-    map: hacer((g) => dibujar(g, ancho, alto), THREE.SRGBColorSpace, previos?.map),
-    orm: hacer(plano(`rgb(0, ${r}, 0)`), THREE.NoColorSpace, previos?.orm),
-    normal: hacer(plano('rgb(128, 128, 255)'), THREE.NoColorSpace, previos?.normal),
-    brillo: hacer(plano(brillo), THREE.SRGBColorSpace, previos?.brillo),
-    capa: hacer(plano('rgb(0, 128, 0)'), THREE.NoColorSpace, previos?.capa),
-  };
-}
-
 // Silueta blanca de la portada estampada: donde la mesa pinta algo (texto, forma, marco), oro;
 // las fotos apagadas que la mesa enseña sobre tela no se estampan.
 export function siluetaEstampado(imagen) {
@@ -319,23 +157,6 @@ export function siluetaEstampado(imagen) {
   }
   g.putImageData(d, 0, 0);
   return cv;
-}
-
-// ---------- máscara de esquinas redondeadas para las hojas ----------
-export function mascaraEsquinas(anchoMm, altoMm, radioMm) {
-  const esc = 6, w = Math.round(anchoMm * esc), h = Math.round(altoMm * esc), r = radioMm * esc;
-  const cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.moveTo(0, 0); ctx.lineTo(w - r, 0); ctx.arcTo(w, 0, w, r, r);
-  ctx.lineTo(w, h - r); ctx.arcTo(w, h, w - r, h, r); ctx.lineTo(0, h); ctx.closePath();
-  ctx.fill();
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.NoColorSpace;
-  return t;
 }
 
 // ---------- páginas impresas ----------
@@ -445,15 +266,28 @@ export function dibujarPagina(tipo, { nombre, papel, tinta = '#2b2a27', linea = 
   return cv;
 }
 
-// Las páginas de la demo: pliegos (izquierda, derecha)
-export function pliegosDemo() {
-  const lunes1 = new Date(ANIO, 0, 4), lunes2 = new Date(ANIO, 0, 11);
-  return [
-    { izq: { t: 'guarda', lado: 'izq' }, der: { t: 'portadilla', lado: 'der' } },
-    { izq: { t: 'anio', lado: 'izq', meses: [0, 1, 2, 3, 4, 5], num: 2 }, der: { t: 'anio', lado: 'der', meses: [6, 7, 8, 9, 10, 11], num: 3 } },
-    { izq: { t: 'mes', lado: 'izq', mes: 0, num: 4 }, der: { t: 'notas', lado: 'der', titulo: 'Enero · notas', num: 5 } },
-    { izq: { t: 'semana', lado: 'izq', numero: 1, inicio: lunes1, dias: [0, 1, 2], num: 6 }, der: { t: 'semana', lado: 'der', numero: 1, inicio: lunes1, dias: [3, 4, 5, 6], notas: false, num: 7 } },
-    { izq: { t: 'semana', lado: 'izq', numero: 2, inicio: lunes2, dias: [0, 1, 2], num: 8 }, der: { t: 'semana', lado: 'der', numero: 2, inicio: lunes2, dias: [3, 4, 5, 6], notas: false, num: 9 } },
-    { izq: { t: 'mes', lado: 'izq', mes: 1, num: 10 }, der: { t: 'notas', lado: 'der', titulo: 'Febrero · notas', num: 11 } },
-  ];
+/**
+ * Las 144 páginas de una agenda de muestra: portadilla, el año, y cada mes con su calendario, sus
+ * notas y sus semanas. La página 1 va a la derecha, como en el libro impreso.
+ */
+export function paginasAgenda(total = 144) {
+  const p = [{ t: 'portadilla' }, { t: 'anio', meses: [0, 1, 2, 3, 4, 5] }, { t: 'anio', meses: [6, 7, 8, 9, 10, 11] }];
+  const lunes = new Date(ANIO, 0, 1);
+  lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7));
+  let numero = 1;
+  for (let mes = 0; mes < 12; mes++) {
+    p.push({ t: 'mes', mes }, { t: 'notas', titulo: `${may(MESES[mes])} · notas` });
+    // la semana va en el mes en que cae su domingo
+    for (;;) {
+      const domingo = new Date(lunes); domingo.setDate(domingo.getDate() + 6);
+      if (domingo.getFullYear() > ANIO || domingo.getMonth() !== mes) break;
+      p.push({ t: 'semana', numero, inicio: new Date(lunes), dias: [0, 1, 2] }, { t: 'semana', numero, inicio: new Date(lunes), dias: [3, 4, 5, 6] });
+      lunes.setDate(lunes.getDate() + 7); numero++;
+    }
+  }
+  while (p.length < total) p.push({ t: 'notas', titulo: 'Notas' });
+  p.length = total;
+  p.forEach((q, i) => { q.lado = i % 2 ? 'izq' : 'der'; if (i) q.num = i + 1; });
+  p.anio = ANIO;
+  return p;
 }
