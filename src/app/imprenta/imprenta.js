@@ -64,13 +64,17 @@ function enMilimetros() {
 // allá, o al cortar puede asomar un filo del fondo. Se alargan solo los rectángulos sin girar
 // (bandas, cajas y líneas) que tocan un borde; el resto se queda como está. `hasta` dice cuánto
 // por cada lado: 3 mm en la portada suelta y, en el pliego de tapa, hasta el borde del pliego.
+// Una imagen no se puede estirar sin deformarla: se repite en espejo al otro lado del borde,
+// igual que se alarga el fondo para la vuelta de la tapa.
 const TRES = { izq: SANGRE, der: SANGRE, arriba: SANGRE, abajo: SANGRE };
 function sangrarPortada(corte, elementos, hasta = TRES) {
   const capa = corte.querySelector('.ed-capa');
   if (!capa) return;
   capa.style.overflow = 'visible';
+  const nodos = [...capa.children];
   elementos.forEach((el, i) => {
-    const nodo = capa.children[i];
+    const nodo = nodos[i];
+    if (nodo && el && el.tipo === 'imagen') { espejarImagen(nodo, el, hasta); return; }
     const forma = el && el.tipo === 'forma' ? FORMAS[el.forma] : null;
     if (!nodo || !forma || !forma.libre || forma.clase || el.rot || el.oculto || el.h == null) return;
     let x0 = (el.x - el.w / 2) * ANCHO;
@@ -85,6 +89,33 @@ function sangrarPortada(corte, elementos, hasta = TRES) {
     if (y1 >= ALTO - 0.5) y1 = ALTO + hasta.abajo;
     Object.assign(nodo.style, { left: `${x0}mm`, top: `${y0}mm`, width: `${x1 - x0}mm`, height: `${y1 - y0}mm`, transform: 'none' });
   });
+}
+
+// Copias en espejo de una imagen que llega al borde de la página y no cubre toda la sangre
+function espejarImagen(nodo, el, hasta) {
+  if (el.rot || el.oculto || el.h == null) return;
+  const w = el.w * ANCHO;
+  const h = el.h * ANCHO;
+  const x0 = el.x * ANCHO - w / 2;
+  const y0 = el.y * ALTO - h / 2;
+  const roce = 0.5;
+  const monta = 0.3; // las copias van debajo y montan un poco, para que en la unión no asome un filo del fondo
+  const falta = (borde, tope) => borde <= roce && borde > -tope + 0.05;
+  const columnas = [[0, x0]];
+  const filas = [[0, y0]];
+  if (falta(x0, hasta.izq)) columnas.push([1, x0 - w + monta]);
+  if (falta(ANCHO - x0 - w, hasta.der)) columnas.push([1, x0 + w - monta]);
+  if (falta(y0, hasta.arriba)) filas.push([1, y0 - h + monta]);
+  if (falta(ALTO - y0 - h, hasta.abajo)) filas.push([1, y0 + h - monta]);
+  for (const [voltearX, x] of columnas) {
+    for (const [voltearY, y] of filas) {
+      if (!voltearX && !voltearY) continue;
+      const copia = nodo.cloneNode(true);
+      copia.removeAttribute('id');
+      Object.assign(copia.style, { left: `${x}mm`, top: `${y}mm`, width: `${w}mm`, height: `${h}mm`, transform: `scale(${voltearX ? -1 : 1}, ${voltearY ? -1 : 1})` });
+      nodo.before(copia);
+    }
+  }
 }
 
 const ocioso = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(() => r(), { timeout: 200 }) : setTimeout(r, 16)));

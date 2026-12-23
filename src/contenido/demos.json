@@ -226,7 +226,7 @@
    "acabado": "terciopelo",
    "papel": "marfil",
    "cinta": true,
-   "elastico": true,
+   "elastico": false,
    "tonoDetalle": "dorado"
   },
   "interior": {
@@ -521,7 +521,7 @@
    "acabado": "mate",
    "papel": "blanco",
    "cinta": false,
-   "elastico": true,
+   "elastico": false,
    "tonoDetalle": "negro"
   },
   "interior": {
@@ -634,7 +634,7 @@
    "acabado": "terciopelo",
    "papel": "blanco",
    "cinta": true,
-   "elastico": true,
+   "elastico": false,
    "tonoDetalle": "crudo"
   },
   "interior": {

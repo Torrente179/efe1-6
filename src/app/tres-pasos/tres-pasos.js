@@ -1439,7 +1439,10 @@ function aplicar(directo = false) {
   $('#r-nombre').textContent = estado.nombre || 'Nombre';
   const nf = estado.fechas.length;
   $('#res-nombre').textContent = nombre || 'Sin nombre todavía';
-  $('#res-vers').innerHTML = M.cita ? `${M.cita}<small>«${M.texto}»</small>` : 'Sin versículo en la portada';
+  // El versículo del resumen es el del motivo. Una plantilla puede llevar el suyo escrito en la
+  // propia portada, así que sin motivo la fila se quita en vez de decir que no hay ninguno.
+  $('#res-vers').innerHTML = M.cita ? `${M.cita}<small>«${M.texto}»</small>` : '';
+  $('#res-vers').parentElement.hidden = !M.cita;
   const resFecha = $('#res-fecha');
   resFecha.textContent = nf === 0 ? 'Sin fechas marcadas' : nf === 1 ? fechaLarga(estado.fechas[0].fecha) : `${nf} fechas marcadas`;
   if (nf) {
