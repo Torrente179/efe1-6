@@ -34,9 +34,9 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 | `src/app/anio/motor.js` | El año 2027 que baja de año a mes, semana y día, y las páginas fijas de la agenda. |
 | `src/app/tres-pasos/papel-motor.js` | Hojas que se despegan, encuadernación y agenda que se hojea. |
 | `src/app/tres-pasos/editor.js` | Mesa de trabajo: plantillas, formas, textos, imágenes, capas y pliegos. |
-| `src/app/tres-pasos/sonido.js` y `coro-nubes.js` | Sonido opcional, sintetizado (sin archivos de audio): papel, avisos y el coro que acompaña a las nubes entre pasos. |
 | `src/app/tres-pasos/tres-pasos.js` | Une todo lo anterior y guarda el estado del diseño. |
 | `src/pages/avanzado.astro` y `src/app/avanzado/` | Modo avanzado: lleva la portada de la mesa de trabajo a un editor de maquetación completo. |
+| `src/app/tres-pasos/sonido.js` y `coro-nubes.js` | Sonido opcional, sintetizado (sin archivos de audio): papel, avisos y el coro que acompaña a las nubes entre pasos. |
 | `src/pages/pedido/`, `src/pages/pago-prueba.astro`, `src/pages/panel.astro` | Pedido, pago simulado, confirmación y panel privado de pedidos. |
 | `src/pages/panel/imprenta.astro` y `src/app/imprenta/` | Compone la agenda completa de un pedido, con sus fechas, y la deja lista para guardarla como PDF de imprenta. |
 | `src/componentes/LibroInicial.astro` | El libro del primer paso, ya pintado en el HTML mientras arranca el código. La portada se elige en `src/comun/portada-inicial.js`. |
