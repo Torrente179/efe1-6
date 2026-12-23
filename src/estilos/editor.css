@@ -1889,6 +1889,8 @@
 .ed-bajo .ed-panel:not(.ed-panel-plantillas, .ed-panel-extra) > .ed-item, .ed-bajo .ed-subir { height: 65px; }
 .ed-bajo .ed-panel:not(.ed-panel-plantillas, .ed-panel-extra) > :is(.ed-item-vers, .ed-item-mod) { height: 136px; }
 .ed-raiz.ed-bajo:not(.ed-recogida, .ed-con-barra) .ed-contextual[hidden], .ed-raiz.ed-bajo.ed-con-taller .ed-contextual, .ed-raiz.ed-bajo.ed-con-taller .ed-contextual[hidden] { display: none !important; }
+/* La barra sale sobre el borde de la mesa sin correr la agenda: el segundo toque cae en la misma pieza */
+.ed-raiz.ed-bajo:not(.ed-recogida, .ed-con-taller) .ed-contextual { z-index: 21; margin-top: -52px; }
 .ed-bajo:not(.ed-recogida) .ed-partes-lista, .ed-bajo:not(.ed-recogida) .ed-zoom, .ed-bajo.ed-con-taller .ed-partes-lista, .ed-bajo.ed-con-taller .ed-zoom { visibility: hidden; }
 .ed-bajo > .ed-taller { max-height: 204px; }
 .ed-bajo > .ed-taller:has(.ed-tl-mezcla) { max-height: 262px; }

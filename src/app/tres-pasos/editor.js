@@ -3602,6 +3602,12 @@ export function crearEditor(op) {
   oir(tirador, 'pointercancel', soltarTirador);
   oir(tirador, 'click', () => { if (performance.now() - sinToque > 350) recoger(!S.recogida); });
 
+  // Si al tocar la agenda algo se acomoda, el clic de ese toque puede caer en un botón que no se tocó
+  const BOTON = 'button, a, input, [data-parte]';
+  let dedoEnAgenda = false;
+  oir(raiz, 'pointerdown', (ev) => { dedoEnAgenda = ev.pointerType === 'touch' && mesa.contains(ev.target) && !ev.target.closest(BOTON); }, true);
+  oir(raiz, 'click', (ev) => { if (dedoEnAgenda && ev.detail > 0 && ev.target.closest(BOTON)) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+
   // La primera vez que se toca una pieza la bandeja se recoge, para que la agenda crezca. Espera a que no
   // haya un segundo toque, que es escribir, y no vuelve a hacerlo sola
   let esperaRecoger = 0;
