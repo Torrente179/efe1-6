@@ -82,7 +82,7 @@ const grosor = (calcularGeometria(M, 144).tacoMm / 11.9).toFixed(3);
 {sePuede && (
   <div class="libro-inicial" aria-hidden="true">
     <div class="libro" data-enc="libro" data-anillo="laton" data-acabado={M.acabado} data-cinta={M.cinta || undefined} data-elastico={M.elastico || undefined} data-lamina={elementos.some((e) => e.color === "oro") || undefined}
-      style={`--lomo:${contra};--lomo-tinta:#f4f1ea;--detalle:${detalle};--papel-canto:${info.papelObj.cantoHex};--papel-int:${info.papelObj.hexPantalla};--grosor:${grosor};--ceja:3.5px;--radio-lomo:4px;--ry:-20deg;--rx:-4deg;--esc:1;--bt:-2.2%;--oro-pos:50%`}>
+      style={`--lomo:${contra};--lomo-tinta:#f4f1ea;--detalle:${detalle};--papel-canto:${info.papelObj.cantoHex};--papel-int:${info.papelObj.hexPantalla};--grosor:${grosor};--ceja:3.5px;--radio-lomo:4px;--ry:-20deg;--rx:0deg;--esc:1;--bt:-2.2%;--oro-pos:50%`}>
       <div class="contra"></div><div class="lomo"><span class="lomo-texto">{NOMBRE_MUESTRA} · 2027</span></div>
       <div class="canto"></div><div class="canto-pie"></div><div class="canto-cima"></div>
       <i class="cinta"></i>
