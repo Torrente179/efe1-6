@@ -16,7 +16,8 @@ export class Cinta {
     this.q = this.p.map((v) => v.clone());
     this.curva = null; this.hondo = 0.3; this.puesta = false; this.lado = 1; this.viaje = 1;
     // en la mano la agenda puede quedar más abajo que la mesa, que ahí no se ve: el suelo baja con ella
-    this.enMano = false; this.suelo = SUELO;
+    // (enEspera: todavía no empieza a bajar)
+    this.enMano = this.enEspera = false; this.suelo = SUELO;
     this.a = new THREE.Vector3(); this.b = new THREE.Vector3();
   }
 
@@ -49,7 +50,7 @@ export class Cinta {
     this.b.set(u[0] + (u[0] - v[0]) * 0.2, u[1], u[2] + 2.4).applyMatrix4(grupo.matrixWorld);
     const { p, q, n, paso } = this, libre = Math.min(SUELO, this.a.y - 64);
     // sube cuando la cinta ya cuelga por encima; si no llega, despacio, para no arrugarla
-    const S = this.suelo = this.enMano && !this.puesta ? libre : Math.min(SUELO, Math.max(libre, this.suelo + dt * (this.enMano ? 60 : 400)));
+    const S = this.suelo = this.enEspera ? libre : Math.min(SUELO, Math.max(libre, this.suelo + dt * (this.enMano ? 60 : 400)));
     let dx = this.b.x - this.a.x, dz = this.b.z - this.a.z; { const l = Math.hypot(dx, dz); if (l > 0.5) { dx /= l; dz /= l; } else { dx = 0; dz = 1; } }
     if (!this.puesta) {
       for (let k = 0; k < n; k++) { p[k].copy(this.b); p[k].z += k * paso; p[k].x += Math.sin(k * 0.24) * 3; q[k].copy(p[k]); }

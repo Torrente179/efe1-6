@@ -498,7 +498,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     const pas = izq + enAire(), B = cuerpo.B;
     let lado = marca < izq ? -1 : marca > pas ? 1 : ladoCinta;
     if (tapa.beta < 0.02) lado = base > 0 ? 1 : -1;
-    cinta.enMano = !!libre?.deMano;
+    cinta.enMano = !!libre?.deMano; cinta.enEspera = cinta.enMano && libre.espera;
     // cuántas hojas tiene del lado de la mesa, que es hacia donde se hunde
     let mov = cinta.mover(dt, libro, B, marca, lado, cuerpo.T, marca < izq ? marca : marca > pas ? N - marca : 0);
     if (viajeCinta) {
