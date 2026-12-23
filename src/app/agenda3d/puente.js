@@ -79,6 +79,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, r
       lienzo.setAttribute('role', 'group');
       lienzo.setAttribute('aria-label', 'Agenda en 3D. Cerrada, las flechas la giran y Entrar la abre. Abierta, las flechas pasan las páginas, más y menos acercan, y Escape la cierra.');
       lienzo.setAttribute('data-teclas-propias', '');
+      lienzo.addEventListener('focus', () => conTeclas(tabulo)); lienzo.addEventListener('blur', () => conTeclas(false));
       contenedor.append(lienzo);
       medidaTaco = fis.tacoMm;
       motor = c.crearAgenda({
@@ -246,9 +247,15 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, r
       '+': () => motor.acercar(1), '=': () => motor.acercar(1), '-': () => motor.acercar(-1), 0: motor.enderezar
     } : { Enter: motor.abrir, ' ': motor.abrir, ArrowRight: () => motor.siguienteCara(1), ArrowLeft: () => motor.siguienteCara(-1), Escape: () => motor.mirar('frente') })[ev.key];
     if (hacer) { ev.preventDefault(); ev.stopPropagation(); hacer(); }
+    if (hacer && !ab && ev.key.startsWith('Arrow')) conTeclas(true);
   }
+  const conTeclas = (si) => contenedor.toggleAttribute('data-teclas', si);
+  let tabulo = false;
+  const alTeclear = (ev) => { tabulo = ev.key === 'Tab'; }, alPulsar = () => { tabulo = false; conTeclas(false); };
 
   document.addEventListener('keydown', teclas);
+  document.addEventListener('keydown', alTeclear, true);
+  document.addEventListener('pointerdown', alPulsar, true);
   // el clic no le quita el foco: así las flechas siguen siendo suyas
   const alPisar = (ev) => { if (modo === '3d') { ev.preventDefault(); if (motor.estado().abierta) lienzo.focus({ preventScroll: true }); } };
   contenedor.addEventListener('mousedown', alPisar);
@@ -294,6 +301,6 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, r
     refrescarPaginas() { if (es3d()) { lista = paginas(); if (motor.hojas !== lista.length / 2 + 1) { salir(); entrar(); } else motor.repintar(); } else enc.refrescarPaginas(); },
     estado() { const e = enc.estado(); return es3d() ? { ...e, ...estado3d(), t: 1 } : e; },
     get motor() { return motor; }, get modo() { return modo; },
-    destruir() { salir(); vigia?.disconnect(); document.removeEventListener('keydown', teclas); contenedor.removeEventListener('mousedown', alPisar); desmontar(); enc.destruir(); }
+    destruir() { salir(); vigia?.disconnect(); document.removeEventListener('keydown', teclas); document.removeEventListener('keydown', alTeclear, true); document.removeEventListener('pointerdown', alPulsar, true); contenedor.removeEventListener('mousedown', alPisar); desmontar(); enc.destruir(); }
   };
 }
