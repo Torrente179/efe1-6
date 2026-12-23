@@ -1,8 +1,8 @@
 {
  "id": "demo-olivo",
  "nombre": "Olivo",
- "orden": 32,
- "coleccion": "Colección Efe1:6",
+ "orden": 99,
+ "coleccion": "Primeras portadas",
  "fondo": {
   "motivo": "liso",
   "paleta": "salvia",

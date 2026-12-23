@@ -1,0 +1,78 @@
+{
+ "id": "demo-echare-la-red",
+ "nombre": "Echaré la red",
+ "orden": 52,
+ "coleccion": "Escenas de la Biblia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "bosque",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-echare-la-red",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5264,
+   "y": 0.8189,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "En tu palabra\necharé la red",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.0932,
+   "espaciado": -0.025,
+   "interlinea": 0.94,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f3ecd9"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4212,
+   "y": 0.9305,
+   "w": 0.6776,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.027,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f3ecd9",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4736,
+   "y": 0.9305,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "Lucas 5:5",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.027,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f3ecd9",
+   "opacidad": 0.8
+  }
+ ]
+}

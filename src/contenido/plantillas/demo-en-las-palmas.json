@@ -1,0 +1,79 @@
+{
+ "id": "demo-en-las-palmas",
+ "nombre": "En las palmas",
+ "orden": 88,
+ "coleccion": "Escrito está",
+ "contra": "tono1",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 2
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-en-las-palmas",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8419,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "young-serif",
+   "peso": 400,
+   "tam": 0.0878,
+   "espaciado": -0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#3a160c",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9004,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "En las palmas te tengo esculpida",
+   "familia": "newsreader",
+   "peso": 520,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#3a160c",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9273,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Isaías 49:16",
+   "familia": "newsreader",
+   "peso": 500,
+   "tam": 0.0196,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#3a160c"
+  }
+ ]
+}

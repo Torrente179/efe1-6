@@ -1,0 +1,78 @@
+{
+ "id": "demo-la-escala-de-jacob",
+ "nombre": "La escala de Jacob",
+ "orden": 48,
+ "coleccion": "Escenas de la Biblia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-la-escala-de-jacob",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2588,
+   "y": 0.6585,
+   "w": 0.3581,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "cardo",
+   "peso": 400,
+   "tam": 0.0595,
+   "espaciado": -0.012,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f7ead2",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4736,
+   "y": 0.6659,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "Una escala que estaba\napoyada en tierra, y su\ncabeza tocaba en el cielo",
+   "familia": "cardo",
+   "peso": 400,
+   "tam": 0.023,
+   "espaciado": 0,
+   "interlinea": 1.34,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f7ead2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4736,
+   "y": 0.7115,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "Génesis 28:12",
+   "familia": "cardo",
+   "peso": 400,
+   "tam": 0.0182,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f7ead2",
+   "opacidad": 0.75
+  }
+ ]
+}

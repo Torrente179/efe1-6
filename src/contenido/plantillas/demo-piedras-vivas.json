@@ -1,0 +1,79 @@
+{
+ "id": "demo-piedras-vivas",
+ "nombre": "Piedras vivas",
+ "orden": 50,
+ "coleccion": "Escenas de la Biblia",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-piedras-vivas",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8459,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "newsreader",
+   "peso": 320,
+   "tam": 0.0973,
+   "espaciado": -0.03,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f4efe6",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5284,
+   "y": 0.909,
+   "w": 0.8892,
+   "rot": 0,
+   "texto": "Vosotros también, como piedras vivas",
+   "familia": "newsreader",
+   "peso": 400,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f4efe6",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.473,
+   "y": 0.9091,
+   "w": 0.8919,
+   "rot": 0,
+   "texto": "1 Pedro 2:5",
+   "familia": "newsreader",
+   "peso": 400,
+   "tam": 0.0216,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f4efe6"
+  }
+ ]
+}

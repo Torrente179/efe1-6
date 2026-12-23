@@ -1,0 +1,79 @@
+{
+ "id": "demo-el-dintel",
+ "nombre": "El dintel",
+ "orden": 43,
+ "coleccion": "Escenas de la Biblia",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-el-dintel",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.095,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "cardo",
+   "peso": 400,
+   "tam": 0.0919,
+   "espaciado": -0.018,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f6e6cf",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1547,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Y veré la sangre, y pasaré de vosotros",
+   "familia": "cardo",
+   "peso": 400,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f6e6cf"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1813,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Éxodo 12:13",
+   "familia": "cardo",
+   "peso": 400,
+   "tam": 0.0189,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f6e6cf",
+   "opacidad": 0.8
+  }
+ ]
+}

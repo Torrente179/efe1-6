@@ -1,0 +1,80 @@
+{
+ "id": "demo-junto-a-arroyos",
+ "nombre": "Junto a arroyos",
+ "orden": 54,
+ "coleccion": "Escenas de la Biblia",
+ "contra": "tono1",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 2
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-junto-a-arroyos",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2791,
+   "y": 0.748,
+   "w": 0.3986,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "spectral",
+   "peso": 400,
+   "tam": 0.0797,
+   "espaciado": -0.025,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#3b2413",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5277,
+   "y": 0.8307,
+   "w": 0.8905,
+   "rot": 0,
+   "texto": "Y será como el árbol\nplantado junto a\narroyos de aguas",
+   "familia": "spectral",
+   "peso": 400,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.34,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#3b2413",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5277,
+   "y": 0.8873,
+   "w": 0.8905,
+   "rot": 0,
+   "texto": "Salmo 1:3",
+   "familia": "spectral",
+   "peso": 400,
+   "tam": 0.0196,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#3b2413",
+   "opacidad": 0.75
+  }
+ ]
+}

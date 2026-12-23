@@ -1,0 +1,62 @@
+{
+ "id": "demo-el-sol-conoce-su-ocaso",
+ "nombre": "El sol conoce su ocaso",
+ "orden": 97,
+ "coleccion": "Cuadros y cielos",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "nga-6340c60b-570f-4872-b3be-16858dccafd0",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0.242,
+    0.008,
+    0.5169,
+    0.984
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1217,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "libre-caslon-display",
+   "peso": 400,
+   "tam": 0.1189,
+   "espaciado": -0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#fff3d8",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1886,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "El sol conoce su ocaso. Salmo 104:19",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.027,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#fff3d8"
+  }
+ ]
+}

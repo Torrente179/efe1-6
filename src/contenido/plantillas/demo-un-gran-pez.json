@@ -1,0 +1,61 @@
+{
+ "id": "demo-un-gran-pez",
+ "nombre": "Un gran pez",
+ "orden": 42,
+ "coleccion": "Escenas de la Biblia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-un-gran-pez",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4209,
+   "y": 0.8921,
+   "w": 0.6824,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "fraunces",
+   "peso": 300,
+   "tam": 0.0986,
+   "espaciado": -0.02,
+   "interlinea": 0.92,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#e9f6f7",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4736,
+   "y": 0.0806,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "Un gran pez\nJonás 1:17",
+   "familia": "fraunces",
+   "peso": 380,
+   "tam": 0.0257,
+   "espaciado": 0.015,
+   "interlinea": 1.35,
+   "mayus": false,
+   "alin": "der",
+   "color": "#e9f6f7"
+  }
+ ]
+}

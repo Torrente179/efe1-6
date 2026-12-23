@@ -1,0 +1,77 @@
+{
+ "id": "demo-noventa-y-nueve-y-una",
+ "nombre": "Noventa y nueve, y una",
+ "orden": 47,
+ "coleccion": "Escenas de la Biblia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "bosque",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-noventa-y-nueve-y-una",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5284,
+   "y": 0.8208,
+   "w": 0.8892,
+   "rot": 0,
+   "texto": "Noventa y\nnueve, y una",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.1189,
+   "espaciado": -0.025,
+   "interlinea": 0.93,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f5f1e2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4128,
+   "y": 0.9305,
+   "w": 0.65,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.027,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f5f1e2",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4696,
+   "y": 0.9305,
+   "w": 0.8851,
+   "rot": 0,
+   "texto": "Lucas 15:4",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.027,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f5f1e2"
+  }
+ ]
+}

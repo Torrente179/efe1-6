@@ -1,8 +1,8 @@
 {
  "id": "demo-espiga",
  "nombre": "Espiga",
- "orden": 34,
- "coleccion": "Colección Efe1:6",
+ "orden": 99,
+ "coleccion": "Primeras portadas",
  "fondo": {
   "motivo": "liso",
   "paleta": "terracota",

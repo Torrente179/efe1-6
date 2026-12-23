@@ -1,0 +1,79 @@
+{
+ "id": "demo-el-velo",
+ "nombre": "El velo",
+ "orden": 19,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-el-velo",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.7351,
+   "y": 0.8415,
+   "w": 0.3784,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "libre-caslon-display",
+   "peso": 400,
+   "tam": 0.0622,
+   "espaciado": -0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f6ecd8",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.475,
+   "y": 0.8966,
+   "w": 0.8959,
+   "rot": 0,
+   "texto": "Y el velo del templo se rompió\nen dos, de alto a bajo",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.0223,
+   "espaciado": 0,
+   "interlinea": 1.42,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f6ecd8",
+   "opacidad": 0.9
+  },
+  {
+   "tipo": "texto",
+   "x": 0.475,
+   "y": 0.9366,
+   "w": 0.8959,
+   "rot": 0,
+   "texto": "Mateo 27:51",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.0189,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f6ecd8",
+   "opacidad": 0.7
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "id": "demo-en-seco",
+ "nombre": "En seco",
+ "orden": 40,
+ "coleccion": "Escenas de la Biblia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-en-seco",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8243,
+   "y": 0.1063,
+   "w": 0.2973,
+   "rot": 0,
+   "texto": "Los hijos de\nIsrael fueron\npor medio de la\nmar en seco",
+   "familia": "archivo",
+   "peso": 640,
+   "tam": 0.0318,
+   "espaciado": -0.005,
+   "interlinea": 1.12,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#ffffff",
+   "ancho": 88
+  },
+  {
+   "tipo": "texto",
+   "x": 0.825,
+   "y": 0.1743,
+   "w": 0.2959,
+   "rot": 0,
+   "texto": "Éxodo 14:29",
+   "familia": "archivo",
+   "peso": 500,
+   "tam": 0.0203,
+   "espaciado": 0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#ffffff"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.2014,
+   "y": 0.9304,
+   "w": 0.2432,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "archivo",
+   "peso": 640,
+   "tam": 0.0405,
+   "espaciado": -0.01,
+   "interlinea": 1.02,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#ffffff",
+   "ancho": 88,
+   "ligado": "nombre",
+   "ajustar": true
+  }
+ ]
+}

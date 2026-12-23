@@ -518,6 +518,7 @@ function leerPlantillas(archivos) {
   const conId = (pref, lista) => lista.map((e, i) => ({ id: `${pref}-${i}`, z: i, ...e }));
   return buenas.sort(porOrden).map((p) => ({
     id: p.id, nombre: p.nombre, fondo: p.fondo,
+    contra: p.contra || 'fondo', // color del lomo y la contratapa, como ficha de la paleta (materia.js)
     coleccion: hayTexto(p.coleccion) ? p.coleccion.trim() : '',
     credito: Array.isArray(p.credito) ? p.credito.filter(hayTexto) : [],
     elementos: conId(p.id, p.elementos),
@@ -2569,6 +2570,9 @@ export function crearEditor(op) {
     confirmar(true);
     const grupos = new Map();
     const sinVenta = avisoVenta(V.elementos);
+    // El lomo y la contratapa siguen a la plantilla mientras nadie les haya elegido otro color
+    const deAntes = PLANTILLAS.find((p) => p.id === S.creditoPlantilla?.id);
+    if (['fondo', deAntes?.contra].includes(materia.contra())) materia.fijar({ contra: P.contra }, 'externa');
     S.creditoPlantilla = { id: P.id, k, nombre: P.nombre, lineas: creditoPlantilla(P, k), sinVenta };
     S.datos.portada = V.elementos.map((e, i) => {
       const c = clonar(e);
@@ -2606,7 +2610,7 @@ export function crearEditor(op) {
     marcarPlantilla();
   }
   // Muchas plantillas se llaman como su formato («A sangre», «Con franja»): en la cartela dice más la colección
-  const tituloCartela = (id) => { const P = PLANTILLAS.find((p) => p.id === id); return P && (P.coleccion && P.coleccion !== 'Colección Efe1:6' ? P.coleccion : P.nombre); };
+  const tituloCartela = (id) => { const P = PLANTILLAS.find((p) => p.id === id); return P && (P.coleccion && familiaDe(P.coleccion) !== 'efe' ? P.coleccion : P.nombre); };
   // Lo decide medir(), que es quien reparte el sitio
   function colocarCartela() {
     cartela.hidden = !S.cartela;

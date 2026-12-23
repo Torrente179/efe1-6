@@ -1,0 +1,80 @@
+{
+ "id": "demo-la-piedra-revuelta",
+ "nombre": "La piedra revuelta",
+ "orden": 41,
+ "coleccion": "Escenas de la Biblia",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-la-piedra-revuelta",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1076,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "cormorant-garamond",
+   "peso": 500,
+   "tam": 0.1081,
+   "espaciado": -0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f9ead2",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1754,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Y como miraron, ven la piedra revuelta",
+   "familia": "cormorant-garamond",
+   "peso": 500,
+   "tam": 0.0297,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f9ead2",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.2044,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Marcos 16:4",
+   "familia": "cormorant-garamond",
+   "peso": 500,
+   "tam": 0.0216,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f9ead2",
+   "opacidad": 0.85
+  }
+ ]
+}

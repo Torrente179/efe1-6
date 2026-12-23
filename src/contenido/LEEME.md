@@ -245,10 +245,14 @@ Para otro año hay que hacer un archivo nuevo con sus fechas y cambiar las impor
 
 - Las portadas del paso 2 son plantillas `demo-*.json`; cuál lleva cada agenda y con qué `materiales` está en `demos.json`.
   Las que están pensadas para cuero (`demo-herencia`, `demo-salmo-23`) usan lámina y grabado en seco.
-- Las `demo-*` más antiguas (Cumbre, Olivo…) siguen en la bandeja: sus dibujos son las formas `demo-*.svg`, del tamaño
-  de la portada. `demo-cumbre` es además la portada de la primera pantalla.
-- `arte/taller.json` son texturas y dibujos propios (cuero negro, papel antiguo, tinta sobre agua, grano de mostaza),
-  hechos para estas portadas. Van como obra local.
+- La familia Efe1:6 tiene cinco colecciones más: «Escenas de la Biblia», «Tesoros de la Palabra», «Escrito está» y
+  «Cuadros y cielos» (las 51 portadas del 23 de diciembre de 2026) y, al final, «Primeras portadas»: las `demo-*` más
+  antiguas (Cumbre, Olivo…), con sus dibujos `demo-*.svg` del tamaño de la portada. `demo-cumbre` es además la portada
+  de la primera pantalla.
+- Una plantilla puede llevar `"contra"`: el color del lomo y de la contratapa, como ficha de su paleta (`tono0` a
+  `tono4`, `fondo` o `acento`; sin él, `fondo`). En esas 51 sigue a la imagen: si la cambias, revisa paleta y `contra`.
+- `arte/taller.json` son las imágenes hechas para estas portadas: texturas, imágenes 3D propias y fotos CC0 o de dominio
+  público retocadas, cada una con su crédito. Van como obra local, con una maestra de 2100 × 2980.
 - Una forma con `"calada": true` es un dibujo de líneas: en tela y cuero se estampa aunque tenga un texto encima.
 - Una obra con `"fuente": { "tipo": "local" }` se sirve desde `public/arte-local/<id>/` (`mini.jpg`, `pantalla.jpg`,
   `maestra.jpg` y, con `"media": true`, `media.webp`), sin depender de ningún museo.
