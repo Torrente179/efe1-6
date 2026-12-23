@@ -1018,7 +1018,7 @@
 .ed-estrecho .ed-tira { gap: 2px; padding: 0 6px 2px; }
 .ed-estrecho .ed-mini-hoja { width: 54px; }
 .ed-estrecho .ed-mini-pliego { padding: 4px 4px 3px; }
-.ed-estrecho .ed-ajustes { top: auto; left: 6px; right: 6px; bottom: 6px; width: auto; height: 58%; z-index: 25; }
+.ed-estrecho > .ed-ajustes { top: auto; left: 6px; right: 6px; bottom: 6px; width: auto; height: 58%; z-index: 25; }
 .ed-estrecho .ed-ficha-ayuda { top: 52px; left: 6px; right: 6px; width: auto; z-index: 26; }
 
 .ed-raiz.ed-estrecho .ed-contextual,
@@ -1794,3 +1794,105 @@
 .ed-raiz:not(.ed-estrecho) > .ed-escenario { grid-column: 2; grid-row: 1; }
 .ed-raiz:not(.ed-estrecho) > .ed-materia { grid-column: 3; grid-row: 1; }
 .ed-cap-tonos .ed-mat-tono { border: 0; padding: 0; }
+
+/* ---------- Pantalla estrecha: la agenda manda ---------- */
+.ed-tirador { display: none; }
+.ed-estrecho { --cuerpo: 214px; overflow: visible; }
+.ed-estrecho > .ed-escenario { grid-area: 1 / 1; }
+.ed-estrecho > .ed-bandeja { grid-area: 2 / 1; }
+/* Bandeja de dos posiciones: abierta, o recogida con solo las herramientas. Lo que sobra queda bajo la pantalla */
+.ed-estrecho .ed-tirador { position: relative; z-index: 1; flex: none; display: grid; place-items: center; height: 14px; padding: 0; border: 0; background: rgba(0, 0, 0, 0); cursor: grab; touch-action: none; }
+.ed-estrecho .ed-tirador::before { content: ""; position: absolute; inset: -14px 25% -4px; }
+.ed-estrecho .ed-tirador i { width: 36px; height: 4px; border-radius: 2px; background: rgba(21, 21, 23, 0.24); }
+.ed-estrecho .ed-pestanas { flex: none; padding: 0 8px 5px; }
+.ed-estrecho .ed-cuerpo { flex: none; height: var(--cuerpo); }
+.ed-estrecho.ed-recogida .ed-bandeja { margin-bottom: calc(-1 * var(--cuerpo)); }
+.ed-estrecho .ed-panel:not(.ed-panel-plantillas, .ed-panel-extra) { flex: 1; flex-flow: column wrap; align-content: flex-start; height: auto; padding: 10px 12px; }
+.ed-estrecho .ed-panel:not(.ed-panel-plantillas, .ed-panel-extra) > .ed-item, .ed-estrecho .ed-subir { height: 93px; }
+.ed-estrecho .ed-panel-extra { height: 100%; }
+
+/* La lista de partes y el zoom comparten hueco con la barra de lo elegido: nunca van a la vez */
+.ed-raiz.ed-estrecho .ed-contextual, .ed-raiz.ed-estrecho .ed-contextual[hidden] { min-height: 52px; }
+.ed-estrecho .ed-fila-bt { height: 48px; margin: 2px 4px; padding: 2px 6px; border-radius: 24px; }
+.ed-estrecho .ed-fila-bt .ed-bt { min-width: 44px; height: 44px; border-radius: 22px; }
+.ed-estrecho .ed-fila-bt .ed-bt-corto { max-width: 80px; }
+.ed-estrecho .ed-fila-bt .ed-bt-texto { padding: 0 8px; }
+.ed-estrecho .ed-historial { align-items: center; }
+.ed-estrecho .ed-menu button { min-height: 44px; }
+.ed-estrecho .ed-menu kbd { display: none; }
+.ed-estrecho .ed-historial .ed-bt[data-accion="deshacer"], .ed-estrecho .ed-historial .ed-bt[data-accion="rehacer"] { width: 42px; height: 40px; }
+.ed-estrecho .ed-superficies button { padding: 0 9px; }
+.ed-estrecho .ed-tira { order: 5; }
+.ed-estrecho .ed-partes-lista, .ed-estrecho .ed-zoom { bottom: -48px; }
+.ed-estrecho .ed-partes-lista { max-width: calc(100% - 112px); border-radius: 22px; }
+.ed-estrecho .ed-partes-lista button { height: 38px; border-radius: 19px; }
+.ed-estrecho .ed-zoom { border-radius: 22px; }
+.ed-estrecho .ed-zoom .ed-bt { width: 44px; height: 44px; }
+.ed-estrecho.ed-con-barra .ed-partes-lista, .ed-estrecho.ed-con-barra .ed-zoom { visibility: hidden; }
+.ed-estrecho.ed-ampliada .ed-mesa { overflow: visible; clip-path: inset(0 0 -52px); box-shadow: none; }
+
+/* El crédito, en su propia línea y siempre a la vista */
+.ed-estrecho .ed-cartela-pie { position: relative; inset: auto; order: 9; flex: none; width: auto !important; height: auto; min-height: 34px; margin: 0 6px 2px; padding: 3px 10px; border-radius: 12px; }
+
+/* Con el dedo bastan dos asas: tamaño y ancho. Girar es con dos dedos o en «Ajustar» */
+.ed-estrecho .ed-asa:not([data-asa="se"], [data-asa="e"]), .ed-estrecho .ed-tallo { display: none !important; }
+.ed-estrecho .ed-asa[data-asa="se"] { width: 26px; height: 26px; margin: -13px; border-width: 2px; box-shadow: 0 1px 4px rgba(21, 21, 23, 0.3); }
+.ed-estrecho .ed-asa[data-asa="se"]::before { inset: -11px; }
+.ed-estrecho .ed-asa[data-asa="e"] { width: 12px; height: 28px; margin: -14px -6px; border-radius: 6px; }
+.ed-estrecho .ed-asa[data-asa="e"]::before { inset: -8px -16px; }
+.ed-estrecho .ed-fino .ed-asa[data-asa="se"] { translate: 8px 12px; }
+.ed-estrecho .ed-fino .ed-asa[data-asa="e"] { translate: 6px 0; }
+.ed-estrecho .ed-grados { top: -34px; }
+.ed-estrecho.ed-moviendo .ed-mesa { z-index: 31; }
+
+/* Las ventanas del taller ocupan el sitio de la bandeja: la pieza que se cambia nunca queda debajo */
+.ed-estrecho > .ed-taller { grid-area: 2 / 1; position: relative; inset: auto !important; z-index: 8; display: flex; flex-direction: column; width: auto; max-height: 276px; border-radius: 20px; animation: ed-tl-sube 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes ed-tl-sube { from { translate: 0 46px; opacity: 0; } }
+.ed-estrecho > .ed-taller[hidden] { display: none; }
+.ed-estrecho.ed-con-taller > .ed-bandeja, .ed-estrecho.ed-con-taller .ed-parte-cap { visibility: hidden; }
+.ed-estrecho .ed-tl-cab { flex: none; padding: 2px 2px 0 16px; }
+.ed-estrecho .ed-tl-cab .ed-bt { min-width: 44px; height: 40px; }
+.ed-estrecho .ed-tl-cuerpo { flex: 1; min-height: 0; padding: 4px 14px 12px; overflow: hidden auto; overscroll-behavior: contain; }
+.ed-estrecho .ed-tl-grupo + .ed-tl-grupo { margin-top: 8px; }
+.ed-estrecho .ed-tl-grupo h4 { margin-bottom: 4px; }
+.ed-estrecho .ed-tl-fichas { gap: 6px; grid-template-columns: repeat(8, minmax(0, 40px)); justify-content: space-between; }
+.ed-estrecho .ed-tl-oro, .ed-estrecho .ed-tl-pie button { min-height: 44px; border-radius: 22px; }
+.ed-estrecho .ed-tl-pie button + button { width: 44px; }
+.ed-estrecho .ed-taller[data-tipo="color"] .ed-tl-cuerpo { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px 8px; }
+.ed-estrecho .ed-taller[data-tipo="color"] .ed-tl-cuerpo > * { flex: 0 0 100%; margin: 0; }
+.ed-estrecho .ed-taller[data-tipo="color"] .ed-tl-cuerpo > :is(.ed-tl-oro, .ed-tl-pie) { flex: 1 1 0; }
+.ed-estrecho .ed-tl-oro { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; line-height: 1.2; }
+.ed-estrecho .ed-tl-oro i { grid-row: 1 / 3; }
+.ed-estrecho .ed-tl-oro span:last-child { grid-row: 1 / 3; }
+.ed-estrecho .ed-tl-oro small { margin: 0; font-size: 11.5px; }
+.ed-estrecho .ed-tl-pie button { white-space: nowrap; }
+@media (pointer: coarse) { .ed-estrecho [data-tl="gotero"] { display: none; } }
+.ed-estrecho .ed-tl-toda { padding-top: 10px; }
+.ed-estrecho .ed-tl-cuerpo:has(.ed-tl-mezcla) > :is(.ed-tl-grupo, .ed-tl-oro) { display: none; }
+.ed-estrecho .ed-tl-cuerpo:has(.ed-tl-mezcla) .ed-tl-pie { margin-top: 0; }
+.ed-estrecho .ed-tl-tono { height: 30px; border-radius: 15px; }
+.ed-estrecho .ed-tl-vari { display: flex; gap: 10px; margin: 0 -14px; padding: 4px 14px 2px; overflow: auto hidden; scrollbar-width: none; touch-action: pan-x; }
+.ed-estrecho .ed-tl-vari button { flex: none; width: 76px; }
+.ed-estrecho .ed-tl-carril { grid-template-columns: 44px 1fr 44px; }
+.ed-estrecho .ed-tl-carril > div, .ed-estrecho .ed-tl-paso { width: 100%; height: 44px; }
+.ed-estrecho .ed-tl-carril > div { touch-action: pan-y; }
+@media (prefers-reduced-motion: reduce) { .ed-estrecho > .ed-taller { animation: none; } }
+/* Con poco alto, lo que no se está usando deja su sitio a la agenda */
+.ed-bajo { --cuerpo: 162px; }
+.ed-bajo .ed-panel-plantillas { height: 124px; padding: 9px 14px 6px; }
+.ed-bajo .ed-panel-plantillas .ed-rotulo, .ed-bajo .ed-pie-plantilla { display: none; }
+.ed-bajo .ed-panel:not(.ed-panel-plantillas, .ed-panel-extra) > .ed-item, .ed-bajo .ed-subir { height: 65px; }
+.ed-bajo .ed-panel:not(.ed-panel-plantillas, .ed-panel-extra) > :is(.ed-item-vers, .ed-item-mod) { height: 136px; }
+.ed-raiz.ed-bajo:not(.ed-recogida, .ed-con-barra) .ed-contextual[hidden], .ed-raiz.ed-bajo.ed-con-taller .ed-contextual, .ed-raiz.ed-bajo.ed-con-taller .ed-contextual[hidden] { display: none !important; }
+.ed-bajo:not(.ed-recogida) .ed-partes-lista, .ed-bajo:not(.ed-recogida) .ed-zoom, .ed-bajo.ed-con-taller .ed-partes-lista, .ed-bajo.ed-con-taller .ed-zoom { visibility: hidden; }
+.ed-bajo > .ed-taller { max-height: 204px; }
+.ed-bajo > .ed-taller:has(.ed-tl-mezcla) { max-height: 262px; }
+.ed-bajo .ed-tl-plano { height: 84px; }
+.ed-estrecho .ed-cap-tonos .ed-mat-tono { width: 36px; height: 36px; }
+@media (max-width: 380px) {
+  #h-mesa .trabajo-cab .mini { padding: 0 10px; font-size: 13.5px; }
+  #h-mesa .trabajo-cab .boton { padding: 0 14px; }
+  #h-mesa .trabajo-cab .boton::after { display: none; }
+}
+.ed-bajo .ed-tl-grupo h4 { display: none; }
+.ed-bajo .ed-tl-cab .ed-bt { height: 36px; }

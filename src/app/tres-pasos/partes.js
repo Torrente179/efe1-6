@@ -468,7 +468,7 @@ export function crearPartes(e) {
     /** Hueco que la mesa debe dejar libre alrededor de la superficie. */
     reservas() {
       const portada = enPortada();
-      return { abajo: portada ? (medidas ? 96 : e.estrecho() ? 62 : 78) : (medidas ? 64 : 0), lados: medidas ? 62 : (portada ? 10 : 0) };
+      return { abajo: portada ? (medidas ? 96 : e.estrecho() ? 22 : 78) : (medidas ? 64 : 0), lados: medidas ? 62 : (portada ? 10 : 0) };
     },
     refrescar: () => pintar(true),
     pintarPrecio,

@@ -365,7 +365,8 @@ export function crearTaller(e) {
       const W = e.esASangre(c) ? L : Math.min((L * 0.84) / ancho, (L * 0.84) / h);
       const lado = cajas[i].firstElementChild;
       Object.assign(lado.style, { width: W + 'px', height: W / e.prop() + 'px', left: L / 2 - W / 2 + 'px', top: L / 2 - W / e.prop() / 2 + 'px' });
-      cajas[i].style.background = e.fondoBajo(el) || '#e9e4d8';
+      // Sobre una foto no hay un color que copiar: el fondo de la muestra es el que deje ver la pieza
+      cajas[i].style.background = e.fondoBajo(el) || (e.esTexto(c) && (especial(c.color) || contraste(plano(c.color), '#e9e4d8') < 2.5) ? '#2a2d36' : '#e9e4d8');
       c.x = 0.5; c.y = 0.5; c.rot = 0;
       if (e.esTexto(c)) { c.alin = 'centro'; c.w = Math.max(c.w, ancho * 1.05); }
       e.pintarElementos(lado, [c], e.ctxMuestra());
@@ -513,16 +514,15 @@ export function crearTaller(e) {
     ajustar: { nombre: 'Ajustar', html: htmlAjustar, vale: () => camposDe(seleccion().filter((x) => !x.bloqueado)).length > 0, luego: pintarCarriles },
     alinear: { nombre: 'Alinear', html: htmlAlinear, vale: () => seleccion().length > 0 }
   };
+  // En pantalla estrecha la ventana ocupa el sitio de la bandeja y la agenda se acomoda a lo que queda
+  const mudar = (cambio) => { if (S.estrecho) e.alCambiarSitio(cambio); else { cambio(); colocar(); } };
   function abrir(tipo, op = {}) {
     if (ab && ab.tipo === tipo && !op.portada && !op.fijo) { cerrar(true); return; }
     if (ab) cerrar();
     ab = { tipo, ids: ids(seleccion()).join(), portada: op.portada || null, ancla: op.ancla || null, toda: false };
     if (!TIPOS[tipo].vale()) { ab = null; return; }
     if (S.estrecho) { if (pop.parentNode !== raiz) raiz.append(pop); } else if (pop.parentNode !== escenario) escenario.append(pop);
-    pintar();
-    pop.hidden = false;
-    raiz.classList.add('ed-con-taller');
-    if (S.estrecho) e.alCambiarSitio(); else colocar();
+    mudar(() => { pintar(); pop.hidden = false; raiz.classList.add('ed-con-taller'); });
     marcarBoton();
     if (op.foco) enfocarPrimero();
   }
@@ -548,10 +548,7 @@ export function crearTaller(e) {
     if (mezcla && mezcla.usado) guardarMio(mezcla.usado);
     mezcla = null;
     ab = null;
-    pop.hidden = true;
-    pop.innerHTML = '';
-    raiz.classList.remove('ed-con-taller');
-    if (S.estrecho) e.alCambiarSitio();
+    mudar(() => { pop.hidden = true; pop.innerHTML = ''; raiz.classList.remove('ed-con-taller'); });
     marcarBoton();
     if (conFoco) e.enfocar();
   }
@@ -731,8 +728,7 @@ export function crearTaller(e) {
       if (que === 'cerrar') cerrar(true);
       else if (que === 'mezclar') {
         if (mezcla) { if (mezcla.usado) guardarMio(mezcla.usado); mezcla = null; } else { const a = actual(); mezcla = { hsv: hsvDe(especial(a) ? '#b8943f' : plano(a)), usado: '' }; }
-        pintar();
-        if (S.estrecho) e.alCambiarSitio(); else colocar();
+        mudar(pintar);
         pop.querySelector('[data-tl="mezclar"]').focus({ preventScroll: true });
       } else if (que === 'gotero') {
         new window.EyeDropper().open().then(({ sRGBHex }) => {

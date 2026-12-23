@@ -266,7 +266,7 @@ export function crearManos(e) {
 
   // Mover una o varias piezas
   function gestoMover(ev, clic) {
-    let els; let ini; let caja; let clase; let L; let r0; let armado = false; let sacado = false; let zona = null;
+    let els; let ini; let caja; let clase; let L; let r0; let armado = false; let sacado = false; let zona = null; let encima = false;
     const hx = crearIman(ev.pointerType === 'touch' ? 12 : 8, ev.pointerType === 'touch' ? 18 : 13);
     const hy = crearIman(ev.pointerType === 'touch' ? 12 : 8, ev.pointerType === 'touch' ? 18 : 13);
     const p0 = aAgenda(ev.clientX, ev.clientY);
@@ -316,6 +316,8 @@ export function crearManos(e) {
         const antes = armado;
         armado = zona ? zona.contiene(g.x, g.y) : !g.tactil && lejos > (armado ? 36 : 56);
         if (armado !== antes) alArmar();
+        // Con la mano fuera de la agenda la pieza va por encima de todo: el borde de la tapa no la corta
+        if (encima !== (armado || lejos > 0)) { encima = armado || lejos > 0; subir(); }
         if (armado) mano = [x - p0[0], y - p0[1]];
         else mano = [conGoma(cx + x - p0[0], Math.min(0, cx), Math.max(S.W, cx), 90) - cx, conGoma(cy + y - p0[1], Math.min(0, cy), Math.max(S.H, cy), 90) - cy];
         const suelto = armado || g.libre || Math.hypot(vx, vy) > 900;
@@ -380,16 +382,17 @@ export function crearManos(e) {
         pintarGuias(null, null);
         limpiarZona();
         if (armado) { armado = false; alArmar(); }
+        if (encima) { encima = false; subir(); }
         for (const p of ini) { p.mano = false; p.t = 0; p.X.fijar(clase.asentar); p.Y.fijar(clase.asentar); p.X.meta = p.bx; p.Y.meta = p.by; p.E.meta = 1; p.I.meta = 0; p.X.v = 0; }
         motor.poner(tareaPiezas);
       }
     };
+    function subir() { for (const p of ini) { if (encima) viajera.append(p.n); else if (p.n.parentNode === viajera) capaEl.append(p.n); } }
     function limpiarZona() { if (zona) zona.quitar(); zona = null; }
     function alArmar() {
       if (zona) zona.armar(armado);
       for (const p of ini) {
         p.E.meta = armado ? 0.92 : 1;
-        if (armado) viajera.append(p.n); else if (p.n.parentNode === viajera) capaEl.append(p.n);
       }
       if (!zona) { chapa.hidden = !armado; chapa.textContent = els.length > 1 ? `Suelta para quitar ${els.length} piezas` : 'Suelta para quitar'; }
       marco.classList.toggle('ed-marco-fuera', armado);

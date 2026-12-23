@@ -1501,6 +1501,7 @@ export function crearEditor(op) {
   raiz.setAttribute('data-teclas-propias', '');
   raiz.innerHTML = `
     <aside class="ed-bandeja" aria-label="Bandeja de elementos">
+      <button type="button" class="ed-tirador" aria-expanded="true" aria-label="Recoger la bandeja"><i></i></button>
       <div class="ed-pestanas" role="tablist" aria-label="Herramientas"></div>
       <div class="ed-cuerpo">
         <div class="ed-catalogo" hidden>
@@ -1586,6 +1587,8 @@ export function crearEditor(op) {
   const lazo = q('.ed-lazo');
   const roce = q('.ed-roce');
   const barra = q('.ed-contextual');
+  const bandeja = q('.ed-bandeja');
+  const tirador = q('.ed-tirador');
   const filaBarra = q('.ed-fila-bt');
   const tira = q('.ed-tira');
   // Medidas y capas se abre sobre la columna de materiales: la agenda no se mueve ni se encoge
@@ -1949,6 +1952,7 @@ export function crearEditor(op) {
     pintarMarco();
     pintarBarra();
     pintarAjustes();
+    if (S.sup === 'portada' && creditoEscrito != null) revisarCredito();
   }
 
   function medir() {
@@ -1958,11 +1962,18 @@ export function crearEditor(op) {
       S.estrecho = estrecho;
       raiz.classList.toggle('ed-estrecho', estrecho);
       fis.ubicar(estrecho);
+      if (!estrecho && S.recogida) recoger(false, true);
       S.altura = 0;
       if (S.bandejaLista) pintarBandeja();
+      requestAnimationFrame(() => S.vivo && pintarBarra());
     }
+    // Poco alto (un celular con las barras del navegador): la bandeja es más baja y se recoge al elegir
+    S.bajo = estrecho && raiz.clientHeight < 640;
+    raiz.classList.toggle('ed-bajo', S.bajo);
     const m = estrecho ? 12 : 30;
     const hueco = fis.reservas();
+    // En pantalla estrecha el crédito tiene su propia línea: se pone antes de medir lo que queda para la mesa
+    if (estrecho) { S.cartela = !cartela.dataset.vacia && S.sup === 'portada' && !externa ? 'pie' : ''; colocarCartela(); }
     const aw = mesa.clientWidth - m * 2 - hueco.lados * 2;
     let ah = mesa.clientHeight - m * 2 - (estrecho ? 0 : 8) - hueco.abajo;
     if (aw <= 0 || ah <= 0) return;
@@ -2037,6 +2048,39 @@ export function crearEditor(op) {
     medir();
   }
 
+  // Pantalla estrecha: la agenda cambia de tamaño cuando la bandeja o una ventana cambian de alto. Se
+  // recoloca de una vez y se muestra yendo de donde estaba a donde queda, solo con transformaciones
+  const viajes = new Set();
+  const terminarViajes = () => { for (const v of [...viajes]) v.finish(); viajes.clear(); };
+  function acomodar(cambio) {
+    const quien = S.estrecho && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? [cajaSup, bandeja, barra, cartela, q('.ed-partes-lista'), q('.ed-zoom')].filter((n) => n && n.offsetWidth).map((n) => [n, n.getBoundingClientRect()]) : [];
+    terminarViajes();
+    if (cambio) cambio();
+    medir();
+    const pasos = quien.map(([n, a]) => {
+      const b = n.getBoundingClientRect();
+      return [n, a.left + a.width / 2 - b.left - b.width / 2, n === cajaSup ? a.top + a.height / 2 - b.top - b.height / 2 : a.top - b.top, n === cajaSup && b.width ? a.width / b.width : 1, b.width];
+    });
+    for (const [n, dx, dy, k, ancho] of pasos) {
+      if (!ancho || Math.abs(dx) + Math.abs(dy) + Math.abs(k - 1) * 100 < 1) continue;
+      const v = n.animate([{ translate: `${dx}px ${dy}px`, scale: String(k) }, { translate: '0 0', scale: '1' }], { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      viajes.add(v);
+      v.onfinish = () => viajes.delete(v);
+    }
+  }
+  function recoger(si, sinViaje) {
+    const cambio = () => {
+      S.recogida = si;
+      bandeja.style.translate = '';
+      raiz.classList.toggle('ed-recogida', si);
+      q('.ed-cuerpo').inert = si;
+      tirador.setAttribute('aria-expanded', String(!si));
+      tirador.setAttribute('aria-label', si ? 'Abrir la bandeja' : 'Recoger la bandeja');
+    };
+    if (sinViaje) cambio(); else acomodar(cambio);
+  }
+
   function pintarMarco() {
     const els = seleccion().filter((e) => !e.oculto);
     if (!els.length || !S.W) { marco.hidden = true; return; }
@@ -2059,7 +2103,8 @@ export function crearEditor(op) {
     s.transform = `translate(-50%, -50%) rotate(${rot}deg)`;
     marco.dataset.lados = lados;
     marco.classList.toggle('ed-fijo', els.every((e) => e.bloqueado) || !!S.editando);
-    marco.classList.toggle('ed-chico', wp < 44 || hp < 30);
+    marco.classList.toggle('ed-chico', S.estrecho ? wp < 44 : wp < 44 || hp < 30);
+    marco.classList.toggle('ed-fino', Math.min(wp, hp) < 44);
   }
 
   function rozar(el) {
@@ -2305,7 +2350,7 @@ export function crearEditor(op) {
       },
       fijarCampo: aplicarCampo,
       alAjustar() { sincronizarAjustes(); pintarBarra(); },
-      alCambiarSitio: () => medir()
+      alCambiarSitio: (cambio) => acomodar(cambio)
     });
     pintarBarra();
   });
@@ -2699,11 +2744,24 @@ export function crearEditor(op) {
 
   // Autor y obra de la plantilla elegida, en una cartela sobre la mesa. No se imprime en la agenda. El
   // crédito va entero, sin recortar: varias licencias piden la línea exacta
-  function pintarCredito() {
+  // Sale de las obras que hay de verdad en la portada, no solo de la plantilla: así también lo lleva un
+  // diseño guardado que se vuelve a abrir. Las licencias CC BY piden decir si la imagen se cambió
+  function creditoVivo() {
+    const els = S.datos.portada.filter((e) => !e.oculto);
     const c = S.creditoPlantilla;
-    const vale = !!c && c.lineas.length > 0;
+    const P = c && PLANTILLAS.find((p) => p.id === c.id);
+    const lineas = [...new Set([...artesDe(els).map((id) => creditoObra(OBRAS[id])).filter(Boolean), ...((P && P.credito) || [])])];
+    const cambiada = els.some((e) => e.arte && OBRAS[e.arte] && /^CC BY/i.test(OBRAS[e.arte].licencia || '') && (e.filtro || Object.keys(e.ajustes || {}).length > 0));
+    return { id: c ? c.id : '', nombre: c ? c.nombre : 'Imagen de tu portada', lineas, cambiada, sinVenta: avisoVenta(els) };
+  }
+  let creditoEscrito = null;
+  function revisarCredito() { if (JSON.stringify(creditoVivo()) !== creditoEscrito) pintarCredito(); }
+  function pintarCredito() {
+    const c = creditoVivo();
+    creditoEscrito = JSON.stringify(c);
+    const vale = c.lineas.length > 0;
     cartela.dataset.vacia = vale ? '' : '1';
-    cartela.innerHTML = vale ? `<b>${esc(tituloCartela(c.id) || c.nombre)}</b>` + c.lineas.map((l) => `<span>${esc(l)}</span>`).join('')
+    cartela.innerHTML = vale ? `<b>${esc(tituloCartela(c.id) || c.nombre)}</b>` + c.lineas.map((l) => `<span>${esc(l)}</span>`).join('') + (c.cambiada ? '<span>Imagen adaptada</span>' : '')
       + (c.sinVenta === 'pendiente' ? '<span class="ed-sin-venta ed-pendiente">Vista previa · licencia pendiente: esta foto es de pago, su licencia no se ha comprado y no se puede pedir.</span>'
         : c.sinVenta ? '<span class="ed-sin-venta">Solo para ver: esta foto es de un parque nacional y todavía no se puede pedir.</span>' : '')
       + '<a class="ed-creditos" href="/creditos" target="_blank" rel="noopener">Créditos y licencias</a>' : '';
@@ -2741,6 +2799,7 @@ export function crearEditor(op) {
   let barraEscrita = '';
   function pintarBarra() {
     const els = seleccion();
+    raiz.classList.toggle('ed-con-barra', els.length > 0 && S.W > 0);
     if (!els.length || !S.W) { barra.hidden = true; barraEscrita = ''; filaBarra.innerHTML = ''; if (taller) taller.refrescar(); return; }
     const bt = (accion, etiqueta, dentro, extra = '') => `<button type="button" class="ed-bt" data-accion="${accion}" aria-label="${etiqueta}" title="${etiqueta}" ${extra}>${dentro}</button>`;
     const bv = (tipo, etiqueta, dentro, extra = '') => `<button type="button" class="ed-bt ed-bt-texto" data-taller="${tipo}" aria-haspopup="dialog" aria-expanded="false" title="${etiqueta}" ${extra}>${dentro}</button>`;
@@ -2769,7 +2828,8 @@ export function crearEditor(op) {
       const mismo = !varias || textos || fotos;
       if (mismo && !(fotos && ctx.estampa) && els[0].tipo !== 'modulo') p.push(bv('variar', 'Otras versiones de esta pieza', 'Variar'));
       if (varias && !textos) p.push(bv('alinear', 'Alinear y repartir', 'Alinear'));
-      if (mismo) p.push(bv('ajustar', 'Sombra, contorno, luz, giro…', 'Ajustar'));
+      // En el celular, los ajustes de un texto se abren tocando su tamaño o en «Más»
+      if (mismo && !(textos && S.estrecho)) p.push(bv('ajustar', 'Sombra, contorno, luz, giro…', 'Ajustar'));
       const ppp = fotos && !varias ? pppDe(els[0]) : 0;
       if (ppp && ppp < 200) p.push(`<span class="ed-aviso-ppp" title="Impresa a este tamaño se verá borrosa. Hazla más pequeña o sube una foto más grande.">Poca resolución: ${ppp} ppp</span>`);
       p.push('<i class="ed-sep"></i>');
@@ -2971,7 +3031,7 @@ export function crearEditor(op) {
     const it = (accion, texto, atajo = '', extra = '') => `<button type="button" role="menuitem" data-accion="${accion}" ${extra}><span>${texto}</span><kbd>${atajo}</kbd></button>`;
     const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     const cliente = els.length === 1 && els[0].tipo === 'imagen' && !els[0].arte;
-    menu.innerHTML = (bloqueados ? '' : it('duplicar', 'Duplicar', mod + 'D') + (cliente ? it('cambiar-foto', 'Cambiar la foto') : '') + it('copiar-estilo', 'Copiar estilo') + it('pegar-estilo', 'Pegar estilo', '', S.estilo ? '' : 'disabled')
+    menu.innerHTML = (bloqueados ? '' : it('duplicar', 'Duplicar', mod + 'D') + (cliente ? it('cambiar-foto', 'Cambiar la foto') : '') + (S.estrecho && els.every(esTexto) ? it('taller-ajustar', 'Ajustar') : '') + it('copiar-estilo', 'Copiar estilo') + it('pegar-estilo', 'Pegar estilo', '', S.estilo ? '' : 'disabled')
       + '<i></i>' + it('frente', 'Traer al frente') + it('atras', 'Enviar atrás') + '<i></i>')
       + it('bloquear', bloqueados ? 'Desbloquear' : 'Bloquear') + (bloqueados ? '' : it('borrar', 'Borrar', 'Supr')) + '<i></i>' + it('ajustes', 'Medidas y capas');
     menu.hidden = false;
@@ -2995,8 +3055,10 @@ export function crearEditor(op) {
   function pintarAyuda() {
     const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
     fichaAyuda.innerHTML = `<div class="ed-aj-cab"><b>Ayuda</b><button type="button" class="ed-bt" data-accion="ayuda" aria-label="Cerrar ayuda">${icono('cerrar')}</button></div>
-      <ol class="ed-consejos"><li>Arrastra cualquier cosa de la bandeja a la portada o a la página. Un clic también la añade.</li><li>Doble clic en un texto para escribir. Las esquinas cambian el tamaño y el asa de arriba gira.</li><li>El botón «Más» abre los ajustes: medidas en milímetros, efectos y la lista de capas.</li></ol>
-      <dl class="ed-atajos">${[[`${mod} Z`, 'Deshacer'], [`${mod} Mayús Z`, 'Rehacer'], [`${mod} D`, 'Duplicar'], [`${mod} C / V`, 'Copiar y pegar'], [`${mod} G`, 'Agrupar'], ['Supr', 'Borrar'], ['Flechas', 'Mover (con Mayús, más)'], ['Tab', 'Elemento siguiente'], ['Esc', 'Quitar la selección'], [`${mod} + rueda`, 'Acercar y alejar'], ['Espacio + arrastrar', 'Mover la mesa'], ['Clic derecho', 'Menú del elemento']].map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
+      <ol class="ed-consejos">${(S.estrecho
+        ? ['Toca una pieza para elegirla y arrástrala. Con dos dedos la agrandas y la giras a la vez.', 'Doble toque en un texto para escribir. En una foto, para acomodarla dentro de su marco.', '«Variar» propone otras versiones: desliza el dedo por ellas y se prueban en tu portada. El tamaño también se desliza.', 'Con un color puedes salir de la ventana y soltarlo sobre cualquier pieza.', 'Para quitar una pieza, arrástrala hasta la zona de abajo.']
+        : ['Arrastra cualquier cosa de la bandeja a la agenda, o haz clic para añadirla. Si lanzas una pieza hacia una guía, encaja sola.', 'Doble clic en un texto para escribir. En una foto, para acomodarla dentro de su marco.', '«Variar» propone otras versiones: pasa por encima y se prueban en tu portada. El tamaño se cambia deslizando sobre su número.', 'Con un color puedes salir de la ventana y soltarlo sobre cualquier pieza, la tapa o la cinta.', 'Para quitar una pieza, arrástrala fuera de la agenda.']).map((t) => `<li>${t}</li>`).join('')}</ol>
+      <dl class="ed-atajos">${[[`${mod} Z`, 'Deshacer'], [`${mod} Mayús Z`, 'Rehacer'], [`${mod} D`, 'Duplicar'], [`${mod} C / V`, 'Copiar y pegar'], [`${mod} G`, 'Agrupar'], ['V', 'Ver variaciones'], ['Intro', 'Escribir o acomodar la foto'], ['Supr', 'Borrar'], ['Flechas', 'Mover (con Mayús, más)'], ['Tab', 'Elemento siguiente'], ['Esc', 'Quitar la selección'], [`${mod} + rueda`, 'Acercar y alejar'], ['Espacio + arrastrar', 'Mover la mesa'], ['Clic derecho', 'Menú del elemento']].map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('')}</dl>`;
   }
 
   // ----- acciones -----
@@ -3489,8 +3551,58 @@ export function crearEditor(op) {
   oir(pestanasEl, 'click', (ev) => {
     const b = ev.target.closest('[data-pestana]');
     if (!b) return;
+    // En pantalla estrecha, tocar la herramienta que ya está abierta recoge la bandeja; cualquiera la abre
+    const abierta = b.getAttribute('aria-selected') === 'true';
+    if (S.estrecho && abierta) { recoger(!S.recogida); return; }
     S.pestana[clavePestana()] = b.dataset.pestana;
     pintarBandeja();
+    if (S.estrecho && S.recogida) recoger(false);
+  });
+
+  // El tirador de la bandeja: sigue al dedo y se decide por el impulso o por la mitad del recorrido
+  let tiron = null;
+  oir(tirador, 'pointerdown', (ev) => {
+    if (!S.estrecho || tiron) return;
+    terminarViajes();
+    tirador.setPointerCapture(ev.pointerId);
+    const largo = q('.ed-cuerpo').offsetHeight;
+    tiron = { id: ev.pointerId, y0: ev.clientY, y: ev.clientY, t: ev.timeStamp, v: 0, largo, movido: false };
+  });
+  oir(tirador, 'pointermove', (ev) => {
+    if (!tiron || ev.pointerId !== tiron.id) return;
+    const dt = ev.timeStamp - tiron.t;
+    if (dt > 0) tiron.v = tiron.v * 0.4 + ((ev.clientY - tiron.y) / dt) * 0.6;
+    tiron.y = ev.clientY;
+    tiron.t = ev.timeStamp;
+    if (Math.abs(tiron.y - tiron.y0) > 5) tiron.movido = true;
+    if (tiron.movido) bandeja.style.translate = `0 ${limitar(tiron.y - tiron.y0, S.recogida ? -tiron.largo : 0, S.recogida ? 0 : tiron.largo)}px`;
+  });
+  const soltarTirador = (ev) => {
+    if (!tiron || ev.pointerId !== tiron.id) return;
+    const t = tiron;
+    tiron = null;
+    if (!t.movido) return;
+    sinToque = performance.now();
+    const corrido = t.y - t.y0;
+    const pasa = Math.abs(t.v) > 0.35 ? (S.recogida ? t.v < 0 : t.v > 0) : Math.abs(corrido) > t.largo / 2 && (S.recogida ? corrido < 0 : corrido > 0);
+    recoger(ev.type !== 'pointercancel' && pasa ? !S.recogida : S.recogida);
+  };
+  let sinToque = -1e4;
+  oir(tirador, 'pointerup', soltarTirador);
+  oir(tirador, 'pointercancel', soltarTirador);
+  oir(tirador, 'click', () => { if (performance.now() - sinToque > 350) recoger(!S.recogida); });
+
+  // La primera vez que se toca una pieza la bandeja se recoge, para que la agenda crezca. Espera a que no
+  // haya un segundo toque, que es escribir, y no vuelve a hacerlo sola
+  let esperaRecoger = 0;
+  oir(raiz, 'pointerdown', () => { clearTimeout(esperaRecoger); terminarViajes(); }, true);
+  oir(mesa, 'pointerup', () => {
+    if (!S.estrecho || S.recogida || (S.recogioSola && !S.bajo)) return;
+    esperaRecoger = setTimeout(() => {
+      if (!S.vivo || !S.estrecho || S.recogida || S.editando || !seleccion().length || (manos && manos.ocupada())) return;
+      S.recogioSola = true;
+      recoger(true);
+    }, 400);
   });
 
   // Arrastrar desde la bandeja: con ratón o lápiz al instante; con el dedo, tras una pulsación larga
@@ -3573,6 +3685,7 @@ export function crearEditor(op) {
     if (arrastroBandeja) { arrastroBandeja = false; return; }
     anadir(it.dataset.clase, it.dataset.clave);
     if (ev.detail > 0) enfocar();
+    if (S.bajo && !S.recogida) recoger(true);
   });
 
   // ----- superficies y tira de pliegos -----
@@ -3788,6 +3901,7 @@ export function crearEditor(op) {
       S.vivo = false;
       clearTimeout(reloj);
       clearTimeout(relojAviso);
+      clearTimeout(esperaRecoger);
       if (manos) manos.destruir();
       if (taller) taller.destruir();
       for (const a of artes.values()) URL.revokeObjectURL(a.url);
