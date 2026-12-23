@@ -21,7 +21,7 @@ const IMPRESAS = { mate: 'mate', terciopelo: 'terciopelo', lino: 'lino' };
 export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, sonido }) {
   let codigo = null, motor = null, vestido = null, lienzo = null;
   let modo = 'css', turno = 0, fis = {}, fisPuesto = '', artePuesto = null, tapaPuesta = null;
-  let caliente = false, lista = [], medidaTaco = 0, marcoPagina = null, enPantalla = false;
+  let caliente = null, lista = [], medidaTaco = 0, marcoPagina = null, enPantalla = false;
   const oyentes = new Set();
   const escena = contenedor.querySelector('.pm-enc');
   const sirve = () => fis.encuadernacion === 'libro' && conWebgl2();
@@ -60,8 +60,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
     pintando = false;
   }
 
-  async function montar() {
-    const c = await bajar();
+  function crear(c) {
     lista = paginas();
     if (motor && (Math.abs(medidaTaco - fis.tacoMm) > 0.05 || motor.hojas !== lista.length / 2 + 1)) desmontar();
     if (!motor) {
@@ -84,14 +83,19 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
       motor.atender(false); motor.mostrar(false);
       vestido = c.crearVestido(motor, { tactil: TACTIL });
       fisPuesto = ''; artePuesto = null; marcoPagina = null;
+      caliente = Promise.race([motor.calentar(), new Promise((r) => setTimeout(r, 2500))]);
     }
+  }
+  async function montar() {
+    const c = await bajar();
+    crear(c);
     ajustar();
     await vestir(c);
-    if (!caliente) { caliente = true; await Promise.race([motor.calentar(), new Promise((r) => setTimeout(r, 2500))]); }
+    await caliente;
   }
   function desmontar() {
     vestido?.destruir(); motor?.destruir(); lienzo?.remove();
-    motor = vestido = lienzo = null; pedidas.length = 0; caliente = false;
+    motor = vestido = lienzo = null; pedidas.length = 0; caliente = null;
   }
 
   // ---------- con qué va vestida ----------
@@ -204,8 +208,15 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
   const es3d = () => modo === '3d';
   return {
     ...enc,
-    /** Baja el código con la página quieta, para que esté al llegar */
-    preparar() { if (sirve()) bajar().catch(() => {}); },
+    /** Baja el código y arma el motor con la página quieta, para que al llegar no trabe la entrada */
+    async preparar() {
+      if (motor || !sirve()) return;
+      try {
+        const c = await bajar();
+        await new Promise((r) => ('requestIdleCallback' in window ? requestIdleCallback(r, { timeout: 4000 }) : setTimeout(r, 600)));
+        if (!motor && sirve()) crear(c);
+      } catch { /* se intenta otra vez al llegar */ }
+    },
     reproducir() {
       salir();
       // la portada se copia mientras se arma, no al final
