@@ -79,6 +79,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
   const centroX = (e) => (base > 0 ? X + lerp(c0.x, -12, e) : X + lerp(Qpi[0] + Q0[0] - c0.x, -12, e));
 
   // ---------- hojas ----------
+  let rafaga = null;
   const reserva = [];
   const nuevaMalla = () => { const m = reserva.pop() || cuerpo.crearHoja(); m.visible = true; return m; };
   const guardarMalla = (m) => { m.visible = false; m.userData.hoja = null; reserva.push(m); };
@@ -114,21 +115,25 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     return p.tex;
   }
   const BL = arribaDer.material.userData.u.cara.value;
-  function vestir(malla, i, j = i) {
-    const u = malla.material.userData.u;
-    u.cara.value = textura(2 * i) || BL; u.dorso.value = textura(2 * j + 1) || BL; u.semilla.value = (i * 7.31) % 5;
+  // En una ráfaga nadie alcanza a leer las hojas que corren: llevan una página ya pintada en vez de
+  // pintar catorce en medio segundo, que se notaría como un tirón
+  const suplente = [null, null];
+  const deMano = (n) => { const t = paginas.get(n)?.tex; if (t) { suplente[n & 1] = t; return t; } return suplente[n & 1]; };
+  function vestir(malla, i, j = i, corre = false) {
+    const u = malla.material.userData.u, cara = corre ? deMano : textura;
+    u.cara.value = cara(2 * i) || BL; u.dorso.value = cara(2 * j + 1) || BL; u.semilla.value = (i * 7.31) % 5;
   }
   function vestirHojas() {
-    const d = izq + enAire();
-    if (d < N) vestir(arribaDer, d);
-    if (izq > 0) vestir(arribaIzq, izq - 1);
-    for (const h of vuelo) vestir(h.malla, h.i, h.i + h.grupo - 1);
+    const d = izq + enAire(), corre = !!rafaga || vuelo.some((h) => h.rapida);
+    if (d < N) vestir(arribaDer, d, d, corre);
+    if (izq > 0) vestir(arribaIzq, izq - 1, izq - 1, corre);
+    for (const h of vuelo) vestir(h.malla, h.i, h.i + h.grupo - 1, !!h.rapida);
   }
   let previo = 0;
-  function anticipar() {
+  function anticipar(iz = izq, d = izq + enAire()) {
     // las vecinas se preparan con el hilo libre, de a una
     clearTimeout(previo);
-    const d = izq + enAire(), lista = [2 * d, 2 * d + 1, 2 * d + 2, 2 * d + 3, 2 * izq - 1, 2 * izq - 2, 2 * izq - 3, 2 * d + 4].filter((n) => n >= 0 && n < 2 * N && !paginas.has(n));
+    const lista = [2 * d, 2 * d + 1, 2 * d + 2, 2 * d + 3, 2 * iz - 1, 2 * iz - 2, 2 * iz - 3, 2 * d + 4].filter((n) => n >= 0 && n < 2 * N && !paginas.has(n));
     const una = () => { const n = lista.shift(); if (n === undefined) return; textura(n); previo = setTimeout(una, 40); };
     previo = setTimeout(una, 60);
   }
@@ -235,12 +240,13 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     const cuantas = Math.min(total, 7), T = cuantas > 3 ? 0.44 : 0.52;
     let queda = total;
     const pasos = [];
+    for (const n of [2, 3, 4, 5]) deMano(n);
+    anticipar(n, n);                                       // el pliego de llegada, mientras corren
     for (let k = 0; k < cuantas; k++) { const g = Math.ceil(queda / (cuantas - k)); pasos.push(g); queda -= g; }
     pasos.sort((a, b) => b - a);
     rafaga = { signo, pasos, t: 0, cada: cuantas > 1 ? 0.075 : 0, dur: T };
     despertar();
   }
-  let rafaga = null;
 
   // ---------- la agenda en la mano ----------
   function tomarLibro() {
@@ -319,14 +325,14 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
   const _o = [0, 0];
   function pasoHojas(dt) {
     if (rafaga) {
-      const R = rafaga; R.t += dt;
+      const R = rafaga; R.t += dt; let movido = false;
       while (R.pasos.length && R.t >= 0) {
         const h = levantarHoja(R.signo, R.pasos.shift());
-        if (h) { apartarCinta(R.signo, h); h.rapida = { t: 0, dur: R.dur, c: 0 }; alSonar('hoja', 0.5); }
+        if (h) { apartarCinta(R.signo, h); movido = true; h.rapida = { t: 0, dur: R.dur, c: 0 }; alSonar('hoja', 0.5); }
         R.t -= R.cada;
       }
+      if (movido) vestirHojas();
       if (!R.pasos.length) rafaga = null;
-      vestirHojas();
     }
     if (!vuelo.length) return;
     pintarSuelo(suelo, SUELO0, M.C + 0.2, [cuerpo.curvaDer(), cuerpo.curvaIzq()]);
@@ -375,7 +381,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     let cambio = false;
     while (vuelo.length && vuelo[0].lista > 0) { const h = vuelo.shift(); izq += h.grupo; guardarMalla(h.malla); cambio = true; }
     while (vuelo.length && vuelo[vuelo.length - 1].lista < 0) { const h = vuelo.pop(); guardarMalla(h.malla); cambio = true; }
-    if (cambio) { vestirHojas(); anticipar(); formaSucia = true; alCambiar(estado()); }
+    if (cambio) { vestirHojas(); if (!vuelo.length) anticipar(); formaSucia = true; alCambiar(estado()); }
   }
 
   // Hoja de una ráfaga: se dibuja con una curva calculada, sin simular
