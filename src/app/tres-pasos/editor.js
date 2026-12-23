@@ -204,8 +204,23 @@ function cargarFamilia(id) {
 
 function finFamilia(id) {
   fuentes.set(id, 'lista');
-  anchos.clear();
+  avisarFuente(id);
+}
+// Olvida lo medido con esa letra y repinta lo que la usa
+function avisarFuente(id) {
+  for (const k of [...anchos.keys()]) if (k.startsWith(id + '|')) anchos.delete(k);
   for (const f of [...alCargarFuente]) { try { f(id); } catch { /* un oyente roto no detiene a los demás */ } }
+}
+// El aviso de la hoja de estilos puede llegar antes que la letra: el ancho quedaba medido con la letra
+// de repuesto y el nombre saltaba a dos líneas. Cuando termina de bajar una letra que ya se midió, se
+// mide otra vez.
+if (typeof document !== 'undefined' && document.fonts && document.fonts.addEventListener) {
+  document.fonts.addEventListener('loadingdone', (ev) => {
+    const nombres = new Set([...(ev.fontfaces || [])].map((f) => f.family.replace(/["']/g, '')));
+    for (const [id, f] of Object.entries(FAMILIAS)) {
+      if (nombres.has(f.nombre) && fuentes.get(id) === 'lista' && [...anchos.keys()].some((k) => k.startsWith(id + '|'))) avisarFuente(id);
+    }
+  });
 }
 
 function pedirAGoogle(id, fam) {
@@ -233,6 +248,26 @@ function tipografia(el) {
   }
   const peso = pesoNumero(el) || fam.pesos[el.peso] || fam.pesos.normal || Object.values(fam.pesos)[0];
   return { id: el.familia, nombre: fam.nombre, pila: fam.pila, peso, ancho: anchoNumero(el) || 100, tr: fam.tr || 0, alto: fam.alto || 1.1, contorno: false };
+}
+
+// Tamaño óptico: algunas letras (Fraunces, Bodoni Moda, Literata…) cambian de dibujo, y de ancho, según
+// el tamaño al que se pintan. Se fija el que tendrán impresas (148 mm = 559 px; un pliego, el doble): así
+// una portada se ve igual en la miniatura, en la mesa y en papel, y lo que cabe en una cabe en todas.
+const PX_PORTADA = (148 / 25.4) * 96;
+const ejesOpticos = new Map();
+function ejeOptico(id) {
+  if (!ejesOpticos.has(id)) {
+    const [, familia, valores] = /^([^:]+):?(.*)$/.exec((FAMILIAS[id] && FAMILIAS[id].google) || '') || [];
+    const [ejes, rangos] = (valores || '').split('@');
+    const i = familia && rangos ? ejes.split(',').indexOf('opsz') : -1;
+    const r = i < 0 ? null : (rangos.split(',')[i] || '').split('..').map(Number);
+    ejesOpticos.set(id, r && r.length === 2 && r.every(Number.isFinite) ? r : null);
+  }
+  return ejesOpticos.get(id);
+}
+function optico(id, tam, pliego) {
+  const eje = ejeOptico(id);
+  return eje ? Math.round(limitar(tam * PX_PORTADA * (pliego ? 2 : 1), eje[0], eje[1])) : 0;
 }
 
 // Versículos (src/contenido/versiculos.json). Solo estos textos (Reina-Valera 1909 con ortografía actual)
@@ -546,7 +581,7 @@ function normalizar(c) {
     acento: esHex(p.acento) ? p.acento : PALETA_BASE.acento
   };
   const calidadArte = c && ['mini', 'pantalla', 'impresion', 'maestra'].includes(c.calidadArte) ? c.calidadArte : 'pantalla';
-  return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null, estampa: estampaValida(c && c.estampa), calidadArte };
+  return { paleta, nombre: String((c && c.nombre) || ''), cita: String((c && c.cita) || ''), base: colorPlano(c && c.fondo, paleta), fecha: (c && c.fecha) || null, pliego: !!(c && (c.pliego || c.fecha)), estampa: estampaValida(c && c.estampa), calidadArte };
 }
 
 // Estampado de una tapa de tela o cuero: { plano, degradado? }. Acaba dentro de los estilos,
@@ -606,13 +641,13 @@ function textoDe(el, ctx) {
   return ctx.fecha ? textoFechado(texto, ctx.fecha) : texto;
 }
 
-// Ancho de un texto en em, para encoger o estirar el nombre
+// Ancho de un texto en em, para encoger o estirar el nombre. `ops` es su tamaño óptico, o 0
 let medidor = null;
-function anchoEm(texto, el) {
+function anchoEm(texto, el, ops = 0) {
   const t = tipografia(el);
   const lista = document.fonts && document.fonts.check ? document.fonts.check(`${t.peso} 20px ${t.pila.split(',')[0]}`) : true;
   const esp = el.espaciado || 0;
-  const clave = [texto, t.id, t.peso, t.ancho, el.mayus ? 1 : 0, esp, lista ? 1 : 0].join('|');
+  const clave = [t.id, texto, t.peso, t.ancho, el.mayus ? 1 : 0, esp, lista ? 1 : 0, ops].join('|');
   if (anchos.has(clave)) return anchos.get(clave);
   if (!medidor) {
     medidor = document.createElement('span');
@@ -626,6 +661,7 @@ function anchoEm(texto, el) {
   s.fontStretch = t.ancho + '%';
   s.letterSpacing = t.tr + esp + 'em';
   s.textTransform = el.mayus ? 'uppercase' : 'none';
+  s.fontVariationSettings = ops ? `"opsz" ${ops}` : 'normal';
   let v = 0;
   for (const linea of String(texto).split('\n')) {
     medidor.textContent = linea;
@@ -1010,6 +1046,8 @@ function colocar(n, el, i) {
   if (i != null) s.zIndex = String(i + 1);
 }
 
+// Cuánto se puede encoger un texto que tiene que caber en su línea
+const MIN_AJUSTE = 0.3;
 function vestirTexto(t, el, ctx, enEdicion, lista) {
   const f = tipografia(el);
   if (f.id !== 'archivo') cargarFamilia(f.id);
@@ -1020,25 +1058,38 @@ function vestirTexto(t, el, ctx, enEdicion, lista) {
   // Un texto con fecha puede ser más largo que su muestra («Septiembre 2027»): se encoge para caber
   const fechado = !!ctx.fecha && !el.ligado && textoDe(el, ctx) !== String(el.texto ?? '');
   if ((el.ajustar || fechado) && !enEdicion) {
-    const natural = anchoEm(textoDe(el, ctx), el) * tam;
-    if (el.ajustar === 'llenar' && natural > 0) tam *= limitar(el.w / natural, el.ajMin || 0.3, el.ajMax || 2.2) * 0.985;
-    else if (natural > el.w) tam *= Math.max(0.5, el.w / natural) * 0.985;
+    const base = tam;
+    // El ancho depende del tamaño óptico y este del tamaño: con dos vueltas se queda quieto
+    for (let vuelta = 0; vuelta < (ejeOptico(f.id) ? 3 : 1); vuelta++) {
+      const natural = anchoEm(textoDe(el, ctx), el, optico(f.id, tam, ctx.pliego)) * base;
+      if (el.ajustar === 'llenar' && natural > 0) tam = base * limitar(el.w / natural, el.ajMin || 0.3, el.ajMax || 2.2) * 0.985;
+      else if (natural > el.w) tam = base * Math.max(MIN_AJUSTE, el.w / natural) * 0.985;
+      else { tam = base; break; }
+    }
   }
+  const ops = optico(f.id, tam, ctx.pliego);
   s.fontFamily = f.pila;
   s.fontSize = tam * 100 + 'cqw';
   s.fontWeight = f.peso;
   s.fontStretch = f.ancho + '%';
+  s.fontVariationSettings = ops ? `"opsz" ${ops}` : '';
   s.letterSpacing = f.tr + (el.espaciado || 0) + 'em';
   s.lineHeight = el.interlinea || f.alto;
   s.textAlign = el.alin === 'centro' ? 'center' : el.alin === 'der' ? 'right' : 'left';
   s.textTransform = el.mayus ? 'uppercase' : 'none';
+  t.toggleAttribute('data-dorado', !!r.mixto && !el.color2);
+  const conArte = !ctx.estampa ? rellenoArteDe(el, ctx) : '';
+  // Un relleno recortado a la letra solo pinta dentro de su caja: se le da aire arriba y abajo para que
+  // no corte tildes ni el rabo de la g o la j. El margen lo descuenta y nada cambia de sitio
+  const recortada = !!conArte || (!f.contorno && r.mixto);
+  s.padding = recortada ? '0.14em 0 0.3em' : '';
+  s.margin = recortada ? '-0.14em 0 -0.3em' : '';
   s.background = '';
   s.webkitBackgroundClip = '';
   s.backgroundClip = '';
   s.webkitTextStroke = '';
   s.paintOrder = '';
   s.textShadow = hayObjeto(el.halo) && hayNumero(el.halo.r) ? `0 0 ${(limitar(el.halo.r, 0, 0.5) * 100).toFixed(3)}cqw ${color(el.halo.color, ctx).plano}` : '';
-  const conArte = !ctx.estampa ? rellenoArteDe(el, ctx) : '';
   if (conArte) {
     s.background = conArte;
     s.webkitBackgroundClip = 'text';
@@ -1161,9 +1212,11 @@ function contenido(n, el, ctx, u, lista) {
 }
 
 const capasVivas = new Set();
-alCargarFuente.add(() => {
+alCargarFuente.add((id) => {
   for (const capa of [...capasVivas]) {
     if (!capa.isConnected) { capasVivas.delete(capa); continue; }
+    // Solo se repinta lo que lleva esa letra (los motores generados piden las suyas por su cuenta)
+    if (capa._args && !(capa._args[0] || []).some((e) => e.familia === id || e.receta)) continue;
     capa._firma = null;
     if (capa._args) pintarElementos(capa.parentNode, capa._args[0], capa._args[1]);
   }

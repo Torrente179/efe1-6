@@ -15,7 +15,8 @@ import ajustesAgenda from '../../contenido/agenda.json';
 import DEMOS from '../../contenido/demos.json';
 import datosInterior from '../../contenido/plantillas-interior.json';
 import { crearVelo } from '../velo/nubes.js';
-import { PORTADA_INICIAL } from '../../comun/portada-inicial.js';
+import { crearNombreCielo } from './nombre-cielo.js';
+import { PORTADA_INICIAL, MATERIA_INICIAL, NOMBRE_MUESTRA } from '../../comun/portada-inicial.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -29,7 +30,7 @@ if (!reducido) {
 const fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const MUESTRAS = ['Sara', 'Mateo', 'Familia Rojas', 'Lucía', 'Daniel', 'Ester'];
+const MUESTRAS = [NOMBRE_MUESTRA, 'Mateo', 'Familia Rojas', 'Lucía', 'Daniel', 'Ester'];
 const HOJA = { nombre: 0, demos: 1, mesa: 2, agenda: 3 };
 const ALMACEN = 'paca-tres-pasos-v2';
 const PLIEGOS = ['mes', 'dia', 'notas'];
@@ -74,7 +75,8 @@ const estado = {
     .slice(0, 12)
 };
 let paletaElegida = hash.has('p');
-let fantasma = '';
+// Nombre de muestra mientras el visitante no ha escrito el suyo: el mismo que trae el HTML
+let fantasma = estado.nombre ? '' : MUESTRAS[0];
 let previa = null;
 let activa = 0;
 let progreso = 0;
@@ -98,9 +100,7 @@ function fijarAntes(v) {
 
 const hojas = $$('.hoja');
 const entrada = $('#nombre');
-const caja = $('.campo-caja');
-const letras = $('.letras');
-const medidor = $('.medidor');
+const cielo = crearNombreCielo({ hoja: hojas[HOJA.nombre], entrada, reducido });
 
 const motivoDe = (id) => TODOS.find((m) => m.id === id) || MOTIVOS[0];
 const paletaDe = (id) => PALETAS.find((p) => p.id === id) || PALETAS[0];
@@ -159,6 +159,7 @@ function leerModelo() {
 }
 function guardarModelo() {
   try { localStorage.setItem(ALMACEN, JSON.stringify(modelo)); } catch {}
+  materia.asegurar();
 }
 // Elementos de la portada inicial, con ids propios (las plantillas no los traen)
 function portadaInicial() {
@@ -212,7 +213,7 @@ try { localStorage.removeItem(ALMACEN_ANTES); } catch {}
 // portada de inicio actual, también cuando esta cambia, y una portada hecha por el visitante no
 // se pierde.
 const INICIO = plantillaInicial ? PORTADA_INICIAL : 'generada';
-if (mEditor && !modeloPrevio) modelo.inicio = INICIO;
+if (mEditor && !modeloPrevio) { modelo.inicio = INICIO; if (plantillaInicial) materia.partirDe(MATERIA_INICIAL); }
 else if (mEditor && modelo.inicio !== null && modelo.inicio !== INICIO) {
   // Sin marca = guardado antes del 9 de diciembre de 2026, cuando la demo que solo se miraba en el
   // paso 2 quedaba como portada. Se guarda una copia y empieza con la portada de inicio actual;
@@ -230,8 +231,10 @@ else if (mEditor && modelo.inicio !== null && modelo.inicio !== INICIO) {
   if (antiguo) {
     demoElegida = null;
     try { localStorage.removeItem(ALMACEN_DEMO); } catch {}
-    materia.reponer({ materiales: { papel: 'marfil' } }, 'reinicio');
+    materia.reponer(MATERIA_INICIAL, 'reinicio');
   }
+  // Con la portada de inicio van sus materiales, si el visitante no eligió otros
+  materia.partirDe(MATERIA_INICIAL);
   estadoAjeno = null;
   guardarModelo();
 }
@@ -327,27 +330,8 @@ if ('ResizeObserver' in window) {
   vigiaLibros.observe(libroDemos.libro);
 }
 
-// El nombre se pinta con el dibujo de la portada, en los tonos profundos de la paleta
-// para que se lea sobre el papel
-const mezclaRgb = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
-function paletaProfunda(c) {
-  const t = c.tonos;
-  if (luminancia(c.fondo) < 0.5) {
-    return { fondo: c.fondo, tonos: [t[0], t[1], mezclaRgb(t[1], t[2], 0.5), t[2], mezclaRgb(t[2], t[3], 0.5)], acento: t[3] };
-  }
-  return { fondo: t[3], tonos: [t[2], mezclaRgb(t[2], t[3], 0.4), mezclaRgb(t[3], t[4], 0.35), mezclaRgb(t[3], t[4], 0.7), t[4]], acento: t[1] };
-}
-const vistaNombre = nuevaVista('nombre-arte', HOJA.nombre, $('.arte-nombre'), null, { sinLamina: true });
-// Con fondo liso (las plantillas de obra) no hay dibujo que mostrar en las letras: van del tono más
-// oscuro de la paleta, para que el nombre se lea bien sobre el papel
-function paletaTinta(c) {
-  const d = [c.fondo, ...c.tonos].reduce((a, b) => (luminancia(b) < luminancia(a) ? b : a));
-  return { fondo: d, tonos: [d, d, d, d, d], acento: d };
-}
-vistaNombre.lienzo.filtro = (c) => (estado.motivo === 'liso' ? paletaTinta(c) : paletaProfunda(c));
-
-// Telones: el mismo dibujo, tenue y a baja resolución, detrás de cada hoja con libro
-for (const [id, tipo, hoja] of [['#h-nombre', 'telon', HOJA.nombre], ['#h-demos', 'telon', HOJA.demos], ['#h-agenda', 'telon', HOJA.agenda]]) {
+// Telones: el mismo dibujo, tenue y a baja resolución, detrás de las hojas 2 y 4
+for (const [id, tipo, hoja] of [['#h-demos', 'telon', HOJA.demos], ['#h-agenda', 'telon', HOJA.agenda]]) {
   const V = nuevaVista(tipo, hoja, $(`${id} .telon`), null, { telon: true });
   V.lienzo.dprMax = 1;
 }
@@ -672,6 +656,7 @@ function alActivar() {
     if (enc.estado?.().abierta) enc.cerrar?.();
     Promise.resolve(enc.reproducir?.()).then(() => { if (activa === HOJA.agenda) { sonido.listo(); precalentar(); } });
   }
+  cielo.activar(activa === HOJA.nombre);
   if (activa === HOJA.nombre) reanudarDemo(); else if (iniciado) dormirDemo();
   if (activa === HOJA.agenda) { adelantarPagina('/pedido'); adelantarPagina('/agenda-3d'); }
   despertar();
@@ -1427,8 +1412,8 @@ function aplicar(directo = false) {
     estadoGuardado = '';
     try { localStorage.removeItem(ALMACEN_ESTADO); } catch {}
   }
-  pintarLetras();
-  ajustarNombre();
+  const enElCielo = (estado.nombre || fantasma).replace(/\s+/g, ' ').trim();
+  cielo.pintar(enElCielo || 'Tu nombre', { fantasma: !enElCielo, escribe: demo.activo && !reducido });
   despertar();
 }
 
@@ -1441,123 +1426,43 @@ function pintarEdicion() {
   el.textContent = `${n} ${n === 1 ? 'elemento' : 'elementos'} en la portada · ${mods} ${mods === 1 ? 'módulo' : 'módulos'} en la semana`;
 }
 
-// ---------- Nombre: letras que entran una a una ----------
-let textoPrevio = '';
-function pintarLetras() {
-  const texto = estado.nombre || fantasma;
-  if (texto === textoPrevio) return;
-  let comun = 0;
-  while (comun < texto.length && comun < textoPrevio.length && texto[comun] === textoPrevio[comun]) comun++;
-  while (letras.children.length > comun) letras.lastChild.remove();
-  const crece = texto.length >= textoPrevio.length;
-  for (let i = comun; i < texto.length; i++) {
-    const s = document.createElement('span');
-    s.textContent = texto[i];
-    if (crece && !reducido) nacimientos.set(s, performance.now());
-    letras.append(s);
-  }
-  textoPrevio = texto;
-}
-
-// El lienzo del nombre se recorta con la forma de las letras. Cada letra nueva
-// entra estirada desde abajo; su posición sale de los <span> ocultos.
-const nacimientos = new WeakMap();
-const mascara = document.createElement('canvas');
-let tamNombre = 96;
-
-function recortarNombre(L, ahora) {
-  const { ctx, w, h, dpr } = L;
-  if (!w) return;
-  if (mascara.width !== L.canvas.width || mascara.height !== L.canvas.height) {
-    mascara.width = L.canvas.width;
-    mascara.height = L.canvas.height;
-  }
-  const m = mascara.getContext('2d');
-  m.setTransform(dpr, 0, 0, dpr, 0, 0);
-  m.clearRect(0, 0, w, h);
-  const tam = tamNombre;
-  m.font = `850 ${tam}px Archivo, system-ui, sans-serif`;
-  if ('fontStretch' in m) m.fontStretch = 'expanded';
-  if ('fontKerning' in m) m.fontKerning = 'none';
-  m.textBaseline = 'alphabetic';
-  m.fillStyle = '#000';
-  const met = m.measureText('H');
-  const asc = met.fontBoundingBoxAscent || tam * 0.88;
-  const desc = met.fontBoundingBoxDescent || tam * 0.21;
-  const base = (tam * 1.08 - (asc + desc)) / 2 + asc;
-  let fin = 0;
-  for (const sp of letras.children) {
-    const x = sp.offsetLeft;
-    const ancho = sp.offsetWidth;
-    fin = x + ancho;
-    let e = 1;
-    let a = 1;
-    const n = nacimientos.get(sp);
-    if (n != null) {
-      const k = (ahora - n) / 560;
-      if (k < 1) {
-        const q = k - 1;
-        e = 1 + 2.70158 * q * q * q + 1.70158 * q * q;
-        a = Math.min(1, k * 2.6);
-      } else nacimientos.delete(sp);
-    }
-    m.save();
-    m.globalAlpha = a;
-    m.translate(x + ancho / 2, base + (1 - e) * tam * 0.34);
-    m.scale(0.62 + 0.38 * e, 1.32 - 0.32 * e);
-    m.fillText(sp.textContent, -ancho / 2, 0);
-    m.restore();
-  }
-  if (caja.classList.contains('demo') && !demo.dormida && Math.floor(ahora / 500) % 2 === 0) {
-    m.fillRect(fin + tam * 0.07, base - tam * 0.74, Math.max(3, tam * 0.06), tam * 0.8);
-  }
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.globalCompositeOperation = 'destination-in';
-  ctx.drawImage(mascara, 0, 0);
-  ctx.restore();
-}
-
-function ajustarNombre() {
-  medidor.textContent = estado.nombre || fantasma || 'Tu nombre';
-  const ancho = medidor.offsetWidth || 1;
-  const disponible = caja.clientWidth;
-  if (!disponible) return;
-  const maximo = limitar(window.innerWidth * 0.088, 52, 150);
-  const tam = limitar((disponible / ancho) * 100 * 0.97, 20, maximo);
-  tamNombre = Number(tam.toFixed(1));
-  caja.style.setProperty('--tam', tamNombre + 'px');
-}
-
-// La demostración escribe nombres de muestra mientras el visitante no ha escrito el suyo.
-// Descansa, con un nombre completo a la vista, cuando su hoja no se ve o cuando hace un rato que
-// nadie mueve nada, y sigue en cuanto vuelve la actividad: sin nadie delante, la página no
-// consume nada.
+// ---------- Nombre: la demostración y el campo ----------
+// La demostración escribe nombres de muestra mientras el visitante no ha escrito el suyo. Empieza con
+// el primero ya escrito, que es el que trae el HTML. Descansa, con un nombre completo a la vista,
+// cuando su hoja no se ve o cuando hace un rato que nadie mueve nada, y sigue en cuanto vuelve la
+// actividad: sin nadie delante, la página no consume nada. Con movimiento reducido no cambia sola.
 const DESCANSO_DEMO = 25000;
-const demo = { activo: !estado.nombre && !reducido, i: 0, n: 0, fase: 'escribe', reloj: 0, dormida: false };
+const demo = { activo: !estado.nombre, i: 0, n: MUESTRAS[0].length, fase: 'pausa', reloj: 0, dormida: false };
 let ultimaActividad = performance.now();
+
+function esperarDemo(ms) {
+  clearTimeout(demo.reloj);
+  if (!reducido) demo.reloj = setTimeout(ticDemo, ms);
+}
 
 function ticDemo() {
   if (!demo.activo) return;
   if (activa !== HOJA.nombre || document.hidden) { demo.dormida = true; return; }
-  const palabra = MUESTRAS[demo.i];
-  let espera = 120;
-  if (demo.fase === 'escribe') {
-    demo.n += 1;
-    if (demo.n >= palabra.length) { demo.fase = 'pausa'; espera = 2600; } else espera = 90 + Math.random() * 80;
-  } else if (demo.fase === 'pausa') {
+  if (demo.fase === 'pausa') {
     if (performance.now() - ultimaActividad > DESCANSO_DEMO) { demo.dormida = true; despertar(); return; }
     demo.fase = 'borra';
-    espera = 60;
-  } else {
+  }
+  let espera = 60;
+  if (demo.fase === 'borra') {
     demo.n -= 1;
-    espera = 45;
-    if (demo.n <= 0) { demo.fase = 'escribe'; demo.i = (demo.i + 1) % MUESTRAS.length; espera = 380; }
+    // Con la última letra borrada entra ya la primera del siguiente: el cielo no se queda vacío
+    if (demo.n <= 0) { demo.fase = 'escribe'; demo.i = (demo.i + 1) % MUESTRAS.length; demo.n = 0; }
+  }
+  const palabra = MUESTRAS[demo.i];
+  if (demo.fase === 'escribe') {
+    demo.n += 1;
+    espera = 135;
+    if (demo.n >= palabra.length) { demo.fase = 'pausa'; espera = 3200; }
   }
   fantasma = palabra.slice(0, demo.n);
   empuje = Math.max(empuje, 0.5);
   aplicar();
-  demo.reloj = setTimeout(ticDemo, espera);
+  esperarDemo(espera);
 }
 
 function pararDemo() {
@@ -1566,15 +1471,14 @@ function pararDemo() {
   demo.dormida = false;
   clearTimeout(demo.reloj);
   fantasma = '';
-  caja.classList.remove('demo');
   aplicar();
 }
 
-// Fuera del primer paso no queda un nombre de muestra a medias: ni en la portada ni en el pedido
+// Fuera del primer paso no queda un nombre de muestra: ni en la portada ni en el pedido
 function dormirDemo() {
   if (!demo.activo) return;
   clearTimeout(demo.reloj);
-  Object.assign(demo, { dormida: true, n: 0, fase: 'escribe' });
+  demo.dormida = true;
   if (!fantasma) return;
   fantasma = '';
   aplicar();
@@ -1583,8 +1487,13 @@ function dormirDemo() {
 function reanudarDemo() {
   if (!demo.activo || !demo.dormida || activa !== HOJA.nombre || document.hidden) return;
   demo.dormida = false;
-  clearTimeout(demo.reloj);
-  demo.reloj = setTimeout(ticDemo, 400);
+  if (!fantasma) {
+    // Vuelve de otra hoja: el nombre entero, como al llegar
+    fantasma = MUESTRAS[demo.i];
+    Object.assign(demo, { n: fantasma.length, fase: 'pausa' });
+    aplicar();
+    esperarDemo(2600);
+  } else esperarDemo(400);
   despertar();
 }
 
@@ -1703,7 +1612,7 @@ $('#reiniciar').addEventListener('click', () => {
     guardarModelo();
   }
   // Vuelven también los materiales de partida, el lomo automático y el color de la contratapa
-  materia.reponer({ materiales: { papel: 'marfil' } }, 'reinicio');
+  materia.reponer(MATERIA_INICIAL, 'reinicio');
   // Empezar de nuevo también deja atrás la portada del modo avanzado
   if (avanzada) {
     borrarPortadaAvanzada().catch(() => {});
@@ -1721,10 +1630,13 @@ $('#reiniciar').addEventListener('click', () => {
   pintarFechas();
   history.replaceState(null, '', location.pathname);
   estadoAjeno = null;
+  // Sin nombre otra vez: la primera pantalla vuelve a escribir los de muestra
+  Object.assign(demo, { activo: true, dormida: true });
   aplicar(true);
   // Deshacer no debe traer de vuelta piezas del diseño anterior sobre el nuevo
   editor?.olvidarHistorial?.();
   irA(HOJA.nombre);
+  reanudarDemo();
 });
 
 // ---------- Pedido ----------
@@ -1808,6 +1720,8 @@ let objRx = -4;
 let empuje = 0;
 let arrastre = null;
 const forma = { u: 0, v: 0 };
+// En una portada lisa no hay dibujo que mover: arrastrarla gira el libro, que al soltarlo vuelve solo
+const giro = { ry: 0, rx: 0 };
 
 window.addEventListener('pointermove', (ev) => {
   if (ev.pointerType === 'touch') return;
@@ -1835,11 +1749,16 @@ function conArrastre(el, lienzo) {
   el.addEventListener('pointermove', (ev) => {
     if (ev.pointerType !== 'touch' || arrastre) { punteroEn(lienzo, el, ev); despertar(); }
     if (!arrastre || arrastre.el !== el) return;
+    if (estado.motivo === 'liso') {
+      giro.ry = limitar((ev.clientX - arrastre.x) * 0.24, -40, 62);
+      if (ev.pointerType !== 'touch') giro.rx = limitar((arrastre.y - ev.clientY) * 0.1, -16, 16);
+      return;
+    }
     const r = el.getBoundingClientRect();
     forma.u = limitar(arrastre.u + ((ev.clientX - arrastre.x) / r.width) * 1.7, -1, 1);
     if (ev.pointerType !== 'touch') forma.v = limitar(arrastre.v + ((ev.clientY - arrastre.y) / r.height) * 1.7, -1, 1);
   });
-  const soltar = () => { if (arrastre && arrastre.el === el) arrastre = null; despertar(); };
+  const soltar = () => { if (arrastre && arrastre.el === el) { arrastre = null; giro.ry = giro.rx = 0; } despertar(); };
   el.addEventListener('pointerup', soltar);
   el.addEventListener('pointercancel', soltar);
   el.addEventListener('pointerleave', () => { if (!arrastre) { lienzo.px = null; lienzo.py = null; despertar(); } });
@@ -1924,7 +1843,7 @@ function cuadro(ahora) {
     if (h._entra !== e) { h._entra = e; h.style.setProperty('--entra', e.toFixed(3)); }
   });
 
-  const demoViva = demo.activo && !demo.dormida && activa === HOJA.nombre;
+  const demoViva = demo.activo && !demo.dormida && !reducido && activa === HOJA.nombre;
   const vivo = ahora < vivoHasta || !!arrastre || empuje > 0.002 || demoViva;
   if (vivo) {
     tiempo += dt;
@@ -1942,8 +1861,8 @@ function cuadro(ahora) {
       V.lienzo.uObj = forma.u;
       V.lienzo.vObj = forma.v;
       if (V.libro) {
-        V.ry += (objRy + Math.sin(tiempo * 0.6 + V.hoja) * 2.2 * flota - V.ry) * k;
-        V.rx += (objRx + Math.cos(tiempo * 0.5 + V.hoja) * 1.2 * flota - V.rx) * k;
+        V.ry += (objRy + giro.ry + Math.sin(tiempo * 0.6 + V.hoja) * 2.2 * flota - V.ry) * k;
+        V.rx += (objRx + giro.rx + Math.cos(tiempo * 0.5 + V.hoja) * 1.2 * flota - V.rx) * k;
         V.libro.style.setProperty('--ry', V.ry.toFixed(2) + 'deg');
         V.libro.style.setProperty('--rx', V.rx.toFixed(2) + 'deg');
         V.libro.style.setProperty('--esc', (1 + empuje * 0.022).toFixed(4));
@@ -1956,7 +1875,6 @@ function cuadro(ahora) {
       V.lienzo.paso(reducido ? 0.016 : V.telon ? dt * 5 : dt);
       if (reducido) V.lienzo.t = 0;
       if (!V.sinArte) V.lienzo.pintar();
-      if (V === vistaNombre) recortarNombre(V.lienzo, ahora);
       if (V.telon) velarTelon(V.lienzo);
     }
   }
@@ -2182,20 +2100,19 @@ $('#sonido').addEventListener('click', (ev) => {
 
 // ---------- Arranque ----------
 entrada.value = estado.nombre;
-if (demo.activo) caja.classList.add('demo');
 aplicar(true);
 alActivar();
 iniciado = true;
 pintarFechas();
-window.addEventListener('resize', () => { ajustarNombre(); despertar(); });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { ajustarNombre(); despertar(); });
+window.addEventListener('resize', () => despertar());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => despertar());
 // Un lienzo que cambia de tamaño (la ventana, el zoom de la mesa, la agenda al abrirse) se repinta
 if ('ResizeObserver' in window) {
   const vigiaLienzos = new ResizeObserver(() => despertar(400));
   for (const V of vistas) vigiaLienzos.observe(V.lienzo.canvas);
 }
 despertar();
-if (demo.activo) demo.reloj = setTimeout(ticDemo, 800);
+if (demo.activo) esperarDemo(3400);
 
 // Al volver del modo avanzado se llega directamente a la mesa de trabajo
 let llegada = null;
@@ -2210,7 +2127,13 @@ cargarAvanzada();
 cargarArtesSeccion();
 // Con el primer paso ya a la vista y todo bajado, se prepara lo de los siguientes
 {
-  const empezar = () => { arranqueListo = true; prepararVecinas(); if (mEditor) ocioso().then(() => mEditor.precargarBandeja()); };
+  const empezar = () => {
+    arranqueListo = true;
+    prepararVecinas();
+    if (mEditor) ocioso().then(() => mEditor.precargarBandeja());
+    // La foto del cielo pasa a su copia más nítida cuando ya están las nubes del velo
+    ocioso().then(() => (reducido ? null : velo.precargar())).then(() => cielo.afinar());
+  };
   if (document.readyState === 'complete') empezar(); else addEventListener('load', empezar, { once: true });
 }
 
