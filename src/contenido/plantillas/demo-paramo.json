@@ -1,7 +1,7 @@
 {
  "id": "demo-paramo",
  "nombre": "Páramo",
- "orden": 16,
+ "orden": 20,
  "coleccion": "Colección Efe1:6",
  "fondo": {
   "motivo": "liso",

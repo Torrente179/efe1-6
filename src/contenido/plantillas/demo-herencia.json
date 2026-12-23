@@ -18,7 +18,7 @@
    "h": 1.3007,
    "rot": 0,
    "trazo": 0.0061,
-   "color": "oro",
+   "color": "#7a4632",
    "seco": true
   },
   {
@@ -30,7 +30,7 @@
    "h": 1.2676,
    "rot": 0,
    "trazo": 0.0027,
-   "color": "oro",
+   "color": "#7a4632",
    "seco": true
   },
   {
@@ -42,7 +42,7 @@
    "h": 1.0162,
    "rot": 0,
    "trazo": 0.0027,
-   "color": "oro",
+   "color": "#7a4632",
    "seco": true
   },
   {
@@ -54,7 +54,7 @@
    "h": 0.9899,
    "rot": 0,
    "trazo": 0.0061,
-   "color": "oro",
+   "color": "#7a4632",
    "seco": true
   },
   {
@@ -65,7 +65,7 @@
    "w": 0.1739,
    "h": 0.0034,
    "rot": 45,
-   "color": "oro",
+   "color": "#7a4632",
    "seco": true
   },
   {
@@ -76,7 +76,7 @@
    "w": 0.1739,
    "h": 0.0034,
    "rot": -45,
-   "color": "oro",
+   "color": "#7a4632",
    "seco": true
   },
   {
@@ -87,7 +87,7 @@
    "w": 0.1739,
    "h": 0.0034,
    "rot": -45,
-   "color": "oro",
+   "color": "#7a4632",
    "seco": true
   },
   {
@@ -98,7 +98,7 @@
    "w": 0.1739,
    "h": 0.0034,
    "rot": 45,
-   "color": "oro",
+   "color": "#7a4632",
    "seco": true
   },
   {
