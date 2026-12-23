@@ -5,6 +5,7 @@ import '../estilos/base.css';
 import '../estilos/papel-motor.css';
 import '../estilos/editor.css';
 import '../estilos/tres-pasos.css';
+import '../estilos/sonido.css';
 import LibroInicial from '../componentes/LibroInicial.astro';
 import { urlArte, CDN_ARTE } from '../comun/arte.js';
 import { PORTADA_INICIAL } from '../comun/portada-inicial.js';
@@ -46,10 +47,15 @@ const imagenesIniciales = obraInicial ? ['mini', 'media'].map((c) => urlArte(obr
   <ol class="ruta" aria-label="Pasos">
     <li><button type="button" data-ir="0" aria-current="step"><b>1</b><span id="r-nombre">Nombre</span></button></li>
     <li><button type="button" data-ir="1"><b>2</b><span>Demos</span></button></li>
-    <li><button type="button" data-ir="2"><b>3</b><span>Mesa de trabajo</span></button></li>
+    <li><button type="button" data-ir="2"><b>3</b><span>Mesa<span class="ruta-resto"> de trabajo</span></span></button></li>
     <li><button type="button" data-ir="3"><b>4</b><span>Tu agenda</span></button></li>
   </ol>
-  <nav><button type="button" class="mini" id="sonido" aria-pressed="false">Sonido: no</button></nav>
+  <nav>
+    <button type="button" id="sonido" aria-pressed="false" title="Activar el sonido">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="s-caja" d="M3.8 9.6v4.8h3.3l4.7 3.9V5.7L7.1 9.6z" /><path class="s-onda" d="M15 9.3a3.9 3.9 0 0 1 0 5.4" /><path class="s-onda s-lejos" d="M17.7 6.6a7.7 7.7 0 0 1 0 10.8" /><path class="s-no" d="m15.4 9.1 5.8 5.8m0-5.8-5.8 5.8" /></svg>
+      <span>Sonido</span>
+    </button>
+  </nav>
 </header>
 
 <main id="pila">

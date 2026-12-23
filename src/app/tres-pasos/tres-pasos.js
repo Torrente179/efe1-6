@@ -652,7 +652,7 @@ const reversosPuestos = [];
 
 function alActivar() {
   alcanzada = Math.max(alcanzada, activa);
-  if (iniciado) sonido.hoja(1);
+  if (iniciado && !velo.pasando()) sonido.hoja(1); // bajo las nubes no hay roce de papel: suenan ellas
   ponerAlDia();
   for (const b of $$('.ruta button')) {
     const i = Number(b.dataset.ir);
@@ -710,7 +710,11 @@ function irA(n) {
     if (pila) pila.irA(destino, { animado });
     else hojas[destino].scrollIntoView({ behavior: animado ? 'smooth' : 'auto' });
   };
-  if (!reducido && destino !== activa && velo.listo()) velo.pasar(() => mover(false));
+  if (!reducido && destino !== activa && velo.listo()) {
+    // El coro entra con las nubes y se ilumina cuando se abren (coro-nubes.js)
+    const pase = velo.pasando() ? null : sonido.nubes({ destino, sentido: destino > activa ? 1 : -1, cubre: velo.cubre });
+    velo.pasar(() => mover(false), { alAbrir: () => { pase?.abrir(); asomarSonido(); } });
+  }
   else mover(!reducido);
 }
 const siguiente = () => irA(activa + 1);
@@ -2174,11 +2178,22 @@ window.addEventListener('pageshow', (ev) => {
 });
 
 // ---------- Sonido ----------
-$('#sonido').addEventListener('click', (ev) => {
-  const si = sonido.alternar();
-  ev.currentTarget.setAttribute('aria-pressed', String(si));
-  ev.currentTarget.textContent = si ? 'Sonido: sí' : 'Sonido: no';
-});
+const botonSonido = $('#sonido');
+function pintarSonido() {
+  botonSonido.setAttribute('aria-pressed', String(sonido.activo));
+  botonSonido.title = sonido.activo ? 'Silenciar' : 'Activar el sonido';
+}
+pintarSonido();
+botonSonido.addEventListener('click', () => { sonido.alternar(); pintarSonido(); });
+// La primera vez que pasan las nubes sin sonido, el botón brilla una sola vez. Quien ya lo encendió
+// o lo apagó alguna vez no lo ve.
+let sonidoAsomado = false;
+function asomarSonido() {
+  if (sonidoAsomado || sonido.elegido) return;
+  sonidoAsomado = true;
+  botonSonido.classList.add('asoma');
+  botonSonido.addEventListener('animationend', () => botonSonido.classList.remove('asoma'), { once: true });
+}
 
 // ---------- Arranque ----------
 entrada.value = estado.nombre;

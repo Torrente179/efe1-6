@@ -61,9 +61,6 @@ body { overflow-x: clip; }
 .ruta button[aria-current="step"] { background: var(--tinta); color: var(--papel); }
 .ruta button[aria-current="step"] b { background: var(--papel); color: var(--tinta); box-shadow: none; }
 
-#sonido { min-height: 36px; padding: 0 14px; background: rgba(251, 249, 244, 0.94); }
-#sonido[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
-
 /* ---------- Hojas ---------- */
 .hoja {
   background-color: var(--papel);
