@@ -23,7 +23,10 @@ const BLANCA = null;
 /**
  * @param {object} o
  * @param {HTMLCanvasElement} o.lienzo
+ * @param {HTMLElement} [o.zona]   quién recibe el puntero; por defecto, el lienzo
  * @param {boolean} [o.mesa]       con mesa (visor) o apoyada en la propia página
+ * @param {boolean} [o.orbita]     arrastrar el fondo gira la vista. Sin ella la cámara va sola, de
+ *        encuadre { az, pol } cerrada a encuadre { azAbierta, polAbierta } abierta
  * @param {object} [o.medidas]     tacoMm, cartonMm… (forma.js)
  * @param {number} [o.hojas]       hojas físicas, con la primera y la última en blanco
  * @param {(n: number) => (HTMLCanvasElement|ImageBitmap|null|Promise<HTMLCanvasElement|null>)} o.pagina
@@ -31,7 +34,7 @@ const BLANCA = null;
  * @param {(e: object) => void} [o.alCambiar]  estado visible: abierta, pasadas, base
  * @param {(tipo: string, fuerza: number) => void} [o.alSonar]
  */
-export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N = 74, pagina, alCambiar = () => {}, alSonar = () => {}, tactil = matchMedia('(pointer: coarse)').matches, dprMax = tactil ? 1.75 : 2, orbita = true, encuadre = {} }) {
+export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med = {}, hojas: N = 74, pagina, alCambiar = () => {}, alSonar = () => {}, tactil = matchMedia('(pointer: coarse)').matches, dprMax = tactil ? 1.75 : 2, puntosMax = tactil ? 3.2e6 : 9e6, orbita = true, encuadre = {} }) {
   const est = crearEstudio({ lienzo, mesa, tactil, dprMax });
   const { renderer, escena, camara } = est;
   const ANISO = Math.min(tactil ? 4 : 12, renderer.capabilities.getMaxAnisotropy());
@@ -264,9 +267,52 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     m.p.set(x, alto + libre.caja.extension(m.q), cab * 14);
     libre.ro = ro;
   }
+  /**
+   * La pone en la mano, cerrada y mirando a quien la ve: centro (x, y) del lienzo, puntos por
+   * milímetro y giro en grados con los ejes de CSS. `posar` la deja en su sitio.
+   */
+  function enMano({ x, y, escala, giro: [gx, gy, gz] }) {
+    if (vuelo.length) { vuelo.forEach((h) => guardarMalla(h.malla)); vuelo = []; }
+    Object.assign(tapa, { beta: 0, w: 0, agarre: null, auto: null, levanta: 0, levantaObj: 0 });
+    base = 1; X = 0; izq = 0; rafaga = null; cola = []; eC = 0; cx = centroX(0); vestirHojas();
+    controles.target.x = cx; vistaAuto(); camara.updateMatrixWorld(true);
+    if (!libre) tomarLibro();
+    rect = { left: 0, top: 0, width: tamL.w, height: tamL.h };
+    const c = libre.caja, D = tamL.H / 2 / (Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2) * escala);
+    const d = THREE.MathUtils.degToRad, e = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(); camara.matrixWorld.extractBasis(e, a, b);
+    apuntar(x, y); c.p.copy(rayo.ray.direction).multiplyScalar(-D / rayo.ray.direction.dot(b)).add(rayo.ray.origin);
+    // ejes de CSS (x derecha, y abajo, z hacia quien mira) en el mundo; la agenda tiene su x a la
+    // derecha, su cara de arriba hacia quien mira y su pie abajo
+    const cs = [Math.cos(d(gx)), Math.sin(d(gx)), Math.cos(d(gy)), Math.sin(d(gy)), Math.cos(d(gz)), Math.sin(d(gz))];
+    const gira = (v) => {
+      let [p, q, r] = v; [p, q] = [p * cs[4] - q * cs[5], p * cs[5] + q * cs[4]]; [p, r] = [p * cs[2] + r * cs[3], -p * cs[3] + r * cs[2]]; [q, r] = [q * cs[0] - r * cs[1], q * cs[1] + r * cs[0]];
+      return new THREE.Vector3().addScaledVector(e, p).addScaledVector(a, -q).addScaledVector(b, r);
+    };
+    c.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(gira([1, 0, 0]), gira([0, 0, 1]), gira([0, 1, 0])));
+    c.v.set(0, 0, 0); c.w.set(0, 0, 0);
+    c.mano = { p: c.p.clone(), q: c.q.clone(), wp: 26, wq: 26 };
+    Object.assign(libre, { auto: null, posar: null, mano: null, ro: 0, sono: false, llega: null, espera: true });
+    elast = 0; primera = formaSucia = vistaSucia = true;
+    colocarLibro(); formar(0); for (let k = 0; k < 50; k++) moverCinta(1 / 60);
+    est.dibujar(true); despertar();
+  }
+  /** De la mano a la página: baja, se endereza y se suelta a un par de milímetros */
+  function posar(dur = 1.05) {
+    if (!libre?.espera) return;
+    const c = libre.caja;
+    libre.espera = false;
+    libre.llega = { t: 0, dur, p0: c.p.clone(), q0: c.q.clone(), p1: c0.clone().add(_v.set(0, 2.6, 0)), q1: new THREE.Quaternion() };
+    despertar();
+  }
   function pasoLibre(dt) {
     const L = libre, c = L.caja;
-    if (L.auto) {
+    if (L.espera && !L.mano) return;
+    if (L.llega) {
+      const A = L.llega; A.t += dt;
+      const u = clamp(A.t / A.dur), k = u * u * u * (u * (6 * u - 15) + 10), g = clamp(u * 1.12), kg = g * g * (3 - 2 * g);
+      if (c.mano) { c.mano.p.lerpVectors(A.p0, A.p1, k); c.mano.q.slerpQuaternions(A.q0, A.q1, kg); c.mano.p.y = Math.max(c.mano.p.y, c.extension(c.mano.q) + 1.5); }
+      if (u >= 1 && c.p.y - c.extension() < 5) { c.mano = null; L.llega = null; }
+    } else if (L.auto) {
       const A = L.auto; A.t += dt;
       const u = clamp(A.t / A.dur), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       const alto = 46 * Math.pow(Math.sin(PI * clamp(u * 1.06)), 0.8);
@@ -465,9 +511,12 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
   }
 
   // ---------- encuadre ----------
-  const controles = new OrbitControls(camara, lienzo);
-  Object.assign(controles, { enableDamping: true, dampingFactor: 0.075, enablePan: false, enableZoom: orbita, enableRotate: orbita, minDistance: 150, maxDistance: 1500, minPolarAngle: 0.02, maxPolarAngle: THREE.MathUtils.degToRad(86), rotateSpeed: 0.65, zoomSpeed: 0.8 });
+  // sin órbita la cámara va sola y el arrastre del fondo queda para la página
+  const controles = orbita ? new OrbitControls(camara, lienzo) : { target: new THREE.Vector3(), update() { return false; }, addEventListener() {}, dispose() {} };
+  if (orbita) Object.assign(controles, { enableDamping: true, dampingFactor: 0.075, enablePan: false, enableZoom: orbita, enableRotate: orbita, minDistance: 150, maxDistance: 1500, minPolarAngle: 0.02, maxPolarAngle: THREE.MathUtils.degToRad(86), rotateSpeed: 0.65, zoomSpeed: 0.8 });
   let libreV = 1, libreH = 1, eC = 0, cx = 0;     // parte de la vista que no tapan los mandos
+  const tamL = { w: 1, h: 1, H: 1 };              // lienzo, y alto de la vista entera
+  let marco = null, marcoObj = null;              // zona libre del lienzo donde va la agenda
   const holgura = encuadre.holgura || 1;
   function distancia(e) {
     // la esfera que contiene la agenda, algo achatada: vista desde arriba no necesita tanto
@@ -479,14 +528,41 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     camara.position.sub(controles.target).multiplyScalar(k).add(controles.target);
   }
   function correr(dx) { controles.target.x += dx; camara.position.x += dx; }
+  function vistaAuto() {
+    if (orbita) return;
+    const e = suave(eC), a = THREE.MathUtils.degToRad(lerp(encuadre.az ?? -16, encuadre.azAbierta ?? 0, e)), p = THREE.MathUtils.degToRad(lerp(encuadre.pol ?? 42, encuadre.polAbierta ?? 24, e));
+    const d = distancia(eC), t = controles.target;
+    camara.position.set(t.x + d * Math.sin(p) * Math.sin(a), t.y + d * Math.cos(p), t.z + d * Math.sin(p) * Math.cos(a));
+    camara.lookAt(t);
+  }
+  // La vista entera se abre alrededor del centro de la zona libre
+  function encuadrar() {
+    const { w, h } = tamL, mx = marco.x + marco.w / 2, my = marco.y + marco.h / 2, W = 2 * Math.max(mx, w - mx), H = 2 * Math.max(my, h - my);
+    const antes = tamL.lista ? distancia(eC) : 0;
+    tamL.H = H; camara.aspect = W / H;
+    if (Math.abs(W - w) > 0.5 || Math.abs(H - h) > 0.5) camara.setViewOffset(W, H, W / 2 - mx, H / 2 - my, w, h); else camara.clearViewOffset();
+    camara.updateProjectionMatrix();
+    libreV = marco.h / H; libreH = marco.w / H;
+    if (tamL.lista) { if (orbita) escalar(distancia(eC) / antes); else vistaAuto(); }
+    tamL.lista = true; vistaSucia = true;
+  }
+  function seguirMarco(dt) {
+    if (!marcoObj) return false;
+    const k = 1 - Math.exp(-dt / 0.13); let falta = 0;
+    for (const j of ['x', 'y', 'w', 'h']) { const d = marcoObj[j] - marco[j]; falta = Math.max(falta, Math.abs(d)); marco[j] += d * k; }
+    if (falta < 0.4) { marco = marcoObj; marcoObj = null; }
+    encuadrar();
+    return true;
+  }
   function seguir(dt) {
-    if (tapa.agarre || libre) return false;
+    const m0 = seguirMarco(dt);
+    if (tapa.agarre || libre) return m0;
     const e = tapa.beta / PI, m = centroX(e), k = 1 - Math.exp(-dt / 0.24);
     const de = e - eC, dx = m - cx;
-    if (Math.abs(de) < 2e-4 && Math.abs(dx) < 0.05) return false;
+    if (Math.abs(de) < 2e-4 && Math.abs(dx) < 0.05) return m0;
     const e2 = Math.abs(de) < 1e-3 ? e : eC + de * k, x2 = Math.abs(dx) < 0.1 ? m : cx + dx * k;
-    escalar(distancia(e2) / distancia(eC)); correr(x2 - cx);
-    eC = e2; cx = x2;
+    if (orbita) { escalar(distancia(e2) / distancia(eC)); correr(x2 - cx); } else controles.target.x += x2 - cx;
+    eC = e2; cx = x2; vistaAuto();
     est.seguir(cx - 40, 0); formaSucia = true;
     return true;
   }
@@ -507,6 +583,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
 
   /** Qué se toma en este punto: { tipo: 'tapa' | 'hoja' | 'libro' } o null (se gira la vista) */
   function queAgarra(px, py) {
+    if (libre?.espera) return null;
     if (libre) { const t = tocar(px, py); return t ? { tipo: 'libro', hit: t } : null; }
     const hit = tocar(px, py);
     if (!hit) return null;
@@ -573,15 +650,17 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
 
   let arrastre = null; const dedos = new Set();
   const ahora = () => performance.now();
+  let atiende = true;                             // con la agenda escondida no toma nada
   function bajar(ev) {
+    if (!atiende) return;
     dedos.add(ev.pointerId);
     if (dedos.size > 1) { if (arrastre) soltar({ pointerId: arrastre.id }, true); return; }
     if (ev.pointerType === 'mouse' && ev.button !== 0) return;
     const [px, py] = enLienzo(ev), q = queAgarra(px, py);
     if (!q) return;
     ev.stopImmediatePropagation(); ev.preventDefault?.();
-    try { lienzo.setPointerCapture(ev.pointerId); } catch { /* puntero sintético */ }
-    lienzo.classList.add('arrastrando');
+    try { zona.setPointerCapture(ev.pointerId); } catch { /* puntero sintético */ }
+    zona.classList.add('arrastrando');
     cola = [];
     arrastre = { ...q, id: ev.pointerId, x0: px, y0: py, x: px, y: py, t0: ahora(), movio: false, hist: [] };
     if (q.tipo === 'tapa') {
@@ -596,7 +675,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     } else if (q.tipo === 'hoja') {
       let h = q.h;
       if (!h) { h = levantarHoja(q.signo); if (!h) { arrastre = null; return; } apartarCinta(q.signo, h); darFisica(h); vestirHojas(); anticipar(); alSonar('roce', 0.5); }
-      if (h.rapida) { arrastre = null; lienzo.classList.remove('arrastrando'); return; }
+      if (h.rapida) { arrastre = null; zona.classList.remove('arrastrando'); return; }
       h.auto = null; h.posando = 0; h.lista = 0;
       arrastre.h = h;
       // el nudo de la rejilla más cercano al punto tomado
@@ -608,7 +687,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     } else {
       if (!libre) tomarLibro();
       const L = libre;
-      L.auto = L.posar = null; L.sono = false;
+      L.auto = L.posar = L.llega = null; L.sono = false;
       L.caja.mano ||= { p: L.caja.p.clone(), q: L.caja.q.clone(), wp: 17, wq: 19 };
       Object.assign(L.caja.mano, { wp: 17, wq: 19 });
       const r = L.ro;
@@ -618,6 +697,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     despertar();
   }
   function mover(ev) {
+    if (!atiende) return;
     const [px, py] = enLienzo(ev);
     if (!arrastre) { encima = ev.pointerType === 'mouse' ? [px, py] : null; if (encima) despertar(); return; }
     if (ev.pointerId !== arrastre.id) return;
@@ -653,7 +733,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
   function soltar(ev, forzado = false) {
     dedos.delete(ev.pointerId);
     if (!arrastre || (!forzado && ev.pointerId !== arrastre.id)) return;
-    const a = arrastre; arrastre = null; lienzo.classList.remove('arrastrando');
+    const a = arrastre; arrastre = null; zona.classList.remove('arrastrando');
     const toque = !a.movio && ahora() - a.t0 < 450, vx = rapidez(a.hist, 0), av = a.x - a.x0, gesto = ahora() - a.t0 < 320 && Math.abs(av) >= 32;
     if (a.tipo === 'tapa') {
       const w = clamp(rapidez(tapa.agarre?.hist, 0), -14, 14), A = tapa.agarre; tapa.agarre = null;
@@ -702,10 +782,10 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
   function pasarPorEncima() {
     if (arrastre || !encima) return;
     const q = queAgarra(encima[0], encima[1]); encima = null;
-    lienzo.style.cursor = q ? 'grab' : '';
+    zona.style.cursor = q ? 'grab' : '';
     tapa.levantaObj = q?.tipo === 'tapa' && tapa.beta < 0.1 && !libre ? 0.028 : 0;
   }
-  const fuera = () => { encima = null; tapa.levantaObj = 0; if (!arrastre) lienzo.style.cursor = ''; despertar(); };
+  const fuera = () => { encima = null; tapa.levantaObj = 0; if (!arrastre) zona.style.cursor = ''; despertar(); };
 
   // ---------- bucle ----------
   // Solo corre mientras algo se mueve o la foto se está revelando
@@ -748,24 +828,30 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
 
   // ---------- tamaño ----------
   let primerAjuste = true;
-  /** derecha: píxeles de la derecha tapados por un panel; arriba y abajo, lo mismo */
-  function tamano(w, h, { derecha = 0, abajo = 0, arriba = 0 } = {}) {
-    if (!w || !h) return;
-    dprPleno = Math.min(window.devicePixelRatio || 1, dprMax); dprAhora = dprPleno;
-    est.tamano(w, h, dprPleno);
-    const antes = primerAjuste ? 0 : distancia(eC), W = w + derecha, Hh = h + abajo + arriba;
-    camara.aspect = W / Hh;
-    if (derecha || abajo || arriba) camara.setViewOffset(W, Hh, derecha, abajo, w, h); else camara.clearViewOffset();
-    camara.updateProjectionMatrix();
-    libreV = (h - abajo - arriba) / Hh; libreH = (w - derecha) / Hh;
+  /**
+   * Medida del lienzo en puntos CSS y la zona donde va la agenda (el resto son márgenes para la
+   * sombra y las hojas, o sitio de los mandos). Con `desde`, la zona pasa de esa a la nueva sin salto.
+   */
+  function tamano(w, h, zonaLibre = { x: 0, y: 0, w, h }, desde = null) {
+    if (!w || !h || zonaLibre.w < 8 || zonaLibre.h < 8) return;
+    dprPleno = Math.min(window.devicePixelRatio || 1, dprMax, Math.sqrt(puntosMax / (w * h))); dprAhora = dprPleno;
+    if (tamL.w !== w || tamL.h !== h || primerAjuste || tamL.dpr !== dprPleno) est.tamano(w, h, dprPleno);
+    Object.assign(tamL, { w, h, dpr: dprPleno });
+    const nueva = { ...zonaLibre };
+    if (desde && !primerAjuste && !quieto.matches) { marco = { ...desde }; marcoObj = nueva; } else { marco = nueva; marcoObj = null; }
+    encuadrar();
     if (primerAjuste) {
       primerAjuste = false; cx = centroX(0); controles.target.set(cx, encuadre.y ?? 8, encuadre.z ?? 0);
-      est.seguir(cx - 40, 0); vista(encuadre.az ?? -16, encuadre.pol ?? 42);
-    } else escalar(distancia(eC) / antes);
+      est.seguir(cx - 40, 0);
+      if (orbita) vista(encuadre.az ?? -16, encuadre.pol ?? 42); else vistaAuto();
+    }
     vistaSucia = true; formaSucia = true; despertar();
   }
 
-  const oyentes = [[lienzo, 'pointerdown', bajar, { capture: true }], [lienzo, 'pointermove', mover], [lienzo, 'pointerup', soltar], [lienzo, 'pointercancel', soltar], [lienzo, 'pointerleave', fuera],
+  // con el dedo sobre la agenda la página no se desplaza; fuera de ella, sí
+  const dedoEnAgenda = (ev) => { if (arrastre && ev.cancelable) ev.preventDefault(); };
+  const oyentes = [[zona, 'pointerdown', bajar, { capture: true }], [zona, 'pointermove', mover], [zona, 'pointerup', soltar], [zona, 'pointercancel', soltar], [zona, 'pointerleave', fuera],
+    ...(orbita ? [] : [[zona, 'touchstart', dedoEnAgenda, { passive: false }], [zona, 'touchmove', dedoEnAgenda, { passive: false }]]),
     [lienzo, 'webglcontextrestored', () => { formaSucia = vistaSucia = true; est.dibujar(true); despertar(); }]];
   for (const [o, e, f, op] of oyentes) o.addEventListener(e, f, op);
   controles.addEventListener('change', () => { vistaSucia = true; despertar(); });
@@ -775,12 +861,23 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     return { abierta: tapa.beta > PI / 2, cerrada: tapa.beta < 0.02, base, pasadas: izq + enAire(), hojas: N, moviendo: movia, enMano: !!libre };
   }
 
+  let texGuarda = null, texTono = null;
+  function ponerGuardas(img, tono) {
+    texGuarda?.dispose(); texTono?.dispose();
+    const c = new THREE.Color(tono).convertLinearToSRGB();
+    texTono = new THREE.DataTexture(new Uint8Array([c.r * 255, c.g * 255, c.b * 255, 255]), 1, 1); texTono.colorSpace = THREE.SRGBColorSpace; texTono.needsUpdate = true;
+    texGuarda = img ? new THREE.CanvasTexture(img) : null;
+    if (texGuarda) { texGuarda.colorSpace = THREE.SRGBColorSpace; texGuarda.anisotropy = ANISO; }
+    cuerpo.matPl.userData.u.impresa.value = texTono;
+    cuerpo.matCgD.userData.u.impresa.value = cuerpo.matCgT.userData.u.impresa.value = texGuarda || texTono;
+    vistaSucia = formaSucia = true; despertar();
+  }
   est.alLlegar = () => { vistaSucia = true; despertar(); };
   // ---------- vestido ----------
   colocarLibro();
   const api = {
     THREE, est, M, mats, cuerpo, controles, renderer, camara, escena, libro, ANISO, estado, despertar,
-    adelante, atras, abrir, cerrar, voltear, irA, vista, tamano,
+    adelante, atras, abrir, cerrar, voltear, irA, vista, tamano, enMano, posar,
     papel(p) { mats.papel(p); cuerpo.matCanto.userData.u.colorCanto.value.set(p.canto); K = constantesPapel(p); E.K = K; api.repintar(); },
     cinta(hex, si = true) { cuerpo.matCinta.userData.u.tinta.value.set(hex); cuerpo.cinta.visible = si; vistaSucia = sombra = true; despertar(); },
     elastico(hex, si = true) { cuerpo.matElastico.userData.u.tinta.value.set(hex); conElastico = si; formaSucia = true; despertar(); },
@@ -799,6 +896,12 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     },
     cambiado() { vistaSucia = formaSucia = sombra = true; despertar(); },
     pausa(si) { detenido = si; if (si) { cancelAnimationFrame(cuadro); cuadro = 0; } else despertar(); },
+    atender(si) { atiende = si; if (!si) { zona.style.cursor = ''; if (arrastre) soltar({ pointerId: arrastre.id }, true); } },
+    get marco() { return { ...marco }; },
+    /** Pinta en este mismo cuadro: al cambiar de tamaño el lienzo queda en blanco */
+    pintarYa() { formar(0); est.dibujar(true); vistaSucia = false; despertar(); },
+    /** Papel de las contraguardas: un lienzo con su dibujo y el tono con que sigue en la bisagra */
+    guardas(img, tono = '#ffffff') { ponerGuardas(img, tono); },
     mostrar(si) { visible = si; if (!si) { cancelAnimationFrame(cuadro); cuadro = 0; } else despertar(); },
     /** Para pruebas: adelanta el tiempo sin esperar al navegador */
     simular(s, dt = 1 / 60) { for (let t = 0; t < s; t += dt) { avanzar(dt); controles.update(); seguir(dt); } est.dibujar(true); vistaSucia = false; },
@@ -808,7 +911,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     destruir() {
       detenido = true; cancelAnimationFrame(cuadro); clearTimeout(previo);
       for (const [o, e, f, op] of oyentes) o.removeEventListener(e, f, op);
-      controles.dispose(); for (const p of paginas.values()) p.tex?.dispose(); mats.destruir(); est.destruir();
+      controles.dispose(); for (const p of paginas.values()) p.tex?.dispose(); texGuarda?.dispose(); texTono?.dispose(); mats.destruir(); est.destruir();
     }
   };
   return api;

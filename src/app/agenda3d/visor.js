@@ -211,7 +211,8 @@ if (botonGiro && TACTIL && 'DeviceOrientationEvent' in window) {
 function ajustar() {
   const r = lienzo.parentElement.getBoundingClientRect(), panel = $('.panel').getBoundingClientRect();
   // en pantallas anchas el panel ocupa la derecha: el centro de la vista se corre a la zona libre
-  agenda.tamano(r.width, r.height, { derecha: r.width > 760 ? Math.max(0, r.right - panel.left + 8) : 0, arriba: 48, abajo: 78 });
+  const derecha = r.width > 760 ? Math.max(0, r.right - panel.left + 8) : 0;
+  agenda.tamano(r.width, r.height, { x: 0, y: 48, w: r.width - derecha, h: r.height - 126 });
 }
 await Promise.all(['600', '500', '400'].map((p) => document.fonts.load(`${p} 40px Archivo`).catch(() => {})));
 pintarTonos();
