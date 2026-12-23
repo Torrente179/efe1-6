@@ -20,7 +20,23 @@ Las agendas se imprimen y se venden, así que solo entran versiones con dominio 
 | `kjv` | King James | Dominio público | `eng-kjv.osis.xml` (github.com/seven1m/open-bibles) |
 | `bsb` | Berean Standard Bible | Dominio público desde el 30 de abril de 2023 (berean.bible/licensing.htm) | `eng-bsb.usfx.xml` (github.com/seven1m/open-bibles) |
 
-La Reina-Valera 1960, la NVI y la NIV tienen dueño: no se pueden poner sin un permiso escrito para vender.
+### Preparadas, sin permiso todavía
+
+La Reina-Valera 1960, la Traducción en lenguaje actual, la NVI y la Nueva Biblia de las Américas tienen dueño. Están en `src/contenido/biblia-versiones.json` con `"permiso": "pendiente"`: no salen en la página y **su texto no se sube al repositorio** hasta tener la licencia por escrito.
+
+| Carpeta | Versión | A quién se le pide |
+|---|---|---|
+| `rvr60` | Reina-Valera 1960 | Sociedades Bíblicas Unidas, ubscopyrights.org |
+| `tla` | Traducción en lenguaje actual | Sociedades Bíblicas Unidas, ubscopyrights.org |
+| `nvi` | Nueva Versión Internacional | Biblica, biblica.com/permissions |
+| `nbla` | Nueva Biblia de las Américas | The Lockman Foundation, lockman.org. Impresos comerciales: HarperCollins Christian Publishing |
+
+Cuando llegue una licencia:
+
+1. Convierte el archivo que manden a esta misma forma, en `public/biblia/<carpeta>/`, con un lector en `motor/biblia/generar.mjs`.
+2. Pon el aviso exacto que pida la licencia en `aviso` (el de la NVI está vacío porque lo da Biblica).
+3. Revisa si la licencia deja quitar la coma final y ajustar comillas (`armarPasaje` y `limpiarComillas`).
+4. Quita `"permiso": "pendiente"`. La versión aparece sola en la lista, en los créditos y en la página de presentación impresa.
 
 ### Aviso de la Nueva Biblia Viva
 

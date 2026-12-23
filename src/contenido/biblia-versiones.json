@@ -3,5 +3,13 @@
   { "id": "nbv", "idioma": "es", "nombre": "Nueva Biblia Viva", "comillas": ["«", "»"], "dentro": ["“", "”"], "licencia": "CC BY-SA 4.0", "fuente": "https://ebible.org/spaonbv/copyright.htm",
     "aviso": "Biblica® Open Nueva Biblia Viva™. Copyright © 2006, 2008 by Biblica, Inc. “Biblica” es una marca registrada en la oficina de Patentes y Marcas de los Estados Unidos por Biblica, Inc. Usado con permiso. “Biblica” is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. Licencia CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). La obra original está disponible gratis en www.biblica.com y open.bible. En las citas solo se ajustan las comillas y las rayas." },
   { "id": "kjv", "idioma": "en", "nombre": "King James", "comillas": ["“", "”"], "dentro": ["‘", "’"], "licencia": "Dominio público", "fuente": "https://ebible.org/details.php?id=eng-kjv2006" },
-  { "id": "bsb", "idioma": "en", "nombre": "Berean Standard", "comillas": ["“", "”"], "dentro": ["‘", "’"], "licencia": "Dominio público", "fuente": "https://berean.bible/licensing.htm" }
+  { "id": "bsb", "idioma": "en", "nombre": "Berean Standard", "comillas": ["“", "”"], "dentro": ["‘", "’"], "licencia": "Dominio público", "fuente": "https://berean.bible/licensing.htm" },
+  { "id": "rvr60", "idioma": "es", "nombre": "Reina-Valera 1960", "permiso": "pendiente", "comillas": ["«", "»"], "dentro": ["“", "”"], "licencia": "Sociedades Bíblicas Unidas", "fuente": "https://ubscopyrights.org/",
+    "aviso": "Texto bíblico: Reina-Valera 1960 ® © Sociedades Bíblicas en América Latina, 1960. Renovado © Sociedades Bíblicas Unidas, 1988. Reina-Valera 1960 ® es una marca registrada de las Sociedades Bíblicas Unidas y puede ser usada solo bajo licencia." },
+  { "id": "tla", "idioma": "es", "nombre": "Traducción en lenguaje actual", "permiso": "pendiente", "comillas": ["«", "»"], "dentro": ["“", "”"], "licencia": "Sociedades Bíblicas Unidas", "fuente": "https://ubscopyrights.org/",
+    "aviso": "Texto bíblico: Traducción en lenguaje actual ® © Sociedades Bíblicas Unidas, 2002, 2004. Traducción en lenguaje actual ® es una marca registrada de Sociedades Bíblicas Unidas y puede ser usada solo bajo licencia." },
+  { "id": "nvi", "idioma": "es", "nombre": "Nueva Versión Internacional", "permiso": "pendiente", "comillas": ["«", "»"], "dentro": ["“", "”"], "licencia": "Biblica, Inc.", "fuente": "https://www.biblica.com/permissions/",
+    "aviso": "" },
+  { "id": "nbla", "idioma": "es", "nombre": "Nueva Biblia de las Américas", "permiso": "pendiente", "comillas": ["«", "»"], "dentro": ["“", "”"], "licencia": "The Lockman Foundation", "fuente": "https://www.lockman.org/",
+    "aviso": "Scripture taken from Nueva Biblia de las Américas (NBLA), Copyright © 2005 by The Lockman Foundation. Used by permission." }
 ]

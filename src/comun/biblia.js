@@ -1,8 +1,12 @@
 // Las versiones de la Biblia que se pueden poner en una agenda, con sus comillas y su crédito.
 // Todas permiten imprimir y vender: lo explica public/biblia/LEEME.md.
-import VERSIONES from '../contenido/biblia-versiones.json';
+import TODAS from '../contenido/biblia-versiones.json';
 
-export { VERSIONES };
+/**
+ * Las que se ofrecen. Una versión con `"permiso": "pendiente"` tiene dueño y aún no hay licencia para venderla:
+ * no sale en la mesa ni en los créditos, y su texto no se sube. Al llegar la licencia se quita esa línea.
+ */
+export const VERSIONES = TODAS.filter((v) => v.permiso !== 'pendiente');
 
 /** Los versículos de antes de que hubiera versiones no llevan ninguna: son de la Reina-Valera 1909 */
 export const versionDe = (id) => VERSIONES.find((v) => v.id === id) || VERSIONES[0];
@@ -21,8 +25,9 @@ export function creditoBiblias(listas) {
   const ids = new Set();
   for (const lista of listas) for (const el of lista || []) if (el && el.tipo === 'versiculo' && !el.oculto) ids.add(versionDe(el.version).id);
   const usadas = VERSIONES.filter((v) => ids.has(v.id));
-  const libres = usadas.filter((v) => !v.aviso).map((v) => v.nombre);
-  return [libres.length ? `Textos bíblicos: ${libres.join(', ')} (dominio público).` : '', ...usadas.map((v) => v.aviso)].filter(Boolean).join(' ');
+  const libres = usadas.filter((v) => v.licencia === 'Dominio público').map((v) => v.nombre);
+  const conDueno = usadas.filter((v) => v.licencia !== 'Dominio público').map((v) => v.aviso || `${v.nombre} © ${v.licencia}.`.replace('..', '.'));
+  return [libres.length ? `Textos bíblicos: ${libres.join(', ')} (dominio público).` : '', ...conDueno].filter(Boolean).join(' ');
 }
 
 /**
