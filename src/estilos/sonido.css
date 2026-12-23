@@ -1,0 +1,81 @@
+/* Botón de sonido de la barra: un icono que se entiende sin leer y la palabra al lado.
+   Va en todos los tamaños de pantalla y siempre en la misma esquina. */
+
+#sonido {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 17px 0 12px;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: rgba(251, 249, 244, 0.94);
+  color: var(--tinta);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color 300ms ease, background-color 300ms ease, box-shadow 500ms ease;
+}
+
+@media (hover: hover) { #sonido:hover { border-color: rgba(21, 21, 23, 0.4); background: #fff; } }
+
+#sonido svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sonido .s-caja { fill: currentColor; }
+#sonido .s-onda { opacity: 0; stroke: #a8771f; transform: translateX(-3px); transition: opacity 320ms ease, transform 420ms var(--suave); }
+#sonido .s-no { stroke: var(--tinta-2); transition: opacity 220ms ease; }
+
+/* Encendido: las ondas salen en dorado y el botón guarda un poco de luz */
+#sonido[aria-pressed="true"] {
+  border-color: rgba(168, 119, 31, 0.5);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 216, 130, 0.2);
+}
+#sonido[aria-pressed="true"] .s-onda { opacity: 1; transform: none; }
+#sonido[aria-pressed="true"] .s-lejos { transition-delay: 90ms; }
+#sonido[aria-pressed="true"] .s-no { opacity: 0; }
+
+/* Una sola vez, cuando pasan las primeras nubes en silencio: un halo que se abre y se va */
+#sonido.asoma::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: sonido-asoma 2.2s 900ms ease-out both;
+}
+@keyframes sonido-asoma {
+  0% { box-shadow: 0 0 0 0 rgba(212, 160, 54, 0); }
+  30% { box-shadow: 0 0 10px 3px rgba(212, 160, 54, 0.42); }
+  100% { box-shadow: 0 0 26px 12px rgba(212, 160, 54, 0); }
+}
+
+@media (max-width: 900px) {
+  /* En el celular la barra ocultaba el botón: ahora cabe, solo con el icono */
+  .barra nav { display: flex; }
+  #sonido { width: 44px; padding: 0; justify-content: center; }
+  #sonido span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ruta button[aria-current="step"] span.ruta-resto { display: none; }
+}
+
+@media (max-width: 480px) {
+  .barra { gap: 6px; }
+  .ruta button[aria-current="step"] span { max-width: 66px; }
+}
+
+/* En los más estrechos el paso se lee en el título de la hoja, justo debajo */
+@media (max-width: 389px) {
+  .ruta button[aria-current="step"] { padding-right: 5px; }
+  .ruta button[aria-current="step"] span { display: none; }
+}

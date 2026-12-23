@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { lerp, curvaHoja, enCurva } from './forma.js';
 
 const DENTRO = 14;                    // puntos sobre la página
+const SUELO = 0.35;
 const _w = new THREE.Vector3(), _c = [0, 0], _c1 = [0, 0];
 
 export class Cinta {
@@ -14,6 +15,8 @@ export class Cinta {
     this.p = Array.from({ length: this.n }, () => new THREE.Vector3());
     this.q = this.p.map((v) => v.clone());
     this.curva = null; this.hondo = 0.3; this.puesta = false; this.lado = 1; this.viaje = 1;
+    // en la mano la agenda puede quedar más abajo que la mesa, que ahí no se ve: el suelo baja con ella
+    this.enMano = false; this.suelo = SUELO;
     this.a = new THREE.Vector3(); this.b = new THREE.Vector3();
   }
 
@@ -44,7 +47,9 @@ export class Cinta {
     const u = this.pts[DENTRO - 1], v = this.pts[DENTRO - 2];
     this.a.set(u[0], u[1], u[2]).applyMatrix4(grupo.matrixWorld);
     this.b.set(u[0] + (u[0] - v[0]) * 0.2, u[1], u[2] + 2.4).applyMatrix4(grupo.matrixWorld);
-    const { p, q, n, paso } = this;
+    const { p, q, n, paso } = this, libre = Math.min(SUELO, this.a.y - 64);
+    // sube cuando la cinta ya cuelga por encima; si no llega, despacio, para no arrugarla
+    const S = this.suelo = this.enMano && !this.puesta ? libre : Math.min(SUELO, Math.max(libre, this.suelo + dt * (this.enMano ? 60 : 400)));
     let dx = this.b.x - this.a.x, dz = this.b.z - this.a.z; { const l = Math.hypot(dx, dz); if (l > 0.5) { dx /= l; dz /= l; } else { dx = 0; dz = 1; } }
     if (!this.puesta) {
       for (let k = 0; k < n; k++) { p[k].copy(this.b); p[k].z += k * paso; p[k].x += Math.sin(k * 0.24) * 3; q[k].copy(p[k]); }
@@ -59,7 +64,7 @@ export class Cinta {
         q[k].copy(p[k]);
         p[k].x += vx; p[k].y += vy - 5200 * h * h; p[k].z += vz;
         // el raso planchado tiende a quedar tendido, en una curva suave
-        const s_ = k * paso, e = p[k].y < 4 ? 0.006 : 0.0015;
+        const s_ = k * paso, e = p[k].y - S < 4 ? 0.006 : 0.0015;
         p[k].x += (this.b.x + dx * s_ + 5 * Math.sin(s_ / 17) - p[k].x) * e; p[k].z += (this.b.z + dz * s_ * 0.96 - p[k].z) * e;
       }
       for (let it = 0; it < 5; it++) {
@@ -89,7 +94,7 @@ export class Cinta {
       const x = pr[0] - tx * e, y = pr[1] - ty * e, z = pr[2] - tz * e, m = Math.hypot(x, y, z) || 1;
       an[0] = x / m; an[1] = y / m; an[2] = z / m;
       // sobre la mesa se acuesta: el ancho queda paralelo a la madera
-      const e2 = Math.min(1, Math.max(0, (6 - p[k].y) / 5));
+      const e2 = Math.min(1, Math.max(0, (6 + S - p[k].y) / 5));
       if (e2 > 0) {
         _w.set(an[0], an[1], an[2]).transformDirection(grupo.matrixWorld);
         const gx = p[Math.min(n - 1, k + 1)].x - p[Math.max(0, k - 1)].x, gz = p[Math.min(n - 1, k + 1)].z - p[Math.max(0, k - 1)].z, gl = Math.hypot(gx, gz) || 1;
@@ -103,7 +108,7 @@ export class Cinta {
   }
 
   #chocar(p, q, mundo, inv, dT) {
-    if (p.y < 0.35) { p.y = 0.35; p.x += (q.x - p.x) * 0.3; p.z += (q.z - p.z) * 0.3; }
+    if (p.y < this.suelo) { p.y = this.suelo; p.x += (q.x - p.x) * 0.3; p.z += (q.z - p.z) * 0.3; }
     // tapas: dos tablas. Se mira en coordenadas de cada una y se saca por la cara más cercana
     const M = this.M, HB2 = M.HB / 2 + 0.25;
     _w.copy(p).applyMatrix4(inv);

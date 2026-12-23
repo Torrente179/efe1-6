@@ -3,16 +3,30 @@
 // respuesta, antes de que baje el código. tres-pasos.js lo sustituye al arrancar por el libro de
 // verdad (crearLibro), que mide lo mismo y enseña lo mismo.
 //
-// Solo sabe pintar portadas de obra y textos sueltos, las cuentas son las de editor.js
-// (geometriaArte, vestirTexto). Si la portada de inicio pasa a llevar otra cosa, no pinta nada y el
-// libro aparece cuando arranca el código.
+// Sabe pintar obras, formas con dibujo y textos sueltos, en un color o en lámina dorada. Las cuentas
+// son las de editor.js (geometriaArte, mascara, vestirTexto). Si la portada de inicio pasa a llevar
+// otra cosa, no pinta nada y el libro aparece cuando arranca el código.
 import paletas from '../contenido/paletas.json';
 import tipografias from '../contenido/tipografias.json';
 import { OBRAS, urlArte } from '../comun/arte.js';
+import { infoMateriales, calcularGeometria, normalizarMateriales } from '../comun/materiales.js';
+import { MATERIA_INICIAL, NOMBRE_MUESTRA } from '../comun/portada-inicial.js';
 
 const { plantilla } = Astro.props;
 const n = (v: number) => +v.toFixed(3);
 const paleta: any = paletas.find((p) => p.id === plantilla?.fondo?.paleta);
+const ORO = 'linear-gradient(118deg, #a8771f 0%, #d2a03a 26%, #fff2be 50%, #dcae45 72%, #946618 100%)';
+
+// Dibujo de cada forma, como máscara (svgForma, en editor.js)
+const dibujos: Record<string, string> = import.meta.glob('../contenido/formas/*.svg', { eager: true, query: '?raw', import: 'default' });
+const dibujoDe = (id: string) => /<svg\b[^>]*\bviewBox\s*=\s*"([^"]+)"[^>]*>([\s\S]*)<\/svg\s*>/i.exec(dibujos[`../contenido/formas/${id}.svg`] || '');
+function mascara(id: string) {
+  const [, vb, c] = dibujoDe(id)!;
+  const [, , w, h] = vb.split(/[\s,]+/).map(Number);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${w * 8}" height="${h * 8}" preserveAspectRatio="none">${c.trim()}</svg>`;
+  // Solo se codifica lo imprescindible: el dibujo va en el HTML y así pesa menos
+  return `url("data:image/svg+xml,${svg.replace(/"/g, "'").replace(/[%#<>]/g, encodeURIComponent)}")`;
+}
 
 function deImagen(e: any) {
   const obra = (OBRAS as any)[e.arte];
@@ -25,39 +39,60 @@ function deImagen(e: any) {
     + `background-size:${n(IW * k)}cqw ${n(IH * k)}cqw;`
     + `background-position:${n((W - rw * IW * k) * px - x * IW * k)}cqw ${n((H - rh * IH * k) * py - y * IH * k)}cqw`;
 }
+function deForma(e: any) {
+  return `--m:${mascara(e.forma)};background:${e.color === 'oro' ? ORO : e.color};-webkit-mask-image:var(--m);mask-image:var(--m)`;
+}
+// Tamaño óptico con que se imprime (optico, en editor.js): 148 mm son 559 px
+function optico(f: any, tam: number) {
+  const [, ejes, rangos] = /:([^@]+)@(.+)$/.exec(f.google || '') || [];
+  const i = ejes ? ejes.split(',').indexOf('opsz') : -1;
+  if (i < 0) return '';
+  const [a, b] = rangos.split(',')[i].split('..').map(Number);
+  return `font-variation-settings:"opsz" ${Math.round(Math.min(b, Math.max(a, tam * (148 / 25.4) * 96)))};`;
+}
 function deTexto(e: any) {
   const f: any = tipografias.find((t) => t.id === e.familia);
   return `font-family:${f.pila};font-size:${n(e.tam * 100)}cqw;font-weight:${e.peso};font-stretch:${e.ancho || 100}%;`
     + `letter-spacing:${(f.tr || 0) + (e.espaciado || 0)}em;line-height:${e.interlinea || f.alto || 1.1};`
-    + `text-align:${e.alin === 'centro' ? 'center' : e.alin === 'der' ? 'right' : 'left'};text-transform:${e.mayus ? 'uppercase' : 'none'};color:${e.color}`;
+    + `text-align:${e.alin === 'centro' ? 'center' : e.alin === 'der' ? 'right' : 'left'};text-transform:${e.mayus ? 'uppercase' : 'none'};`
+    + optico(f, e.tam)
+    + (e.color === 'oro' ? `padding:0.14em 0 0.3em;margin:-0.14em 0 -0.3em;background:${ORO};-webkit-background-clip:text;background-clip:text;color:transparent` : `color:${e.color}`);
 }
 const caja = (e: any, i: number) => `left:${e.x * 100}%;top:${e.y * 100}%;width:${e.w * 100}cqw;${e.h != null ? `height:${e.h * 100}cqw;` : ''}`
   + `transform:translate(-50%,-50%) rotate(${e.rot || 0}deg);opacity:${e.opacidad ?? 1};z-index:${i + 1}`;
 
-const simples = ['tipo', 'arte', 'x', 'y', 'w', 'h', 'rot', 'recorte', 'encuadre', 'texto', 'peso', 'tam', 'ancho', 'espaciado', 'interlinea', 'alin', 'ligado', 'mayus', 'ajustar', 'color', 'opacidad', 'familia'];
+const simples = ['tipo', 'arte', 'forma', 'x', 'y', 'w', 'h', 'rot', 'recorte', 'encuadre', 'texto', 'peso', 'tam', 'ancho', 'espaciado', 'interlinea', 'alin', 'ligado', 'mayus', 'ajustar', 'color', 'opacidad', 'familia'];
 const elementos: any[] = plantilla?.elementos || [];
+const conColor = (e: any) => e.color === 'oro' || /^#[0-9a-f]{6}$/i.test(e.color);
 const sePuede = !!paleta && elementos.length > 0 && plantilla.fondo.motivo === 'liso' && elementos.every((e) =>
   Object.keys(e).every((k) => simples.includes(k))
   && (e.tipo === 'imagen' ? !!(OBRAS as any)[e.arte]
-    : e.tipo === 'texto' && typeof e.peso === 'number' && /^#[0-9a-f]{6}$/i.test(e.color) && tipografias.some((t) => t.id === e.familia) && (!e.ligado || e.ligado === 'nombre')));
-const oscuro = paleta?.tonos[4];
+    : e.tipo === 'forma' ? conColor(e) && !!dibujoDe(e.forma)
+      : e.tipo === 'texto' && typeof e.peso === 'number' && conColor(e) && tipografias.some((t) => t.id === e.familia) && (!e.ligado || e.ligado === 'nombre')));
+
+// Lo que vestirLibro (tres-pasos.js) saca de los materiales
+const fondo = paleta && [paleta.fondo, ...paleta.tonos][plantilla.fondo.liso || 0];
+const M = normalizarMateriales(MATERIA_INICIAL.materiales);
+const info: any = infoMateriales(M);
+const contra = paleta && (({ fondo: paleta.fondo, acento: paleta.acento } as any)[MATERIA_INICIAL.contra] || paleta.tonos[Number(MATERIA_INICIAL.contra.slice(4))]);
+const detalle = info.tonoDetalleObj?.hex || paleta?.tonos[4];
+const grosor = (calcularGeometria(M, 144).tacoMm / 11.9).toFixed(3);
 ---
 
 {sePuede && (
   <div class="libro-inicial" aria-hidden="true">
-    <div class="halo" style={`--halo:${paleta.tonos[0]}`}></div>
-    <div class="libro" data-enc="libro" data-anillo="laton" data-acabado="mate" data-cinta data-elastico
-      style={`--lomo:${oscuro};--lomo-tinta:#f4f1ea;--detalle:${oscuro};--papel-canto:#eadfc8;--papel-int:#f4ecdc;--grosor:0.891;--ceja:3.5px;--radio-lomo:4px;--ry:-20deg;--rx:-4deg;--esc:1;--bt:-2.2%;--oro-pos:50%`}>
-      <div class="contra"></div><div class="lomo"><span class="lomo-texto">Tu nombre · 2027</span></div>
+    <div class="libro" data-enc="libro" data-anillo="laton" data-acabado={M.acabado} data-cinta={M.cinta || undefined} data-elastico={M.elastico || undefined} data-lamina={elementos.some((e) => e.color === "oro") || undefined}
+      style={`--lomo:${contra};--lomo-tinta:#f4f1ea;--detalle:${detalle};--papel-canto:${info.papelObj.cantoHex};--papel-int:${info.papelObj.hexPantalla};--grosor:${grosor};--ceja:3.5px;--radio-lomo:4px;--ry:-20deg;--rx:-4deg;--esc:1;--bt:-2.2%;--oro-pos:50%`}>
+      <div class="contra"></div><div class="lomo"><span class="lomo-texto">{NOMBRE_MUESTRA} · 2027</span></div>
       <div class="canto"></div><div class="canto-pie"></div><div class="canto-cima"></div>
       <i class="cinta"></i>
-      <div class="cara portada">
+      <div class="cara portada" style={`background:${fondo}`}>
         <div class="capas"><div class="ed-capa">
           {elementos.map((e, i) => (
             <div class={`ed-el ed-${e.tipo}`} style={caja(e, i)}>
-              {e.tipo === 'imagen'
-                ? <i class="ed-relleno" style={deImagen(e)}></i>
-                : <span class="ed-t" style={deTexto(e)}>{e.ligado === 'nombre' ? 'Tu nombre' : e.texto}</span>}
+              {e.tipo === 'texto'
+                ? <span class="ed-t" style={deTexto(e)}>{e.ligado === 'nombre' ? NOMBRE_MUESTRA : e.texto}</span>
+                : <i class="ed-relleno" style={e.tipo === 'forma' ? deForma(e) : deImagen(e)}></i>}
             </div>
           ))}
         </div></div>
@@ -66,14 +101,12 @@ const oscuro = paleta?.tonos[4];
       <i class="elastico"></i>
     </div>
     <div class="suelo"></div>
-    <div class="bajo"><span class="pista">Arrastra sobre la portada para cambiarla</span></div>
   </div>
 )}
 
 <style is:global>
   /* La caja no cuenta: el libro se coloca en el atril igual que el de verdad */
-  .libro-inicial { display: contents; --radio-tapa: 13.7px; }
+  .libro-inicial { display: contents; }
   /* Quien vuelve con un diseño suyo no ve antes la portada de inicio */
   .con-diseno .libro-inicial { display: none; }
-  @media (max-width: 900px) { .libro-inicial { --radio-tapa: 7.1px; } }
 </style>

@@ -1,4 +1,4 @@
-/* Tu agenda en tres pasos: nombre, versículo y fecha.
+/* Tu agenda en tres pasos: nombre, versículo y fecha. El primero, el nombre, vive en inicio.css.
    El despegado de hojas vive en papel-motor.css; el año, en ../anio/motor.js. */
 
 .oculto {
@@ -60,9 +60,6 @@ body { overflow-x: clip; }
 .ruta button.hecho b { background: var(--tinta); color: var(--papel); box-shadow: none; }
 .ruta button[aria-current="step"] { background: var(--tinta); color: var(--papel); }
 .ruta button[aria-current="step"] b { background: var(--papel); color: var(--tinta); box-shadow: none; }
-
-#sonido { min-height: 36px; padding: 0 14px; background: rgba(251, 249, 244, 0.94); }
-#sonido[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--papel); }
 
 /* ---------- Hojas ---------- */
 .hoja {
@@ -192,80 +189,6 @@ h1 {
 .mini.conmuta[aria-pressed="true"]::before {
   background: linear-gradient(135deg, #a8771f, #fff2be 50%, #b8862b);
   box-shadow: none;
-}
-
-/* ---------- Paso 1: el nombre es el titular ---------- */
-.campo { display: block; margin-top: clamp(18px, 3.4vh, 40px); }
-/* El tamaño lo ajusta ajustarNombre(); este es el que suele salir, para que al arrancar no salte nada */
-.campo-caja { position: relative; display: block; --tam: clamp(52px, 6.84vw, 150px); }
-
-/* El nombre está hecho del dibujo de la portada: el lienzo pinta el dibujo y lo
-   recorta con la forma de las letras, así que fuera de ellas es transparente. */
-.tinta-nombre {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 3px;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.arte-nombre { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-#nombre, .letras, .medidor {
-  font-family: var(--fuente);
-  font-weight: 850;
-  font-stretch: 125%;
-  font-kerning: none;
-  letter-spacing: -0.045em;
-  line-height: 1.08;
-}
-
-#nombre {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 0 0 0.05em;
-  border: 0;
-  border-bottom: 3px solid var(--tinta);
-  border-radius: 0;
-  background: transparent;
-  color: transparent;
-  font-size: var(--tam);
-  caret-color: var(--cobalto);
-  outline: none;
-  position: relative;
-  z-index: 2;
-  transition: border-color 200ms ease;
-}
-
-#nombre::placeholder { color: var(--tinta); opacity: 0.16; }
-#nombre:focus { border-bottom-color: var(--cobalto); }
-#nombre::selection { background: rgba(39, 71, 240, 0.22); }
-.campo-caja.demo #nombre::placeholder { opacity: 0; }
-
-/* Las letras del DOM no se ven: solo dan la posición exacta de cada una */
-.letras {
-  position: absolute;
-  left: 0;
-  top: 0;
-  font-size: var(--tam);
-  white-space: pre;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.letras span { display: inline-block; white-space: pre; }
-
-.medidor {
-  position: absolute;
-  left: 0;
-  top: 0;
-  visibility: hidden;
-  white-space: pre;
-  font-size: 100px;
-  pointer-events: none;
 }
 
 /* ---------- Paso 2: lista de versículos ---------- */
@@ -1226,14 +1149,6 @@ h1 {
 .hoja-int > .atril, .hoja-int > .mesa { translate: none; scale: calc(0.93 + 0.07 * var(--entra, 1)); }
 .boton.iman { translate: var(--mx, 0) calc(var(--my, 0px) + (1 - var(--entra, 1)) * var(--viaje, 26px)); }
 
-/* ---------- Entrada ---------- */
-@keyframes subir { from { opacity: 0; transform: translateY(26px); } }
-#h-nombre .col-texto > *, #h-nombre .atril { animation: subir 900ms var(--suave) both; }
-#h-nombre .col-texto > :nth-child(2) { animation-delay: 70ms; }
-#h-nombre .col-texto > :nth-child(3) { animation-delay: 140ms; }
-#h-nombre .col-texto > :nth-child(4) { animation-delay: 260ms; }
-#h-nombre .atril { animation-delay: 180ms; }
-
 /* ---------- Pantallas bajas ---------- */
 @media (max-height: 760px) and (min-width: 901px) {
   .hoja-int { padding-top: 66px; padding-bottom: 60px; }
@@ -1266,14 +1181,6 @@ h1 {
   .mini { min-height: 44px; }
   .bajo { min-height: 0; }
 
-  /* Paso 1 */
-  #h-nombre h1 { order: 1; }
-  #h-nombre .guia { order: 2; }
-  #h-nombre .campo { order: 3; }
-  #h-nombre .atril { order: 4; }
-  #h-nombre .avance { order: 5; }
-  #h-nombre .libro { --g: calc(22px * var(--grosor, 1)); width: min(60vw, calc(36svh * 0.705)); }
-
   /* Paso 2 */
   #h-demos .paso-t { order: 1; }
   #h-demos .guia { display: none; }
@@ -1303,7 +1210,6 @@ h1 {
   .hoja-int.trabajo { padding: 64px 8px 62px; }
   .trabajo-cab { padding: 0 8px; }
   .trabajo-cab .guia { display: none; }
-  #en-blanco { order: 6; }
   .fecha-cab { padding: 0 8px; }
   .fecha-cab .guia { font-size: 14px; }
   .fecha-acciones {
@@ -1366,11 +1272,6 @@ h1 {
   .resumen dt { font-size: 13px; }
   .resumen dd { font-size: 16px; }
   .resumen dd small { display: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .campo-caja.demo .letras::after { animation: none; }
-  .letras span.nueva { animation: none; }
 }
 
 /* Lupa de «Tu agenda»: la portada a tamaño de imprenta (un punto de pantalla por punto impreso) */

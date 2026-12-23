@@ -295,7 +295,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     c.q.setFromRotationMatrix(new THREE.Matrix4().makeBasis(gira([1, 0, 0]), gira([0, 0, 1]), gira([0, 1, 0])));
     c.v.set(0, 0, 0); c.w.set(0, 0, 0);
     c.mano = { p: c.p.clone(), q: c.q.clone(), wp: 26, wq: 26 };
-    Object.assign(libre, { auto: null, posar: null, mano: null, ro: 0, sono: false, llega: null, espera: true });
+    Object.assign(libre, { auto: null, posar: null, mano: null, ro: 0, sono: false, llega: null, espera: true, deMano: true });
     elast = 0; primera = formaSucia = vistaSucia = true;
     colocarLibro(); formar(0); cinta.puesta = false; for (let k = 0; k < 50; k++) moverCinta(1 / 60);
     est.dibujar(true); despertar();
@@ -498,6 +498,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     const pas = izq + enAire(), B = cuerpo.B;
     let lado = marca < izq ? -1 : marca > pas ? 1 : ladoCinta;
     if (tapa.beta < 0.02) lado = base > 0 ? 1 : -1;
+    cinta.enMano = !!libre?.deMano;
     // cuántas hojas tiene del lado de la mesa, que es hacia donde se hunde
     let mov = cinta.mover(dt, libro, B, marca, lado, cuerpo.T, marca < izq ? marca : marca > pas ? N - marca : 0);
     if (viajeCinta) {
