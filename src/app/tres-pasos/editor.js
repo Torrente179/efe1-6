@@ -26,7 +26,7 @@ import { disenoLlevaOro } from '../../comun/materiales.js';
 import { OBRAS, arteLlego, sustitutaArte, urlArte, urlArteCanvas, creditoObra, artesDe, LADO_ARTE } from '../../comun/arte.js';
 import { KITS, FAMILIAS_KIT, elementosKit, miniKit, esFondoKit } from './piezas-kit.js';
 import { FAMILIA_TODAS, familiaDe, familiasCon, llano, coincide } from './catalogo.js';
-import { ideasContraportada } from './contraportada.js';
+import { ideasContraportada, olivoPara } from './contraportada.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
 const archivosForma = import.meta.glob('../../contenido/formas/*.svg', { query: '?raw', import: 'default', eager: true });
@@ -1180,6 +1180,7 @@ function contenido(n, el, ctx, u, lista) {
       if (el.arte && Object.hasOwn(OBRAS, el.arte)) pintarArte(n, r, el, ctx);
       else if (srcValido(el.src)) {
         s.backgroundImage = `url("${el.src}")`;
+        s.backgroundColor = 'transparent';   // el gris de espera teñía lo que se transparenta (un logo, una sombra)
         // Foto del cliente reencuadrada: la región se mide con su proporción (`ar`), sin depender de la copia
         if (el.recorte && hayNumero(el.ar) && el.ar > 0) {
           const g = geometriaArte({ px: [el.ar * 1000, 1000] }, el.recorte, el.encuadre, el.w * 100, (el.h != null ? el.h : el.w) * 100);
@@ -1249,6 +1250,23 @@ function contenido(n, el, ctx, u, lista) {
   n.style.mixBlendMode = MEZCLAS.includes(el.mezcla) && !ctx.estampa ? el.mezcla : '';
 }
 
+// La sombra de olivo de la contraportada (motor/mesa/olivo.py). Va dentro del diseño, como una foto del
+// cliente, y solo se baja al abrir las ideas
+let olivo = null;
+let pidiendoOlivo = null;
+const comoDatos = async (url) => {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url);
+  const b = await r.blob();
+  return new Promise((ok, mal) => { const l = new FileReader(); l.onload = () => ok(l.result); l.onerror = mal; l.readAsDataURL(b); });
+};
+function pedirOlivo() {
+  pidiendoOlivo = pidiendoOlivo || Promise.all(['sombra', 'luz'].map((n) => comoDatos(`/atras/${n}.webp`)))
+    .then(([sombra, luzDeVentana]) => { if (srcValido(sombra) && srcValido(luzDeVentana)) olivo = { sombra, luz: luzDeVentana }; })
+    .catch(() => { pidiendoOlivo = null; });
+  return pidiendoOlivo;
+}
+
 const capasVivas = new Set();
 alCargarFuente.add((id) => {
   for (const capa of [...capasVivas]) {
@@ -1259,6 +1277,20 @@ alCargarFuente.add((id) => {
     if (capa._args) pintarElementos(capa.parentNode, capa._args[0], capa._args[1]);
   }
 });
+
+/**
+ * Espera las letras que faltan y deja quietas las capas que hay dentro de `raiz`: ya no se repintan solas.
+ * La necesita la imprenta, que retoca las capas ya pintadas: Chrome vuelve a avisar de las letras cada vez
+ * que guarda un PDF y el repintado borraba esos retoques. Devuelve false si alguna letra no llegó.
+ */
+export async function fijarCapas(raiz, tope = 10000) {
+  const limite = Date.now() + tope;
+  const faltan = () => [...fuentes.values()].includes('pedida');
+  while (faltan() && Date.now() < limite) await new Promise((r) => setTimeout(r, 60));
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  for (const capa of [...capasVivas]) if (raiz.contains(capa)) capasVivas.delete(capa);
+  return !faltan() && ![...fuentes.values()].includes('fallo') && ![...(document.fonts || [])].some((f) => f.status === 'error');
+}
 
 /**
  * Pinta una lista de elementos, sin interacción, dentro de `destino`
@@ -1681,6 +1713,7 @@ export function crearEditor(op) {
     alMedir: () => medir(),
     alCambiar: () => {
       ctx = ctxVivo();
+      acordarOlivo();
       render();
       medir();
       refrescarIdeas();
@@ -3383,10 +3416,11 @@ export function crearEditor(op) {
   }
 
   // ----- pestaña «Ideas» de la contraportada (contraportada.js) -----
-  const ideas = () => ideasContraportada({ paleta: ctx.paleta, base: ctx.base || ctx.paleta.fondo, nombre: ctx.nombre, cita: ctx.cita, estampada: !!ctx.estampa, portada: externa ? [] : S.datos.portada, luz });
+  const anchoIdea = (t, el) => anchoEm(t, el, optico(tipografia(el).id, el.tam, ctx.pliego));
+  const ideas = () => ideasContraportada({ paleta: ctx.paleta, base: ctx.base || ctx.paleta.fondo, nombre: ctx.nombre, cita: ctx.cita, estampada: !!ctx.estampa, portada: externa ? [] : S.datos.portada, luz, ancho: anchoIdea, olivo });
   const COLORES_ATRAS = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento', 'papel'];
   let ideasEscritas = '';
-  const firmaIdeas = () => JSON.stringify([ctx.paleta, ctx.base, ctx.nombre, ctx.cita, ctx.estampa, S.estrecho, !!externa, ideas().map((x) => x.id)]);
+  const firmaIdeas = () => JSON.stringify([ctx.paleta, ctx.base, ctx.nombre, ctx.cita, ctx.estampa, S.estrecho, !!externa, fuentes.get('fraunces'), ideas().map((x) => x.id)]);
   function htmlIdeas() {
     ideasEscritas = firmaIdeas();
     const t = tapa();
@@ -3399,6 +3433,7 @@ export function crearEditor(op) {
       + ideas().map((x) => `<button type="button" class="ed-idea" data-idea="${x.id}" title="${esc(x.nombre)}"><span class="ed-idea-tapa${x.foto ? ' ed-idea-foto' : ''}" data-idea-mini="${x.id}">${x.foto ? icono('subir') : ''}</span><em>${esc(x.nombre)}</em></button>`).join('');
   }
   function pintarMinisIdeas() {
+    if (!olivo) pedirOlivo().then(() => { if (S.vivo) refrescarIdeas(); });
     const lista2 = ideas();
     for (const m of panel.querySelectorAll('[data-idea-mini]')) {
       const x = lista2.find((i) => i.id === m.dataset.ideaMini);
@@ -3407,6 +3442,12 @@ export function crearEditor(op) {
     }
   }
   function refrescarIdeas() { if (panel.classList.contains('ed-panel-ideas') && ideasEscritas !== firmaIdeas()) { const y = [panel.scrollTop, panel.scrollLeft]; panel.innerHTML = htmlIdeas(); pintarMinisIdeas(); [panel.scrollTop, panel.scrollLeft] = y; } }
+  // «A la sombra» es una sombra en tapa clara y un sol de ventana en tapa oscura: si cambia el color, cambia sola
+  function acordarOlivo() {
+    if (!olivo) return;
+    const src = olivoPara(olivo, luz(fis.colorContra()));
+    for (const e of S.datos.contraportada) if (e.src !== src && (e.src === olivo.sombra || e.src === olivo.luz)) e.src = src;
+  }
   // Una idea pone la contraportada entera. Desde ahí todo se mueve y se cambia como cualquier pieza
   function ponerIdea(id) {
     const x = ideas().find((i) => i.id === id);
@@ -3974,6 +4015,7 @@ export function crearEditor(op) {
     },
     refrescar() {
       ctx = ctxVivo();
+      acordarOlivo();
       for (const n of nodos.values()) if (n.dataset.id !== S.editando) n._firma = null;
       render();
       fis.refrescar();
