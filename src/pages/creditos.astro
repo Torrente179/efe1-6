@@ -72,12 +72,12 @@ const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
       </ul>
 
       <h2 id="biblias">Textos bíblicos</h2>
-      <p class="pd-nota">Las versiones de la pestaña «Biblia» son de dominio público o tienen una licencia que permite imprimirlas y venderlas. Las palabras no se cambian; si un pasaje termina en coma o en dos puntos, se quitan. En la Reina-Valera 1909 solo se ponen al día unas tildes («á», «fué») y, en los pasajes de varios versículos, la mayúscula que queda en mitad de una frase.</p>
+      <p class="pd-nota">Las versiones completas de la pestaña «Biblia» son de dominio público o tienen una licencia que permite imprimirlas y venderlas. De las que dicen «selección» solo se citan unos versículos, con el aviso de su dueño. Las palabras no se cambian; si un pasaje termina en coma o en dos puntos, se quitan. En la Reina-Valera 1909 solo se ponen al día unas tildes («á», «fué») y, en los pasajes de varios versículos, la mayúscula que queda en mitad de una frase.</p>
       <ul class="cr-lista">
         {VERSIONES.map((v) => (
           <li>
-            <b>{v.nombre}</b>
-            {v.aviso && <span>{v.aviso}</span>}
+            <b>{v.nombre}{v.permiso === 'cita' && ' (selección)'}</b>
+            {v.aviso && <span>{v.aviso}{v.enlace && <> <a href={v.enlace} rel="noopener">{v.enlace.replace(/^https?:\/\//, '')}</a></>}</span>}
             <span>{LICENCIAS[v.licencia] ? <a href={LICENCIAS[v.licencia]} rel="license noopener">{v.licencia}</a> : v.licencia} · <a href={v.fuente} rel="noopener">fuente</a></span>
           </li>
         ))}

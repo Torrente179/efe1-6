@@ -1,15 +1,21 @@
 // Las versiones de la Biblia que se pueden poner en una agenda, con sus comillas y su crédito.
-// Todas permiten imprimir y vender: lo explica public/biblia/LEEME.md.
+// Qué permite cada una lo explica public/biblia/LEEME.md.
 import TODAS from '../contenido/biblia-versiones.json';
 
 /**
- * Las que se ofrecen. Una versión con `"permiso": "pendiente"` tiene dueño y aún no hay licencia para venderla:
- * no sale en la mesa ni en los créditos, y su texto no se sube. Al llegar la licencia se quita esa línea.
+ * Las que se ofrecen. Una versión con `"permiso"` tiene dueño y aún no hay licencia para venderla:
+ * - `"cita"`: solo salen unos versículos (public/biblia/<id>/seleccion.json), dentro de lo que el dueño deja citar
+ *   sin permiso escrito, con sus siglas y su aviso. Hay que revisarla antes de abrir ventas.
+ * - `"pendiente"`: no sale en la mesa ni en los créditos.
+ * Al llegar la licencia se sube el texto completo y se quita esa línea.
  */
 export const VERSIONES = TODAS.filter((v) => v.permiso !== 'pendiente');
 
 /** Los versículos de antes de que hubiera versiones no llevan ninguna: son de la Reina-Valera 1909 */
 export const versionDe = (id) => VERSIONES.find((v) => v.id === id) || VERSIONES[0];
+
+/** ¿De esta versión solo hay unos versículos sueltos? */
+export const esSeleccion = (id) => versionDe(id).permiso === 'cita';
 
 /** El texto de un elemento de tipo «versiculo» tal como se imprime, entre las comillas de su idioma */
 export function entreComillas(el) {
@@ -18,7 +24,7 @@ export function entreComillas(el) {
 }
 
 /**
- * Línea de créditos para la agenda impresa, con las versiones que usa. La Nueva Biblia Viva exige su aviso
+ * Línea de créditos para la agenda impresa, con las versiones que usa. Las que tienen dueño exigen su aviso
  * completo en la página del título; las de dominio público van por cortesía.
  */
 export function creditoBiblias(listas) {
@@ -26,7 +32,7 @@ export function creditoBiblias(listas) {
   for (const lista of listas) for (const el of lista || []) if (el && el.tipo === 'versiculo' && !el.oculto) ids.add(versionDe(el.version).id);
   const usadas = VERSIONES.filter((v) => ids.has(v.id));
   const libres = usadas.filter((v) => v.licencia === 'Dominio público').map((v) => v.nombre);
-  const conDueno = usadas.filter((v) => v.licencia !== 'Dominio público').map((v) => v.aviso || `${v.nombre} © ${v.licencia}.`.replace('..', '.'));
+  const conDueno = usadas.filter((v) => v.licencia !== 'Dominio público').map((v) => (v.aviso ? [v.aviso, v.enlace && v.enlace.replace(/^https?:\/\//, '')].filter(Boolean).join(' ') : `${v.nombre} © ${v.licencia}.`.replace('..', '.')));
   return [libres.length ? `Textos bíblicos: ${libres.join(', ')} (dominio público).` : '', ...conDueno].filter(Boolean).join(' ');
 }
 

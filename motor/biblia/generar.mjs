@@ -157,20 +157,20 @@ function kjv() {
   return b;
 }
 
-// ---------- Berean Standard Bible (USFX) ----------
-function bsb() {
+// ---------- Berean Standard Bible y Versión Biblia Libre (USFX) ----------
+function usfx(archivo) {
   const b = nueva();
-  let x = leer('eng-bsb.usfx.xml').replace(/<f [\s\S]*?<\/f>/g, '').replace(/<x [\s\S]*?<\/x>/g, '').replace(/<s [\s\S]*?<\/s>/g, '').replace(/<p sfm="(?:r|ms|mr|mt|qa|sr|sp|d)\d?"[^>]*>[\s\S]*?<\/p>/g, '');
+  let x = leer(archivo).replace(/<f [\s\S]*?<\/f>/g, '').replace(/<x [\s\S]*?<\/x>/g, '').replace(/<s [\s\S]*?<\/s>/g, '').replace(/<p sfm="(?:r|ms|mr|mt|qa|sr|sp|d)\d?"[^>]*>[\s\S]*?<\/p>/g, '');
   for (const m of x.matchAll(/<c id="(\d+)" \/>(?:(?!<c |<v )[\s\S])*?<d [^>]*>([\s\S]*?)<\/d>(?:(?!<v )[\s\S])*?<v id="1" bcv="PSA\./g)) b.PSA.t[m[1]] = junto(entidades(m[2].replace(/<[^>]+>/g, '')));
   x = x.replace(/<d [\s\S]*?<\/d>/g, (d) => (d.includes('<v ') ? d : ''));   // Zacarías 12:1 empieza dentro de uno
-  for (const m of x.matchAll(/<v id="[^"]+" bcv="(\w{3})\.(\d+)\.(\d+)" \/>([\s\S]*?)<ve \/>/g)) poner(b, m[1], +m[2], +m[3], junto(entidades(m[4].replace(/<[^>]+>/g, ''))));
+  for (const m of x.matchAll(/<v id="[^"]+" bcv="(\w{3})\.(\d+)\.(\d+)" \/>([\s\S]*?)<ve \/>/g)) poner(b, m[1], +m[2], +m[3], junto(entidades(m[4].replace(/<[^>]+>/g, ''))).replace(/([.,;])(?=\p{Lu}\p{Ll})/gu, '$1 '));   // «hermano.Buscó»
   return b;
 }
 
 // ---------- Comprobar y escribir ----------
 const kj = kjv();
 const CON_TITULO = new Set(Object.keys(kj.PSA.t).map(Number));
-const biblias = { rv1909: rv1909(), nbv: nbv(), kjv: kj, bsb: bsb() };
+const biblias = { rv1909: rv1909(), nbv: nbv(), vbl: usfx('spa-vbl.usfx.xml'), kjv: kj, bsb: usfx('eng-bsb.usfx.xml') };
 for (const [version, b] of Object.entries(biblias)) {
   let versos = 0, unidos = 0;
   const faltan = [];

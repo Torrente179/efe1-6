@@ -1,9 +1,10 @@
 // La Biblia de la mesa, sin pantalla: libros, citas («Juan 3:16»), textos y búsqueda.
 //
-// Los textos están en /biblia/<version>/<LIBRO>.json y se piden por libro, cuando hacen falta.
+// Los textos están en /biblia/<version>/<LIBRO>.json y se piden por libro, cuando hacen falta. De las versiones con
+// dueño y sin licencia todavía solo hay unos versículos sueltos, juntos en /biblia/<version>/seleccion.json.
 // Un pasaje se escribe «PSA.23.1-3»: libro (código USFM), capítulo y versículos.
 import datos from '../../contenido/biblia.json';
-import { versionDe } from '../../comun/biblia.js';
+import { versionDe, esSeleccion } from '../../comun/biblia.js';
 import { llano } from './catalogo.js';
 
 export const LIBROS = datos.libros;
@@ -67,12 +68,15 @@ export function nombreCapitulo(libro, cap, version) {
   const { idioma } = versionDe(version);
   return `${(l.cita || l)[idioma]} ${cap}`;
 }
-export const nombreCita = (p, version) => `${nombreCapitulo(p.libro, p.cap, version)}:${p.de}${p.a > p.de ? '-' + p.a : ''}`;
+/** «Juan 3:16». Una cita sin licencia lleva detrás las siglas de su versión, como piden los dueños: «Salmo 90:12 NVI» */
+export function nombreCita(p, version) {
+  const cita = `${nombreCapitulo(p.libro, p.cap, version)}:${p.de}${p.a > p.de ? '-' + p.a : ''}`;
+  return esSeleccion(version) ? `${cita} ${versionDe(version).sigla}` : cita;
+}
 
 // ---------- Textos ----------
 const guardados = new Map();
-export function traerLibro(version, libro) {
-  const k = `${version}/${libro}`;
+function traer(k) {
   if (!guardados.has(k)) {
     const p = fetch(`/biblia/${k}.json`).then((r) => { if (!r.ok) throw new Error(`Biblia ${k}: ${r.status}`); return r.json(); });
     p.catch(() => guardados.delete(k));   // el siguiente intento lo vuelve a pedir
@@ -80,6 +84,18 @@ export function traerLibro(version, libro) {
   }
   return guardados.get(k);
 }
+
+/** Los versículos sueltos de una versión sin licencia, en el orden de la Biblia: [{ libro, cap, de, a, texto }, …] */
+export const traerSeleccion = (version) => traer(`${version}/seleccion`).then((d) => d.map(([pasaje, texto]) => ({ ...leerPasaje(pasaje), texto })));
+
+/** Un libro con la forma de los archivos completos y solo los versículos de la selección */
+export function libroSuelto(seleccion, libro) {
+  const c = Array.from({ length: libroDe(libro).caps }, () => []);
+  for (const x of seleccion) if (x.libro === libro) for (let v = x.de; v <= x.a; v++) c[x.cap - 1][v - 1] = v === x.de ? x.texto : 0;
+  return { c: c.map((vs) => Array.from(vs, (t) => t ?? '')) };
+}
+
+export const traerLibro = (version, libro) => (esSeleccion(version) ? traerSeleccion(version).then((s) => libroSuelto(s, libro)) : traer(`${version}/${libro}`));
 
 /** Versículos de un capítulo. Los que la versión traduce juntos salen en una sola pieza ({ de: 2, a: 3 }) */
 export function piezasDe(datosLibro, cap) {

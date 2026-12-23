@@ -1,10 +1,11 @@
 // Pestaña «Biblia» de la mesa: se abre un capítulo, se lee como en una Biblia de papel y se subraya el
-// versículo que va para la agenda. Tiene índice de libros, búsqueda por cita o por palabras y cuatro versiones.
+// versículo que va para la agenda. Tiene índice de libros, búsqueda por cita o por palabras y varias versiones.
+// De las versiones con dueño y sin licencia hay solo una selección: se lee como una lista de versículos sueltos.
 //
 // Se carga la primera vez que se abre la pestaña. El editor pone el versículo; aquí solo se elige.
 import '../../estilos/biblia.css';
-import { VERSIONES, versionDe } from '../../comun/biblia.js';
-import { LIBROS, SECCIONES, LARGO_MAXIMO, libroDe, leerCita, buscarLibros, leerPasaje, pasajeDe, escribirPasaje, nombreCapitulo, traerLibro, piezasDe, armarPasaje, buscarPalabras, resaltar } from './biblia-texto.js';
+import { VERSIONES, versionDe, esSeleccion } from '../../comun/biblia.js';
+import { LIBROS, SECCIONES, LARGO_MAXIMO, libroDe, leerCita, buscarLibros, leerPasaje, pasajeDe, escribirPasaje, nombreCapitulo, traerLibro, traerSeleccion, libroSuelto, piezasDe, armarPasaje, buscarPalabras, resaltar } from './biblia-texto.js';
 
 const ALMACEN = 'paca-biblia';
 // Salmos, Proverbios y compañía van en renglones aparte, como en una Biblia impresa
@@ -32,7 +33,7 @@ export function crearBiblia(o) {
   let guardado = {};
   try { guardado = JSON.parse(localStorage.getItem(ALMACEN)) || {}; } catch { /* sin almacén: se abre como la primera vez */ }
   const inicio = leerPasaje(guardado.pasaje) || pasajeDe({ ref: o.cita }) || leerPasaje('PSA.23.1');
-  const E = { version: versionDe(guardado.version).id, libro: inicio.libro, cap: inicio.cap, de: 0, a: 0, datos: null, vista: 'leer', indice: null, turno: 0, volver: '' };
+  const E = { version: versionDe(guardado.version).id, libro: inicio.libro, cap: inicio.cap, de: 0, a: 0, datos: null, seleccion: null, vista: 'leer', indice: null, turno: 0, volver: '' };
   const ultima = { es: 'rv1909', en: 'kjv', [versionDe(E.version).idioma]: E.version };
   const guardar = () => { try { localStorage.setItem(ALMACEN, JSON.stringify({ version: E.version, pasaje: escribirPasaje({ ...E, de: E.de || 1, a: E.a || 1 }) })); } catch { /* sin almacén */ } };
 
@@ -61,6 +62,7 @@ export function crearBiblia(o) {
   const pie = q('.bib-pie');
 
   const idioma = () => versionDe(E.version).idioma;
+  const suelta = () => esSeleccion(E.version);
   const eleccion = () => (E.datos && E.de ? armarPasaje(E.version, E, E.datos) : null);
 
   // ---------- Cabecera ----------
@@ -69,14 +71,17 @@ export function crearBiblia(o) {
     for (const b of raiz.querySelectorAll('[data-idioma]')) b.setAttribute('aria-pressed', String(b.dataset.idioma === id));
     if (eligeVersion.dataset.idioma !== id) {
       eligeVersion.dataset.idioma = id;
-      eligeVersion.replaceChildren(...VERSIONES.filter((v) => v.idioma === id).map((v) => new Option(v.nombre, v.id)));
+      eligeVersion.replaceChildren(...VERSIONES.filter((v) => v.idioma === id).map((v) => new Option(esSeleccion(v.id) ? `${v.nombre} (selección)` : v.nombre, v.id)));
     }
     eligeVersion.value = E.version;
     const leyendo = E.vista === 'leer';
-    lugar.firstElementChild.textContent = leyendo ? nombreCapitulo(E.libro, E.cap, E.version) : E.vista === 'capitulos' ? libroDe(E.indice)[id] : DICHO[id].libros;
+    const lista = leyendo && suelta();   // en una selección no hay capítulos que pasar ni índice que abrir
+    raiz.classList.toggle('bib-suelta', lista);
+    lugar.disabled = lista;
+    lugar.firstElementChild.textContent = lista ? (E.seleccion ? `${E.seleccion.length} versículos` : 'Versículos') : leyendo ? nombreCapitulo(E.libro, E.cap, E.version) : E.vista === 'capitulos' ? libroDe(E.indice)[id] : DICHO[id].libros;
     lugar.setAttribute('aria-expanded', String(!leyendo));
-    lugar.setAttribute('aria-label', leyendo ? `${lugar.textContent.trim()}. Cambiar de libro o de capítulo` : 'Volver a la lectura');
-    for (const b of raiz.querySelectorAll('[data-paso]')) b.disabled = !leyendo || !vecino(+b.dataset.paso);
+    if (lista) lugar.removeAttribute('aria-label'); else lugar.setAttribute('aria-label', leyendo ? `${lugar.textContent.trim()}. Cambiar de libro o de capítulo` : 'Volver a la lectura');
+    for (const b of raiz.querySelectorAll('[data-paso]')) b.disabled = !leyendo || lista || !vecino(+b.dataset.paso);
     raiz.dataset.vista = E.vista;
     hoja.lang = id;
   }
@@ -91,6 +96,7 @@ export function crearBiblia(o) {
   // ---------- Lectura ----------
   /** Abre un capítulo. Con `de`, además lo subraya y lo deja a la vista */
   async function ir({ libro, cap, de = 0, a = 0 }, { marcar = true, mirar = de, mismo = false } = {}) {
+    if (suelta()) { irSuelta({ libro, cap, de, a }, marcar); return; }
     const turno = ++E.turno;
     const altura = hoja.scrollTop;
     Object.assign(E, { libro, cap, vista: 'leer', de: marcar ? de : 0, a: marcar ? a || de : 0 });
@@ -101,13 +107,7 @@ export function crearBiblia(o) {
     clearTimeout(espera);
     if (turno !== E.turno) return;
     E.datos = datos;
-    if (!datos) {
-      const p = nodo('p', 'bib-aviso', 'No se pudo abrir este capítulo. Revisa la conexión. ');
-      p.append(boton('bib-enlace', 'Intentar otra vez', { bib: 'reintentar' }));
-      hoja.replaceChildren(p);
-      pintarPie();
-      return;
-    }
+    if (!datos) { sinConexion('No se pudo abrir este capítulo.'); return; }
     // La versión puede traer juntos los versículos que en otra van separados
     if (E.de) { const p = armarPasaje(E.version, E, datos); if (p) Object.assign(E, leerPasaje(p.pasaje)); else E.de = E.a = 0; }
     pintarCapitulo();
@@ -117,6 +117,12 @@ export function crearBiblia(o) {
     if (n && (!mismo || !seVe(n))) hoja.scrollTop = Math.max(0, n.offsetTop - (n.offsetTop < hoja.clientHeight * 0.55 ? n.offsetTop : hoja.clientHeight * 0.2 + (E.volver ? 20 : 0)));
     pintarPie();
     guardar();
+  }
+  function sinConexion(que) {
+    const p = nodo('p', 'bib-aviso', `${que} Revisa la conexión. `);
+    p.append(boton('bib-enlace', 'Intentar otra vez', { bib: 'reintentar' }));
+    hoja.replaceChildren(p);
+    pintarPie();
   }
   const seVe = (n) => n.offsetTop >= hoja.scrollTop && n.offsetTop + Math.min(n.offsetHeight, 60) <= hoja.scrollTop + hoja.clientHeight;
 
@@ -148,10 +154,58 @@ export function crearBiblia(o) {
     hoja.replaceChildren(...partes);
     marcar(true);
   }
+
+  // ---------- Selección: los versículos sueltos de una versión que todavía no se puede poner completa ----------
+  /** Abre la lista. Con `de`, o con un capítulo buscado, lleva a ese pasaje; si no está, dice en qué versiones leerlo */
+  async function irSuelta({ libro, cap, de, a }, subraya) {
+    const turno = ++E.turno;
+    Object.assign(E, { libro, cap, vista: 'leer', de: 0, a: 0, datos: null, seleccion: null });
+    pintarCabecera();
+    try { E.seleccion = await traerSeleccion(E.version); } catch { E.seleccion = null; }
+    if (turno !== E.turno) return;
+    if (!E.seleccion) { sinConexion('No se pudieron abrir estos versículos.'); return; }
+    pintarCabecera();
+    E.datos = libroSuelto(E.seleccion, libro);
+    const x = subraya && E.seleccion.find((v) => v.libro === libro && v.cap === cap && (!de || (v.a >= de && v.de <= (a || de))));
+    if (x && de) [E.de, E.a] = [x.de, x.a];
+    pintarSuelta(subraya && !x ? { libro, cap, de, a } : null);
+    const n = x && [...hoja.querySelectorAll('.bib-v')][E.seleccion.indexOf(x)];
+    hoja.scrollTop = n && n.offsetTop > hoja.clientHeight * 0.55 ? n.offsetTop - hoja.clientHeight * 0.2 : 0;
+    pintarPie();
+    guardar();
+  }
+  function pintarSuelta(falta) {
+    const v = versionDe(E.version);
+    const partes = [];
+    if (E.volver) partes.push(boton('bib-enlace bib-volver bib-fija', `‹ Volver a «${E.volver}»`, { bib: 'volver' }));
+    if (falta) {
+      const cita = nombreCapitulo(falta.libro, falta.cap, E.version) + (falta.de ? `:${falta.de}${falta.a > falta.de ? '-' + falta.a : ''}` : '');
+      const otra = VERSIONES.find((x) => x.idioma === v.idioma && !esSeleccion(x.id));
+      const p = nodo('p', 'bib-aviso bib-falta', `${cita} no está entre los versículos escogidos de esta versión. `);
+      p.append(boton('bib-enlace', `Leerlo en la ${otra.nombre}`, { version: otra.id, pasaje: escribirPasaje({ ...falta, de: falta.de || 1, a: falta.a || falta.de || 1 }), entero: falta.de ? '' : 'si' }));
+      partes.push(p);
+    }
+    const cuerpo = nodo('div', 'bib-texto bib-sueltos');
+    cuerpo.append(...E.seleccion.map((x) => {
+      const n = nodo('div', 'bib-v');
+      Object.assign(n.dataset, { libro: x.libro, cap: x.cap, de: x.de, a: x.a, clase: 'versiculo', clave: '@' });
+      const cita = `${nombreCapitulo(x.libro, x.cap, E.version)}:${x.de}${x.a > x.de ? '-' + x.a : ''}`;
+      n.setAttribute('role', 'button');
+      n.setAttribute('aria-label', `${cita}. ${x.texto}`);
+      n.append(nodo('b', '', cita), nodo('span', 'bib-tinta', x.texto));
+      return n;
+    }));
+    const derechos = nodo('p', 'bib-derechos', `${v.aviso} `);
+    if (v.enlace) { const l = nodo('a', '', v.enlace.replace(/^https?:\/\//, '')); l.href = v.enlace; l.target = '_blank'; l.rel = 'noopener'; derechos.append(l); }
+    partes.push(cuerpo, derechos);
+    hoja.replaceChildren(...partes);
+    marcar(true);
+  }
+
   function marcar(quieto) {
     hoja.classList.toggle('bib-quieta', !!quieto);
     const vs = [...hoja.querySelectorAll('.bib-v')];
-    for (const v of vs) v.setAttribute('aria-pressed', String(!!E.de && +v.dataset.de >= E.de && +v.dataset.a <= E.a));
+    for (const v of vs) v.setAttribute('aria-pressed', String(!!E.de && +v.dataset.de >= E.de && +v.dataset.a <= E.a && (!v.dataset.libro || (v.dataset.libro === E.libro && +v.dataset.cap === E.cap))));
     const foco = vs.find((v) => v === document.activeElement) || vs.find((v) => v.getAttribute('aria-pressed') === 'true') || vs[0];
     for (const v of vs) v.tabIndex = v === foco ? 0 : -1;
     if (quieto) requestAnimationFrame(() => hoja.classList.remove('bib-quieta'));
@@ -163,6 +217,8 @@ export function crearBiblia(o) {
     const a = +v.dataset.a;
     const antes = [E.de, E.a];
     let corto = '';
+    const { libro, cap } = v.dataset;
+    if (libro && (libro !== E.libro || +cap !== E.cap)) Object.assign(E, { libro, cap: +cap, de: 0, a: 0, datos: libroSuelto(E.seleccion, libro) });
     if (!E.de) [E.de, E.a] = [de, a];
     else if (de >= E.de && a <= E.a) {
       if (de === E.de && a === E.a) E.de = E.a = 0;
@@ -218,6 +274,7 @@ export function crearBiblia(o) {
 
   // ---------- Índice ----------
   function verLibros() {
+    if (suelta()) { ir(E, { marcar: false }); return; }
     const id = idioma();
     E.turno += 1;
     E.vista = 'libros';
@@ -269,7 +326,7 @@ export function crearBiblia(o) {
     pintarPie();
     const arriba = nodo('div', 'bib-sugeridos');
     if (cita && cita.fuera) arriba.append(nodo('p', 'bib-aviso', `${cita.libro[id]} tiene ${DICHO.es.capitulos(cita.libro.caps)}.`));
-    const libros = /\d/.test(escrito) && !cita ? [] : cita ? [cita.libro, ...cita.otros] : buscarLibros(escrito);
+    const libros = suelta() ? [] : /\d/.test(escrito) && !cita ? [] : cita ? [cita.libro, ...cita.otros] : buscarLibros(escrito);
     arriba.append(...libros.slice(0, 4).map((l) => { const b = boton('', null, { libro: l.id }); b.append(nodo('b', '', l[id]), nodo('span', '', DICHO[id].capitulos(l.caps))); return b; }));
     const cuenta = nodo('p', 'bib-cuenta', '');
     const lista = nodo('div', 'bib-hallados');
@@ -285,7 +342,7 @@ export function crearBiblia(o) {
       const fin = listos === LIBROS.length;
       if (!fin && listos - pintado < 12) return;
       pintado = listos;
-      cuenta.textContent = !total ? (fin ? `«${escrito}» no aparece en la ${versionDe(E.version).nombre}. Prueba con otra palabra o con otra versión.` : 'Buscando…')
+      cuenta.textContent = !total ? (fin ? `«${escrito}» no aparece en ${suelta() ? 'los versículos escogidos de esta versión' : `la ${versionDe(E.version).nombre}`}. Prueba con otra palabra o con otra versión.` : 'Buscando…')
         : total === 1 ? 'Un versículo' : `${total.toLocaleString('es-CO')} versículos${total > MAX_HALLADOS ? `. Estos son los primeros ${MAX_HALLADOS}` : ''}`;
       lista.replaceChildren(...hallados.slice(0, MAX_HALLADOS).map((x) => {
         const b = boton('bib-hallado', null, { pasaje: escribirPasaje(x) });
@@ -305,11 +362,13 @@ export function crearBiblia(o) {
   // ---------- Versión ----------
   function ponerVersion(id) {
     if (id === E.version) return;
+    const antes = suelta();
     E.version = id;
     ultima[idioma()] = id;
-    if (E.vista === 'leer') ir(E, { mismo: true, mirar: E.de });
+    if (E.vista === 'leer') ir(E, { mismo: !antes, mirar: E.de, marcar: !!E.de });
     else if (E.vista === 'libros') verLibros();
-    else if (E.vista === 'capitulos') verCapitulos(E.indice);
+    else if (E.vista === 'capitulos' && !suelta()) verCapitulos(E.indice);
+    else if (E.vista === 'capitulos') verLibros();
     else porPalabras(campo.value.trim(), leerCita(campo.value.trim()));
     guardar();
   }
@@ -320,7 +379,8 @@ export function crearBiblia(o) {
     if (!b || !raiz.contains(b)) return;
     if (b.classList.contains('bib-v')) { if (!o.fueArrastre()) tocar(b, ev.shiftKey); return; }
     const d = b.dataset;
-    if (d.idioma) ponerVersion(ultima[d.idioma]);
+    if (d.version) { E.version = d.version; ultima[idioma()] = d.version; ir(leerPasaje(d.pasaje), { marcar: !d.entero }); }
+    else if (d.idioma) ponerVersion(ultima[d.idioma]);
     else if (b === lugar) { if (E.vista === 'leer') { campo.value = ''; E.volver = ''; verLibros(); } else ir(E); }
     else if (d.paso) { const s = vecino(+d.paso); if (s) { E.volver = ''; ir(s); } }
     else if (d.libro) { campo.value = ''; verCapitulos(d.libro); }
