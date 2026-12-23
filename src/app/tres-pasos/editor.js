@@ -1679,7 +1679,13 @@ export function crearEditor(op) {
   }
   function anotarYa() { if (!reloj) return; clearTimeout(reloj); reloj = 0; if (S.vivo) confirmar(); }
   const asentar = () => { if (manos) manos.terminar(); anotarYa(); };
-  const retroceder = (d) => { asentar(); saltar(S.hi + d, true); };
+  const retroceder = (d) => {
+    const dentro = raiz.contains(document.activeElement);
+    asentar();
+    saltar(S.hi + d, true);
+    // Si el control que tenía el foco se rehízo, el teclado sigue en el editor
+    if (dentro && !raiz.contains(document.activeElement)) enfocar();
+  };
 
   // Portada externa: una imagen terminada fuera del editor (en el modo avanzado) ocupa el lugar
   // de la portada. Mientras está puesta, la superficie Portada no tiene herramientas: se ve la
@@ -3208,8 +3214,8 @@ export function crearEditor(op) {
       return;
     }
     const t = ev.target;
-    if (t !== raiz && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     const mod = ev.ctrlKey || ev.metaKey;
+    if (t !== raiz && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     const k = ev.key;
     const hay = S.sel.length > 0;
     let hecho = true;
@@ -3248,7 +3254,7 @@ export function crearEditor(op) {
     else if ((k === 'Delete' || k === 'Backspace') && hay) borrar();
     else if (k === 'Escape' && hay) seleccionar([]);
     else if (k === 'Escape' && fis.seleccion()) fis.deseleccionar();
-    else if (k === 'Enter' && S.sel.length === 1 && /^(texto|imagen)$/.test(porId(S.sel[0]).tipo)) abrir(porId(S.sel[0]));
+    else if (k === 'Enter' && (t === raiz || !t.closest('button, a, [role="slider"]')) && S.sel.length === 1 && /^(texto|imagen)$/.test(porId(S.sel[0]).tipo)) abrir(porId(S.sel[0]));
     else if ((k === 'v' || k === 'V') && !mod && !ev.altKey && hay && taller) taller.abrir('variar', { foco: true });
     else if (k.startsWith('Arrow') && hay) {
       // 0,6 mm por toque; con Mayús, 3 mm. Los toques seguidos se deshacen de una vez

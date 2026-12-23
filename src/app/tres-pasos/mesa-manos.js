@@ -1205,7 +1205,7 @@ export function crearManos(e) {
       const id = parte.dataset.parte;
       if (id === 'elastico') empezar(ev, conGolpe(gestoElastico(ev, parte)));
       else if (id === 'cinta') empezar(ev, conGolpe(gestoCinta(ev, parte, cajaSup.querySelector('.ed-fis-cinta'))));
-      if (g) ev.preventDefault();
+      if (g) { ev.preventDefault(); e.enfocar(); }
       return;
     }
     const asa = ev.target.closest('.ed-marco [data-asa]');
