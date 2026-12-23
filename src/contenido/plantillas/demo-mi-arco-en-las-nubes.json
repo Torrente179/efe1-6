@@ -1,0 +1,78 @@
+{
+ "id": "demo-mi-arco-en-las-nubes",
+ "nombre": "Mi arco en las nubes",
+ "orden": 76,
+ "coleccion": "Tesoros de la Palabra",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-mi-arco-en-las-nubes",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5432,
+   "y": 0.0867,
+   "w": 0.7568,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "fraunces",
+   "peso": 340,
+   "tam": 0.0892,
+   "espaciado": -0.02,
+   "interlinea": 0.94,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f1e6d2",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4736,
+   "y": 0.2013,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "Mi arco pondré en las nubes",
+   "familia": "fraunces",
+   "peso": 400,
+   "tam": 0.0257,
+   "espaciado": 0.015,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f1e6d2"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4736,
+   "y": 0.2257,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "Génesis 9:13",
+   "familia": "fraunces",
+   "peso": 400,
+   "tam": 0.0203,
+   "espaciado": 0.015,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f1e6d2",
+   "opacidad": 0.75
+  }
+ ]
+}

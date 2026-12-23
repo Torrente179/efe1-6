@@ -1,0 +1,80 @@
+{
+ "id": "demo-vaso-de-barro",
+ "nombre": "Vaso de barro",
+ "orden": 45,
+ "coleccion": "Escenas de la Biblia",
+ "contra": "tono2",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "terracota",
+  "liso": 3
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-vaso-de-barro",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.7524,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "ibarra-real-nova",
+   "peso": 480,
+   "tam": 0.1014,
+   "espaciado": -0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f7e2c8",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.821,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Tenemos empero este tesoro en vasos de barro",
+   "familia": "ibarra-real-nova",
+   "peso": 400,
+   "tam": 0.027,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f7e2c8",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8514,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "2 Corintios 4:7",
+   "familia": "ibarra-real-nova",
+   "peso": 400,
+   "tam": 0.0203,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f7e2c8",
+   "opacidad": 0.8
+  }
+ ]
+}

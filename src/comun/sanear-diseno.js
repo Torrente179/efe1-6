@@ -56,7 +56,7 @@ const NUMEROS = [
   ['mosaico', 0, 2], ['ancho', 25, 200]
 ];
 const NOMBRES = ['id', 'forma', 'estilo', 'familia', 'peso', 'modulo', 'alin', 'mascara', 'grupo', 'ligado'];
-const LOGICOS = ['mayus', 'vx', 'vy', 'oculto', 'bloqueado'];
+const LOGICOS = ['mayus', 'cursiva', 'seco', 'vx', 'vy', 'oculto', 'bloqueado'];
 
 const fracciones = (v, n) => (Array.isArray(v) && v.length === n && v.every((x) => typeof x === 'number' && Number.isFinite(x)) ? v.map((x) => Math.min(1, Math.max(0, x))) : undefined);
 const idArte = (v) => (typeof v === 'string' && ID_ARTE.test(v) ? v : undefined);

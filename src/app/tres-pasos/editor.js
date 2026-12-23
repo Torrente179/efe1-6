@@ -228,6 +228,9 @@ if (typeof document !== 'undefined' && document.fonts && document.fonts.addEvent
   });
 }
 
+// La cursiva es la de la propia letra (Google la da con el eje `ital`); sin ella no se finge inclinando
+const conCursiva = (fam) => !!(fam && /[:,]ital\b/.test(fam.google || ''));
+
 function pedirAGoogle(id, fam) {
   if (!fam.google) { fuentes.set(id, 'fallo'); return; }
   const enlace = document.createElement('link');
@@ -235,7 +238,9 @@ function pedirAGoogle(id, fam) {
   enlace.href = `https://fonts.googleapis.com/css2?family=${fam.google}&display=swap`;
   const fin = () => finFamilia(id);
   enlace.addEventListener('load', () => {
-    if (document.fonts && document.fonts.load) document.fonts.load(`500 24px "${fam.nombre}"`).then(fin, fin); else fin();
+    // Las familias con cursiva traen dos dibujos: se esperan los dos
+    const caras = [`500 24px "${fam.nombre}"`, ...(conCursiva(fam) ? [`italic 500 24px "${fam.nombre}"`] : [])];
+    if (document.fonts && document.fonts.load) Promise.all(caras.map((c) => document.fonts.load(c))).then(fin, fin); else fin();
   });
   enlace.addEventListener('error', () => fuentes.set(id, 'fallo'));
   document.head.append(enlace);
@@ -252,7 +257,7 @@ function tipografia(el) {
     return { id: 'archivo', nombre: e.nombre, pila: PILA_ARCHIVO, peso: pesoNumero(el) || e.peso, ancho: anchoNumero(el) || e.ancho, tr: e.tr, alto: e.alto, contorno: !!e.contorno };
   }
   const peso = pesoNumero(el) || fam.pesos[el.peso] || fam.pesos.normal || Object.values(fam.pesos)[0];
-  return { id: el.familia, nombre: fam.nombre, pila: fam.pila, peso, ancho: anchoNumero(el) || 100, tr: fam.tr || 0, alto: fam.alto || 1.1, contorno: false };
+  return { id: el.familia, nombre: fam.nombre, pila: fam.pila, peso, ancho: anchoNumero(el) || 100, tr: fam.tr || 0, alto: fam.alto || 1.1, contorno: false, cursiva: el.cursiva === true && conCursiva(fam) };
 }
 
 // Tamaño óptico: algunas letras (Fraunces, Bodoni Moda, Literata…) cambian de dibujo, y de ancho, según
@@ -517,6 +522,7 @@ function leerPlantillas(archivos) {
   const conId = (pref, lista) => lista.map((e, i) => ({ id: `${pref}-${i}`, z: i, ...e }));
   return buenas.sort(porOrden).map((p) => ({
     id: p.id, nombre: p.nombre, fondo: p.fondo,
+    contra: p.contra || 'fondo', // color del lomo y la contratapa, como ficha de la paleta (materia.js)
     coleccion: hayTexto(p.coleccion) ? p.coleccion.trim() : '',
     credito: Array.isArray(p.credito) ? p.credito.filter(hayTexto) : [],
     elementos: conId(p.id, p.elementos),
@@ -610,10 +616,10 @@ function normalizar(c) {
 function estampaValida(e) {
   if (!e || !esHex(e.plano)) return null;
   const degradado = typeof e.degradado === 'string' && /^linear-gradient\(\d{1,3}deg(, #[0-9a-f]{6} \d{1,3}%)+\)$/i.test(e.degradado) ? e.degradado : null;
-  return { plano: e.plano, degradado };
+  return { plano: e.plano, degradado, seco: esHex(e.seco) ? e.seco : '' };
 }
 
-const firmaCtx = (c) => c.paleta.fondo + c.paleta.tonos.join('') + c.paleta.acento + '|' + c.nombre + '|' + c.cita + '|' + (c.base || '') + '|' + (c.fecha ? c.fecha.clave || JSON.stringify(c.fecha) : '') + '|' + (c.estampa ? c.estampa.plano + (c.estampa.degradado ? 'd' : '') : '') + '|' + c.calidadArte;
+const firmaCtx = (c) => c.paleta.fondo + c.paleta.tonos.join('') + c.paleta.acento + '|' + c.nombre + '|' + c.cita + '|' + (c.base || '') + '|' + (c.fecha ? c.fecha.clave || JSON.stringify(c.fecha) : '') + '|' + (c.estampa ? c.estampa.plano + (c.estampa.degradado ? 'd' : '') + c.estampa.seco : '') + '|' + c.calidadArte;
 
 function luz(hex) {
   const h = String(hex).replace('#', '');
@@ -670,9 +676,9 @@ function textoDe(el, ctx) {
 let medidor = null;
 function anchoEm(texto, el, ops = 0) {
   const t = tipografia(el);
-  const lista = document.fonts && document.fonts.check ? document.fonts.check(`${t.peso} 20px ${t.pila.split(',')[0]}`) : true;
+  const lista = document.fonts && document.fonts.check ? document.fonts.check(`${t.cursiva ? 'italic ' : ''}${t.peso} 20px ${t.pila.split(',')[0]}`) : true;
   const esp = el.espaciado || 0;
-  const clave = [t.id, texto, t.peso, t.ancho, el.mayus ? 1 : 0, esp, lista ? 1 : 0, ops].join('|');
+  const clave = [t.id, texto, t.peso, t.ancho, el.mayus ? 1 : 0, esp, lista ? 1 : 0, ops, t.cursiva ? 1 : 0].join('|');
   if (anchos.has(clave)) return anchos.get(clave);
   if (!medidor) {
     // Sin transición: con «reducir movimiento», base.css le da una a todo y aquí se leería la letra anterior
@@ -684,6 +690,7 @@ function anchoEm(texto, el, ops = 0) {
   const s = medidor.style;
   s.fontFamily = t.pila;
   s.fontWeight = t.peso;
+  s.fontStyle = t.cursiva ? 'italic' : 'normal';
   s.fontStretch = t.ancho + '%';
   s.letterSpacing = t.tr + esp + 'em';
   s.textTransform = el.mayus ? 'uppercase' : 'none';
@@ -1097,6 +1104,7 @@ function vestirTexto(t, el, ctx, enEdicion, lista) {
   s.fontFamily = f.pila;
   s.fontSize = tam * 100 + 'cqw';
   s.fontWeight = f.peso;
+  s.fontStyle = f.cursiva ? 'italic' : '';
   s.fontStretch = f.ancho + '%';
   s.fontVariationSettings = ops ? `"opsz" ${ops}` : '';
   s.letterSpacing = f.tr + (el.espaciado || 0) + 'em';
@@ -1159,9 +1167,12 @@ function formaMuda(el, lista, ctx) {
 }
 
 function contenido(n, el, ctx, u, lista) {
+  // En tapa de tela o cuero, lo que lleva `seco` no toma la lámina: va grabado en el propio material
+  const enSeco = !!(el.seco && ctx.estampa && ctx.estampa.seco);
+  if (enSeco) ctx = { ...ctx, estampa: { plano: ctx.estampa.seco, degradado: null, seco: ctx.estampa.seco } };
   const auto = el.color === 'auto' ? autoDe(el, lista, ctx) : '';
-  const muda = formaMuda(el, lista, ctx);
-  const firma = JSON.stringify([el.tipo, el.forma, el.color, el.color2, el.ang, el.texto, el.estilo, el.familia, el.peso, el.tam, el.mayus, el.alin, el.ligado, el.ref, el.modulo,
+  const muda = !enSeco && formaMuda(el, lista, ctx);
+  const firma = JSON.stringify([el.tipo, el.forma, el.color, el.color2, el.ang, el.texto, el.estilo, el.familia, el.peso, el.cursiva, el.seco, el.tam, el.mayus, el.alin, el.ligado, el.ref, el.modulo,
     el.radio, el.w, el.h, el.ajustar, el.ajMin, el.ajMax, el.borde, el.sombra, el.interlinea, el.espaciado, el.mascara, el.trazo, el.src ? claveImg(el.src) : 0,
     el.arte, el.recorte, el.encuadre, el.ar, el.filtro, el.ajustes, el.mezcla, el.mosaico, el.ancho, el.halo, el.rellenoArte, el.motor, el.receta, el.semilla])
     + firmaCtx(ctx) + (u || '') + auto + (muda ? 'm' : '') + (fuentes.get(el.familia) || '');
@@ -1203,7 +1214,7 @@ function contenido(n, el, ctx, u, lista) {
         r.dataset.clase = f.clase;
         s.setProperty('--c', rl.plano);
         s.setProperty('--t', (el.trazo || f.trazo || 0.005) * 100 + 'cqw');
-        if (el.color === 'oro' && !el.color2) r.dataset.oro = '1';
+        if (el.color === 'oro' && !el.color2 && !enSeco) r.dataset.oro = '1';
       } else if (f.libre) {
         s.background = rl.css;
         r.toggleAttribute('data-dorado', rl.mixto && !el.color2);
@@ -1246,6 +1257,8 @@ function contenido(n, el, ctx, u, lista) {
     n.innerHTML = `<div class="ed-mod">${m.pintar(((el.h || m.h) * 100) / escala, ((el.w || m.w) * 100) / escala, ctx.fecha)}</div>`;
   }
   if (el.sombra > 0) filtros.push(`drop-shadow(${el.sombra * 35}cqw ${el.sombra * 100}cqw ${el.sombra * 130}cqw rgba(40, 28, 8, 0.4))`);
+  // El labio de abajo de lo grabado coge la luz (en la imagen que va al 3D, el relieve lo da el motor)
+  if (enSeco && ctx.calidadArte !== 'impresion' && ctx.calidadArte !== 'maestra') filtros.push('drop-shadow(0 0.11cqw 0 rgba(255, 255, 255, 0.2))');
   n.style.filter = filtros.join(' ');
   n.style.mixBlendMode = MEZCLAS.includes(el.mezcla) && !ctx.estampa ? el.mezcla : '';
 }
@@ -1452,7 +1465,7 @@ const ICONOS = {
 const icono = (n) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONOS[n]}</svg>`;
 const NOMBRES_COLOR = { tono0: 'Tono 1', tono1: 'Tono 2', tono2: 'Tono 3', tono3: 'Tono 4', tono4: 'Tono 5', fondo: 'Fondo', acento: 'Acento', tinta: 'Tinta', papel: 'Papel', oro: 'Lámina dorada' };
 const PROPS_ESTILO = ['color', 'color2', 'ang', 'borde', 'sombra', 'opacidad'];
-const PROPS_ESTILO_TEXTO = ['estilo', 'familia', 'peso', 'mayus', 'alin', 'interlinea', 'espaciado'];
+const PROPS_ESTILO_TEXTO = ['estilo', 'familia', 'peso', 'cursiva', 'mayus', 'alin', 'interlinea', 'espaciado'];
 
 // ---------- Retoques por página ----------
 // Un retoque es lo que el cliente añade a UNA página concreta (un mes o una semana) encima de la
@@ -2786,6 +2799,9 @@ export function crearEditor(op) {
     confirmar(true);
     const grupos = new Map();
     const sinVenta = avisoVenta(V.elementos);
+    // El lomo y la contratapa siguen a la plantilla mientras nadie les haya elegido otro color
+    const deAntes = PLANTILLAS.find((p) => p.id === S.creditoPlantilla?.id);
+    if (['fondo', deAntes?.contra].includes(materia.contra())) materia.fijar({ contra: P.contra }, 'externa');
     S.creditoPlantilla = { id: P.id, k, nombre: P.nombre, lineas: creditoPlantilla(P, k), sinVenta };
     S.datos.portada = V.elementos.map((e, i) => {
       const c = clonar(e);
@@ -2836,7 +2852,7 @@ export function crearEditor(op) {
     marcarPlantilla();
   }
   // Muchas plantillas se llaman como su formato («A sangre», «Con franja»): en la cartela dice más la colección
-  const tituloCartela = (id) => { const P = PLANTILLAS.find((p) => p.id === id); return P && (P.coleccion && P.coleccion !== 'Colección Efe1:6' ? P.coleccion : P.nombre); };
+  const tituloCartela = (id) => { const P = PLANTILLAS.find((p) => p.id === id); return P && (P.coleccion && familiaDe(P.coleccion) !== 'efe' ? P.coleccion : P.nombre); };
   // Lo decide medir(), que es quien reparte el sitio
   function colocarCartela() {
     cartela.hidden = !S.cartela;

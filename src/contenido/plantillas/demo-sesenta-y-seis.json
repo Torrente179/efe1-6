@@ -1,0 +1,62 @@
+{
+ "id": "demo-sesenta-y-seis",
+ "nombre": "Sesenta y seis",
+ "orden": 82,
+ "coleccion": "Escrito está",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "vino",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-sesenta-y-seis",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4108,
+   "y": 0.932,
+   "w": 0.6757,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "bodoni-moda",
+   "peso": 500,
+   "tam": 0.0351,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f1c9b4",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8527,
+   "y": 0.932,
+   "w": 0.1486,
+   "rot": 0,
+   "texto": "2027",
+   "familia": "bodoni-moda",
+   "peso": 500,
+   "tam": 0.0351,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f1c9b4"
+  }
+ ]
+}

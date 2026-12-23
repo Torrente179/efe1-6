@@ -1006,6 +1006,15 @@ async function precalentar() {
   if (activa === HOJA.agenda) fotoDelAnio();
 }
 
+// Dos planchas: la de la lámina y, si el diseño lleva algo grabado en seco, la del golpe en seco
+async function planchas(rasterizar, elementos, estampa, ctx) {
+  const enSeco = estampa.tipo === 'relieve' ? [] : elementos.filter((e) => e.seco);
+  return {
+    imagen: await rasterizar(enSeco.length ? elementos.filter((e) => !e.seco) : elementos, ctx),
+    seco: enSeco.length ? await rasterizar(enSeco, ctx) : null
+  };
+}
+
 // La portada como imagen: la estampan o la imprimen el paso «Tu agenda» y el visor 3D. En tela o
 // cuero va sola, sin fondo, y quien la recibe la convierte en estampado; impresa, va con su fondo.
 let fotoTapa = { firma: '', promesa: null };
@@ -1017,7 +1026,7 @@ function imagenPortada() {
     const promesa = (async () => {
       if (avanzada?.url) return { tipo: 'impresa', imagen: await (await fetch(avanzada.url)).blob() };
       const { rasterizarPortada } = await import('../agenda3d/rasterizar.js');
-      if (estampa) return { tipo: 'estampada', estampa, imagen: await rasterizarPortada(elementos, contexto(vistaTapa)) };
+      if (estampa) return { tipo: 'estampada', estampa, ...await planchas(rasterizarPortada, elementos, estampa, contexto(vistaTapa)) };
       const fondo = document.createElement('canvas');
       pintarFondo(fondo, {}, { ancho: 296, alto: 420, dpr: 4 });
       return { tipo: 'impresa', imagen: await rasterizarPortada(elementos, contexto(vistaTapa), fondo) };
@@ -1039,7 +1048,8 @@ function imagenContraportada() {
   if (fotoAtras.firma !== firma) {
     const promesa = import('../agenda3d/rasterizar.js').then(async ({ rasterizarPortada }) => {
       const { estampa: _, ...ctx } = contexto(vistaTapa);
-      return { tipo: estampa ? 'estampada' : 'impresa', imagen: await rasterizarPortada(elementos, { ...ctx, sobre, ...(estampa ? { estampa } : {}) }) };
+      if (estampa) return { tipo: 'estampada', ...await planchas(rasterizarPortada, elementos, estampa, { ...ctx, sobre, estampa }) };
+      return { tipo: 'impresa', imagen: await rasterizarPortada(elementos, { ...ctx, sobre }) };
     });
     fotoAtras = { firma, promesa };
     promesa.catch(() => { if (fotoAtras.promesa === promesa) fotoAtras = { firma: '', promesa: null }; });
@@ -1460,7 +1470,10 @@ function aplicar(directo = false) {
   $('#r-nombre').textContent = estado.nombre || 'Nombre';
   const nf = estado.fechas.length;
   $('#res-nombre').textContent = nombre || 'Sin nombre todavía';
-  $('#res-vers').innerHTML = M.cita ? `${M.cita}<small>«${M.texto}»</small>` : 'Sin versículo en la portada';
+  // El versículo del resumen es el del motivo. Una plantilla puede llevar el suyo escrito en la
+  // propia portada, así que sin motivo la fila se quita en vez de decir que no hay ninguno.
+  $('#res-vers').innerHTML = M.cita ? `${M.cita}<small>«${M.texto}»</small>` : '';
+  $('#res-vers').parentElement.hidden = !M.cita;
   const resFecha = $('#res-fecha');
   resFecha.textContent = nf === 0 ? 'Sin fechas marcadas' : nf === 1 ? fechaLarga(estado.fechas[0].fecha) : `${nf} fechas marcadas`;
   if (nf) {

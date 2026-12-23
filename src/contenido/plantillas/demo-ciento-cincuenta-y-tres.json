@@ -1,0 +1,77 @@
+{
+ "id": "demo-ciento-cincuenta-y-tres",
+ "nombre": "Ciento cincuenta y tres",
+ "orden": 56,
+ "coleccion": "Escenas de la Biblia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "bosque",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-ciento-cincuenta-y-tres",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5264,
+   "y": 0.8261,
+   "w": 0.8932,
+   "rot": 0,
+   "texto": "Ciento cincuenta\ny tres",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.1162,
+   "espaciado": -0.03,
+   "interlinea": 0.9,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#eef3f1"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4164,
+   "y": 0.9347,
+   "w": 0.6651,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#eef3f1",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4716,
+   "y": 0.9347,
+   "w": 0.8892,
+   "rot": 0,
+   "texto": "Juan 21:11",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#eef3f1"
+  }
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "id": "demo-coronas-el-ano",
+ "nombre": "Coronas el año",
+ "orden": 70,
+ "coleccion": "Tesoros de la Palabra",
+ "contra": "tono0",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 1
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-coronas-el-ano",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.4062,
+   "w": 0.3784,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "libre-caslon-display",
+   "peso": 400,
+   "tam": 0.0757,
+   "espaciado": -0.015,
+   "interlinea": 1.02,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#33200f",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.7781,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Tú coronas el año de tus bienes",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.0338,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#33200f"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.811,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Salmo 65:11",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.0216,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#33200f",
+   "opacidad": 0.8
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9299,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "365 hojas, una por cada día de 2027",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.0189,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#33200f",
+   "opacidad": 0.7
+  }
+ ]
+}

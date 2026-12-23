@@ -1,0 +1,205 @@
+{
+ "id": "demo-guarda-del-cantaro",
+ "nombre": "Guarda del Cántaro",
+ "orden": 13,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "ia-labibliaqueeslos00vale-0003",
+   "x": 0.6236,
+   "y": 0.5,
+   "w": 0.8014,
+   "h": 1.4883,
+   "recorte": [
+    0.1,
+    0.0225,
+    0.8332,
+    0.955
+   ]
+  },
+  {
+   "tipo": "imagen",
+   "arte": "efe-cuero-negro",
+   "x": 0.0993,
+   "y": 0.5,
+   "w": 0.2473,
+   "h": 1.4883,
+   "recorte": [
+    0,
+    0,
+    0.2357,
+    1
+   ],
+   "sombra": 0.004
+  },
+  {
+   "tipo": "forma",
+   "forma": "linea",
+   "x": 0.2132,
+   "y": 0.5,
+   "w": 1.6892,
+   "h": 0.0022,
+   "rot": 90,
+   "color": "#cda55c"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "efe-cuero-negro",
+   "x": 1.0134,
+   "y": -0.0094,
+   "w": 0.6757,
+   "h": 0.3378,
+   "recorte": [
+    0.2,
+    0.1,
+    0.6812,
+    0.2401
+   ],
+   "rot": 45,
+   "sombra": 0.004
+  },
+  {
+   "tipo": "forma",
+   "forma": "linea",
+   "x": 0.8939,
+   "y": 0.0748,
+   "w": 0.6757,
+   "h": 0.0022,
+   "rot": 45,
+   "color": "#cda55c"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "efe-cuero-negro",
+   "x": 1.0134,
+   "y": 1.0094,
+   "w": 0.6757,
+   "h": 0.3378,
+   "recorte": [
+    0.2,
+    0.55,
+    0.6812,
+    0.2401
+   ],
+   "rot": -45,
+   "sombra": 0.004
+  },
+  {
+   "tipo": "forma",
+   "forma": "linea",
+   "x": 0.8939,
+   "y": 0.9252,
+   "w": 0.6757,
+   "h": 0.0022,
+   "rot": -45,
+   "color": "#cda55c"
+  },
+  {
+   "tipo": "imagen",
+   "arte": "efe-papel-antiguo",
+   "x": 0.6115,
+   "y": 0.3786,
+   "w": 0.4662,
+   "h": 0.3176,
+   "recorte": [
+    0.2,
+    0.24,
+    0.444,
+    0.2131
+   ],
+   "sombra": 0.008
+  },
+  {
+   "tipo": "forma",
+   "forma": "marco",
+   "x": 0.6115,
+   "y": 0.3786,
+   "w": 0.4365,
+   "h": 0.2878,
+   "rot": 0,
+   "trazo": 0.0034,
+   "color": "#1d1712"
+  },
+  {
+   "tipo": "forma",
+   "forma": "marco",
+   "x": 0.6115,
+   "y": 0.3786,
+   "w": 0.4216,
+   "h": 0.273,
+   "rot": 0,
+   "trazo": 0.0012,
+   "color": "#1d1712"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.6115,
+   "y": 0.3419,
+   "w": 0.3784,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "im-fell-great-primer",
+   "peso": 400,
+   "tam": 0.0541,
+   "espaciado": 0,
+   "interlinea": 1.1,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#1d1712",
+   "cx": 905,
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "forma",
+   "forma": "linea",
+   "x": 0.6115,
+   "y": 0.3805,
+   "w": 0.0676,
+   "h": 0.0014,
+   "rot": 0,
+   "color": "#a8281c"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.6115,
+   "y": 0.407,
+   "w": 0.2703,
+   "rot": 0,
+   "texto": "Agenda",
+   "familia": "im-fell-english",
+   "peso": 400,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.3,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#1d1712",
+   "cx": 905,
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.6115,
+   "y": 0.4335,
+   "w": 0.2703,
+   "rot": 0,
+   "texto": "MMXXVII",
+   "familia": "im-fell-great-primer",
+   "peso": 400,
+   "tam": 0.023,
+   "espaciado": 0.2,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#a8281c",
+   "cx": 905
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "id": "demo-lampara-a-mis-pies",
+ "nombre": "Lámpara a mis pies",
+ "orden": 51,
+ "coleccion": "Escenas de la Biblia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-lampara-a-mis-pies",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1114,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0946,
+   "espaciado": -0.012,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f6dcb6",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.1887,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Lámpara es a mis pies tu palabra,\ny lumbrera a mi camino",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0284,
+   "espaciado": 0,
+   "interlinea": 1.34,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f6dcb6",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.2369,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Salmo 119:105",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0196,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f6dcb6",
+   "opacidad": 0.75
+  }
+ ]
+}

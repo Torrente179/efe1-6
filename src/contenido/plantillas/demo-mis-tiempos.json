@@ -1,0 +1,79 @@
+{
+ "id": "demo-mis-tiempos",
+ "nombre": "Mis tiempos",
+ "orden": 73,
+ "coleccion": "Tesoros de la Palabra",
+ "contra": "tono0",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 1
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-mis-tiempos",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8234,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "cardo",
+   "peso": 400,
+   "tam": 0.0892,
+   "espaciado": -0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#33261a",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5277,
+   "y": 0.8857,
+   "w": 0.8905,
+   "rot": 0,
+   "texto": "En tu mano están mis tiempos",
+   "familia": "cardo",
+   "peso": 400,
+   "tam": 0.027,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#33261a"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5277,
+   "y": 0.9114,
+   "w": 0.8905,
+   "rot": 0,
+   "texto": "Salmo 31:15",
+   "familia": "cardo",
+   "peso": 400,
+   "tam": 0.0203,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#33261a",
+   "opacidad": 0.8
+  }
+ ]
+}

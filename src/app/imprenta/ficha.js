@@ -24,7 +24,7 @@ function pesos(valor, moneda) {
  *   lomo         texto del lomo ya resuelto
  *   contra       { ficha, hex } color de la contraportada
  *   atras        { elementos, color } lo que se diseñó en la contraportada
- *   lamina       { cobrada, lleva, elementos, arte, lomo, aviso } lo que va en lámina o estampado
+ *   lamina       { cobrada, lleva, elementos, enSeco, arte, lomo, aviso } lo que va en lámina o estampado
  *   paginas      resumen de componerAgenda
  *   importePedido  importe que guardó el servidor con el pedido, si lo hay
  */
@@ -52,7 +52,7 @@ export function seccionesFicha({ materiales, tapa, paleta, lomo, contra, atras, 
     const tono = i.tonoCubiertaObj;
     cubierta.push(
       { etiqueta: 'Tono', valor: tono ? `${tono.nombre} (${tono.hex}), código «${tono.id}»` : 'Sin tono', color: tono ? tono.hex : null },
-      { etiqueta: 'Estampado', valor: i.estampadoObj.nombre, nota: 'Todo el diseño de la portada y la contraportada y el texto del lomo van estampados. No se imprime color sobre el material.' }
+      { etiqueta: 'Estampado', valor: i.estampadoObj.nombre, nota: `Todo el diseño de la portada y la contraportada y el texto del lomo van estampados${lamina.enSeco ? `; ${lamina.enSeco} ${lamina.enSeco === 1 ? 'elemento va' : 'elementos van'} en seco, con su propia plancha` : ''}. No se imprime color sobre el material.` }
     );
   } else {
     cubierta.push(
@@ -112,7 +112,7 @@ export function seccionesFicha({ materiales, tapa, paleta, lomo, contra, atras, 
     if (lamina.arte) piezas.push('el oro del arte del fondo');
     archivos.push({
       etiqueta: estampada ? 'Máscara de estampado' : 'Máscara de lámina',
-      valor: `PDF con la misma hoja que el pliego de tapa, solo en negro: ${piezas.join(', ') || 'sin piezas'}`,
+      valor: `PDF ${lamina.enSeco ? 'de dos hojas, la lámina y el golpe en seco, iguales al' : 'con la misma hoja que el'} pliego de tapa, solo en negro: ${piezas.join(', ') || 'sin piezas'}`,
       nota: [lamina.sinCobrar ? 'Lámina sin cobrar: no estampar sin revisarlo.' : '', lamina.aviso || ''].filter(Boolean).join(' ') || null
     });
   } else {

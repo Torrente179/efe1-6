@@ -1,0 +1,61 @@
+{
+ "id": "demo-mas-que-la-nieve",
+ "nombre": "Más que la nieve",
+ "orden": 83,
+ "coleccion": "Escrito está",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "mar",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-mas-que-la-nieve",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4023,
+   "y": 0.9112,
+   "w": 0.637,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.0311,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#3c4a58",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4716,
+   "y": 0.9112,
+   "w": 0.8892,
+   "rot": 0,
+   "texto": "Salmo 51:7",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.0311,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#3c4a58"
+  }
+ ]
+}

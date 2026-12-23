@@ -141,8 +141,15 @@ export function detallePapel({ n = 512, semilla = 9, fibra = false } = {}) {
 }
 
 // Silueta blanca de la portada estampada: donde la mesa pinta algo (texto, forma, marco), oro;
-// las fotos apagadas que la mesa enseña sobre tela no se estampan.
-export function siluetaEstampado(imagen) {
+// las fotos apagadas que la mesa enseña sobre tela no se estampan. `seco` (opcional) es la imagen de lo que
+// va grabado en seco: queda en verde debajo del blanco, y el material de la tapa los lee por separado.
+export function siluetaEstampado(imagen, seco = null) {
+  if (seco) {
+    const cv = siluetaEstampado(seco), g = cv.getContext('2d');
+    g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0f0'; g.fillRect(0, 0, cv.width, cv.height);
+    g.globalCompositeOperation = 'source-over'; g.drawImage(siluetaEstampado(imagen), 0, 0);
+    return cv;
+  }
   const cv = document.createElement('canvas');
   cv.width = imagen.width; cv.height = imagen.height;
   const g = cv.getContext('2d', { willReadFrequently: true });

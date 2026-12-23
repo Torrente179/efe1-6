@@ -1,0 +1,45 @@
+{
+ "id": "demo-el-cielo-de-gude",
+ "nombre": "El cielo de Gude",
+ "orden": 98,
+ "coleccion": "Cuadros y cielos",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "mar",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "commons-hans-gude-air-study-ng-m-04248-national-",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0.008,
+    0.0221,
+    0.984,
+    0.8894
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4932,
+   "y": 0.9242,
+   "w": 0.8378,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "libre-caslon-display",
+   "peso": 400,
+   "tam": 0.1284,
+   "espaciado": -0.03,
+   "interlinea": 0.88,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#ffffff",
+   "ligado": "nombre",
+   "ajustar": true
+  }
+ ]
+}

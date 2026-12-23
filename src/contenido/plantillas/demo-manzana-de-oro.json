@@ -1,0 +1,79 @@
+{
+ "id": "demo-manzana-de-oro",
+ "nombre": "Manzana de oro",
+ "orden": 68,
+ "coleccion": "Tesoros de la Palabra",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "vino",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-manzana-de-oro",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.7937,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "libre-caslon-display",
+   "peso": 400,
+   "tam": 0.0865,
+   "espaciado": -0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#ecd6a8",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8637,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Manzana de oro con figuras de plata\nes la palabra dicha como conviene",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.0243,
+   "espaciado": 0,
+   "interlinea": 1.38,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#ecd6a8"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9051,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Proverbios 25:11",
+   "familia": "libre-caslon-text",
+   "peso": 400,
+   "tam": 0.0189,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#ecd6a8",
+   "opacidad": 0.75
+  }
+ ]
+}
