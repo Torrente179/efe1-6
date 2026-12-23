@@ -43,7 +43,7 @@ const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
             <b>{o.obra}</b>
             <span>{creditoObra(o)}</span>
             {o.creditoExigido && <span>Crédito: {o.creditoExigido}</span>}
-            {o.id === FOTO_INICIO && <span>Es también el paisaje de la página de inicio, con el cielo quitado y la luz y el color retocados.</span>}
+            {o.id === FOTO_INICIO && <span>Es también el paisaje de la página de inicio y de la imagen que sale al compartir el enlace, con el cielo quitado y la luz y el color retocados.</span>}
             <span>
               {LICENCIAS[o.licencia] ? <a href={LICENCIAS[o.licencia]} rel="license noopener">{o.licencia}</a> : o.licencia}
               {pagina(o) && <> · <a href={pagina(o)} rel="noopener">fuente</a></>}
