@@ -2552,6 +2552,22 @@ export function crearEditor(op) {
     return mejor.pisa;
   }
 
+  // Un versículo de tres líneas o más, ¿tiene alguna encima de un trazo del dibujo? Los cortos se quedan
+  // grandes: caben arriba y unas estrellas detrás no estorban
+  function tapaElDibujo(el, mapa) {
+    const n = nodos.get(el.id);
+    const lineas = [...n.children].map((t) => { const r = document.createRange(); r.selectNodeContents(t); return [...r.getClientRects()]; });
+    if (lineas[0].length < 3) return false;
+    const caja = n.getBoundingClientRect();
+    const k = el.w / caja.width;   // de pantalla a fracción del ancho de la tapa
+    const x = (px) => el.x + (px - caja.left - caja.width / 2) * k;
+    const y = (py) => el.y + ((py - caja.top - caja.height / 2) * k * S.W) / S.H;
+    return lineas.flat().some((l) => {
+      const m = Math.ceil(l.width / (l.height * 1.5));
+      return Array.from({ length: m }, (_, i) => mapa(x(l.left + (l.width * i) / m), y(l.top), x(l.left + (l.width * (i + 1)) / m), y(l.bottom)).dibujo).some((d) => d > 0.35);
+    });
+  }
+
   // El nombre y el año van una vez en la tapa. Un clic en otra versión de la bandeja viste el que ya está,
   // en su sitio; para tener dos, se arrastra
   const PROPS_TRAJE = ['familia', 'peso', 'estilo', 'mayus', 'espaciado', 'interlinea', 'tam', 'color', 'color2', 'ang', 'borde', 'sombra', 'halo', 'rellenoArte', 'ajustar', 'ajMin', 'ajMax'];
@@ -2616,6 +2632,12 @@ export function crearEditor(op) {
       // Si ni moviéndolo deja de pisar otra pieza, se estrecha: un versículo se acomoda en más líneas
       if (clase === 'versiculo' && pisa > 0.02) {
         el.w *= 0.8;
+        render();
+        despejar([el], mapa);
+      }
+      // Y si lo que pisa es el dibujo de la portada, se achica un poco, dos veces como mucho
+      for (let i = 0; mapa && i < 2 && tapaElDibujo(el, mapa); i++) {
+        el.tam = Math.max(Math.min(el.tam, 0.0185), el.tam * 0.87);
         render();
         despejar([el], mapa);
       }
