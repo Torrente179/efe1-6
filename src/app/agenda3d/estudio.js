@@ -120,6 +120,9 @@ function parchear() {
 		#ifdef TRASLUZ
 		vec3 colorLuz = directLight.color;
 		#endif
+		#ifdef MIDE_SOMBRA
+		luzLibre += saturate( dot( geometryNormal, directLight.direction ) ) * directLight.color.g;
+		#endif
 		#if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )
 		directionalLightShadow = directionalLightShadows[ i ];
 		directLight.color *= receiveShadow ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;
@@ -142,6 +145,9 @@ function parchear() {
   C.lights_pars_begin = /* glsl */`uniform sampler2D celosia;
 uniform float celosiaFuerza;
 uniform float modoFoto;
+#ifdef MIDE_SOMBRA
+float luzLibre = 0.0;
+#endif
 #ifndef OCULTA
 #define OCULTA 1.0
 #endif
@@ -342,8 +348,6 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
   }
 
   // ---------- mesa ----------
-  // luz que recibe un punto de la mesa sin nada encima
-  const luzPlena = { value: shTodo.getIrradianceAt(new THREE.Vector3(0, 1, 0), new THREE.Vector3()).x + SOL * VENTANA.y };
   const madera = { value: new THREE.DataTexture(new Uint8Array([214, 190, 158, 255]), 1, 1) };
   madera.value.colorSpace = THREE.SRGBColorSpace; madera.value.needsUpdate = true;
   let alLlegar = () => {};
@@ -374,13 +378,13 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
     // sin mesa: la agenda se apoya en la propia página y solo se pinta su sombra. La sombra es la
     // parte de la luz que falta, con la ventana y el techo como en el resto de la escena.
     const mat = conLuces(new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true }), taps);
+    mat.defines.MIDE_SOMBRA = 1;
     const previo = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
       previo(sh, r);
-      sh.uniforms.luzPlena = luzPlena;
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float luzPlena;')
-        .replace('#include <opaque_fragment>', `float queda = dot( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, vec3( 0.3333 ) ) * PI / luzPlena;
-          gl_FragColor = vec4( vec3( 0.105, 0.072, 0.045 ), clamp( 1.0 - queda, 0.0, 1.0 ) * 0.62 );`);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <opaque_fragment>', `float cuartoG = reflectedLight.indirectDiffuse.g * PI, queda = ( reflectedLight.directDiffuse.g * PI + cuartoG ) / ( luzLibre + cuartoG );
+          gl_FragColor = vec4( vec3( 0.052, 0.034, 0.02 ), clamp( 1.0 - queda, 0.0, 1.0 ) * 0.7 );`);
     };
     suelo = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), mat);
     suelo.receiveShadow = true;
