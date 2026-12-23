@@ -224,6 +224,7 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
   const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1;
+  renderer.debug.checkShaderErrors = !!import.meta.env?.DEV;      // preguntar por errores obliga a esperar cada sombreador
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.BasicShadowMap;       // profundidad cruda: el filtro es el de arriba
   renderer.shadowMap.autoUpdate = false;
@@ -531,14 +532,22 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
     /** 0: apoyada en la página; 1: en la mesa de roble, con la sombra de la ventana */
     get ambiente() { return ambiente; },
     set ambiente(v) { ambiente = v; presencia.value = v * v * (3 - 2 * v); COMUNES.celosiaFuerza.value = 0.42 * presencia.value; vestirSuelo(); },
-    /** Compila los sombreadores de los dos modos sin trabar la página, y estrena todo con un dibujo */
-    async calentar() {
+    /**
+     * Compila los sombreadores de los dos modos sin trabar la página y luego los estrena todos con un
+     * dibujo de dos píxeles, porque la primera vez que se usa cada uno también tarda. `sacar` deja a la
+     * vista lo que aún no ha salido (la mesa, las hojas) y devuelve cómo guardarlo.
+     */
+    async calentar(sacar = () => () => {}) {
       const vivo = renderer.compileAsync(escena, camara);
       asegurarRt(); renderer.setRenderTarget(rtCuadro);
       const foto = renderer.compileAsync(escena, camara);
       renderer.setRenderTarget(null);
       await Promise.all([vivo, foto]);
-      dibujar(true);
+      const r0 = recorte, a0 = ambiente, guardar = sacar();
+      recorte = { x: 0, y: 0, w: 2, h: 2 }; medirOrilla();
+      ambiente = 0.5; vestirSuelo();                       // la mesa y la página, las dos
+      dibujar(true); sumarCuadro(); mostrarSuma(1);
+      guardar(); ambiente = a0; recorte = r0; medirOrilla(); vestirSuelo(); cuadros = 0; mostrado = 0; sombraVieja = true;
     },
     /** Avisa cuando llega la madera de la mesa */
     set alLlegar(f) { alLlegar = f; },

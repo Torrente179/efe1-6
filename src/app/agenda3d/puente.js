@@ -98,8 +98,9 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, r
     const c = await bajar();
     crear(c);
     ajustar();
-    await vestir(c);
     await caliente;
+    // con otro material hay sombreadores nuevos
+    if (await vestir(c)) await Promise.race([motor.calentar(), new Promise((r) => setTimeout(r, 1200))]);
   }
   function desmontar() {
     vestido?.destruir(); motor?.destruir(); lienzo?.remove();
@@ -115,7 +116,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, r
       artePuesto = arte; fisPuesto = '';
     }
     const firma = JSON.stringify(fis);
-    if (firma === fisPuesto) return;
+    if (firma === fisPuesto) return false;
     fisPuesto = firma;
     const estampada = !!fis.esEstampada, contra = fis.color || '#e9e3d6';
     vestido.poner({
@@ -131,6 +132,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, r
     const G = guarda();
     motor.guardas(G.imagen, G.tono);
     await Promise.race([vestido.listo, new Promise((r) => setTimeout(r, 1200))]);
+    return true;
   }
 
   // ---------- sitio en la página ----------

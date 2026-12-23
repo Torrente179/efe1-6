@@ -975,7 +975,8 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
     }
     if (vivo || cintaViva) return true;
     if (!vieneDeQuieta) { vieneDeQuieta = true; lentos = 0; }
-    return est.revelar(tactil ? 1 : 2);
+    // la foto se va sumando sin quitarle fluidez al siguiente gesto
+    return est.revelar(tactil || real > 24 ? 1 : 2);
   }
 
   // ---------- tamaño ----------
@@ -1048,7 +1049,11 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
     atender(si) { atiende = si; if (!si) { if (arrastre) soltar({ pointerId: arrastre.id }, true); dedos.clear(); pellizco = null; decirZona(null); } },
     get marco() { return vista.marco; },
     /** Deja listos los sombreadores antes de que haga falta pintar: la primera vez tardan */
-    calentar: () => est.calentar(),
+    calentar: () => est.calentar(() => {
+      const vuela = nuevaMalla(), antes = [];
+      escena.traverse((o) => { if (o.isMesh) { antes.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; } });
+      return () => { for (const [o, v, f] of antes) { o.visible = v; o.frustumCulled = f; } guardarMalla(vuela); vistaSucia = formaSucia = sombra = true; if (!detenido) despertar(); };
+    }),
     /** Pinta en este mismo cuadro: al cambiar de tamaño el lienzo queda en blanco */
     pintarYa() { formar(0); est.dibujar(true); vistaSucia = false; despertar(); },
     /** Papel de las contraguardas: un lienzo con su dibujo y el tono con que sigue en la bisagra */
