@@ -16,6 +16,8 @@ body.listo #lienzo { opacity: 1; }
 #lienzo.arrastrando { cursor: grabbing; }
 
 .volver { position: absolute; left: 22px; top: 22px; text-decoration: none; z-index: 2; }
+#giro { position: absolute; left: 186px; top: 21px; z-index: 2; padding: 0; }
+#giro[hidden] { display: none; }
 .pista {
   position: absolute; left: 50%; top: 22px; transform: translateX(-50%);
   margin: 0; padding: 8px 16px; border-radius: 999px;
@@ -85,9 +87,18 @@ button:disabled { opacity: 0.35; cursor: default; }
     border-radius: 24px; padding: 16px 16px 12px; gap: 14px;
   }
   .escena { bottom: calc(38vh + 10px); }
-  .mandos { bottom: 8px; }
+  .mandos { bottom: 8px; gap: 8px; }
+  .mandos .pastilla { padding: 9px 14px; }
+  .mandos .pastilla.tinta { min-width: 84px; }
   .pista { top: 60px; font-size: 12px; white-space: normal; text-align: center; width: max-content; max-width: 92vw; }
   .volver { left: 10px; top: 10px; }
+  #giro { left: auto; right: 10px; top: 10px; }
+}
+@media (max-width: 420px) {
+  .mandos { gap: 6px; padding: 6px; }
+  .mandos .redondo { width: 36px; height: 36px; }
+  .mandos .pastilla { padding: 8px 12px; font-size: 13px; }
+  .mandos .pastilla.tinta { min-width: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
   #lienzo { transition: none; }

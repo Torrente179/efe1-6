@@ -526,7 +526,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     const r = lerp(142, 196, e), t = Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2);
     // con la cámara fija se sabe cómo se ve: se ajusta a su silueta y aprovecha el sitio
     if (!orbita) { const k = suave(e); return (Math.max(lerp(104, 160, k) / (t * libreH), lerp(126, 118, k) / (t * libreV)) + 60) * holgura; }
-    return (r / Math.sin(Math.min(Math.atan(t * libreV) * 1.06, Math.atan(t * libreH)))) * 0.94 * holgura;
+    return (r / Math.sin(Math.min(Math.atan(t * libreV) * 1.06, Math.atan(t * libreH) * 0.93))) * 0.94 * holgura;
   }
   function escalar(k) {
     if (!isFinite(k) || Math.abs(k - 1) < 1e-6) return;

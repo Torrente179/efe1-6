@@ -61,7 +61,7 @@ const tonoHex = () => (modoImpresa() ? (vista?.fisico?.contra || '#e9e3d6') : AC
 // ---------- motor ----------
 const $ = (s) => document.querySelector(s);
 const lienzo = $('#lienzo');
-const TACTIL = matchMedia('(pointer: coarse)').matches;
+const TACTIL = matchMedia('(pointer: coarse)').matches, ANGOSTA = matchMedia('(max-width: 480px)');
 const sonido = crearSonido();
 // La hoja 0 es la primera hoja en blanco: la página 1 impresa va en el frente de la hoja 1
 const PAGINAS = paginasAgenda();
@@ -117,11 +117,11 @@ const bAbrir = $('#abrir'), bAtras = $('#atras'), bAdelante = $('#adelante'), bV
 const poner = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
 function actualizarMandos(e) {
   poner(bAbrir, e.abierta ? 'Cerrar' : 'Abrir');
-  poner(bVuelta, e.base > 0 || e.abierta ? 'Ver contraportada' : 'Ver portada');
+  poner(bVuelta, e.base > 0 || e.abierta ? (ANGOSTA.matches ? 'Contraportada' : 'Ver contraportada') : ANGOSTA.matches ? 'Portada' : 'Ver portada');
   bAtras.disabled = !e.abierta && e.base > 0; bAdelante.disabled = !e.abierta && e.base < 0;
   poner(pista, e.abierta
-    ? 'Toma una hoja de donde quieras y pásala · la rueda acerca la vista'
-    : e.enMano ? 'Llévala a un lado para darle la vuelta' : 'Ábrela por el borde · tómala del centro para levantarla y darle la vuelta');
+    ? TACTIL ? 'Pasa las hojas con el dedo · con dos dedos, acércate' : 'Toma una hoja de donde quieras y pásala · la rueda acerca la vista'
+    : e.enMano ? 'Llévala a un lado para darle la vuelta' : TACTIL ? 'Ábrela por el borde · levántala por el centro' : 'Ábrela por el borde · tómala del centro para levantarla y darle la vuelta');
 }
 bAbrir.addEventListener('click', () => (agenda.estado().abierta ? agenda.cerrar() : agenda.abrir()));
 bAtras.addEventListener('click', agenda.atras);
