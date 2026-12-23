@@ -669,9 +669,10 @@ function anchoEm(texto, el, ops = 0) {
   const clave = [t.id, texto, t.peso, t.ancho, el.mayus ? 1 : 0, esp, lista ? 1 : 0, ops].join('|');
   if (anchos.has(clave)) return anchos.get(clave);
   if (!medidor) {
+    // Sin transición: con «reducir movimiento», base.css le da una a todo y aquí se leería la letra anterior
     medidor = document.createElement('span');
     medidor.setAttribute('aria-hidden', 'true');
-    medidor.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;font-size:100px;pointer-events:none';
+    medidor.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;font-size:100px;pointer-events:none;transition:none !important';
     document.body.append(medidor);
   }
   const s = medidor.style;
@@ -1101,8 +1102,9 @@ function vestirTexto(t, el, ctx, enEdicion, lista) {
   // Un relleno recortado a la letra solo pinta dentro de su caja: se le da aire arriba y abajo para que
   // no corte tildes ni el rabo de la g o la j. El margen lo descuenta y nada cambia de sitio
   const recortada = !!conArte || (!f.contorno && r.mixto);
-  s.padding = recortada ? '0.14em 0 0.3em' : '';
-  s.margin = recortada ? '-0.14em 0 -0.3em' : '';
+  // Los 2 px son para los textos diminutos (agenda pequeña en el celular), donde el redondeo se come la tilde
+  s.padding = recortada ? 'calc(0.14em + 2px) 0 calc(0.3em + 2px)' : '';
+  s.margin = recortada ? 'calc(-0.14em - 2px) 0 calc(-0.3em - 2px)' : '';
   s.background = '';
   s.webkitBackgroundClip = '';
   s.backgroundClip = '';

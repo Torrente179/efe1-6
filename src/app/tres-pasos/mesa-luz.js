@@ -7,11 +7,14 @@
 //    copiada en un canvas 2D quieto, detrás de todo;
 //  - las sombras van en un canvas de baja resolución que solo se mueve mientras hay aire: al llegar
 //    a la mesa y al pasar el puntero. Después la rama se queda quieta y no se pinta nada.
-// Sin WebGL, o si el navegador lo hace por software, no se pinta nada de esto y queda el fondo de
-// editor.css. Se carga al acercarse a la mesa (ponerLuz en tres-pasos.js), nunca al abrir la página.
+// El roble es una imagen hecha a escala real (motor/mesa/roble.py) y aquí se ilumina: relieve del poro,
+// barniz satinado y color de la hora. Sin WebGL, o si el navegador lo hace por software, no se pinta nada
+// de esto y queda el mismo roble, quieto, como fondo (.mesa-quieta en editor.css). Se carga al acercarse
+// a la mesa (ponerLuz en tres-pasos.js), nunca al abrir la página.
 
 const CLAVE = 'paca-mesa-luz';
-// El orden es el número que recibe piso() en el sombreador; el primero es la mesa de entrada
+// El orden es el número que recibe piso() en el sombreador. La mesa siempre abre en el primero: piedra y
+// lino se eligen en «Luz» y duran esa visita
 const PISOS = [['roble', 'Roble'], ['piedra', 'Piedra'], ['lino', 'Lino']];
 const HORA_MIN = 6;
 const HORA_MAX = 21;
@@ -52,6 +55,7 @@ float nubes(vec2 p){
 const SUPERFICIE = `#version 300 es
 precision highp float;
 uniform vec2 uR; uniform float uE; uniform int uPiso; uniform vec3 uSol; uniform vec3 uTinte; uniform float uNoche; uniform float uPie;
+uniform sampler2D uRoble; uniform float uEsc; uniform vec3 uRayo;
 out vec4 sal;
 ${RUIDO}
 // Cada material devuelve el color en rgb y la altura en a (la altura se ilumina aparte)
@@ -89,38 +93,13 @@ vec4 piedra(vec2 p){
   return vec4(c, alto);
 }
 vec4 roble(vec2 p){
-  // Tablas anchas a lo largo de la mesa
-  float an = 268.;
-  float y = p.y + 46.;
-  float t = floor(y / an);
-  float v = y - t * an;
-  float s = azar(vec2(t, 4.1)), s2 = azar(vec2(t, 9.4));
-  vec2 q = vec2(p.x + s * 3100., v);
-  // Anillos: un tronco cortado un poco al sesgo
-  float cx = (q.x / 1500. + s2) * 6.283;
-  float ex = v - an * mix(.25, .75, s2) + (nubes(vec2(q.x / 620., s * 40.)) - .5) * 210. + sin(cx) * 34.;
-  float pr = 105. + 88. * sin(q.x / 1250. + s * 6.) + (nubes(vec2(q.x / 260., v / 150.) + s * 20.) - .5) * 60.;
-  float r = sqrt(ex * ex + pr * pr);
-  r += (nubes(vec2(q.x / 330., v / 26.) + s * 9.) - .5) * 15.;
-  float an2 = r / 13.5;
-  float an3 = fract(an2);
-  float tarde = smoothstep(.30, .92, an3) * smoothstep(1., .955, an3);
-  float fuerza = mix(.45, 1., azar(vec2(floor(an2), t)));
-  // Fibra y poros: rayitas largas y finas en el sentido de la tabla
-  float fibra = nubes(vec2(q.x / 95., v * .85) + s * 50.);
-  float fina = ruido(vec2(q.x / 30., v * 1.9));
-  float poro = smoothstep(.70, .86, ruido(vec2(q.x / 17., v * 1.35 + s * 7.))) * (1. - tarde * .65);
-  float mancha = nubes(q / vec2(700., 190.) + s * 13.);
-  vec3 c = mix(vec3(.838, .722, .572), vec3(.742, .607, .448), tarde * fuerza * .82);
-  c = mix(c, vec3(.872, .768, .628), smoothstep(.4, .75, mancha) * .42);
-  c *= 1. + (fibra - .5) * .17 + (fina - .5) * .055;
-  c *= 1. - poro * .17;
-  c *= mix(.955, 1.045, s);
-  // Junta entre tablas, con el canto un poco matado
-  float j = min(v, an - v);
-  c *= 1. - .62 * smoothstep(1.5, .3, j) - .10 * smoothstep(7., 0., j);
-  float alto = fibra * .75 - poro * .9 - tarde * .25 - smoothstep(4., 0., j) * 2.4;
-  return vec4(c, alto);
+  // Llena la mesa como un fondo «cover»: uEsc son los píxeles de página que mide cada píxel de la imagen
+  vec3 c = texture(uRoble, .5 + (p - uR * .5) / (uEsc * vec2(textureSize(uRoble, 0)))).rgb;
+  // Fibra finísima, al tamaño del píxel de la pantalla: de cerca la madera no se ve ampliada
+  float hebra = ruido(vec2(p.x / 7., p.y * 1.7)) + ruido(vec2(p.x / 21. + 40., p.y * .8)) - 1.;
+  c *= 1. + hebra * .055;
+  // Lo oscuro es poro o junta: queda hundido
+  return vec4(c, dot(c, vec3(.3, .55, .15)) * 7.);
 }
 float arruga(vec2 p){
   // Ondas largas y blandas de una tela recién extendida, más dos dobleces de plancha
@@ -170,6 +149,12 @@ void main(){
   // De noche, una lámpara: círculo cálido y el resto en penumbra
   float d = length((p - vec2(.46, .40) * uR) / max(uR.y, 700.));
   c *= mix(1., mix(1.04, .66, smoothstep(.12, 1.15, d)), uNoche);
+  if (uPiso == 0) {
+    // Barniz satinado: la ventana (o la lámpara) se refleja ancha y borrosa, y se quiebra en cada poro
+    vec2 b = (p - mix(vec2(.5 - uSol.x * .46, -.04), vec2(.46, .30), uNoche) * uR) / max(uR.y, 700.);
+    float brillo = exp(-dot(b * vec2(.72, 1.25), b * vec2(.72, 1.25)) * mix(2.6, 7., uNoche));
+    c += mix(uRayo, vec3(1., .80, .55), uNoche) * brillo * mix(.062, .05, uNoche) * smoothstep(1.9, 4.4, m.a) * (1. + clamp(rel, -.2, .2) * 2.);
+  }
   c *= uTinte;
   c += (azar(gl_FragCoord.xy) - .5) / 255.;
   sal = vec4(c, 1.);
@@ -249,21 +234,24 @@ const textoHora = (h) => new Date(2000, 0, 1, Math.floor(h), Math.round((h % 1) 
 function leer() {
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE)) || {};
-    return { piso: PISOS.some(([k]) => k === g.piso) ? g.piso : PISOS[0][0], hora: Number.isFinite(g.hora) ? limitar(g.hora, HORA_MIN, HORA_MAX) : null };
+    return { piso: PISOS[0][0], hora: Number.isFinite(g.hora) ? limitar(g.hora, HORA_MIN, HORA_MAX) : null };
   } catch { return { piso: PISOS[0][0], hora: null }; }
 }
+// La foto del roble: la vertical es un recorte para el teléfono
+const traerRoble = async () => createImageBitmap(await (await fetch(innerWidth < 600 && innerHeight > innerWidth ? '/mesa/roble-vertical.webp' : '/mesa/roble.webp')).blob());
 
 /**
- * Pone la superficie y la luz en la mesa. Devuelve null si el navegador no puede.
+ * Pone la superficie y la luz en la mesa. Si el navegador no puede, deja el roble quieto y devuelve null.
  * paso: la hoja #h-mesa; raiz: .ed-raiz; antesDe: nodo de la barra delante del que va el botón Luz.
  */
 export function crearMesaLuz({ paso, raiz, escenario, libro, antesDe }) {
   const sombras = document.createElement('canvas');
   const gl = sombras.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
-  if (!gl) return null;
+  const quieta = () => { paso.classList.add('mesa-quieta'); return null; };
+  if (!gl) return quieta();
   // Algunos navegadores dan WebGL aunque lo hagan con el procesador: ahí no compensa
   const quien = gl.getExtension('WEBGL_debug_renderer_info');
-  if (quien && !window.__mesaSinGpu && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(quien.UNMASKED_RENDERER_WEBGL))) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return null; }
+  if (quien && !window.__mesaSinGpu && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(quien.UNMASKED_RENDERER_WEBGL))) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return quieta(); }
   const programa = (fragmento) => {
     const p = gl.createProgram();
     for (const [tipo, texto] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, fragmento]]) {
@@ -290,7 +278,7 @@ export function crearMesaLuz({ paso, raiz, escenario, libro, antesDe }) {
 
   const E = { ...leer(), W: 0, H: 0, vivo: true, listo: false, seVe: false, pulsado: false, lento: 0 };
   let sol = solDe(E.hora ?? horaDeAhora());
-  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ piso: E.piso, hora: E.hora })); } catch { /* sin almacén */ } };
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ hora: E.hora })); } catch { /* sin almacén */ } };
 
   // ----- hojas -----
   const hojas = [];
@@ -356,10 +344,15 @@ export function crearMesaLuz({ paso, raiz, escenario, libro, antesDe }) {
     gl.uniform1f(P.u('uE'), e);
     gl.uniform3f(P.u('uSol'), sol.x, sol.largo, sol.dia);
   };
+  let roble = null;   // { ancho, alto } cuando la textura está puesta
   function dibujarPiso(piso, w, h, e, W, H, pie = h) {
+    if (piso === 'roble' && !roble) return;
     comun(pSuperficie, w, h, e);
     gl.uniform2f(pSuperficie.u('uR'), W, H);
     gl.uniform1f(pSuperficie.u('uPie'), pie);
+    // En las muestras de la ventana «Luz» la madera va a su tamaño, no la mesa entera en pequeño
+    if (roble) gl.uniform1f(pSuperficie.u('uEsc'), Math.max(W / roble.ancho, H / roble.alto, 0.4));
+    gl.uniform3fv(pSuperficie.u('uRayo'), sol.rayo);
     gl.uniform1i(pSuperficie.u('uPiso'), PISOS.findIndex(([k]) => k === piso));
     gl.uniform3fv(pSuperficie.u('uTinte'), sol.tinte);
     gl.uniform1f(pSuperficie.u('uNoche'), sol.noche);
@@ -369,7 +362,7 @@ export function crearMesaLuz({ paso, raiz, escenario, libro, antesDe }) {
   // una por cuadro, para que ningún cuadro cargue con toda la mesa
   let franja = 0;
   function pintarSuperficie(fina = true) {
-    if (!E.listo || !E.W) return;
+    if (!E.listo || !E.W || (E.piso === 'roble' && !roble)) return;
     cancelAnimationFrame(franja);
     const e = fina ? Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (E.W * E.H))) : 0.4;
     const w = Math.round(E.W * e), h = Math.round(E.H * e);
@@ -541,21 +534,38 @@ export function crearMesaLuz({ paso, raiz, escenario, libro, antesDe }) {
   addEventListener('pointerup', soltar, { passive: true });
   addEventListener('pointercancel', soltar, { passive: true });
 
-  sombras.addEventListener('webglcontextlost', () => { E.listo = false; sombras.hidden = true; caja.hidden = true; });
+  sombras.addEventListener('webglcontextlost', () => { E.listo = false; sombras.hidden = true; caja.hidden = true; if (!superficie.classList.contains('puesta')) quieta(); });
 
   // La hora real avanza: cada cinco minutos, si se está mirando y no se eligió una fija
   const reloj = setInterval(() => { if (E.hora == null && E.seVe && E.listo && !document.hidden) { ponerSol(); pintarSuperficie(); } }, 300000);
+
+  // La madera se baja y se descomprime mientras se compilan los sombreadores
+  const madera = traerRoble().catch(() => null);
+  const ponerMadera = (foto) => {
+    if (!E.vivo || !E.listo) return;
+    if (!foto) { quieta(); return; }
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, foto);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    roble = { ancho: foto.width, alto: foto.height };
+    foto.close();
+    if (!ventana.hidden) pintarMuestras();
+    if (E.piso === 'roble') pintarSuperficie();
+  };
 
   // Los programas se compilan aparte cuando el navegador lo permite; se espera sin parar la página
   ponerSol();
   const empezar = () => {
     if (!E.vivo) return;
     if (rapida && !(gl.getProgramParameter(pSuperficie.p, rapida.COMPLETION_STATUS_KHR) && gl.getProgramParameter(pSombras.p, rapida.COMPLETION_STATUS_KHR))) { setTimeout(empezar, 40); return; }
-    if (!pSuperficie.vale() || !pSombras.vale()) { console.warn('mesa-luz', pSuperficie.fallo(), pSombras.fallo()); destruir(); return; }
+    if (!pSuperficie.vale() || !pSombras.vale()) { console.warn('mesa-luz', pSuperficie.fallo(), pSombras.fallo()); destruir(); quieta(); return; }
     gl.disable(gl.BLEND);
     E.listo = true;
     medir();
-    pintarSuperficie();
+    madera.then(ponerMadera);
     if (E.seVe) soplar(3.4);
   };
   empezar();
