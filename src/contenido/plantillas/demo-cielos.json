@@ -26,7 +26,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.115,
+   "y": 0.145,
    "w": 0.62,
    "rot": 0,
    "texto": "Sara",
@@ -48,7 +48,7 @@
   {
    "tipo": "texto",
    "x": 0.5,
-   "y": 0.178,
+   "y": 0.205,
    "w": 0.7,
    "rot": 0,
    "texto": "PISMIS 24 · JAMES WEBB · 2027",

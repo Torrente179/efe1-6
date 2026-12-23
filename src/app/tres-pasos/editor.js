@@ -25,6 +25,7 @@ import { materia } from './materia.js';
 import { disenoLlevaOro } from '../../comun/materiales.js';
 import { OBRAS, arteLlego, sustitutaArte, urlArte, urlArteCanvas, creditoObra, artesDe, LADO_ARTE } from '../../comun/arte.js';
 import { KITS, FAMILIAS_KIT, elementosKit, miniKit, esFondoKit } from './piezas-kit.js';
+import { FAMILIA_TODAS, familiaDe, familiasCon, llano, coincide } from './catalogo.js';
 
 const archivosPlantilla = import.meta.glob('../../contenido/plantillas/*.json', { eager: true, import: 'default' });
 const archivosForma = import.meta.glob('../../contenido/formas/*.svg', { query: '?raw', import: 'default', eager: true });
@@ -550,7 +551,6 @@ export async function precargarBandeja(cuantas = 16) {
   for (let i = 0; i < primeras.length; i += 4) await Promise.all(primeras.slice(i, i + 4).map((P) => precargarObras(P, 'mini')));
 }
 
-/** Líneas de crédito de una plantilla: cada obra que usa (autor, año, institución) y las que trae escritas. */
 /** Por qué una lista de elementos no se puede pedir: 'pendiente' (foto de pago sin licencia), 'parque' u ''. */
 export function avisoVenta(elementos) {
   const ids = artesDe(elementos).filter((a) => OBRAS[a]);
@@ -558,10 +558,25 @@ export function avisoVenta(elementos) {
   return ids.some((a) => OBRAS[a].venta === false) ? 'parque' : '';
 }
 
+/** Líneas de crédito de una plantilla: cada obra que usa (autor, año, institución) y las que trae escritas. */
 export function creditoPlantilla(P, k = 0) {
   if (!P) return [];
   const V = versionPlantilla(P, k);
   return [...artesDe(V.elementos).map((id) => creditoObra(OBRAS[id])).filter(Boolean), ...P.credito];
+}
+
+// Por lo que se encuentra una plantilla: su nombre, su colección, los textos que lleva y sus obras
+const textosBusqueda = new Map();
+function textoBusqueda(P) {
+  if (!textosBusqueda.has(P.id)) {
+    const partes = [P.nombre, P.coleccion];
+    for (let k = 0; k <= P.variantes.length; k++) {
+      partes.push(...creditoPlantilla(P, k), versionPlantilla(P, k).fondo.paleta);
+      for (const e of versionPlantilla(P, k).elementos) if ((e.tipo === 'texto' || e.tipo === 'versiculo') && e.ligado !== 'nombre') partes.push(e.texto, e.ref);
+    }
+    textosBusqueda.set(P.id, llano([...new Set(partes.filter(Boolean))].join(' ')));
+  }
+  return textosBusqueda.get(P.id);
 }
 
 // ---------- Contexto y color ----------
@@ -1169,10 +1184,12 @@ function contenido(n, el, ctx, u, lista) {
         if (el.color === 'oro' && !el.color2) r.dataset.oro = '1';
       } else if (f.libre) {
         s.background = rl.css;
+        r.toggleAttribute('data-dorado', rl.mixto && !el.color2);
         s.borderRadius = (el.radio || 0) * 100 + 'cqw';
         if (borde) s.boxShadow = `0 0 0 ${borde.g}cqw ${borde.c}`;
       } else {
         s.background = rl.css;
+        r.toggleAttribute('data-dorado', rl.mixto && !el.color2);
         s.webkitMaskImage = s.maskImage = mascara(el.forma in FORMAS ? el.forma : FORMA_BASE);
         if (borde) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) filtros.push(`drop-shadow(${dx * borde.g}cqw ${dy * borde.g}cqw 0 ${borde.c})`);
       }
@@ -1359,6 +1376,18 @@ const ICONOS = {
   'a-arriba': '<path d="M4 5h16"/><rect x="7" y="8" width="4" height="10" rx="1"/><rect x="13" y="8" width="4" height="6" rx="1"/>',
   'a-medio': '<path d="M4 12h16"/><rect x="7" y="6" width="4" height="12" rx="1"/><rect x="13" y="8.5" width="4" height="7" rx="1"/>',
   'a-abajo': '<path d="M4 19h16"/><rect x="7" y="6" width="4" height="10" rx="1"/><rect x="13" y="10" width="4" height="6" rx="1"/>',
+  // Herramientas de la bandeja
+  't-plantillas': '<path d="M7 4h10.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8.8 4v16"/><path d="M12 8.5h4M12 11.5h2.5"/>',
+  't-formas': '<circle cx="8.6" cy="8.6" r="4.6"/><rect x="11.5" y="11.5" width="8.5" height="8.5" rx="1.5"/>',
+  't-piezas': '<path d="M12 3.8c1.9 2.5 1.9 5 0 7.5-1.9-2.5-1.9-5 0-7.5ZM12 20.2c1.9-2.5 1.9-5 0-7.5-1.9 2.5-1.9 5 0 7.5ZM3.8 12c2.5-1.9 5-1.9 7.5 0-2.5 1.9-5 1.9-7.5 0ZM20.2 12c-2.5-1.9-5-1.9-7.5 0 2.5 1.9 5 1.9 7.5 0Z"/>',
+  't-texto': '<path d="M5.5 7.5V5h13v2.5M12 5v14M9.2 19h5.6"/>',
+  't-versiculos': '<path d="M12 7c-1.8-1.5-4.3-2-8-2v12.5c3.7 0 6.2.5 8 2 1.8-1.5 4.3-2 8-2V5c-3.7 0-6.2.5-8 2ZM12 7v12.5"/>',
+  't-imagenes': '<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4.5 17 4.7-4 3 2.5L16 11.5l4 4"/>',
+  't-x-fondo': '<path d="M12 4.2c3.3 3.7 5.3 6.5 5.3 9.3a5.3 5.3 0 0 1-10.6 0c0-2.8 2-5.6 5.3-9.3Z"/><path d="M9.5 14a2.6 2.6 0 0 0 2.2 2.5"/>',
+  't-x-fechas': '<rect x="4.5" y="5.5" width="15" height="14" rx="2"/><path d="M4.5 10h15M8.5 3.8v3.2M15.5 3.8v3.2"/><circle cx="12" cy="14.6" r="1.5" fill="currentColor"/>',
+  't-modulos': '<rect x="4.5" y="4.5" width="15" height="15" rx="2"/><path d="M4.5 9.5h15M11 9.5v10"/>',
+  't-x-materia': '<path d="M5 6.5 12 3.5l7 3-7 3-7-3ZM5 12l7 3 7-3M5 17.2l7 3 7-3"/>',
+  buscar: '<circle cx="10.8" cy="10.8" r="5.3"/><path d="m15 15 4 4"/>',
   'd-h': '<path d="M5 4v16M19 4v16"/><rect x="9.5" y="7" width="5" height="10" rx="1"/>',
   'd-v': '<path d="M4 5h16M4 19h16"/><rect x="7" y="9.5" width="10" height="5" rx="1"/>',
   'v-h': '<path d="M12 4v16" stroke-dasharray="2 2.4"/><path d="M9 7 4 12l5 5zM15 7l5 5-5 5z"/>',
@@ -1420,6 +1449,8 @@ export function crearEditor(op) {
     estrecho: false, portapapeles: null, estilo: null, vivo: true, ajustes: false, pop: null,
     fondoPropio: { motivo: 'liso', paleta: 'arcilla', liso: 0, lamina: true },
     imagenes: [], espacio: false, pellizco: null, saltando: false, giroGrupo: 0,
+    // Bandeja de plantillas: familia y búsqueda activas, plantilla con las versiones a la vista y altura
+    familia: FAMILIA_TODAS, busqueda: '', abierta: null, altura: 0,
     // Retoque abierto (clave) o null; retoques por clave; páginas donde se oculta la plantilla
     retoque: null, retoques: retoquesValidos(op.retoques),
     baseOculta: Object.fromEntries(Object.keys(hayObjeto(op.baseOculta) ? op.baseOculta : {}).filter((k) => CLAVE_RETOQUE.test(k)).map((k) => [k, true]))
@@ -1428,7 +1459,7 @@ export function crearEditor(op) {
   // si se hubiera elegido allí (algunas obras piden el crédito por licencia)
   {
     const P = op.creditoInicial ? PLANTILLAS.find((x) => x.id === op.creditoInicial) : null;
-    if (P) S.creditoPlantilla = { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, 0), sinVenta: false };
+    if (P) S.creditoPlantilla = { id: P.id, k: 0, nombre: P.nombre, lineas: creditoPlantilla(P, 0), sinVenta: false };
   }
   for (const p of ['mes', 'dia', 'notas']) S.datos[p] = clonar((op.pliegos && op.pliegos[p] && op.pliegos[p].elementos) || inicialesPliego(p));
 
@@ -1440,7 +1471,7 @@ export function crearEditor(op) {
   const ctxVivo = () => {
     const c = { ...(leerCtx() || {}) };
     if (S.propio && !op.fondoActual) c.paleta = PALETAS[S.fondoPropio.paleta] || c.paleta;
-    return normalizar({ ...c, fondo: c.fondo || leerFondo(), estampa: S.sup === 'portada' && !externa ? materia.estampa() : null, fecha: S.retoque ? fechaDeRetoque(S.retoque) : c.fecha });
+    return normalizar({ ...c, pliego: S.sup !== 'portada', fondo: c.fondo || leerFondo(), estampa: S.sup === 'portada' && !externa ? materia.estampa() : null, fecha: S.retoque ? fechaDeRetoque(S.retoque) : c.fecha });
   };
   let ctx = ctxVivo();
 
@@ -1454,8 +1485,14 @@ export function crearEditor(op) {
   raiz.setAttribute('data-teclas-propias', '');
   raiz.innerHTML = `
     <aside class="ed-bandeja" aria-label="Bandeja de elementos">
-      <div class="ed-pestanas" role="tablist"></div>
-      <div class="ed-panel"></div>
+      <div class="ed-pestanas" role="tablist" aria-label="Herramientas"></div>
+      <div class="ed-cuerpo">
+        <div class="ed-catalogo" hidden>
+          <label class="ed-buscar">${icono('buscar')}<input type="search" placeholder="Busca: palmas, azul, salmo" aria-label="Buscar plantillas" autocomplete="off" spellcheck="false" enterkeyhint="search"></label>
+          <div class="ed-temas" role="group" aria-label="Familias de plantillas"></div>
+        </div>
+        <div class="ed-panel"></div>
+      </div>
       <input class="ed-archivo" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" multiple hidden>
     </aside>
     <div class="ed-escenario">
@@ -1465,7 +1502,7 @@ export function crearEditor(op) {
           <button type="button" data-modo="paginas" aria-pressed="false">Páginas</button>
         </div>
         <label class="ed-retoque" hidden><select aria-label="Qué páginas cambias"></select></label>
-        <span class="ed-ayuda">Doble clic en un texto para escribir.</span>
+        <span class="ed-ayuda"></span>
         <span class="ed-retoque-nota" hidden></span>
         <div class="ed-historial">
           <button type="button" class="ed-bt" data-accion="deshacer" aria-label="Deshacer" title="Deshacer">${icono('deshacer')}</button>
@@ -1501,6 +1538,7 @@ export function crearEditor(op) {
         </div>
       </div>
       <div class="ed-tira" hidden></div>
+      <aside class="ed-cartela" aria-label="Crédito de la portada" hidden></aside>
       <div class="ed-contextual" hidden></div>
       <aside class="ed-ajustes" aria-label="Ajustes y capas" hidden></aside>
       <div class="ed-ficha-ayuda" hidden></div>
@@ -1511,6 +1549,10 @@ export function crearEditor(op) {
   const q = (s) => raiz.querySelector(s);
   const pestanasEl = q('.ed-pestanas');
   const panel = q('.ed-panel');
+  const catalogo = q('.ed-catalogo');
+  const buscador = q('.ed-buscar input');
+  const familiasEl = q('.ed-temas');
+  const cartela = q('.ed-cartela');
   const archivo = q('.ed-archivo');
   const escenario = q('.ed-escenario');
   const mesa = q('.ed-mesa');
@@ -1799,15 +1841,32 @@ export function crearEditor(op) {
       S.estrecho = estrecho;
       raiz.classList.toggle('ed-estrecho', estrecho);
       fis.ubicar(estrecho);
+      S.altura = 0;
       if (S.bandejaLista) pintarBandeja();
     }
     const m = estrecho ? 12 : 30;
     const hueco = fis.reservas();
     const aw = mesa.clientWidth - m * 2 - hueco.lados * 2;
-    const ah = mesa.clientHeight - m * 2 - (estrecho ? 0 : 8) - hueco.abajo;
+    let ah = mesa.clientHeight - m * 2 - (estrecho ? 0 : 8) - hueco.abajo;
     if (aw <= 0 || ah <= 0) return;
     const p = prop(S.sup);
     S.base = Math.max(40, Math.min(aw, ah * p));
+    // La cartela del crédito va al lado de la agenda, que cede hasta un 10 % de su tamaño para hacerle
+    // sitio. Donde ni así cabe (pantalla estrecha, agenda ampliada) pasa a una línea al pie
+    S.cartela = !cartela.dataset.vacia && S.sup === 'portada' && !externa ? 'pie' : '';
+    if (S.cartela && !estrecho && S.zoom <= 1) {
+      const tope = mesa.clientWidth - 304;
+      if (tope >= S.base * 0.9) { S.cartela = 'lado'; S.base = Math.min(S.base, tope); }
+    }
+    // En pantalla estrecha ocupa el hueco de la barra del elemento elegido, que ya está reservado
+    if (S.cartela === 'pie' && !estrecho) {
+      colocarCartela();
+      const pie = cartela.offsetHeight;
+      raiz.style.setProperty('--pie', pie + 'px');
+      hueco.abajo += pie + 4;
+      ah -= pie + 4;
+      S.base = Math.max(40, Math.min(aw, ah * p));
+    }
     const w = S.base * S.zoom;
     S.W = Math.round(w);
     S.H = Math.round(w / p);
@@ -1826,10 +1885,13 @@ export function crearEditor(op) {
     cajaSup.style.height = S.H + 'px';
     cajaSup.style.translate = `${S.pan[0]}px ${S.pan[1]}px`;
     cajaSup.style.marginBottom = hueco.abajo + 'px';
+    raiz.classList.toggle('ed-ampliada', S.zoom > 1);
     q('.ed-zoom-n').textContent = Math.round(S.zoom * 100) + ' %';
     pintarMarco();
     colocarBarra();
     fis.medir(S.W, S.H);
+    colocarCartela();
+    raiz.dispatchEvent(new CustomEvent('ed-medida'));   // la luz de la mesa sigue a la agenda (mesa-luz.js)
   }
 
   function zoomEn(k, cx, cy) {
@@ -2495,7 +2557,7 @@ export function crearEditor(op) {
     confirmar(true);
     const grupos = new Map();
     const sinVenta = avisoVenta(V.elementos);
-    S.creditoPlantilla = { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, k), sinVenta };
+    S.creditoPlantilla = { id: P.id, k, nombre: P.nombre, lineas: creditoPlantilla(P, k), sinVenta };
     S.datos.portada = V.elementos.map((e, i) => {
       const c = clonar(e);
       c.id = uid();
@@ -2518,16 +2580,27 @@ export function crearEditor(op) {
     pintarCredito();
   }
 
-  // Autor y obra de la plantilla elegida: se ven en la bandeja, no se imprimen en la agenda
+  // Autor y obra de la plantilla elegida, en una cartela sobre la mesa. No se imprime en la agenda. El
+  // crédito va entero, sin recortar: varias licencias piden la línea exacta
   function pintarCredito() {
-    const caja = panel.querySelector('.ed-credito');
-    if (!caja) return;
     const c = S.creditoPlantilla;
-    caja.hidden = !c || !c.lineas.length;
-    caja.innerHTML = c && c.lineas.length ? `<b>${esc(c.nombre)}</b>` + c.lineas.map((l) => `<span>${esc(l)}</span>`).join('')
+    const vale = !!c && c.lineas.length > 0;
+    cartela.dataset.vacia = vale ? '' : '1';
+    cartela.innerHTML = vale ? `<b>${esc(tituloCartela(c.id) || c.nombre)}</b>` + c.lineas.map((l) => `<span>${esc(l)}</span>`).join('')
       + (c.sinVenta === 'pendiente' ? '<span class="ed-sin-venta ed-pendiente">Vista previa · licencia pendiente: esta foto es de pago, su licencia no se ha comprado y no se puede pedir.</span>'
         : c.sinVenta ? '<span class="ed-sin-venta">Solo para ver: esta foto es de un parque nacional y todavía no se puede pedir.</span>' : '')
       + '<a class="ed-creditos" href="/creditos" target="_blank" rel="noopener">Créditos y licencias</a>' : '';
+    medir();
+    marcarPlantilla();
+  }
+  // Muchas plantillas se llaman como su formato («A sangre», «Con franja»): en la cartela dice más la colección
+  const tituloCartela = (id) => { const P = PLANTILLAS.find((p) => p.id === id); return P && (P.coleccion && P.coleccion !== 'Colección Efe1:6' ? P.coleccion : P.nombre); };
+  // Lo decide medir(), que es quien reparte el sitio
+  function colocarCartela() {
+    cartela.hidden = !S.cartela;
+    raiz.classList.toggle('ed-con-pie', S.cartela === 'pie');
+    cartela.classList.toggle('ed-cartela-pie', S.cartela === 'pie');
+    cartela.style.width = S.cartela === 'lado' ? Math.min(184, Math.round((mesa.clientWidth - S.W) / 2 - 30)) + 'px' : '';
   }
 
   // ----- barra contextual -----
@@ -2881,6 +2954,7 @@ export function crearEditor(op) {
       case 'zoom-menos': zoomEn(0.8); break;
       case 'zoom-ajustar': S.zoom = 1; S.pan = [0, 0]; medir(); break;
       case 'subir': archivo.click(); break;
+      case 'ver-todas': buscador.value = ''; S.busqueda = ''; elegirFamilia(FAMILIA_TODAS); break;
       default:
     }
   }
@@ -2910,8 +2984,8 @@ export function crearEditor(op) {
     else if ((n = de('[data-color2]'))) aplicar((e) => { if (n.dataset.color2) e.color2 = n.dataset.color2; else { delete e.color2; delete e.ang; } }, conColor);
     else if ((n = de('[data-ojo]'))) { const e = porId(n.dataset.ojo); if (e) { if (e.oculto) delete e.oculto; else e.oculto = true; render(); confirmar(); } }
     else if ((n = de('[data-cand]'))) { const e = porId(n.dataset.cand); if (e) { if (e.bloqueado) delete e.bloqueado; else e.bloqueado = true; render(); confirmar(); } }
-    else if ((n = de('[data-version]'))) elegirVersion(n);
-    else if ((n = de('[data-plantilla]'))) aplicarPlantilla(n.dataset.plantilla, +n.dataset.k || 0);
+    else if ((n = de('[data-version]'))) aplicarPlantilla(n.dataset.version, +n.dataset.k || 0);
+    else if ((n = de('[data-plantilla]'))) { aplicarPlantilla(n.dataset.plantilla, +n.dataset.k || 0); abrirVersiones(n.dataset.plantilla); marcarPlantilla(); }
     else if ((n = de('[data-pliego]'))) cambiarSuperficie(n.dataset.pliego);
     else if ((n = de('[data-modo]'))) cambiarSuperficie(n.dataset.modo === 'portada' ? 'portada' : S.pliego);
     else if ((n = de('[data-accion]'))) { const estaba = !menu.hidden && menu.contains(n); accion(n.dataset.accion); if (estaba) cerrarMenu(); }
@@ -3157,23 +3231,17 @@ export function crearEditor(op) {
     const ps = pestanas();
     const cp = clavePestana();
     if (!ps.some((p) => p.id === S.pestana[cp])) S.pestana[cp] = ps[0].id;
-    pestanasEl.innerHTML = ps.map((p) => `<button type="button" role="tab" data-pestana="${p.id}" aria-selected="${p.id === S.pestana[cp]}">${p.titulo}</button>`).join('');
+    pestanasEl.innerHTML = ps.map((p) => `<button type="button" role="tab" data-pestana="${p.id}" aria-selected="${p.id === S.pestana[cp]}" title="${p.titulo}">${icono(ICONOS['t-' + p.id] ? 't-' + p.id : 't-piezas')}<span>${p.titulo}</span></button>`).join('');
     const actual = ps.find((p) => p.id === S.pestana[cp]);
+    // En pantalla estrecha las herramientas van en una fila que se desliza: la elegida queda a la vista
+    if (S.estrecho) { const b = pestanasEl.querySelector('[aria-selected="true"]'); pestanasEl.scrollLeft = b.offsetLeft - (pestanasEl.clientWidth - b.offsetWidth) / 2; }
     panel.className = 'ed-panel ed-panel-' + (actual.contenido ? 'extra' : actual.id);
-    panel.scrollTop = 0;
-    panel.scrollLeft = 0;
-    if (actual.contenido) { panel.replaceChildren(actual.contenido); return; }
+    const enPlantillas = actual.id === 'plantillas';
+    catalogo.hidden = !enPlantillas;
+    if (actual.contenido) { panel.replaceChildren(actual.contenido); panel.scrollTop = panel.scrollLeft = 0; return; }
     let h = '';
-    if (actual.id === 'plantillas') {
-      const grupos = gruposPlantillas();
-      const item = (p) => {
-        const autores = creditoPlantilla(p).join(' · ');
-        const versiones = p.variantes.length
-          ? `<span class="ed-versiones" role="group" aria-label="Versiones de ${esc(p.nombre)}">${[0, ...p.variantes.map((_, k) => k + 1)].map((k) => `<button type="button" class="ed-version" data-version="${p.id}" data-k="${k}" aria-label="Versión ${k + 1}" aria-pressed="${k === 0}"></button>`).join('')}</span>`
-          : '';
-        return `<div class="ed-plantilla"><button type="button" class="ed-item ed-item-plantilla" data-plantilla="${p.id}" data-k="0" aria-label="Plantilla ${esc(p.nombre)}${autores ? '. ' + esc(autores) : ''}"${autores ? ` title="${esc(autores)}"` : ''}><span class="ed-mini-plantilla" data-mini="${p.id}" data-k="0"><canvas width="296" height="420"></canvas></span><em>${esc(p.nombre)}</em></button>${versiones}</div>`;
-      };
-      h = '<p class="ed-credito" hidden></p>' + grupos.map((G) => `<h4 class="ed-rotulo">${esc(G.g)}</h4>` + G.ps.map(item).join('')).join('');
+    if (enPlantillas) {
+      h = htmlPlantillas();
     } else if (actual.id === 'formas') {
       h = GRUPOS_FORMA.map((g) => `<h4 class="ed-rotulo">${g}</h4>` + Object.entries(FORMAS).filter(([, f]) => f.g === g)
         .map(([k, f]) => `<button type="button" class="ed-item ed-item-forma" data-clase="forma" data-clave="${k}" aria-label="${f.nombre}" title="${f.nombre}">${miniForma(k, f)}</button>`).join('')).join('');
@@ -3198,9 +3266,134 @@ export function crearEditor(op) {
         + S.imagenes.map((m, i) => `<button type="button" class="ed-item ed-item-img" data-clase="imagen" data-clave="${i}" aria-label="Imagen ${i + 1}" style="background-image:url('${m.src}')"></button>`).join('');
     }
     panel.innerHTML = h;
-    if (actual.id === 'plantillas') { pintarMinisPlantilla(); pintarCredito(); }
+    panel.scrollTop = panel.scrollLeft = 0;
+    if (enPlantillas) {
+      pintarFamilias();
+      orillasFamilias();
+      filtrarPlantillas();
+      if (S.abierta) abrirVersiones(S.abierta);
+      marcarPlantilla();
+      pintarMinisPlantilla();
+      // Al volver de otra herramienta, la lista sigue donde estaba
+      panel[S.estrecho ? 'scrollLeft' : 'scrollTop'] = S.altura;
+    }
     if (actual.id === 'piezas') pintarMinisKit();
   }
+
+  // ----- pestaña «Plantillas»: colecciones, búsqueda y versiones -----
+  const miniPlantilla = (id, k) => `<span class="ed-mini-plantilla" data-mini="${id}" data-k="${k}"><canvas width="296" height="420"></canvas></span>`;
+  function htmlPlantillas() {
+    const item = (p) => {
+      const autores = creditoPlantilla(p).join(' · ');
+      const n = p.variantes.length + 1;
+      return `<div class="ed-plantilla" data-caja="${p.id}"><button type="button" class="ed-item ed-item-plantilla" data-plantilla="${p.id}" data-k="0" aria-pressed="false" aria-label="Plantilla ${esc(p.nombre)}${n > 1 ? `, ${n} versiones` : ''}${autores ? '. ' + esc(autores) : ''}">`
+        + `<span class="ed-tomo"><i class="ed-tomo-hojas"></i>${miniPlantilla(p.id, 0)}</span><span class="ed-pie-plantilla"><em>${esc(p.nombre)}</em>${n > 1 ? `<small>${n} versiones</small>` : ''}</span></button></div>`;
+    };
+    return gruposPlantillas().map((G) => `<section class="ed-grupo" data-tema="${familiaDe(G.g)}"><h4 class="ed-rotulo"><span>${esc(G.g)}</span><small></small></h4><div class="ed-rejilla">${G.ps.map(item).join('')}</div></section>`).join('')
+      + '<p class="ed-sin-resultado" hidden></p>';
+  }
+  function pintarFamilias() {
+    const lista2 = [{ id: FAMILIA_TODAS, nombre: 'Todas' }, ...familiasCon(gruposPlantillas().map((G) => G.g))];
+    familiasEl.innerHTML = lista2.map((f) => `<button type="button" data-familia-plantilla="${f.id}" aria-pressed="${f.id === S.familia}">${esc(f.nombre)}</button>`).join('');
+  }
+  // Esconde lo que no toca. No rehace la lista: las miniaturas ya pintadas se quedan
+  function filtrarPlantillas() {
+    let total = 0;
+    for (const grupo of panel.querySelectorAll('.ed-grupo')) {
+      const enFamilia = S.familia === FAMILIA_TODAS || grupo.dataset.tema === S.familia;
+      let n = 0;
+      for (const caja of grupo.querySelectorAll('.ed-plantilla')) {
+        const P = PLANTILLAS.find((p) => p.id === caja.dataset.caja);
+        const va = enFamilia && !!P && (!S.busqueda || coincide(textoBusqueda(P), S.busqueda));
+        caja.hidden = !va;
+        if (va) n += 1;
+      }
+      grupo.hidden = !n;
+      grupo.querySelector('.ed-rotulo small').textContent = n;
+      total += n;
+    }
+    const tira2 = panel.querySelector('.ed-versiones');
+    if (tira2 && tira2.previousElementSibling && tira2.previousElementSibling.hidden) cerrarVersiones();
+    const nada = panel.querySelector('.ed-sin-resultado');
+    nada.hidden = total > 0;
+    if (!total) nada.innerHTML = `No hay plantillas con «${esc(S.busqueda)}»${S.familia === FAMILIA_TODAS ? '' : ' en esta familia'}. <button type="button" data-accion="ver-todas">Ver todas</button>`;
+    for (const b of familiasEl.children) b.setAttribute('aria-pressed', String(b.dataset.familiaPlantilla === S.familia));
+  }
+  function elegirFamilia(id) {
+    S.familia = id;
+    filtrarPlantillas();
+    panel.scrollTop = panel.scrollLeft = 0;
+    const b = familiasEl.querySelector('[aria-pressed="true"]');
+    if (b) familiasEl.scrollTo({ left: b.offsetLeft - (familiasEl.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+  }
+  // Las versiones de una plantilla se abren en una tira bajo su fila, con cada portada a la vista
+  function cerrarVersiones() {
+    const t = panel.querySelector('.ed-versiones');
+    if (t) t.remove();
+    S.abierta = null;
+  }
+  function abrirVersiones(id) {
+    const P = PLANTILLAS.find((p) => p.id === id);
+    const caja = panel.querySelector(`.ed-plantilla[data-caja="${id}"]`);
+    if (S.abierta === id && panel.querySelector('.ed-versiones')) return;
+    cerrarVersiones();
+    if (!P || !caja || !P.variantes.length || S.estrecho && caja.hidden) return;
+    S.abierta = id;
+    const t = document.createElement('div');
+    t.className = 'ed-versiones';
+    t.setAttribute('role', 'group');
+    t.setAttribute('aria-label', `Versiones de ${P.nombre}`);
+    t.innerHTML = [P, ...P.variantes].map((_, k) => `<button type="button" class="ed-version" data-version="${P.id}" data-k="${k}" aria-label="Versión ${k + 1}" aria-pressed="false">${miniPlantilla(P.id, k)}</button>`).join('');
+    caja.after(t);
+    t.querySelectorAll('[data-mini]').forEach((m) => colaMinis.add(m));
+    pintarCola();
+    // Si la tira queda fuera de la bandeja, la lista corre lo justo para que se vea con su plantilla
+    const suave = { behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' };
+    const p = panel.getBoundingClientRect(), a = caja.getBoundingClientRect(), z = t.getBoundingClientRect();
+    if (S.estrecho) { if (z.right > p.right) panel.scrollBy({ left: Math.min(z.right - p.right + 14, a.left - p.left - 14), ...suave }); }
+    else if (z.bottom > p.bottom) panel.scrollBy({ top: Math.min(z.bottom - p.bottom + 16, a.top - p.top - 46), ...suave });
+  }
+  // La plantilla que está sobre la mesa queda señalada en la lista, con la versión elegida
+  function marcarPlantilla() {
+    const c = S.creditoPlantilla;
+    for (const b of panel.querySelectorAll('[data-plantilla]')) {
+      const es = !!c && b.dataset.plantilla === c.id;
+      b.setAttribute('aria-pressed', String(es));
+      const k = es ? c.k || 0 : 0;
+      if (+b.dataset.k !== k) {
+        const mini = b.querySelector('[data-mini]');
+        b.dataset.k = mini.dataset.k = String(k);
+        pintarMini(mini);
+      }
+    }
+    for (const b of panel.querySelectorAll('.ed-version')) b.setAttribute('aria-pressed', String(!!c && b.dataset.version === c.id && +b.dataset.k === (c.k || 0)));
+  }
+  let esperaBusqueda = 0;
+  oir(buscador, 'input', () => {
+    clearTimeout(esperaBusqueda);
+    esperaBusqueda = setTimeout(() => { S.busqueda = buscador.value.trim(); if (S.vivo && !catalogo.hidden) { filtrarPlantillas(); panel.scrollTop = panel.scrollLeft = 0; } }, 90);
+  });
+  // Lo que se escribe en el buscador no son atajos de la mesa
+  oir(catalogo, 'keydown', (ev) => {
+    if (ev.key === 'Escape' && buscador.value) { buscador.value = ''; S.busqueda = ''; filtrarPlantillas(); }
+    ev.stopPropagation();
+  });
+  oir(familiasEl, 'click', (ev) => {
+    const b = ev.target.closest('[data-familia-plantilla]');
+    if (b) elegirFamilia(b.dataset.familiaPlantilla);
+  });
+  // Con ratón, la rueda mueve la fila de familias hacia los lados
+  oir(familiasEl, 'wheel', (ev) => {
+    if (Math.abs(ev.deltaY) <= Math.abs(ev.deltaX) || familiasEl.scrollWidth <= familiasEl.clientWidth) return;
+    familiasEl.scrollLeft += ev.deltaY;
+    ev.preventDefault();
+  }, { passive: false });
+  const orillasFamilias = () => {
+    const resto = familiasEl.scrollWidth - familiasEl.clientWidth - familiasEl.scrollLeft;
+    familiasEl.dataset.orillas = (familiasEl.scrollLeft > 4 ? 'i' : '') + (resto > 4 ? 'd' : '');
+  };
+  oir(familiasEl, 'scroll', orillasFamilias, { passive: true });
+  oir(panel, 'scroll', () => { if (!catalogo.hidden) S.altura = S.estrecho ? panel.scrollLeft : panel.scrollTop; }, { passive: true });
 
   // Las miniaturas se pintan cuando entran en la bandeja visible: con muchas colecciones, pintarlas
   // todas de golpe pediría decenas de imágenes que nadie ha visto todavía
@@ -3213,12 +3406,33 @@ export function crearEditor(op) {
     pintarSeguro(mini.querySelector('canvas'), V.fondo);
     pintarElementos(mini, V.elementos, { paleta: PALETAS[V.fondo.paleta], nombre: ctx.nombre, cita: ctx.cita, fondo: V.fondo, calidadArte: 'mini' });
   }
+  // Por turnos y sin parar la página: algunas portadas se dibujan con pincel y tardan. Si mientras espera
+  // su turno la plantilla deja de verse (otra familia, otra búsqueda), vuelve a la vigía
+  const colaMinis = new Set();
+  let turnoMinis = 0;
+  function pintarCola() {
+    if (turnoMinis || !colaMinis.size) return;
+    turnoMinis = setTimeout(() => {
+      turnoMinis = 0;
+      const t = performance.now();
+      for (const mini of colaMinis) {
+        colaMinis.delete(mini);
+        if (!S.vivo || !mini.isConnected) continue;
+        if (!mini.offsetParent) { vigiaMinis.observe(mini); continue; }
+        pintarMini(mini);
+        if (performance.now() - t > 7) break;
+      }
+      pintarCola();
+    }, 0);
+  }
   function pintarMinisPlantilla() {
     if (vigiaMinis) vigiaMinis.disconnect();
+    colaMinis.clear();
     const minis = [...panel.querySelectorAll('[data-mini]')];
     if (typeof IntersectionObserver === 'undefined') { minis.forEach(pintarMini); return; }
     vigiaMinis = new IntersectionObserver((vistas) => {
-      for (const v of vistas) if (v.isIntersecting) { vigiaMinis.unobserve(v.target); pintarMini(v.target); }
+      for (const v of vistas) if (v.isIntersecting) { vigiaMinis.unobserve(v.target); colaMinis.add(v.target); }
+      pintarCola();
     }, { root: panel, rootMargin: '300px' });
     minis.forEach((m) => vigiaMinis.observe(m));
     if (vigiaObras) vigiaObras.disconnect();
@@ -3230,15 +3444,6 @@ export function crearEditor(op) {
       }
     }, { root: panel, rootMargin: '1800px' });
     minis.forEach((m) => vigiaObras.observe(m));
-  }
-  function elegirVersion(b) {
-    const caja = b.closest('.ed-plantilla');
-    const k = +b.dataset.k || 0;
-    caja.querySelectorAll('.ed-version').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    caja.querySelector('[data-plantilla]').dataset.k = String(k);
-    const mini = caja.querySelector('[data-mini]');
-    mini.dataset.k = String(k);
-    pintarMini(mini);
   }
 
   // ----- pestaña «Piezas»: kits para armar por partes (piezas-kit.js, src/contenido/kits.json) -----
@@ -3353,8 +3558,8 @@ export function crearEditor(op) {
   });
   // Al señalar una plantilla (o apoyar el dedo) se baja su portada: al soltar ya suele estar
   const adelantar = (ev) => {
-    const b = ev.target.closest('[data-plantilla]');
-    const P = b && PLANTILLAS.find((p) => p.id === b.dataset.plantilla);
+    const b = ev.target.closest('[data-plantilla],[data-version]');
+    const P = b && PLANTILLAS.find((p) => p.id === (b.dataset.plantilla || b.dataset.version));
     if (P) precargarObras(versionPlantilla(P, +b.dataset.k || 0), 'mesa');
   };
   oir(panel, 'pointerover', adelantar);
@@ -3379,7 +3584,7 @@ export function crearEditor(op) {
     }
     for (const b of tira.children) {
       b.setAttribute('aria-pressed', String(b.dataset.pliego === S.sup));
-      pintarElementos(b.firstElementChild, S.datos[b.dataset.pliego], ctx.fecha ? { ...ctx, fecha: null } : ctx);
+      pintarElementos(b.firstElementChild, S.datos[b.dataset.pliego], { ...ctx, fecha: null });
     }
   }
 
@@ -3456,6 +3661,7 @@ export function crearEditor(op) {
     raiz.classList.toggle('ed-externa', !!externa);
     imgExterna.hidden = !externa;
     notaExterna.hidden = !externa;
+    medir();
     if (!externa) { imgExterna.removeAttribute('src'); notaExterna.replaceChildren(); return; }
     if (imgExterna.getAttribute('src') !== externa.imagen) imgExterna.src = externa.imagen;
     imgExterna.alt = externa.titulo || 'Portada';
@@ -3495,6 +3701,7 @@ export function crearEditor(op) {
   medir();
   pintarBandeja();
   S.bandejaLista = true;
+  pintarCredito();
   render();
   confirmar(true);
   cargarArtes();
@@ -3547,7 +3754,7 @@ export function crearEditor(op) {
     creditoId: () => (S.creditoPlantilla ? S.creditoPlantilla.id : null),
     credito(id) {
       const P = id ? PLANTILLAS.find((x) => x.id === id) : null;
-      S.creditoPlantilla = P ? { id: P.id, nombre: P.nombre, lineas: creditoPlantilla(P, 0), sinVenta: avisoVenta(P.elementos) } : null;
+      S.creditoPlantilla = P ? { id: P.id, k: 0, nombre: P.nombre, lineas: creditoPlantilla(P, 0), sinVenta: avisoVenta(P.elementos) } : null;
       pintarCredito();
     },
     deshacer: () => retroceder(-1),

@@ -1,0 +1,11 @@
+[
+  { "id": "efe", "nombre": "Efe1:6", "colecciones": ["Colección Efe1:6"] },
+  { "id": "colombia", "nombre": "Colombia", "colecciones": ["Colombia: paisajes", "Colombia: fauna y flora", "Colombia: parques nacionales", "Colombia en el siglo XIX", "Mapas y especies de Colombia"] },
+  { "id": "tierra-santa", "nombre": "Tierra Santa", "colecciones": ["Tierra Santa hoy", "Tierra Santa en fotografía antigua"] },
+  { "id": "cielo", "nombre": "Cielo", "colecciones": ["Espacio: James Webb", "Ciencia de hoy", "Luz"] },
+  { "id": "paisaje", "nombre": "Paisaje", "colecciones": ["Costa y niebla del norte", "Paisaje realista", "Paisaje plano", "Pintura de paisaje del mundo", "Fotografía del mundo", "Estudios al óleo finlandeses", "Acuarela inglesa de planos", "Óleo danés"] },
+  { "id": "arte", "nombre": "Arte", "colecciones": ["Obra de museo", "Aves de Koson", "Álbum de oro", "Nubes, olas y plantillas de Meiji", "Iglesia reformada", "Arte moderno", "Estructuras"] },
+  { "id": "textura", "nombre": "Textura", "colecciones": ["Papel marmoleado", "Tinta y acuarela", "Materia", "Tejidos y papeles de autor", "Ornamento de autor", "Pigmento y papel"] },
+  { "id": "letra", "nombre": "Letra", "colecciones": ["Letra", "Escritura y letra histórica", "Taller de imprenta"] },
+  { "id": "trazo", "nombre": "Trazo", "colecciones": ["Algoritmo", "Diseño actual", "Especímenes a una tinta", "Gabinete natural"] }
+]

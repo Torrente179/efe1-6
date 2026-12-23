@@ -75,10 +75,11 @@ El resto de propiedades está descrito al principio de `src/app/tres-pasos/edito
 
 ### Colecciones, versiones y obras de arte
 
-- `coleccion`: nombre del grupo en la bandeja. Las plantillas sin colección salen al final, en «Básicas».
-- `variantes`: otras versiones de la misma portada, cada una `{ "fondo"?: {…}, "elementos": [ … ] }`. En la bandeja salen como puntos bajo la miniatura.
+- `coleccion`: nombre del grupo en la bandeja. Las plantillas sin colección salen al final, en «Básicas». Las colecciones se reúnen en familias (Efe1:6, Colombia, Cielo…) en `familias-plantillas.json`; una colección que no esté allí sale en la familia «Más».
+- `variantes`: otras versiones de la misma portada, cada una `{ "fondo"?: {…}, "elementos": [ … ] }`. En la bandeja se abren en una tira bajo la plantilla cuando se elige.
+- El nombre va siempre en una línea: si no cabe, la letra se encoge hasta el 30 % de su `tam`. En las portadas de una misma fila conviene repetir la altura (`y`) del nombre para que se vean alineadas.
 - `credito`: líneas de texto que se añaden al crédito de la plantilla (por ejemplo, la herramienta de un dibujo generado).
-- Al elegir una plantilla, la bandeja muestra la obra, el autor, el año y la institución de cada obra que usa. No se imprime en la agenda.
+- Al elegir una plantilla, una cartela sobre la mesa muestra la obra, el autor, el año y la institución de cada obra que usa. No se imprime en la agenda.
 
 Una imagen de una obra del catálogo (`arte/obras.json`) se escribe así:
 
