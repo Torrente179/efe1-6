@@ -2,6 +2,8 @@
 interface Props {
   titulo: string;
   descripcion: string;
+  // Texto de la tarjeta al compartir el enlace, si conviene uno más corto (unos 80 caracteres)
+  descripcionTarjeta?: string;
   // Páginas que no deben salir en los buscadores (pedido, pago, panel)
   sinIndexar?: boolean;
   // Páginas del panel: pintan diseños que vienen de clientes, así que no pueden cargar nada de
@@ -10,7 +12,7 @@ interface Props {
 }
 import '../estilos/letras.css';
 import { OBRAS, CDN_ARTE } from '../comun/arte.js';
-const { titulo, descripcion, sinIndexar = false, cerrada = false } = Astro.props;
+const { titulo, descripcion, descripcionTarjeta = descripcion, sinIndexar = false, cerrada = false } = Astro.props;
 // Las obras del catálogo llegan del Worker de R2 (CDN_ARTE) o por /arte/…, que redirige a R2 o al museo; las texturas de las portadas
 // de material, de Poly Haven. Solo esos orígenes de imagen, sacados del propio catálogo.
 const ORIGENES_ARTE = [...new Set(Object.values(OBRAS).filter((o) => o.fuente.tipo !== 'local').flatMap((o) => Object.values(o.fuente).filter((v) => /^https:\/\//.test(v)).map((v) => new URL(v).origin)))];
@@ -25,6 +27,10 @@ const POLITICA = [
   "base-uri 'none'",
   "form-action 'self'"
 ].join('; ');
+// La tarjeta que enseñan WhatsApp, iMessage, Facebook o X al compartir un enlace. Piden direcciones
+// completas, y WhatsApp, una imagen de menos de 600 KB. Guardan la que ya vieron: si se cambia, hay
+// que ponerle otro nombre al archivo.
+const imagenTarjeta = new URL('/inicio/compartir.jpg', Astro.site).href;
 ---
 
 <!doctype html>
@@ -38,6 +44,17 @@ const POLITICA = [
     {sinIndexar && <meta name="robots" content="noindex, nofollow" />}
     <meta name="application-name" content="Efe1:6" />
     <meta property="og:site_name" content="Efe1:6" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcionTarjeta} />
+    <meta property="og:image" content={imagenTarjeta} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="«Tu nombre» en letras enormes sobre el cielo del valle del Cocora y, delante, una agenda azul con ese mismo nombre en dorado." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fuentes/web/archivo-v25-latin.woff2" as="font" type="font/woff2" crossorigin />
     <slot name="cabeza" />

@@ -43,6 +43,7 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 | `src/pages/pedido/`, `src/pages/pago-prueba.astro`, `src/pages/panel.astro` | Pedido, pago simulado, confirmación y panel privado de pedidos. |
 | `src/pages/panel/imprenta.astro` y `src/app/imprenta/` | Compone la agenda completa de un pedido, con sus fechas, y la deja lista para guardarla como PDF de imprenta. |
 | `src/estilos/inicio.css`, `src/app/tres-pasos/nombre-cielo.js` | La primera hoja: el valle del Cocora, el nombre del visitante en el cielo y el movimiento de los planos. La foto recortada está en `public/inicio/` (una copia normal, una de teléfono y una de 3000 px para pantallas densas), con la mesa donde se apoya el libro (`mesa*.webp`, el roble de `mesa-luz.js` pintado en perspectiva). |
+| `public/inicio/compartir.jpg` | La imagen que sale al compartir un enlace del sitio (1200 × 630): la primera hoja con «Tu nombre» en el campo y sin la barra ni los textos. Las etiquetas están en `src/layouts/Base.astro`. |
 | `src/componentes/LibroInicial.astro` | El libro del primer paso, ya pintado en el HTML mientras arranca el código. La portada se elige en `src/comun/portada-inicial.js`. |
 | `src/servidor/` y `src/pages/api/` | Servidor de pedidos: validación, almacén, pago y correo. Mira `src/servidor/LEEME.md`. |
 | `src/contenido/` | Plantillas, versículos, paletas, tipografías y formas, como archivos de datos. Para añadir contenido, mira su `LEEME.md`. |
