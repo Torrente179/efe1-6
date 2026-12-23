@@ -1,0 +1,77 @@
+{
+ "id": "demo-pan-cotidiano",
+ "nombre": "Pan cotidiano",
+ "orden": 14,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 2
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "smk-tt44pr26k-kms6449",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0.3309,
+    0.0185,
+    0.4892,
+    0.9521
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5338,
+   "y": 0.6262,
+   "w": 0.9054,
+   "rot": 0,
+   "texto": "Danos hoy\nnuestro pan\ncotidiano",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.1527,
+   "espaciado": -0.025,
+   "interlinea": 0.9,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#3a1f0c"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4108,
+   "y": 0.0714,
+   "w": 0.6486,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.0392,
+   "espaciado": 0,
+   "interlinea": 1.1,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#f6efe2",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8392,
+   "y": 0.0714,
+   "w": 0.1486,
+   "rot": 0,
+   "texto": "2027",
+   "familia": "instrument-serif",
+   "peso": 400,
+   "tam": 0.0392,
+   "espaciado": 0,
+   "interlinea": 1.1,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f6efe2"
+  }
+ ]
+}

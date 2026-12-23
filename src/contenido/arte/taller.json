@@ -1,0 +1,6 @@
+[
+ {"id": "efe-papel-antiguo", "obra": "Papel verjurado antiguo", "autor": "Efe1:6", "anio": "2026", "institucion": "Efe1:6", "licencia": "Obra propia", "creditoExigido": "", "credito": "Papel verjurado antiguo · Papel generado por computador · Efe1:6", "px": [2100, 2980], "fuente": {"tipo": "local", "media": true}},
+ {"id": "efe-cuero-negro", "obra": "Cuero negro de grano fino", "autor": "Efe1:6", "anio": "2026", "institucion": "Efe1:6", "licencia": "Obra propia", "creditoExigido": "", "credito": "Cuero negro de grano fino · Cuero generado por computador · Efe1:6", "px": [2100, 2980], "fuente": {"tipo": "local", "media": true}},
+ {"id": "efe-tinta-agua", "obra": "Tinta sobre agua", "autor": "Efe1:6", "anio": "2026", "institucion": "Efe1:6", "licencia": "Obra propia", "creditoExigido": "", "credito": "Tinta sobre agua · Dibujo generado por computador · Efe1:6", "px": [2100, 2980], "fuente": {"tipo": "local", "media": true}},
+ {"id": "efe-grano-mostaza", "obra": "Un grano de mostaza", "autor": "Efe1:6", "anio": "2026", "institucion": "Efe1:6", "licencia": "Obra propia", "creditoExigido": "", "credito": "Un grano de mostaza · Imagen 3D generada por computador · Efe1:6", "px": [2100, 2980], "fuente": {"tipo": "local", "media": true}}
+]

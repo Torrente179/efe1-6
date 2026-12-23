@@ -109,7 +109,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
     const arte = await portada(), M = motor.M;
     if (arte && arte !== artePuesto) {
       const im = await createImageBitmap(arte.imagen);
-      tapaPuesta = arte.tipo === 'estampada' ? c.siluetaEstampado(im) : im;
+      tapaPuesta = arte.tipo === 'estampada' ? c.siluetaEstampado(im, arte.seco && await createImageBitmap(arte.seco)) : im;
       artePuesto = arte; fisPuesto = '';
     }
     const firma = JSON.stringify(fis);

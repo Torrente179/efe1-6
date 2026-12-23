@@ -114,10 +114,11 @@ function estampaDe(info) {
   if (!esCubiertaEstampada(info.materiales)) return null;
   const base = esHex(info.colorCubiertaHex) ? info.colorCubiertaHex : '#1b263b';
   const tipo = info.materiales.estampado;
-  if (tipo === 'oro') return { tipo, base, plano: ORO_PLANO, degradado: ORO };
-  if (tipo === 'plata') return { tipo, base, plano: '#c4c9d1', degradado: PLATA };
-  if (tipo === 'blanco') return { tipo, base, plano: '#f5f2eb' };
-  return { tipo: 'relieve', base, plano: mezclar(base, '#000000', 0.36) };
+  const seco = mezclar(base, '#000000', 0.36);
+  if (tipo === 'oro') return { tipo, base, plano: ORO_PLANO, degradado: ORO, seco };
+  if (tipo === 'plata') return { tipo, base, plano: '#c4c9d1', degradado: PLATA, seco };
+  if (tipo === 'blanco') return { tipo, base, plano: '#f5f2eb', seco };
+  return { tipo: 'relieve', base, plano: seco, seco };
 }
 
 // ---------- Lectura del diseño ----------
@@ -539,7 +540,9 @@ async function componer(origen) {
   }
 
   const listaTapa = estampa ? paraEstampar(portada) : portada;
-  const listaMascara = estampa ? listaTapa : paraMascara(portada, !!mascaraArte);
+  // Lo que lleva `seco` se graba sin lámina: va en una plancha aparte, salvo que todo el estampado sea en seco
+  const listaSeco = estampa && estampa.tipo !== 'relieve' ? listaTapa.filter((el) => el.seco) : [];
+  const listaMascara = estampa ? listaTapa.filter((el) => !listaSeco.includes(el)) : paraMascara(portada, !!mascaraArte);
   const piezasOro = estampa ? listaTapa.length : portada.filter((el) => visible(el) && (esOro(el) || bordeOro(el))).length;
   const hayLamina = estampa ? piezasOro > 0 || tapa.conLomo : piezasOro > 0 || !!mascaraArte;
   const lamina = {
@@ -549,6 +552,7 @@ async function componer(origen) {
       : disenoLlevaOro(diseno, { portadaAvanzadaVerificada: avanzada }),
     lleva: deMesa && hayLamina,
     elementos: piezasOro,
+    enSeco: listaSeco.length,
     arte: !!mascaraArte,
     lomo: deMesa && hayLamina && tapa.conLomo,
     aviso: null
@@ -607,7 +611,7 @@ async function componer(origen) {
   // El texto del lomo va en tinta plana (el dorado de referencia, sin degradado): con la lámina
   // o el estampado si la tapa los lleva y, si no, en claro u oscuro según el color del lomo
   const tintaLomo = estampa ? estampa.plano : lamina.lomo ? ORO_PLANO : tintaSobre(colorContra);
-  const ctxPortada = estampa ? { ...contexto, estampa: { plano: estampa.plano, degradado: estampa.degradado } } : contexto;
+  const ctxPortada = estampa ? { ...contexto, estampa: { plano: estampa.plano, degradado: estampa.degradado, seco: estampa.seco } } : contexto;
   const marcoFondo = avanzada
     ? tapa.diseno
     : { x: tapa.diseno.x - g.sangreMm, y: tapa.diseno.y - g.sangreMm, ancho: g.anchoMm + g.sangreMm * 2, alto: g.altoMm + g.sangreMm * 2 };
@@ -665,6 +669,11 @@ async function componer(origen) {
       sangrados.push([pagina, listaMascara, hastaElBorde(tapa, cara)]);
     }
     if (lamina.lomo) lomos.push(pintarLomo(pliego, tapa, fisico.lomo, '#000000'));
+    if (listaSeco.length) {
+      const seco = hojaDeTapa('lamina', 'Máscara de golpe en seco, sin lámina · misma hoja que el pliego de tapa', tapa, cara);
+      pintar(seco.pagina, listaSeco, { ...contexto, estampa: { plano: '#000000' } });
+      sangrados.push([seco.pagina, listaSeco, hastaElBorde(tapa, cara)]);
+    }
   }
 
   // ----- Portada suelta (la de la mesa, impresa a todo color) -----

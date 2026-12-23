@@ -113,17 +113,18 @@ export const materia = {
 
   /**
    * Estampado vigente cuando la tapa es de tela o cuero, o null si la tapa va impresa:
-   * { tipo: 'oro'|'plata'|'blanco'|'relieve', base, plano, degradado? }. `base` es el color del material.
+   * { tipo: 'oro'|'plata'|'blanco'|'relieve', base, plano, degradado?, seco }. `base` es el color del material
+   * y `seco`, el que toma lo que va grabado en seco (los elementos con `seco: true`).
    * Todo el diseño de la portada toma ese color: sobre tela y cuero no se imprimen colores.
    */
   estampa() {
     if (!esCubiertaEstampada(estado.materiales)) return null;
     const base = infoMateriales(estado.materiales).colorCubiertaHex || '#1b263b';
-    const tipo = estado.materiales.estampado;
-    if (tipo === 'oro') return { tipo, base, plano: '#c9993a', degradado: ORO };
-    if (tipo === 'plata') return { tipo, base, plano: '#c4c9d1', degradado: PLATA };
-    if (tipo === 'blanco') return { tipo, base, plano: '#f5f2eb' };
-    return { tipo: 'relieve', base, plano: mezclarHex(base, '#000000', 0.36) };
+    const tipo = estado.materiales.estampado, seco = mezclarHex(base, '#000000', 0.36);
+    if (tipo === 'oro') return { tipo, base, plano: '#c9993a', degradado: ORO, seco };
+    if (tipo === 'plata') return { tipo, base, plano: '#c4c9d1', degradado: PLATA, seco };
+    if (tipo === 'blanco') return { tipo, base, plano: '#f5f2eb', seco };
+    return { tipo: 'relieve', base, plano: seco, seco };
   },
 
   /** Lo que el pedido debe llevar dentro del diseño. */

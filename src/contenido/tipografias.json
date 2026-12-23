@@ -394,7 +394,7 @@
   {
     "id": "im-fell-english",
     "nombre": "IM Fell English",
-    "google": "IM+Fell+English",
+    "google": "IM+Fell+English:ital@0;1",
     "pila": "\"IM Fell English\", Georgia, serif",
     "pesos": {
       "normal": 400
@@ -501,5 +501,11 @@
     },
     "tr": 0,
     "alto": 1.12
-  }
+  },
+  { "id": "eb-garamond", "nombre": "EB Garamond", "google": "EB+Garamond:ital,wght@0,400..800;1,400..800", "pila": "\"EB Garamond\", Garamond, Georgia, serif", "pesos": {"normal": 500, "negro": 700}, "tr": 0, "alto": 1.14 },
+  { "id": "cormorant-garamond", "nombre": "Cormorant Garamond", "google": "Cormorant+Garamond:ital,wght@0,300..700;1,300..700", "pila": "\"Cormorant Garamond\", Garamond, Georgia, serif", "pesos": {"fino": 300, "normal": 500, "negro": 700}, "tr": 0, "alto": 1.1 },
+  { "id": "newsreader", "nombre": "Newsreader", "google": "Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800", "pila": "\"Newsreader\", Georgia, serif", "pesos": {"fino": 300, "normal": 400, "negro": 700}, "tr": 0, "alto": 1.14 },
+  { "id": "instrument-serif", "nombre": "Instrument Serif", "google": "Instrument+Serif:ital@0;1", "pila": "\"Instrument Serif\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.04 },
+  { "id": "libre-caslon-display", "nombre": "Libre Caslon Display", "google": "Libre+Caslon+Display", "pila": "\"Libre Caslon Display\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.08 },
+  { "id": "im-fell-great-primer", "nombre": "IM Fell Great Primer", "google": "IM+Fell+Great+Primer:ital@0;1", "pila": "\"IM Fell Great Primer\", Georgia, serif", "pesos": {"normal": 400}, "tr": 0, "alto": 1.1 }
 ]

@@ -100,26 +100,29 @@ uniform vec3 tinta, brillo, lamColor, lamDatos;`,
 vec4 det = texture2D( detalle, vDuv * escala );
 float ton = mix( det.a, texture2D( tono, vDuv * escala ).r, conTono );
 // la lámina agarra en lo alto del hilo o del grano: su borde sigue la trama, no es de imprenta
-float lam = texture2D( mascara, vUv ).r;
+vec2 plancha = texture2D( mascara, vUv ).rg;
+float lam = plancha.r, seco = smoothstep( 0.3, 0.7, plancha.g - plancha.r );   // verde sin rojo: golpe en seco
 lam = lam > 0.003 ? smoothstep( 0.36, 0.62, lam + ( ton - 0.5 ) * 0.26 ) : 0.0;
 vec3 forroC = conArte > 0.5 ? texture2D( arte, vUv ).rgb : tinta * ( 0.955 + 0.09 * ruido2( vDuv / 9.0 ) );
 forroC *= mix( 1.0, conTono > 0.5 ? 1.0 + ( ton - 0.5 ) * 1.15 : mix( 0.72, 1.1, ton ), tinte );
+forroC *= 1.0 - 0.3 * seco;
 diffuseColor.rgb = mix( forroC, lamDatos.y > 0.5 || lamDatos.z < 0.0 ? lamColor : forroC * 0.74, lam );`,
       rugosidad: /* glsl */`
 float gastada = ruido2( vDuv * 0.9 ) * 0.5 + ruido2( vDuv * 3.1 ) * 0.5;
-roughnessFactor = mix( clamp( rug + ( 0.5 - ton ) * 0.22, 0.05, 1.0 ), lamDatos.x + 0.13 * gastada, lam );`,
+roughnessFactor = mix( clamp( mix( rug + ( 0.5 - ton ) * 0.22, 0.4 + 0.1 * gastada, 0.6 * seco ), 0.05, 1.0 ), lamDatos.x + 0.13 * gastada, lam );`,
       metal: 'metalnessFactor = lamDatos.y * lam;',
       normal: /* glsl */`
 {
   vec3 dN = det.xyz * 2.0 - 1.0;
-  dN.xy *= fuerza * ( 1.0 - 0.72 * lam );
+  dN.xy *= fuerza * ( 1.0 - 0.72 * max( lam, 0.75 * seco ) );
   mat3 tb = marcoDetalle( - vViewPosition, normal, vDuv );
   vec2 inc = ondular( vDuv, 31.0 ) * onda;
   // borde del estampado: la prensa hunde la lámina y redondea el canto
   vec2 px = 1.4 / vec2( textureSize( mascara, 0 ) );
-  vec2 gr = vec2( textureLod( mascara, vUv + vec2( px.x, 0 ), 1.3 ).r - textureLod( mascara, vUv - vec2( px.x, 0 ), 1.3 ).r,
-                  textureLod( mascara, vUv - vec2( 0, px.y ), 1.3 ).r - textureLod( mascara, vUv + vec2( 0, px.y ), 1.3 ).r );
-  dN.xy += gr * lamDatos.z * 1.5 + inc + lam * ( vec2( ruido2( vDuv * 1.7 ), ruido2( vDuv * 1.7 + 40.0 ) ) - 0.5 ) * 0.075 * lamDatos.y;
+  vec2 gx = textureLod( mascara, vUv + vec2( px.x, 0 ), 1.3 ).rg - textureLod( mascara, vUv - vec2( px.x, 0 ), 1.3 ).rg,
+       gy = textureLod( mascara, vUv - vec2( 0, px.y ), 1.3 ).rg - textureLod( mascara, vUv + vec2( 0, px.y ), 1.3 ).rg;
+  vec2 gr = vec2( gx.r, gy.r ) * lamDatos.z + ( vec2( gx.g, gy.g ) - vec2( gx.r, gy.r ) ) * 0.95;
+  dN.xy += gr * 1.5 + inc + lam * ( vec2( ruido2( vDuv * 1.7 ), ruido2( vDuv * 1.7 + 40.0 ) ) - 0.5 ) * 0.075 * lamDatos.y;
   #ifdef DOUBLE_SIDED
     tb[0] *= faceDirection; tb[1] *= faceDirection;
   #endif

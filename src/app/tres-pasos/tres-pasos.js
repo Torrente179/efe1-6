@@ -1012,7 +1012,12 @@ function imagenPortada() {
     const promesa = (async () => {
       if (avanzada?.url) return { tipo: 'impresa', imagen: await (await fetch(avanzada.url)).blob() };
       const { rasterizarPortada } = await import('../agenda3d/rasterizar.js');
-      if (estampa) return { tipo: 'estampada', estampa, imagen: await rasterizarPortada(elementos, contexto(vistaTapa)) };
+      if (estampa) {
+        // Dos planchas: la de la lámina y, si el diseño lleva algo grabado en seco, la del golpe en seco
+        const enSeco = estampa.tipo === 'relieve' ? [] : elementos.filter((e) => e.seco);
+        const imagen = await rasterizarPortada(enSeco.length ? elementos.filter((e) => !e.seco) : elementos, contexto(vistaTapa));
+        return { tipo: 'estampada', estampa, imagen, seco: enSeco.length ? await rasterizarPortada(enSeco, contexto(vistaTapa)) : null };
+      }
       const fondo = document.createElement('canvas');
       pintarFondo(fondo, {}, { ancho: 296, alto: 420, dpr: 4 });
       return { tipo: 'impresa', imagen: await rasterizarPortada(elementos, contexto(vistaTapa), fondo) };

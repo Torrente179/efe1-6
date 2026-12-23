@@ -1,0 +1,62 @@
+{
+ "id": "demo-sobre-las-aguas",
+ "nombre": "Sobre las aguas",
+ "orden": 16,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "mar",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-tinta-agua",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.6486,
+   "y": 0.7195,
+   "w": 0.5,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "cormorant-garamond",
+   "peso": 500,
+   "tam": 0.0797,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "mayus": false,
+   "alin": "der",
+   "color": "#141c33",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4885,
+   "y": 0.7878,
+   "w": 0.8176,
+   "rot": 0,
+   "texto": "Y el Espíritu de Dios se movía\nsobre la haz de las aguas",
+   "familia": "cormorant-garamond",
+   "peso": 500,
+   "tam": 0.027,
+   "espaciado": 0,
+   "interlinea": 1.36,
+   "mayus": false,
+   "alin": "der",
+   "color": "#141c33",
+   "cursiva": true
+  }
+ ]
+}
