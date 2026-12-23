@@ -1063,6 +1063,14 @@ h1 {
 /* De cerca solo queda la página y con qué pasarla */
 .final.de-cerca .final-cab, .final.de-cerca .avance, .final.de-cerca > .hojeo-salto { opacity: 0; visibility: hidden; transition: opacity 200ms ease, visibility 0s 200ms; }
 .final.hojeando .manejo-pista { padding: 5px 14px; border-radius: 999px; background: rgba(255, 253, 249, 0.82); color: var(--tinta); }
+body:has(.final.de-cerca) .barra .marca { visibility: hidden; }      /* si no, cae sobre lo que se lee */
+/* al irse no le cambia el sitio a la agenda */
+.final.hojeando .manejo-pista[hidden] { display: block; visibility: hidden; }
+@media (min-width: 1241px) {
+  .final.hojeando .manejo { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0 14px; }
+  .final.hojeando .hojeo { grid-column: 2; }
+  .final.hojeando .manejo-pista { grid-column: 3; grid-row: 1; justify-self: start; text-align: left; line-height: 1.3; border-radius: 16px; }
+}
 
 /* Barra rápida de pestañas de secciones y meses encima de la agenda abierta */
 .hojeo-salto {

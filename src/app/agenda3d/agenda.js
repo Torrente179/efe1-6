@@ -22,7 +22,7 @@ const PI = Math.PI, RAD = PI / 180;
 const FIS_TAPA = { G: 97, amort: 1.2, aire: 0.12, fricEst: 3.5, fricDin: 0.8, rebAbre: 0.14, rebCierra: 0.07 };
 const BLANCA = null;
 // En la mano: cuánto se inclina al verla de frente, y el giro con que se enseña cada lado
-const CASA = -13 * RAD, CARAS = { frente: 0, lomo: 64 * RAD, atras: PI, canto: -60 * RAD };
+const CASA = -13 * RAD, CARAS = { frente: 0, lomo: 74 * RAD, atras: PI, canto: -70 * RAD };
 const ORDEN = ['frente', 'canto', 'atras', 'lomo'];
 const vuelta = (a) => a - 2 * PI * Math.round(a / (2 * PI));       // el mismo giro, entre −π y π
 
@@ -318,15 +318,10 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
     const L = libre, G = L.giro, c = L.caja;
     if (G.obj) {
       // hacia la cara pedida, con un resorte que no se pasa
-      const w = 9, O = G.obj;
+      const O = G.obj, w = O.w || 9;
       for (const [k, v, o] of [['y', 'vy', O.y], ['p', 'vp', O.p]]) { const d = G[k] - o, t = (G[v] + w * d) * dt, e = Math.exp(-w * dt); G[v] = (G[v] - w * t) * e; G[k] = o + (d + t) * e; }
       if (O.posar && Math.abs(G.y - O.y) < 0.55 && Math.abs(G.p - O.p) < 0.4) { aterrizar(); return; }
       if (Math.abs(G.y - O.y) + Math.abs(G.p - O.p) < 1e-3 && Math.abs(G.vy) < 0.01) { G.y = O.y; G.p = O.p; G.obj = null; G.vy = G.vp = 0; }
-    } else if (!G.tomada && (G.vy || G.vp)) {
-      // sigue un poco con el impulso que llevaba
-      G.y += G.vy * dt; G.p += G.vp * dt;
-      const f = Math.exp(-dt / 0.24); G.vy *= f; G.vp *= f;
-      if (Math.hypot(G.vy, G.vp) < 0.03) G.vy = G.vp = 0;
     }
     if (Math.abs(G.p) > INCLINA) { G.p = Math.sign(G.p) * INCLINA; G.vp = 0; }
     G.falta = Math.max(0, G.falta - dt / ENDEREZA);
@@ -605,6 +600,7 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
       enMano: !!libre?.giro, alto: libre ? Math.max(0, libre.p.y - c0.y) : 0
     });
     if (vista.estado.x !== x0) { est.seguir(vista.estado.x - 40, 0); sombra = true; }
+    est.enMano = vista.estado.alza;
     return mov;
   }
   // La mesa de roble aparece al abrirla y se va al cerrarla
@@ -846,10 +842,12 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
     else if (a.tipo === 'giro') {
       const G = libre?.giro;
       if (G) {
-        G.tomada = false; G.vy = clamp(vx * a.paso, -14, 14); G.vp = clamp(vy * a.paso, -8, 8);
+        // sigue un poco con el impulso que llevaba, sin salir dando vueltas, y no queda tumbada: al
+        // soltarla se endereza hasta donde se ve bien
+        const W = 4.2, y = G.y + clamp(vx * a.paso / W, -0.9, 0.9), p = clamp(G.p + clamp(vy * a.paso / W, -0.3, 0.3), CASA - 0.5, CASA + 0.62);
+        G.tomada = false; G.vy = (y - G.y) * W; G.vp = clamp(vy * a.paso, -1.3, 1.3); G.obj = { y, p, w: W };
         // si queda casi como estaba, vuelve a su sitio
-        const y = vuelta(G.y + G.vy * 0.24), p = G.p + G.vp * 0.24;
-        if (Math.abs(y) < 0.17 && Math.abs(p - CASA) < 0.4) mirar('frente');
+        if (Math.abs(vuelta(y)) < 0.17 && Math.abs(p - CASA) < 0.4) mirar('frente');
       }
     } else if (a.tipo === 'pasear') {
       const k = vista.enPlano(a.x, a.y, altoPagina(), _v).x - vista.enPlano(a.x - 1, a.y, altoPagina(), _v2).x;
@@ -927,7 +925,7 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
 
   // ---------- bucle ----------
   // Solo corre mientras algo se mueve o la foto se está revelando
-  let cuadro = 0, ultimo = 0, lentos = 0, dprPleno = 1, dprAhora = 1, detenido = false, visible = true, dentro = false, otra = false;
+  let cuadro = 0, ultimo = 0, lentos = 0, dprPleno = 1, dprTope = 1, factor = 1, detenido = false, visible = true, dentro = false, otra = false;
   function despertar() {
     if (dentro) { otra = true; return; }                       // ya está corriendo: que siga, sin un segundo bucle
     if (!cuadro && !detenido && visible) { ultimo = 0; cuadro = requestAnimationFrame(bucle); }
@@ -968,14 +966,15 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
     ultimo = t;
     const vivo = avanzar(dt), luz = pasoMesa(dt), mov = seguir(dt) || luz;
     if (mov || vistaSucia) {
-      // si el equipo no da abasto en movimiento, se pinta con menos puntos; quieta vuelve a la nitidez plena
-      if (!vieneDeQuieta) { lentos = real > 21 ? lentos + 1 : Math.max(0, lentos - 0.34); if (lentos > 5 && dprAhora > 1) { dprAhora = Math.max(1, dprAhora * 0.8); est.densidad(dprAhora); lentos = 0; } }
+      // si el equipo no da abasto en movimiento, se queda con menos puntos. No va y viene: cambiar de
+      // tamaño el lienzo traba más que un cuadro lento
+      if (!vieneDeQuieta) { lentos = real > 34 ? lentos + 1 : Math.max(0, lentos - 0.34); if (lentos > 6 && dprPleno > 1) { dprPleno = Math.max(1, dprPleno * 0.78); factor = dprPleno / dprTope; est.densidad(dprPleno); lentos = 0; } }
       vieneDeQuieta = false;
       est.dibujar(sombra); vistaSucia = false; sombra = false;
       return true;
     }
     if (vivo || cintaViva) return true;
-    if (!vieneDeQuieta) { vieneDeQuieta = true; lentos = 0; if (dprAhora !== dprPleno) { dprAhora = dprPleno; est.densidad(dprPleno); est.dibujar(true); } }
+    if (!vieneDeQuieta) { vieneDeQuieta = true; lentos = 0; }
     return est.revelar(tactil ? 1 : 2);
   }
 
@@ -983,16 +982,20 @@ export function crearAgenda({ lienzo, zona = lienzo, medidas: med = {}, hojas: N
   let primerAjuste = true;
   /**
    * Medida del lienzo en puntos CSS y la zona donde va la agenda (el resto son márgenes para la
-   * sombra y las hojas, o sitio de los mandos). Con `desde`, la zona pasa de esa a la nueva sin salto.
+   * sombra y las hojas, o sitio de los mandos). Con `desde`, la zona pasa de esa a la nueva sin salto;
+   * con `recorte`, solo se pinta ese trozo. Devuelve si el lienzo quedó en blanco.
    */
-  function tamano(w, h, zonaLibre = { x: 0, y: 0, w, h }, desde = null) {
-    if (!w || !h || zonaLibre.w < 8 || zonaLibre.h < 8) return;
-    dprPleno = Math.min(window.devicePixelRatio || 1, dprMax, Math.sqrt(puntosMax / (w * h))); dprAhora = dprPleno;
-    if (tamL.w !== w || tamL.h !== h || primerAjuste || tamL.dpr !== dprPleno) est.tamano(w, h, dprPleno);
-    Object.assign(tamL, { w, h, dpr: dprPleno });
+  function tamano(w, h, zonaLibre = { x: 0, y: 0, w, h }, desde = null, recorte = null) {
+    if (!w || !h || zonaLibre.w < 8 || zonaLibre.h < 8) return false;
+    dprTope = Math.min(window.devicePixelRatio || 1, dprMax, Math.sqrt(puntosMax / (w * h))); dprPleno = Math.max(Math.min(1, dprTope), dprTope * factor);
+    const otro = tamL.w !== w || tamL.h !== h || primerAjuste || tamL.dpr !== dprTope;
+    if (otro) est.tamano(w, h, dprPleno);
+    const limpio = est.recortar(recorte);
+    Object.assign(tamL, { w, h, dpr: dprTope });
     vista.tamano(w, h, { ...zonaLibre }, primerAjuste || quieto.matches ? null : desde);
     if (primerAjuste) { primerAjuste = false; vista.fijar(0, centroX(0)); est.seguir(vista.estado.x - 40, 0); }
     vistaSucia = true; formaSucia = true; despertar();
+    return otro || (limpio && !!recorte);
   }
 
   const oyentes = [[zona, 'pointerdown', bajar], [zona, 'pointermove', mover], [zona, 'pointerup', soltar], [zona, 'pointercancel', soltar], [zona, 'pointerleave', fuera], [zona, 'wheel', rodar, { passive: false }],

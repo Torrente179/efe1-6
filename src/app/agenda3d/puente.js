@@ -134,8 +134,9 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, r
   }
 
   // ---------- sitio en la página ----------
-  // Cerrada, el lienzo es algo más grande que el hueco de la agenda: ahí cabe la sombra. Abierta, llena
-  // la hoja del paso, porque debajo aparece la mesa.
+  // Abierta, el lienzo llena la hoja del paso, porque debajo aparece la mesa. Cerrada basta con algo más
+  // que el hueco de la agenda, donde cabe la sombra: si la hoja cabe en la pantalla el lienzo no cambia
+  // de tamaño (eso traba) y solo se pinta ese trozo; si es larga, como en el celular, se encoge.
   function ajustar() {
     if (!motor) return false;
     const c = contenedor.getBoundingClientRect(), h = hoja.getBoundingClientRect(), cw = contenedor.clientWidth, ch = contenedor.clientHeight;
@@ -145,14 +146,16 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, r
     // cerrada, a los lados cabe además la tapa abierta: al abrirla pasa por encima de la página
     const lado = plena ? Infinity : Math.max(cw * 0.3, 265 * Math.min(cw / 208, ch / 252) - cw / 2 + 40), arriba = plena ? Infinity : ch * 0.32, abajo = plena ? Infinity : ch * 0.3;
     const [l, t, r, b] = [Math.min(izq, lado), Math.min(arr, arriba), Math.min(der, lado), Math.min(aba, abajo)].map((v) => Math.max(0, plena ? Math.ceil(v) : Math.round(v)));
-    const w = Math.round(cw) + l + r, a = Math.round(ch) + t + b, libre = { x: l, y: t, w: cw, h: ch };
-    Object.assign(lienzo.style, { left: -l + 'px', top: -t + 'px', width: w + 'px', height: a + 'px' });
+    const w0 = Math.round(cw) + l + r, a0 = Math.round(ch) + t + b, fijo = ch > (h.height / k) * 0.6;
+    // el lienzo: lo que se pinta, o la hoja entera
+    const X = fijo ? Math.max(0, Math.ceil(izq)) : l, Y = fijo ? Math.max(0, Math.ceil(arr)) : t, w = fijo ? Math.ceil(h.width / k) : w0, a = fijo ? Math.ceil(h.height / k) : a0;
+    const libre = { x: X, y: Y, w: cw, h: ch }, recorte = fijo && !plena ? { x: X - l, y: Y - t, w: w0, h: a0 } : null;
+    Object.assign(lienzo.style, { left: -X + 'px', top: -Y + 'px', width: w + 'px', height: a + 'px' });
     // si el hueco cambió de sitio (al abrirla la página se reacomoda), la agenda va de uno a otro
-    const x = (c.left - h.left) / k - l, y = (c.top - h.top) / k - t;
+    const x = (c.left - h.left) / k - X, y = (c.top - h.top) / k - Y;
     const m = marcoPagina && motor.marco, desde = m ? { x: m.x + marcoPagina.x - x, y: m.y + marcoPagina.y - y, w: m.w, h: m.h } : null;
     marcoPagina = { x, y };
-    motor.tamano(w, a, libre, enPantalla ? desde : null);
-    if (enPantalla) motor.pintarYa();
+    if (motor.tamano(w, a, libre, enPantalla ? desde : null, recorte) && enPantalla) motor.pintarYa();
     return true;
   }
   const vigia = 'ResizeObserver' in window ? new ResizeObserver(() => { if (modo === '3d') ajustar(); }) : null;

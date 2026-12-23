@@ -113,7 +113,8 @@ function parchear() {
     /* glsl */`directionalLight = directionalLights[ i ];
 		getDirectionalLightInfo( directionalLight, directLight );
 		if ( directLight.color.r > 0.0 ) {
-		#if UNROLLED_LOOP_INDEX == 0
+		#if UNROLLED_LOOP_INDEX == 0 && defined( CON_CELOSIA )
+		// solo en la mesa: sobre el papel parecían manchas
 		directLight.color *= mix( 1.0, texture2D( celosia, ( vDirectionalShadowCoord[ i ].xy - 0.5 ) * 0.62 + 0.5 ).r, celosiaFuerza );
 		#endif
 		vec3 brilloPrevio = reflectedLight.directSpecular;
@@ -360,10 +361,11 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
     }).catch(() => { traida = null; }));
   }
   const centroMesa = { value: new THREE.Vector2(30, 0) }, presencia = { value: 0 };
-  const orilla = { value: new THREE.Vector3(1, 1, 1) };                  // lienzo en píxeles y ancho en que se funde
+  const orilla = { value: new THREE.Vector4(0, 0, 1, 1) }, fundido = { value: 48 };   // lo que se pinta, en píxeles, y ancho en que se funde
   const plancha = (lado, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(lado, lado).rotateX(-Math.PI / 2), mat); m.receiveShadow = true; m.renderOrder = -1; sinSombra.push(m); escena.add(m); return m; };
 
   const matRoble = conLuces(new THREE.MeshStandardMaterial({ roughness: 0.55, transparent: true, depthWrite: false }), taps), previoRoble = matRoble.onBeforeCompile;
+  matRoble.defines.CON_CELOSIA = 1;
   matRoble.onBeforeCompile = (sh, r) => {
     previoRoble(sh, r);
     Object.assign(sh.uniforms, { centroMesa, madera, presencia });
@@ -382,14 +384,14 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
   matPagina.defines.MIDE_SOMBRA = 1;
   matPagina.onBeforeCompile = (sh, r) => {
     previoPagina(sh, r);
-    Object.assign(sh.uniforms, { orilla, presencia });
+    Object.assign(sh.uniforms, { orilla, fundido, presencia });
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 orilla; uniform float presencia;')
+      .replace('#include <common>', '#include <common>\nuniform vec4 orilla; uniform float fundido, presencia;')
       .replace('#include <opaque_fragment>', `float cuartoG = reflectedLight.indirectDiffuse.g * PI, queda = ( reflectedLight.directDiffuse.g * PI + cuartoG ) / ( luzLibre + cuartoG );
         gl_FragColor = vec4( vec3( 0.052, 0.034, 0.02 ), clamp( 1.0 - queda, 0.0, 1.0 ) * 0.7 * ( 1.0 - presencia ) );
-        // cerca de la orilla del lienzo la sombra se pierde, para que no se le vea el corte
-        vec2 hastaBorde = min( gl_FragCoord.xy, orilla.xy - gl_FragCoord.xy );
-        gl_FragColor.a *= smoothstep( 0.0, orilla.z, min( hastaBorde.x, hastaBorde.y ) );`);
+        // cerca de la orilla de lo que se pinta la sombra se pierde, para que no se le vea el corte
+        vec2 hastaBorde = min( gl_FragCoord.xy - orilla.xy, orilla.zw - gl_FragCoord.xy );
+        gl_FragColor.a *= smoothstep( 0.0, fundido, min( hastaBorde.x, hastaBorde.y ) );`);
   };
   const suelo = plancha(1400, matPagina);
   function vestirSuelo() { roble.visible = ambiente > 0; suelo.visible = ambiente < 1; }
@@ -431,6 +433,7 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
     rtCuadro?.dispose(); rtSuma.forEach((t) => t?.dispose());
     rtCuadro = new THREE.WebGLRenderTarget(tam.x, tam.y, { type: THREE.HalfFloatType, generateMipmaps: false });
     rtSuma = [0, 1].map(() => new THREE.WebGLRenderTarget(tam.x, tam.y, { type: flotante, depthBuffer: false, generateMipmaps: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }));
+    recortarRt();
   }
   const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
   const L = [0, 0, 0], dirTecho = new THREE.Vector3();
@@ -441,7 +444,7 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
     const y = (halton(i + 1, 2) * 0.97 + 0.03), r = Math.sqrt(1 - y * y), a = 2 * Math.PI * halton(i + 1, 3);
     dirTecho.set(Math.cos(a) * r, y, Math.sin(a) * r);
     cuarto(dirTecho, L);
-    techo.color.setRGB(L[0], L[1], L[2]); techo.intensity = 2 * Math.PI * 0.97;
+    techo.color.setRGB(L[0], L[1], L[2]); techo.intensity = 2 * Math.PI * 0.97 * probe.intensity;
     apuntar(techo, dirTecho);
     colocarSol(halton(i + 1, 5) * 2 - 1, halton(i + 1, 7) * 2 - 1);
     sol.shadow.radius = RADIO_SOL / 5.5;                  // cada cuadro es un trozo de ventana
@@ -486,7 +489,23 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
     renderer.autoClear = true;
   }
 
-  const medirOrilla = () => { renderer.getDrawingBufferSize(tam); orilla.value.set(tam.x, tam.y, 48 * renderer.getPixelRatio()); };
+  // Cerrada solo se pinta el trozo del lienzo donde cabe la agenda con su sombra: el lienzo mide siempre
+  // lo mismo, porque cambiarlo de tamaño traba el cuadro en que pasa
+  let recorte = null;
+  function medirOrilla() {
+    renderer.getDrawingBufferSize(tam);
+    const d = renderer.getPixelRatio(), F = (fundido.value = 48 * d), r = recorte;
+    const x0 = r ? r.x * d : 0, x1 = r ? (r.x + r.w) * d : tam.x, y1 = r ? tam.y - r.y * d : tam.y, y0 = r ? tam.y - (r.y + r.h) * d : 0;
+    // en un lado que llega al borde del lienzo no hay corte que esconder
+    orilla.value.set(x0 < 2 ? -F : x0, y0 < 2 ? -F : y0, x1 > tam.x - 2 ? tam.x + F : x1, y1 > tam.y - 2 ? tam.y + F : y1);
+    renderer.setScissorTest(!!r);
+    if (r) renderer.setScissor(x0 / d, y0 / d, (x1 - x0) / d, (y1 - y0) / d);
+    recortarRt();
+  }
+  function recortarRt() {
+    const d = renderer.getPixelRatio(), r = recorte;
+    for (const t of [rtCuadro, ...rtSuma]) if (t) { t.scissorTest = !!r; if (r) t.scissor.set(Math.round(r.x * d), Math.round(tam.y - (r.y + r.h) * d), Math.round(r.w * d), Math.round(r.h * d)); else t.scissor.set(0, 0, t.width, t.height); }
+  }
   function dibujar(formaCambio = true) {
     cuadros = 0; mostrado = 0;
     if (formaCambio) sombraVieja = true;
@@ -534,6 +553,16 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
       colocarSol(); sombraVieja = true;
     },
     densidad(dpr) { renderer.setPixelRatio(dpr); medirOrilla(); cuadros = 0; mostrado = 0; },
+    /** Pinta solo ese rectángulo del lienzo (puntos CSS, desde arriba); con null, todo. Lo de fuera queda limpio */
+    recortar(r) {
+      const firma = r && [r.x, r.y, r.w, r.h].join(), previa = recorte && [recorte.x, recorte.y, recorte.w, recorte.h].join();
+      if (firma === previa) return false;
+      if (r) { renderer.setScissorTest(false); renderer.clear(); }
+      recorte = r; medirOrilla(); cuadros = 0; mostrado = 0;
+      return true;
+    },
+    /** En la mano (0…1) da vueltas y a veces queda de espaldas a la ventana: el cuarto la alumbra más */
+    set enMano(v) { probe.intensity = 1 + 0.6 * v; },
     tamano(w, h, dpr) { renderer.setPixelRatio(Math.min(dpr, dprMax)); renderer.setSize(w, h, false); medirOrilla(); cuadros = 0; mostrado = 0; },
     destruir() {
       rtCuadro?.dispose(); rtSuma.forEach((t) => t?.dispose()); rtA.dispose(); rtB.dispose();
