@@ -10,7 +10,16 @@
       ]
     },
     {
-      "source": "/nubes/(.*)",
+      "source": "/(nubes|voces)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=31536000"
+        }
+      ]
+    },
+    {
+      "source": "/inicio/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

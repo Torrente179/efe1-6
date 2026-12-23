@@ -5,6 +5,7 @@
 //   const velo = crearVelo();
 //   velo.precargar();              // baja y decodifica las nubes cuando la página está quieta
 //   velo.pasar(() => irAlPaso());  // si las nubes aún no están, cambia sin velo
+//   velo.pasar(cambio, { alAbrir }); // avisa cuando las nubes empiezan a abrirse (para el sonido)
 //
 // Las nubes son recortes de óleos generados (public/nubes/). Hay dos juegos: el de 1600 px y uno
 // de 800 px para conexiones lentas o con ahorro de datos.
@@ -106,6 +107,7 @@ export function crearVelo({ ruta = '/nubes/' } = {}) {
     enCurso.tapado = true;
     await dosCuadros();
     await esperar(TAPADO);
+    enCurso.alAbrir?.();
     const salidas = recorridos.map((r, i) => r.img.animate([
       { transform: r.t(0, 1.05), opacity: 1 },
       { transform: r.t(0.6, 1.45), opacity: 1, offset: 0.45 },
@@ -121,17 +123,22 @@ export function crearVelo({ ruta = '/nubes/' } = {}) {
 
   // Pasa de un paso a otro bajo las nubes. Si ya hay un paso en curso, el cambio nuevo sustituye
   // al pendiente (o se hace ya, si la pantalla ya está tapada o abriéndose).
-  function pasar(cambio) {
+  function pasar(cambio, { alAbrir } = {}) {
     if (enCurso) {
       if (enCurso.tapado) cambio(); else enCurso.cambio = cambio;
       return enCurso.promesa;
     }
     if (!piezas) { cambio(); precargar(); return Promise.resolve(); }
-    enCurso = { cambio, tapado: false };
-    enCurso.promesa = correr().catch((e) => { console.error(e); if (enCurso && !enCurso.tapado) enCurso.cambio?.(); })
+    enCurso = { cambio, tapado: false, alAbrir };
+    enCurso.promesa = correr().catch((e) => { console.error(e); if (enCurso && !enCurso.tapado) enCurso.cambio?.(); alAbrir?.(); })
       .finally(() => { enCurso = null; if (caja) { caja.style.visibility = 'hidden'; caja.style.pointerEvents = 'none'; } });
     return enCurso.promesa;
   }
 
-  return { precargar, pasar, listo: () => !!piezas };
+  return {
+    precargar, pasar,
+    listo: () => !!piezas,
+    pasando: () => !!enCurso,
+    cubre: (DUR_ENTRA + PASO_ENTRA * (NUBES.length - 1)) / 1000 // segundos que tardan en tapar la pantalla
+  };
 }

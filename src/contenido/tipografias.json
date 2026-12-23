@@ -48,7 +48,7 @@
     "alto": 1.06
   },
   {
-    "id": "fraunces",
+    "id": "fraunces", "propia": true,
     "nombre": "Fraunces",
     "google": "Fraunces:opsz,wght@9..144,100..900",
     "pila": "\"Fraunces\", Georgia, serif",
@@ -244,7 +244,7 @@
     "alto": 1.05
   },
   {
-    "id": "instrument-sans",
+    "id": "instrument-sans", "propia": true,
     "nombre": "Instrument Sans",
     "google": "Instrument+Sans:wdth,wght@75..100,400..700",
     "pila": "\"Instrument Sans\", system-ui, sans-serif",

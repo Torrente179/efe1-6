@@ -27,6 +27,7 @@ function leerGuardado() {
 }
 
 const inicial = leerGuardado();
+let guardado = !!inicial.materiales;
 const estado = {
   // Sin nada guardado se parte de lo que no suma al precio: papel marfil
   materiales: normalizarMateriales({ papel: 'marfil', ...(inicial.materiales || {}) }),
@@ -46,6 +47,7 @@ const copia = () => ({ materiales: { ...estado.materiales }, lomo: estado.lomo, 
 const firma = () => JSON.stringify(estado);
 
 function guardar() {
+  guardado = true;
   try { localStorage.setItem(ALMACEN, firma()); } catch { /* lleno o bloqueado: sigue en memoria */ }
 }
 
@@ -81,6 +83,18 @@ export const materia = {
     const f = foto && typeof foto === 'object' ? foto : {};
     return materia.fijar({ materiales: normalizarMateriales(f.materiales), lomo: f.lomo ?? '', contra: f.contra }, origen);
   },
+
+  /**
+   * Materiales del diseño de inicio, para quien no ha elegido ninguno. No avisa ni guarda nada: se
+   * llama en el arranque, antes de pintar.
+   */
+  partirDe(foto) {
+    if (guardado) return;
+    estado.materiales = normalizarMateriales(foto.materiales);
+    estado.contra = fichaContra(foto.contra);
+  },
+  /** Guarda los materiales junto con la portada, aunque sean todavía los de inicio. */
+  asegurar() { if (!guardado) guardar(); },
 
   /** Suscribe fn(estado, origen). Devuelve la función que la quita. */
   alCambiar(fn) { oyentes.add(fn); return () => oyentes.delete(fn); },

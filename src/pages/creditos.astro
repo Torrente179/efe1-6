@@ -20,6 +20,8 @@ const libres = premium.filter((o) => !o.licenciaPendiente);
 // Las fotos con la licencia pendiente no salen en la web (decisión de JP, 22 dic 2026): no se listan aquí
 const pendientes: any[] = [];
 const resto = todas.filter((o) => !o.id.startsWith('pp-'));
+// La foto del valle de la primera pantalla (public/inicio/)
+const FOTO_INICIO = 'pp-f4-valle-del-cocora-palmas-de-cera';
 const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
 ---
 
@@ -39,6 +41,7 @@ const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
             <b>{o.obra}</b>
             <span>{creditoObra(o)}</span>
             {o.creditoExigido && <span>Crédito: {o.creditoExigido}</span>}
+            {o.id === FOTO_INICIO && <span>Es también el paisaje de la página de inicio, con el cielo quitado y la luz y el color retocados.</span>}
             <span>
               {LICENCIAS[o.licencia] ? <a href={LICENCIAS[o.licencia]} rel="license noopener">{o.licencia}</a> : o.licencia}
               {pagina(o) && <> · <a href={pagina(o)} rel="noopener">fuente</a></>}
@@ -64,6 +67,11 @@ const pagina = (o: any) => (o.fuente && o.fuente.pagina) || '';
       <h2>Resto del catálogo</h2>
       <ul class="cr-lista">
         {resto.map((o) => <li><span>{creditoObra(o)}</span></li>)}
+      </ul>
+
+      <h2>Sonido</h2>
+      <ul class="cr-lista">
+        <li><b>Coro de las nubes</b><span>Voces «Ahh Choir» del banco Fluid (R3) GM, de Frank Wen, adaptadas.</span><span><a href="/voces/LICENCIA.txt">Licencia MIT</a></span></li>
       </ul>
       <div class="pd-pie" style="margin-top: 26px">
         <a class="boton claro" href="/">Volver al inicio</a>

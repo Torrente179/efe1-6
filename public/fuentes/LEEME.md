@@ -23,9 +23,10 @@ de cada licencia está en `licencias/`. Se descargaron del repositorio
 
 ## `web/`: las letras del arranque
 
-Archivo, Mona Sans y Martian Mono en WOFF2, los mismos archivos que sirve Google Fonts, repartidos
-por alfabetos. Las usa todo el sitio desde `src/estilos/letras.css`, para no esperar a otro servidor
+Archivo, Fraunces, Instrument Sans, Mona Sans y Martian Mono en WOFF2, las mismas letras que sirve
+Google Fonts, repartidas por alfabetos. Fraunces e Instrument Sans son las de la portada de inicio y
+salen de los paquetes `@fontsource-variable/…`. Las usa todo el sitio desde `src/estilos/letras.css`, para no esperar a otro servidor
 antes de pintar la primera pantalla. El navegador las guarda un año (`vercel.json`): si cambias una,
-ponle otro nombre. Lo mismo vale para lo que hay en `public/nubes/` y `public/agenda3d/`.
+ponle otro nombre. Lo mismo vale para lo que hay en `public/nubes/`, `public/inicio/` y `public/agenda3d/`.
 
 Para añadir una letra, mira `src/contenido/LEEME.md`.

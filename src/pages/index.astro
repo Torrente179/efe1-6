@@ -5,9 +5,11 @@ import '../estilos/base.css';
 import '../estilos/papel-motor.css';
 import '../estilos/editor.css';
 import '../estilos/tres-pasos.css';
+import '../estilos/sonido.css';
+import '../estilos/inicio.css';
 import LibroInicial from '../componentes/LibroInicial.astro';
 import { urlArte, CDN_ARTE } from '../comun/arte.js';
-import { PORTADA_INICIAL } from '../comun/portada-inicial.js';
+import { PORTADA_INICIAL, NOMBRE_MUESTRA } from '../comun/portada-inicial.js';
 
 // La obra de la portada de inicio se pide desde la cabecera, a la vez que el código
 const plantillas = Object.values(import.meta.glob('../contenido/plantillas/*.json', { eager: true, import: 'default' })) as any[];
@@ -23,8 +25,8 @@ const imagenesIniciales = obraInicial ? ['mini', 'media'].map((c) => urlArte(obr
 <Fragment slot="cabeza">
   {CDN_ARTE && <link rel="preconnect" href={new URL(CDN_ARTE).origin} />}
   {CDN_ARTE && <link rel="preconnect" href={new URL(CDN_ARTE).origin} crossorigin />}
-  <link rel="preload" href="/fuentes/web/mona-sans-v4-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />
-  <link rel="preload" href="/fuentes/web/martian-mono-v6-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />
+  <link rel="preload" href="/fuentes/web/fraunces-v5-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />
+  <link rel="preload" href="/fuentes/web/instrument-sans-v5-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low" />
   <script is:inline define:vars={{ imagenesIniciales }}>
     // Quien llega sin un diseño guardado ni en la dirección ve la portada de inicio: su obra se pide ya.
     // A quien trae el suyo no se le enseña (con-diseno, en LibroInicial.astro).
@@ -46,35 +48,58 @@ const imagenesIniciales = obraInicial ? ['mini', 'media'].map((c) => urlArte(obr
   <ol class="ruta" aria-label="Pasos">
     <li><button type="button" data-ir="0" aria-current="step"><b>1</b><span id="r-nombre">Nombre</span></button></li>
     <li><button type="button" data-ir="1"><b>2</b><span>Demos</span></button></li>
-    <li><button type="button" data-ir="2"><b>3</b><span>Mesa de trabajo</span></button></li>
+    <li><button type="button" data-ir="2"><b>3</b><span>Mesa<span class="ruta-resto"> de trabajo</span></span></button></li>
     <li><button type="button" data-ir="3"><b>4</b><span>Tu agenda</span></button></li>
   </ol>
-  <nav><button type="button" class="mini" id="sonido" aria-pressed="false">Sonido: no</button></nav>
+  <nav>
+    <button type="button" id="sonido" aria-pressed="false" title="Activar el sonido">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="s-caja" d="M3.8 9.6v4.8h3.3l4.7 3.9V5.7L7.1 9.6z" /><path class="s-onda" d="M15 9.3a3.9 3.9 0 0 1 0 5.4" /><path class="s-onda s-lejos" d="M17.7 6.6a7.7 7.7 0 0 1 0 10.8" /><path class="s-no" d="m15.4 9.1 5.8 5.8m0-5.8-5.8 5.8" /></svg>
+      <span>Sonido</span>
+    </button>
+  </nav>
 </header>
 
 <main id="pila">
-  <!-- Paso 1: nombre -->
+  <!-- Paso 1: nombre. De lejos a cerca; data-z es cuánto se mueve cada plano con el puntero (inicio.css) -->
   <section class="hoja" id="h-nombre" aria-labelledby="t-nombre">
-    <canvas class="telon" aria-hidden="true"></canvas>
+    <div class="paisaje" aria-hidden="true">
+      <div class="cielo"></div>
+      <div class="plano" data-z="5"><div class="sol"></div></div>
+      <div class="plano" data-z="8"><picture><source media="(max-width: 600px) and (max-aspect-ratio: 1/1)" srcset="/nubes/01-cumulo-grande-movil.webp"><img class="nube nube-izq" src="/nubes/02-cumulo-grande-2-movil.webp" alt="" width="800" height="386" fetchpriority="low" decoding="async"></picture></div>
+      <div class="plano" data-z="8"><img class="nube nube-der" src="/nubes/01-cumulo-grande-movil.webp" alt="" width="800" height="451" fetchpriority="low" decoding="async"></div>
+    </div>
+    <label class="nombre-cielo" for="nombre" data-z="12" data-cursor="Escribe" aria-hidden="true"><span class="renglones"><span class="renglon">{[...NOMBRE_MUESTRA].map((c, i) => <i class="sube" style={`--d:${80 + i * 90}ms`}>{c}</i>)}<b class="cursor"></b></span></span></label>
+    <script is:inline>
+      // Las letras suben cuando llega Archivo: con la letra del sistema el nombre no cabría
+      {
+        const hoja = document.getElementById('h-nombre');
+        hoja.classList.add('sin-letra');
+        document.fonts.load('850 100px Archivo', 'Sara').catch(() => {}).then(() => hoja.classList.remove('sin-letra'));
+      }
+    </script>
+    <div class="paisaje" aria-hidden="true">
+      <div class="plano" data-z="20">
+        <div class="valle">
+          <svg class="silueta" viewBox="0 0 1600 1067" preserveAspectRatio="none"><path fill="#33483f" d="M0 1067L0 464 67 463 112 471 176 511 240 532 256 530 285 539 333 536 410 575 448 583 493 612 563 630 690 637 740 658 815 685 851 679 931 687 1050 679 1180 709 1254 725 1322 713 1363 671 1552 503 1600 491 1600 1067Z"/><path fill="#22352a" d="M0 1067V556l110 18 180 118 160 40 210 160 190 40 260-60 250-130 190-190 50-40v555z"/></svg>
+          <picture><source media="(max-width: 600px) and (max-aspect-ratio: 1/1)" srcset="/inicio/valle-movil.webp" width="780" height="1569"><img id="foto-valle" src="/inicio/valle.webp" alt="" width="2400" height="1600" decoding="async" onload="this.closest('section').classList.add('con-foto')"></picture>
+        </div>
+      </div>
+      <div class="bruma"></div>
+    </div>
     <div class="hoja-int dos">
       <div class="col-texto">
-        <h1 id="t-nombre">Diseña tu agenda cristiana</h1>
-        <p class="guia">Son tres pasos: tu nombre, una agenda terminada para inspirarte y la mesa de trabajo, donde lo cambias todo.</p>
-        <label class="campo" data-cursor="Escribe">
-          <span class="etq">Escribe tu nombre</span>
-          <span class="campo-caja">
-            <span class="tinta-nombre" aria-hidden="true"><canvas class="arte-nombre"></canvas><span class="letras"></span></span>
-            <input id="nombre" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Tu nombre" enterkeyhint="next">
-            <span class="medidor" aria-hidden="true"></span>
-          </span>
-        </label>
-        <div class="avance">
-          <button type="button" class="boton iman" data-sig>Seguir</button>
-          <button type="button" class="mini" id="en-blanco">Empezar con la portada en blanco</button>
+        <h1 id="t-nombre">La agenda cristiana que lleva tu nombre</h1>
+        <p class="guia">Escríbelo y míralo aparecer en la tapa. Después eliges un diseño, lo cambias a tu gusto y recibes tu agenda 2027 impresa.</p>
+        <div class="escribir">
+          <input id="nombre" type="text" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Escribe tu nombre" aria-label="Escribe tu nombre" enterkeyhint="next">
+          <button type="button" class="boton" data-sig>Ver diseños</button>
         </div>
+        <button type="button" id="en-blanco">Empezar con la portada en blanco</button>
       </div>
       <div class="atril" data-libro="nombre"><LibroInicial plantilla={plantillaInicial} /></div>
     </div>
+    <div class="frente plano" data-z="42" aria-hidden="true"><div class="palma"><i></i></div></div>
+    <a class="credito" href="/creditos#pp-f4-valle-del-cocora-palmas-de-cera"><span class="credito-largo">Valle del Cocora, foto retocada de Estebanhphoto (CC BY 4.0)</span><span class="credito-corto">Foto y créditos</span></a>
   </section>
 
   <!-- Paso 2: agendas terminadas -->

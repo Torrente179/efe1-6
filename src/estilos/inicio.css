@@ -1,0 +1,425 @@
+/* Paso 1: el nombre del visitante, enorme, en el cielo del valle del Cocora.
+   De lejos a cerca: cielo, sol y nubes · el nombre · el monte con las palmas · el libro · una palma
+   de delante · los textos. El nombre queda detrás del monte y delante de las nubes, y el libro
+   pisa su base: de ahí sale la profundidad. Lo mueve src/app/tres-pasos/nombre-cielo.js. */
+
+#h-nombre {
+  --cielo-alto: #2873ba;
+  --cielo-medio: #62a6d8;
+  --cielo-bajo: #d3e6ec;
+  --luz-valle: #ffe6b0;
+  --luz-viva: #fff6da;
+  --amanece: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Medidas de la escena: todo cuelga de aquí */
+  --alto-libro: 65svh;
+  --base-libro: -3.6svh; /* el libro sale del borde de abajo, más grande que la pantalla */
+  --lado: 3.6vw;
+  --nom-arriba: calc(56px + 2.2svh);
+  /* El libro pisa un 14 % de la mayúscula: de ahí sale el alto que le queda al nombre */
+  --nom-cap: calc((100svh - var(--base-libro) - var(--alto-libro) * 1.025 - var(--nom-arriba)) / 0.86);
+  /* --u es una unidad del dibujo del valle (1600 × 1067). Las copas altas quedan bajo la barra. */
+  /* Corrido a la derecha para que el tronco grande no pise la última letra */
+  --valle-ancho: max(124vw, 178svh);
+  --valle-x: 8.5vw;
+  --u: calc(var(--valle-ancho) / 1600);
+  --valle-arriba: calc(62px - var(--u) * 182);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--cielo-medio);
+}
+
+html.sin-pila #h-nombre { height: 100svh; }
+#h-nombre :focus-visible { outline: 3px solid var(--sol); outline-offset: 3px; }
+
+/* ---------- Fondo ---------- */
+#h-nombre .paisaje,
+#h-nombre .plano,
+#h-nombre .frente { position: absolute; inset: 0; pointer-events: none; }
+
+#h-nombre .cielo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--cielo-alto) 0, var(--cielo-medio) 34%, var(--cielo-bajo) 54%, #fdf0d2 64%, var(--luz-valle) 76%);
+}
+
+#h-nombre .sol {
+  position: absolute;
+  left: 50%;
+  top: 63%;
+  width: 130svh;
+  height: 104svh;
+  margin: -52svh 0 0 -65svh;
+  background: radial-gradient(closest-side, var(--luz-viva) 0, #ffecbd 24%, rgba(255, 236, 200, 0.66) 46%, rgba(255, 250, 240, 0.22) 70%, rgba(255, 255, 255, 0) 100%);
+  animation: inicio-sol 1700ms var(--amanece) backwards;
+}
+
+#h-nombre .nube { position: absolute; height: auto; opacity: 0.93; }
+#h-nombre .nube-izq { left: -9vw; top: 37svh; width: 50vw; }
+#h-nombre .nube-der { right: -7vw; top: 36svh; width: 47vw; }
+
+/* ---------- El nombre ---------- */
+#h-nombre .nombre-cielo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--nom-arriba);
+  display: block;
+  height: var(--nom-cap);
+  cursor: text;
+}
+
+/* --tam, --ancho, --tr y --sube los calcula nombre-cielo.js para cada nombre; los valores de partida
+   son los que le salen al nombre de muestra, para que al arrancar no salte nada */
+#h-nombre .renglones {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--sube, 0px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 100%;
+  color: #fff;
+  font-size: var(--tam, min(var(--nom-cap) / 0.69, 32vw));
+  font-weight: 850;
+  font-stretch: var(--ancho, 125%);
+  font-kerning: none;
+  letter-spacing: var(--tr, -0.042em);
+  white-space: pre;
+}
+
+/* Cada renglón mide justo una mayúscula (0,69 em): la base cae donde se pide */
+#h-nombre .renglon { display: flex; align-items: flex-end; height: 0.69em; line-height: 0.69em; }
+#h-nombre .renglon + .renglon { margin-top: 0.15em; }
+#h-nombre .renglon i { display: block; height: 0.69em; line-height: 0.69em; font-style: normal; }
+#h-nombre .renglon i.sube { animation: inicio-letra 760ms var(--amanece) both; animation-delay: var(--d, 0ms); }
+#h-nombre .nombre-cielo.fantasma i { opacity: 0.42; }
+
+#h-nombre .cursor {
+  width: max(2px, 0.02em);
+  height: 0.72em;
+  margin: 0 0 -0.015em 0.05em;
+  border-radius: 0.02em;
+  background: var(--sol);
+  opacity: 0;
+}
+#h-nombre .nombre-cielo.escribe .cursor { animation: inicio-late 1.06s steps(1) infinite; }
+
+#h-nombre.sin-letra .renglon i { animation: none; opacity: 0; }
+
+/* Quien vuelve con un diseño suyo no ve antes el nombre de muestra */
+.con-diseno #h-nombre .nombre-cielo:not(.listo) { visibility: hidden; }
+
+/* ---------- El monte ---------- */
+#h-nombre .valle {
+  position: absolute;
+  left: 50%;
+  top: var(--valle-arriba);
+  width: var(--valle-ancho);
+  margin-left: calc(var(--valle-ancho) / -2 + var(--valle-x));
+  aspect-ratio: 1600 / 1067;
+}
+
+/* La silueta va en el HTML: el monte está desde el primer momento y la foto entra encima */
+#h-nombre .silueta,
+#h-nombre .valle img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#h-nombre .silueta { transition: opacity 300ms ease 450ms; }
+#h-nombre .valle img { opacity: 0; transition: opacity 500ms ease; }
+#h-nombre.con-foto .silueta { opacity: 0; }
+#h-nombre.con-foto .valle img { opacity: 1; }
+
+#h-nombre .bruma {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(38vw 30svh at 50% 68%, rgba(255, 228, 164, 0.6) 0, rgba(255, 219, 150, 0.22) 52%, transparent 100%),
+    radial-gradient(34vw 26svh at 100% 100%, rgba(8, 26, 23, 0.55), transparent 100%),
+    radial-gradient(66vw 70svh at 0 104%, rgba(8, 26, 23, 0.86) 0, rgba(8, 26, 23, 0.58) 45%, transparent 100%),
+    linear-gradient(transparent 70%, rgba(8, 26, 23, 0.52) 100%);
+}
+
+/* Palma de delante, solo en vertical (abajo) */
+#h-nombre .frente { z-index: 2; display: none; }
+
+/* ---------- El libro ---------- */
+/* La caja de la hoja no manda aquí: cada pieza se coloca contra los bordes de la escena */
+#h-nombre .hoja-int { position: absolute; inset: 0; z-index: auto; display: block; min-height: 0; padding: 0; }
+
+#h-nombre .atril {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: var(--base-libro);
+  display: block;
+  transform: translateX(-50%);
+  perspective: calc(var(--alto-libro) * 2.3);
+  animation: inicio-libro 1100ms var(--amanece) both;
+}
+
+#h-nombre .libro {
+  --g: calc(var(--alto-libro) * 0.054 * var(--grosor, 1));
+  --radio-tapa: calc(var(--alto-libro) * 0.0238);
+  width: calc(var(--alto-libro) * 148 / 210);
+}
+#h-nombre .contra { box-shadow: none; }
+#h-nombre .lomo-texto { font-size: clamp(8px, calc(var(--g) * 0.4), 18px); }
+/* El sol queda detrás del libro: la tapa coge luz de cielo por arriba y se apaga hacia el valle */
+#h-nombre .capas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(255, 226, 170, 0.16), transparent 30%, transparent 60%, rgba(4, 10, 20, 0.3));
+  box-shadow: inset -1px 0 1px rgba(255, 255, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+#h-nombre .brillo { opacity: 0.4; }
+
+#h-nombre .halo,
+#h-nombre .bajo { display: none; }
+#h-nombre .suelo {
+  position: absolute;
+  z-index: -1;
+  left: -16%;
+  right: -22%;
+  bottom: -6%;
+  width: auto;
+  height: 20%;
+  margin: 0;
+  border-radius: 0;
+  background: radial-gradient(closest-side, rgba(6, 18, 16, 0.78), rgba(6, 18, 16, 0.34) 55%, transparent);
+}
+
+/* ---------- Los textos ---------- */
+#h-nombre .col-texto {
+  position: absolute;
+  z-index: 3;
+  left: var(--lado);
+  bottom: clamp(20px, 5.4svh, 76px);
+  display: block;
+  width: min(30.5vw, 600px);
+  color: #fff;
+}
+
+#h-nombre h1 {
+  font-size: clamp(28px, min(2.7vw, 5svh), 62px);
+  font-weight: 750;
+  font-stretch: 106%;
+  letter-spacing: -0.032em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+#h-nombre .guia {
+  margin: clamp(10px, 1.6svh, 20px) 0 0;
+  max-width: 40ch;
+  color: inherit;
+  font-size: clamp(16px, 1vw, 22px);
+  line-height: 1.42;
+}
+
+/* El campo y el botón son una sola pieza */
+#h-nombre .escribir {
+  display: flex;
+  align-items: center;
+  margin-top: clamp(14px, 2.4svh, 30px);
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  box-shadow: 0 18px 40px -12px rgba(4, 16, 14, 0.6);
+}
+#h-nombre .escribir:focus-within { box-shadow: 0 0 0 3px var(--sol), 0 18px 40px -12px rgba(4, 16, 14, 0.6); }
+
+#nombre {
+  flex: 1;
+  min-width: 0;
+  height: clamp(48px, 3vw, 60px);
+  padding: 0 8px 0 clamp(16px, 1.4vw, 26px);
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: clamp(17px, 1.15vw, 23px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  caret-color: var(--cobalto);
+}
+#h-nombre #nombre { outline: none; }
+#nombre::placeholder { color: #6b6962; opacity: 1; }
+#nombre::selection { background: rgba(39, 71, 240, 0.22); }
+
+#h-nombre .boton {
+  flex: none;
+  height: clamp(48px, 3vw, 60px);
+  min-height: 0;
+  padding: 0 clamp(20px, 1.6vw, 32px);
+  font-size: clamp(16px, 1.02vw, 21px);
+  font-weight: 650;
+  white-space: nowrap;
+}
+#h-nombre .boton:hover { transform: none; }
+#h-nombre .boton::after { width: 0.5em; height: 0.5em; margin-left: 0; transition: transform 260ms var(--suave); }
+#h-nombre .boton:hover::after { transform: translateX(4px) rotate(45deg); }
+
+#en-blanco {
+  margin-top: clamp(6px, 1svh, 12px);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: clamp(15px, 0.9vw, 18px);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.55);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.28em;
+}
+#en-blanco:hover { text-decoration-color: #fff; }
+
+/* La licencia de la foto (CC BY) pide el crédito a la vista */
+#h-nombre .credito {
+  position: absolute;
+  z-index: 3;
+  right: var(--lado);
+  bottom: clamp(20px, 5.4svh, 76px);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.3;
+  text-decoration: none;
+  opacity: 0.82;
+}
+#h-nombre .credito:hover { text-decoration: underline; opacity: 1; }
+#h-nombre .credito-corto { display: none; }
+
+/* ---------- La barra, sobre el cielo ----------
+   Mientras se ve esta hoja, la marca y los pasos van en blanco y sin cartela */
+html:not(.pm-activo):not(.sin-pila) .barra .marca,
+html:has(#h-nombre[data-activa]) .barra .marca { color: #fff; }
+.barra .marca, .ruta { transition: color 300ms ease, background-color 300ms ease, border-color 300ms ease; }
+html:not(.pm-activo):not(.sin-pila) .ruta,
+html:has(#h-nombre[data-activa]) .ruta { border-color: transparent; background: transparent; }
+html:not(.pm-activo):not(.sin-pila) .ruta button:not([aria-current]),
+html:has(#h-nombre[data-activa]) .ruta button:not([aria-current]) { color: #fff; }
+html:not(.pm-activo):not(.sin-pila) .ruta button:not([aria-current]) b,
+html:has(#h-nombre[data-activa]) .ruta button:not([aria-current]):not(.hecho) b { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.75); }
+html:has(#h-nombre[data-activa]) .ruta button.hecho:not([aria-current]) b { background: #fff; color: var(--tinta); }
+html:not(.pm-activo):not(.sin-pila) .ruta button[aria-current],
+html:has(#h-nombre[data-activa]) .ruta button[aria-current] { background: var(--papel); color: var(--tinta); }
+html:not(.pm-activo):not(.sin-pila) .ruta button[aria-current] b,
+html:has(#h-nombre[data-activa]) .ruta button[aria-current] b { background: var(--tinta); color: var(--papel); }
+
+/* ---------- Movimiento ---------- */
+@keyframes inicio-sol { from { transform: translateY(22svh) scale(0.72); opacity: 0.2; } }
+@keyframes inicio-letra { from { transform: translateY(1.25em); opacity: 0; } 35% { opacity: 1; } }
+@keyframes inicio-libro { from { translate: 0 7svh; } }
+@keyframes inicio-deriva { from { transform: translateX(-1.6vw); } to { transform: translateX(1.6vw); } }
+@keyframes inicio-late { 50% { opacity: 1; } }
+
+/* Las nubes derivan solo con ratón, con la hoja a la vista y alguien delante (.descansa, sin
+   actividad hace rato): una página quieta no gasta */
+@media (hover: hover) {
+  #h-nombre .nube-izq { animation: inicio-deriva 80s ease-in-out infinite alternate; }
+  #h-nombre .nube-der { animation: inicio-deriva 95s ease-in-out infinite alternate-reverse; }
+}
+#h-nombre.descansa .nube,
+#h-nombre.descansa .cursor,
+.pm-activo #h-nombre:not([data-activa]) .nube,
+.pm-activo #h-nombre:not([data-activa]) .cursor { animation-play-state: paused; }
+
+/* ---------- Teléfonos en horizontal y ventanas pequeñas ----------
+   Los textos a la izquierda y el libro a la derecha: no cabe todo en el centro */
+@media (max-width: 900px) and (min-aspect-ratio: 1/1) {
+  #h-nombre { --lado: 20px; --alto-libro: 66svh; --base-libro: 4svh; }
+  #h-nombre .atril { left: 74%; }
+  #h-nombre .col-texto { bottom: 8px; width: min(50vw, 400px); }
+  #h-nombre h1 { font-size: clamp(20px, 6svh, 34px); }
+  #h-nombre .guia { display: none; }
+  #h-nombre .escribir { margin-top: 10px; }
+  #en-blanco { margin-top: 0; }
+  #h-nombre .credito { bottom: 8px; font-size: 11px; }
+  #h-nombre .credito-largo { display: none; }
+  #h-nombre .credito-corto { display: inline; }
+}
+
+/* ---------- En vertical ---------- */
+@media (max-aspect-ratio: 1/1) {
+  #h-nombre {
+    --alto-libro: 44svh;
+    --base-libro: 30svh;
+    --lado: 20px;
+    --nom-arriba: calc(56px + 2.6svh);
+    --valle-ancho: 150svh;
+    --valle-x: 18svh;
+    --valle-arriba: calc(100svh - var(--u) * 1067);
+  }
+  #h-nombre .renglones { font-size: var(--tam, min(var(--nom-cap) / 0.69, (100vw - 40px) / 2.32)); font-stretch: var(--ancho, 97%); letter-spacing: var(--tr, -0.031em); }
+  #h-nombre .nube-izq { left: -30vw; top: 24svh; width: 110vw; }
+  #h-nombre .nube-der { right: -40vw; top: 19svh; width: 104vw; }
+
+  #h-nombre .col-texto { right: var(--lado); bottom: max(12px, env(safe-area-inset-bottom)); width: auto; max-width: 560px; }
+  #h-nombre h1 { font-size: clamp(27px, min(7.4vw, 3.6svh), 46px); }
+  #h-nombre .guia { display: none; }
+  #h-nombre .escribir { margin-top: 14px; }
+  #en-blanco { margin-top: 4px; font-size: 15px; }
+  /* En la misma línea que «Empezar con la portada en blanco», al otro lado */
+  #h-nombre .credito { bottom: max(12px, env(safe-area-inset-bottom)); display: flex; align-items: center; min-height: 44px; font-size: 13px; }
+  #h-nombre .credito-largo { display: none; }
+  #h-nombre .credito-corto { display: inline; }
+
+  /* La palma de delante es un recorte de la copia de teléfono del valle */
+  #h-nombre .frente { display: block; }
+  #h-nombre .palma {
+    --p: calc(var(--u) * 1.16);
+    position: absolute;
+    left: calc(100% - var(--p) * 132);
+    bottom: 0;
+    width: calc(var(--p) * 196);
+    height: calc(var(--p) * 336);
+  }
+  #h-nombre .palma i {
+    position: absolute;
+    inset: 0;
+    background: url(/inicio/valle-movil.webp) calc(var(--p) * -110) calc(var(--p) * -288) / calc(var(--p) * 530) calc(var(--p) * 1067) no-repeat;
+    clip-path: polygon(14% 0, 100% 0, 100% 50%, 54.6% 50%, 54.6% 100%, 40% 100%, 40% 50%, 0 50%, 0 24%, 14% 24%);
+    filter: brightness(0.62) saturate(0.6);
+    opacity: 0;
+    transition: opacity 500ms ease 120ms;
+  }
+  #h-nombre.con-foto .palma i { opacity: 1; }
+  #h-nombre .bruma {
+    background:
+      radial-gradient(90vw 26svh at 50% 58%, rgba(255, 228, 164, 0.5) 0, transparent 100%),
+      linear-gradient(transparent 60%, rgba(8, 26, 23, 0.68) 77%, rgba(8, 26, 23, 0.88) 100%);
+  }
+}
+
+/* Con el teclado del teléfono abierto (nombre-cielo.js mide --teclado, lo que tapa, y --corrido, lo que
+   el navegador ha empujado la página): el campo va pegado al teclado, y el nombre y el libro encima */
+#h-nombre.con-teclado {
+  --visible: calc(100svh - var(--teclado, 42svh) - var(--corrido, 0px) - 56px - 76px);
+  --alto-libro: calc(var(--visible) * 0.56);
+  --base-libro: calc(var(--teclado, 42svh) + 72px);
+  --nom-arriba: calc(var(--corrido, 0px) + 56px + 10px);
+}
+#h-nombre.con-teclado .col-texto { bottom: calc(var(--teclado, 42svh) + 8px); }
+#h-nombre.con-teclado h1,
+#h-nombre.con-teclado #en-blanco,
+#h-nombre.con-teclado .credito { display: none; }
+
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
+  /* La copia de móvil es el trozo del monte que se ve en vertical: 530 de las 1600 unidades */
+  #h-nombre { --valle-ancho: calc(150svh * 530 / 1600); --valle-x: 0px; --u: calc(150svh / 1600); }
+  #h-nombre .renglones { font-size: var(--tam, min(var(--nom-cap) / 0.69, (100vw - 40px) / 1.632)); font-stretch: var(--ancho, 62%); letter-spacing: var(--tr, -0.018em); }
+  #h-nombre .valle { aspect-ratio: 530 / 1067; }
+  #h-nombre .silueta { display: none; }
+  /* La misma nube, del revés: una descarga menos */
+  #h-nombre .nube-izq { scale: -1 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #h-nombre *, #h-nombre *::before, #h-nombre *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
