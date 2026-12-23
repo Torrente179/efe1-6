@@ -1,40 +1,29 @@
-/* papel-motor.js · hojas que se despegan y encuadernación.
+/* papel-motor.js · hojas de la página y encuadernación.
    Módulo ES sin dependencias. Va con papel-motor.css (todo con prefijo pm-).
 
    import { crearPila, crearEncuadernacion } from './papel-motor.js';
 
    ───────────────────────── crearPila(opciones) ─────────────────────────
+   Cada hoja ocupa la pantalla. Al desplazarse, una se desvanece en su sitio y después aparece la
+   siguiente. Ninguna se dobla, se corre ni levanta las esquinas: a JP no le gusta.
+
    opciones
      hojas          HTMLElement[]  en orden; la primera queda arriba. El motor les pone
-                                   position: fixed, inset: 0, z-index y el recorte.
-     reversos       string[]       color CSS del reverso de cada hoja (admite var()).
-     rotulos        { numero, texto }[]  lo que anuncia el reverso de la hoja k.
-     contenedor     HTMLElement    dónde crear el lienzo de solapas, las zonas de esquina
-                                   y el espaciador de scroll (por defecto document.body).
-     esquina        boolean        esquina inferior derecha levantada, que se agarra para pasar
-                                   la hoja (por defecto true). Con false la hoja descansa plana:
-                                   se pasa con el scroll, las teclas o irA/siguiente.
-     esquinaAtras   boolean        zona arriba a la izquierda para traer la hoja anterior
-                                   (por defecto true). Una hoja con el atributo
-                                   data-pm-sin-atras la desactiva mientras está arriba.
-     pistaInicial   boolean        la esquina se levanta sola una vez al cargar (true).
+                                   position: fixed, inset: 0, z-index y la opacidad.
+     contenedor     HTMLElement    dónde crear el espaciador de scroll (por defecto document.body).
 
    devuelve
      irA(n, { animado = true })    0-based; mueve el scroll. No lo frena el bloqueo.
      siguiente() / anterior()
-     fijarReverso(k, color)        cambia el color en vivo
-     fijarRotulo(k, { numero, texto })
      alCambiar(fn)                 fn({ activa, progreso, total }) al cambiar la hoja activa
                                    y cuando cambia el progreso continuo (0 … total − 1).
                                    Devuelve una función para dejar de escuchar.
      bloquear(modo)                false: libre.
-                                   'adelante' (o true): scroll, esquina y teclas no pasan
-                                   de la hoja actual; retroceder y volver hasta ella sí.
+                                   'adelante' (o true): scroll y teclas no pasan de la hoja
+                                   actual; retroceder y volver hasta ella sí.
                                    irA y siguiente suben ese tope a la hoja pedida.
                                    'ambos': rueda, desplazamiento táctil y teclas no
-                                   mueven nada; irA, siguiente, anterior y el arrastre de
-                                   las esquinas siguen funcionando.
-     pista()                       levanta la esquina una vez, como invitación
+                                   mueven nada; irA, siguiente y anterior siguen funcionando.
      estado()                      { activa, progreso, total, bloqueo, tope }
      destruir()
 
@@ -103,7 +92,7 @@
    extremos y Escape cierra. Cerrada y con foco, Intro o espacio la abren.
    Con el puntero: arrastrar el borde o la esquina de una página la pasa (sigue al dedo y
    se asienta con un muelle); un toque en ese margen pasa la página; un toque en el margen
-   izquierdo del primer pliego cierra la agenda.
+   izquierdo del primer pliego cierra la agenda. Pasar el puntero por encima no levanta nada.
 */
 
 const limitar = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -154,14 +143,7 @@ function area(poli) {
    ===================================================================== */
 
 export function crearPila(opciones = {}) {
-  const {
-    reversos = [],
-    rotulos = [],
-    contenedor = document.body,
-    esquina: conEsquina = true, // esquina inferior derecha levantada en reposo
-    esquinaAtras = true,     // arrastrar desde arriba a la izquierda trae la hoja anterior
-    pistaInicial = true      // la esquina se levanta sola una vez al cargar
-  } = opciones;
+  const { contenedor = document.body } = opciones;
   const hojas = Array.from(opciones.hojas || []);
   const N = hojas.length;
   if (!N) throw new Error('crearPila: hace falta al menos una hoja');
@@ -177,25 +159,11 @@ export function crearPila(opciones = {}) {
   tramos.setAttribute('aria-hidden', 'true');
   const vara = crear('i', 'pm-vara');
   tramos.append(vara);
-  const lienzo = crear('canvas', 'pm-solapa');
-  lienzo.setAttribute('aria-hidden', 'true');
-  const ctx = lienzo.getContext('2d');
-  const esquina = crear('button', 'pm-esquina');
-  esquina.type = 'button';
-  esquina.setAttribute('aria-label', 'Pasar página');
-  const atras = crear('button', 'pm-esquina pm-esquina-atras');
-  atras.type = 'button';
-  atras.setAttribute('aria-label', 'Volver a la hoja anterior');
-  atras.hidden = true;
-  const sonda = crear('span', 'pm-sonda');
-  contenedor.append(tramos, lienzo, esquina, atras, sonda);
-  lienzo.style.zIndex = String(N + 2);
-  esquina.style.zIndex = String(N + 3);
-  atras.style.zIndex = String(N + 3);
+  contenedor.append(tramos);
 
   const previos = hojas.map((h) => ({
     position: h.style.position, inset: h.style.inset, zIndex: h.style.zIndex,
-    visibility: h.style.visibility, clipPath: h.style.clipPath, inert: h.inert
+    visibility: h.style.visibility, opacity: h.style.opacity, inert: h.inert
   }));
   hojas.forEach((h, i) => {
     h.classList.add('pm-hoja');
@@ -206,390 +174,44 @@ export function crearPila(opciones = {}) {
   raiz.classList.add('pm-activo');
 
   /* ---------- Estado ---------- */
-  let W = 0, H = 0, dpr = 1, paso = 1, origen = 0;
-  let modo = 'scroll';               // scroll | arrastre | soltando
+  let ancho = 0, paso = 1, origen = 0;
   let pv = 0, pvObj = 0, pvAvisado = -1, activaAvisada = -1;
-  let kAct = -1, activa = -1;
-  let P = [0, 0];                    // esquina inferior derecha de la hoja en curso
-  let Pb = null;                     // esquina de la hoja anterior cuando asoma arriba a la izquierda
+  let activa = -1;
   let firma = '', sucio = true;
-  let raton = null, arr = null, suelto = null, scrollAuto = null;
+  let scrollAuto = null;
   let ultimoScroll = 0, dirScroll = 1, tocando = false, yPrevio = 0;
   let limite = N - 1, bloqueo = false;
-  let pulso = -1e9, pulsoFuerza = 0, tocado = false;
   let anterior = 0, raf = 0, vivo = true, cuadros = 0;
-  let ratonCerca = false, pbConvergido = true;
-  let visDesde = -2, visHasta = -2;
-  let fuente = 'system-ui, sans-serif';
-  let medidas = [];
-  const recortes = hojas.map(() => null);
   const oyentes = new Set();
-  const colores = [];
-  const textos = [];
-
-  /* ---------- Color y rótulos ---------- */
-  const lienzoColor = crear('canvas');
-  lienzoColor.width = lienzoColor.height = 1;
-  const ctxColor = lienzoColor.getContext('2d', { willReadFrequently: true });
-
-  // Acepta cualquier color CSS (también var()) y decide la tinta del rótulo
-  function resolverColor(css) {
-    sonda.style.color = '';
-    sonda.style.color = css || '#2747f0';
-    const comp = getComputedStyle(sonda).color || '#2747f0';
-    ctxColor.clearRect(0, 0, 1, 1);
-    ctxColor.fillStyle = '#2747f0';
-    ctxColor.fillStyle = comp;
-    ctxColor.fillRect(0, 0, 1, 1);
-    const [r, g, b] = ctxColor.getImageData(0, 0, 1, 1).data;
-    const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
-    const luz = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-    return { color: `rgb(${r}, ${g}, ${b})`, tinta: luz > 0.4 ? '#151517' : '#ffffff' };
-  }
-
-  for (let k = 0; k < N - 1; k++) {
-    colores[k] = resolverColor(reversos[k]);
-    textos[k] = rotulos[k] || {};
-  }
-
-  function fuenteNumero(px) {
-    if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    ctx.font = `900 ${px.toFixed(1)}px ${fuente}`;
-  }
-
-  function fuenteTexto(px) {
-    if ('fontStretch' in ctx) ctx.fontStretch = 'normal';
-    if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
-    ctx.font = `600 ${px.toFixed(1)}px ${fuente}`;
-  }
-
-  // Ancho del número y del texto del rótulo por cada píxel de cuerpo
-  function medirRotulo(k) {
-    if (medidas[k]) return medidas[k];
-    const r = textos[k] || {};
-    const numero = r.numero == null ? '' : String(r.numero);
-    const texto = r.texto == null ? '' : String(r.texto);
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    fuenteNumero(100);
-    const an = numero ? ctx.measureText(numero).width / 100 : 0;
-    fuenteTexto(100);
-    const at = texto ? ctx.measureText(texto).width / 100 : 0;
-    ctx.restore();
-    medidas[k] = { numero, texto, an, at };
-    return medidas[k];
-  }
 
   /* ---------- Medidas ---------- */
   function medir() {
-    W = raiz.clientWidth;
-    H = window.innerHeight;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    lienzo.width = Math.round(W * dpr);
-    lienzo.height = Math.round(H * dpr);
-    paso = vara.offsetHeight || H;
+    ancho = raiz.clientWidth;
+    paso = vara.offsetHeight || window.innerHeight;
     origen = tramos.getBoundingClientRect().top + window.scrollY;
-    fuente = getComputedStyle(document.body).fontFamily || fuente;
-    medidas = [];
     sucio = true;
   }
 
-  const doblez = () => (!conEsquina ? 0 : W < 820 ? 34 : 46);
+  /* ---------- De una hoja a la siguiente ---------- */
 
-  // Camino de la esquina mientras el scroll despega la hoja
-  function trayectoria(t) {
-    const d = doblez() * (1 - t);
-    const a = Math.pow(t, 0.82), b = Math.pow(t, 1.28);
-    return [W - d - a * W * 2.25, H - d - b * H * 2.25];
-  }
-
-  function objetivo(k, t, ahora) {
-    if (k >= N - 1) return [W, H];
-    const te = tramo(t, 0.03, 0.97);
-    if (k >= limite && te <= 0) return [W, H];          // no se puede avanzar: sin esquina levantada
-    const p = trayectoria(te);
-    if (conEsquina && te < 0.02 && !quieto.matches) {
-      const u = (ahora - pulso) / 2000;
-      if (u > 0 && u < 1) {                              // pista: la esquina se levanta sola una vez
-        const e = Math.pow(Math.sin(u * Math.PI), 2) * pulsoFuerza;
-        p[0] -= e * W * 0.24;
-        p[1] -= e * H * 0.3;
-      }
-      if (raton) {                                       // el cursor cerca levanta la esquina
-        const dist = Math.hypot(W - raton.x, H - raton.y);
-        const h = suave(limitar(1 - dist / 330, 0, 1));
-        p[0] = Math.min(p[0], mezcla(p[0], raton.x, 0.62 * h));
-        p[1] = Math.min(p[1], mezcla(p[1], raton.y, 0.62 * h));
-      }
-    }
-    return p;
-  }
-
-  function calcular(p) {
-    const dx = W - p[0], dy = H - p[1];
-    const dist = Math.hypot(dx, dy);
-    if (dist < 0.6) return null;
-    const n = [dx / dist, dy / dist];
-    const M = [(W + p[0]) / 2, (H + p[1]) / 2];
-    const rect = [[0, 0], [W, 0], [W, H], [0, H]];
-    return { n, M, rect, prof: dist / 2, K: recortar(rect, M, n, 1), R: recortar(rect, M, n, -1) };
-  }
-
-  function trazar(poli) {
-    ctx.beginPath();
-    for (let i = 0; i < poli.length; i++) {
-      if (i === 0) ctx.moveTo(poli[i][0], poli[i][1]);
-      else ctx.lineTo(poli[i][0], poli[i][1]);
-    }
-    ctx.closePath();
-  }
-
-  function aplicarRecorte(i, K) {
-    let valor = '';
-    if (K) {
-      valor = K.length < 3
-        ? 'polygon(0 0, 0 0, 0 0)'
-        : 'polygon(' + K.map((q) => q[0].toFixed(1) + 'px ' + q[1].toFixed(1) + 'px').join(',') + ')';
-    }
-    if (recortes[i] === valor) return;
-    recortes[i] = valor;
-    hojas[i].style.clipPath = valor;
-  }
-
-  function mostrar(desde, hasta) {
-    if (desde === visDesde && hasta === visHasta) return;
-    visDesde = desde;
-    visHasta = hasta;
-    hojas.forEach((h, i) => {
-      const ve = i >= desde && i <= hasta;
-      h.style.visibility = ve ? 'visible' : 'hidden';
-      if (!ve) aplicarRecorte(i, null);
-    });
-  }
-
-  /* ---------- Dibujo de la solapa ---------- */
-
-  // Rótulo del reverso (número y nombre de la hoja siguiente). Va montado sobre la parte
-  // visible de la solapa: se coloca en su centro y crece con ella, así que siempre se ve
-  // entero y nunca queda cortado por el doblez ni por el borde de la pantalla.
-  function dibujarRotulo(k, n, F) {
-    const md = medirRotulo(k);
-    if (!md.numero && !md.texto) return;
-    let V = recortar(F, [0, 0], [-1, 0], 1);
-    V = recortar(V, [W, 0], [1, 0], 1);
-    V = recortar(V, [0, 0], [0, -1], 1);
-    V = recortar(V, [0, H], [0, 1], 1);
-    if (V.length < 3) return;
-    let A = 0, cx = 0, cy = 0;
-    for (let i = 0; i < V.length; i++) {
-      const p = V[i], q = V[(i + 1) % V.length];
-      const cruz = p[0] * q[1] - q[0] * p[1];
-      A += cruz;
-      cx += (p[0] + q[0]) * cruz;
-      cy += (p[1] + q[1]) * cruz;
-    }
-    if (Math.abs(A) < 1200) return;
-    cx /= 3 * A;
-    cy /= 3 * A;
-    let ro = Infinity;                                    // espacio libre alrededor del centro
-    for (let i = 0; i < V.length; i++) {
-      const p = V[i], q = V[(i + 1) % V.length];
-      const ex = q[0] - p[0], ey = q[1] - p[1];
-      const largo = Math.hypot(ex, ey);
-      if (largo < 0.5) continue;
-      ro = Math.min(ro, Math.abs((cx - p[0]) * ey - (cy - p[1]) * ex) / largo);
-    }
-    const alfa = suave(tramo(ro, 24, 50));
-    if (alfa < 0.004) return;
-    let S = md.numero ? Math.min(ro * 1.45, W * 0.46, H * 0.68) : 0;
-    if (md.numero && md.an * S > ro * 1.7) S = (ro * 1.7) / md.an;
-    let s2 = md.texto ? (md.numero ? limitar(S * 0.14, 13, 30) : limitar(ro * 0.26, 13, 40)) : 0;
-    if (md.texto && md.at * s2 > ro * 1.8) s2 = Math.max(10, (ro * 1.8) / md.at);
-    const altoNum = S * 0.72;
-    const sep = md.numero && md.texto ? s2 * 0.95 : 0;
-    const alto = altoNum + sep + s2;
-    ctx.save();
-    ctx.translate(cx, cy);
-    // Giro del papel al doblarse; se limita a un cuarto de vuelta para que se pueda leer
-    ctx.rotate(Math.min(2 * Math.atan2(n[1], n[0]), Math.PI / 2));
-    ctx.globalAlpha = alfa;
-    ctx.fillStyle = colores[k].tinta;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    let y = -alto / 2;
-    if (md.numero) {
-      fuenteNumero(S);
-      ctx.fillText(md.numero, 0, y + altoNum);
-      y += altoNum + sep;
-    }
-    if (md.texto) {
-      fuenteTexto(s2);
-      ctx.fillText(md.texto, 0, y + s2 * 0.8);
-    }
-    ctx.restore();
-  }
-
-  function dibujar(geo, k) {
-    if (!geo || geo.R.length < 3 || k >= N - 1 || k < 0) return;
-    const { n, M, rect, K, R } = geo;
-    const rev = colores[k] || colores[colores.length - 1];
-    const nM = n[0] * M[0] + n[1] * M[1];
-    // Cuando la hoja casi se ha ido (o apenas asoma de vuelta), el rollo y las sombras
-    // se encogen con lo que queda de ella a la vista
-    let queda = 0;
-    for (const q of rect) queda = Math.max(queda, nM - (q[0] * n[0] + q[1] * n[1]));
-    const prof = Math.min(geo.prof, queda * 1.25 + 4);
-    const r = limitar(prof * 0.1, 1.5, 20);                 // radio aparente del rollo
-    const reflejar = (q) => {
-      const d = q[0] * n[0] + q[1] * n[1] - nM;
-      return [q[0] - 2 * d * n[0], q[1] - 2 * d * n[1]];
-    };
-    const F = R.map(reflejar);
-    const Mr = [M[0] + n[0] * r, M[1] + n[1] * r];
-    const banda = recortar(recortar(rect, Mr, n, 1), [M[0] - n[0] * 1.5, M[1] - n[1] * 1.5], n, -1);
-    const resto = recortar(R, Mr, n, -1);
-
-    // 1 · Sombra de la hoja levantada sobre la hoja de abajo
-    if (resto.length >= 3) {
-      const S = limitar(prof * 0.6, 16, 210);
-      const g = ctx.createLinearGradient(Mr[0], Mr[1], Mr[0] + n[0] * S, Mr[1] + n[1] * S);
-      g.addColorStop(0, 'rgba(46, 34, 10, 0.34)');
-      g.addColorStop(0.28, 'rgba(46, 34, 10, 0.13)');
-      g.addColorStop(1, 'rgba(46, 34, 10, 0)');
-      trazar(resto);
-      ctx.fillStyle = g;
-      ctx.fill();
-    }
-
-    // 2 · Sombra de la solapa sobre el frente
-    if (K.length >= 3) {
-      ctx.save();
-      trazar(K);
-      ctx.clip();
-      const lejos = limitar(prof * 0.06, 1, 22);
-      ctx.shadowColor = 'rgba(46, 34, 10, 0.34)';
-      ctx.shadowBlur = limitar(prof * 0.2, 4, 54) * dpr;
-      ctx.shadowOffsetX = (-n[0] * lejos) * dpr;
-      ctx.shadowOffsetY = (-n[1] * lejos + lejos * 0.35) * dpr;
-      trazar(F);
-      ctx.fillStyle = rev.color;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 3 · Reverso: color pleno
-    ctx.fillStyle = rev.color;
-    trazar(F);
-    ctx.fill();
-    if (banda.length >= 3) { trazar(banda); ctx.fill(); }
-
-    // 4 · Rótulo del reverso
-    ctx.save();
-    trazar(F);
-    ctx.clip();
-    dibujarRotulo(k, n, F);
-    ctx.restore();
-
-    // 5 · Luz del doblez: sombra en el rollo, brillo y vuelta al color
-    const G = limitar(prof * 0.95, 26, 320);
-    const total = r + G;
-    const en = (d) => limitar((r - d) / total, 0, 1);
-    const luz = ctx.createLinearGradient(Mr[0], Mr[1], M[0] - n[0] * G, M[1] - n[1] * G);
-    luz.addColorStop(0, 'rgba(0, 0, 0, 0.36)');
-    luz.addColorStop(en(r * 0.35), 'rgba(0, 0, 0, 0.15)');
-    luz.addColorStop(en(-r * 0.55), 'rgba(0, 0, 0, 0)');
-    luz.addColorStop(en(-r * 1.5 - G * 0.05), 'rgba(255, 255, 255, 0.32)');
-    luz.addColorStop(en(-G * 0.42), 'rgba(255, 255, 255, 0.07)');
-    luz.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    ctx.fillStyle = luz;
-    trazar(F);
-    ctx.fill();
-    if (banda.length >= 3) { trazar(banda); ctx.fill(); }
-
-    // 6 · Canto del papel
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.1)';
-    trazar(F);
-    ctx.stroke();
-  }
-
-  // Foco de teclado sobre las zonas de esquina (van recortadas en triángulo y no pueden llevar contorno)
-  function dibujarFoco() {
-    const el = document.activeElement;
-    if (el !== esquina && el !== atras) return;
-    let visible = false;
-    try { visible = el.matches(':focus-visible'); } catch (e) { visible = true; }
-    if (!visible) return;
-    const lado = el.offsetWidth - 14;
-    ctx.save();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = '#151517';
-    ctx.lineJoin = 'round';
-    ctx.beginPath();
-    if (el === esquina) { ctx.moveTo(W - 6, H - lado); ctx.lineTo(W - 6, H - 6); ctx.lineTo(W - lado, H - 6); }
-    else { ctx.moveTo(6, lado); ctx.lineTo(6, 6); ctx.lineTo(lado, 6); }
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function pintar(sec) {
-    let k, desde, hasta;
-    if (modo === 'scroll') {
-      k = kAct;
-    } else {
-      k = (arr || suelto).k;
-      sec = null;
-    }
-    let geoSec = null;
-    if (sec) {
-      geoSec = calcular(sec.P);
-      if (!geoSec || geoSec.K.length < 3 || area(geoSec.K) < 2) { sec = null; geoSec = null; }
-    }
-    desde = sec ? sec.k : k;
-    hasta = k + 1;
-    const f = modo + k + '|' + P[0].toFixed(2) + ',' + P[1].toFixed(2) +
-      (sec ? '|' + sec.P[0].toFixed(1) + ',' + sec.P[1].toFixed(1) : '');
+  // Primero se desvanece la que se va y luego aparece la que llega, sobre el color del papel: así
+  // sus textos no se cruzan. El relevo cae donde cambia la hoja activa, y lo que eso cambia en
+  // las portadas no se ve. Las hojas no se mueven: con un libro 3D saliéndose por arriba de la
+  // pantalla, Chrome le corta la portada por abajo.
+  function colocar() {
+    const k = Math.min(Math.floor(pv + 1e-6), N - 1);
+    const t = k >= N - 1 ? 0 : Math.max(0, pv - k);
+    const sale = 1 - suave(tramo(t, 0.03, 0.46));
+    const entra = t > 0.03 ? suave(tramo(t, 0.46, 0.88)) : 1;   // en reposo espera debajo, ya pintada
+    const f = [k, sale.toFixed(3), entra.toFixed(3)].join('|');
     if (!sucio && f === firma) return;
     sucio = false;
     firma = f;
-    mostrar(desde, hasta);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    for (let i = Math.max(0, desde); i <= Math.min(N - 1, hasta); i++) {
-      if (i !== k && !(sec && i === sec.k)) aplicarRecorte(i, null);
-    }
-    if (k >= 0 && k < N - 1) {
-      const geo = calcular(P);
-      aplicarRecorte(k, geo ? geo.K : null);
-      dibujar(geo, k);
-    } else if (k === N - 1) {
-      aplicarRecorte(k, null);
-    }
-    if (sec) {
-      aplicarRecorte(sec.k, geoSec.K);
-      dibujar(geoSec, sec.k);
-    }
-    dibujarFoco();
-  }
-
-  /* ---------- Estado de las hojas ---------- */
-
-  function actualizarZonas() {
-    esquina.hidden = !conEsquina || kAct >= limite || kAct >= N - 1;
-    const sinAtras = !esquinaAtras || kAct < 1 || (hojas[kAct] && hojas[kAct].hasAttribute('data-pm-sin-atras'));
-    atras.hidden = !!sinAtras;
-    if (kAct >= 0 && kAct < N - 1) {
-      const t = textos[kAct] || {};
-      esquina.setAttribute('aria-label', t.texto ? 'Pasar página: ' + t.texto : 'Pasar página');
-    }
-  }
-
-  function ponerHoja(k) {
-    kAct = k;
-    actualizarZonas();
-    sucio = true;
+    hojas.forEach((h, i) => {
+      const alfa = i === k ? sale : i === k + 1 ? entra : 0;
+      h.style.visibility = alfa > 0 || i === k + 1 ? 'visible' : 'hidden';
+      h.style.opacity = alfa < 1 && h.style.visibility === 'visible' ? alfa.toFixed(3) : '';
+    });
   }
 
   function activar(i) {
@@ -622,15 +244,7 @@ export function crearPila(opciones = {}) {
   function fijarLimite(l) {
     limite = limitar(l, 0, N - 1);
     tramos.style.setProperty('--pm-n', String(limite + 1));
-    actualizarZonas();
     sucio = true;
-    pedir();
-  }
-
-  function darPista(fuerza = 0.55) {
-    if (!conEsquina) return;
-    pulso = performance.now() + 120;
-    pulsoFuerza = fuerza;
     pedir();
   }
 
@@ -643,8 +257,6 @@ export function crearPila(opciones = {}) {
   // Movimiento pedido por la página: no lo frena el bloqueo
   function irA(n, { animado = true } = {}) {
     n = limitar(Math.round(Number(n) || 0), 0, N - 1);
-    tocado = true;
-    if (modo !== 'scroll') { modo = 'scroll'; arr = null; suelto = null; Pb = null; sucio = true; }
     if (n > limite) fijarLimite(n);                        // el tope sube hasta la hoja pedida
     const y = origen + n * paso;
     if (!animado || quieto.matches) {
@@ -676,52 +288,6 @@ export function crearPila(opciones = {}) {
 
   /* ---------- Bucle ---------- */
 
-  function asomar(k, t, dt) {
-    if (atras.hidden || k < 1 || quieto.matches || !raton || t > 0.02) {
-      if (!Pb) return null;
-    }
-    let h = 0;
-    if (!atras.hidden && k >= 1 && raton && t <= 0.02 && !quieto.matches) {
-      h = suave(limitar(1 - Math.hypot(raton.x, raton.y) / 280, 0, 1));
-    }
-    const mx = h > 0 ? raton.x * 0.42 * h - 14 * (1 - h) : -14;
-    const my = h > 0 ? raton.y * 0.42 * h - 14 * (1 - h) : -14;
-    const obj = [2 * mx - W, 2 * my - H];
-    if (!Pb) {
-      if (h <= 0) return null;
-      Pb = [-W - 28, -H - 28];
-    }
-    const l = 1 - Math.exp(-dt * 14);
-    Pb[0] += (obj[0] - Pb[0]) * l;
-    Pb[1] += (obj[1] - Pb[1]) * l;
-    const dPb = Math.hypot(Pb[0] - obj[0], Pb[1] - obj[1]);
-    if (h <= 0 && Math.abs(Pb[0] - obj[0]) < 1 && Math.abs(Pb[1] - obj[1]) < 1) { Pb = null; pbConvergido = true; sucio = true; return null; }
-    pbConvergido = dPb < 0.35;
-    return { k: k - 1, P: Pb };
-  }
-
-  function lejos(p) {
-    const diag = Math.hypot(W, H);
-    const dx = p[0] - W - 0.4 * W, dy = p[1] - H - 0.4 * H;
-    const m = Math.hypot(dx, dy) || 1;
-    return [W + (dx / m) * diag * 2.4, H + (dy / m) * diag * 2.4];
-  }
-
-  function terminar(k, avanzando) {
-    suelto = null;
-    arr = null;
-    modo = 'scroll';
-    if (k > limite) fijarLimite(k);
-    window.scrollTo(0, origen + k * paso);
-    yPrevio = window.scrollY;
-    pv = pvObj = k;
-    ponerHoja(k);
-    if (avanzando) P = k >= limite ? [W, H] : [W - 1, H - 1];
-    Pb = null;
-    pbConvergido = true;
-    activar(k);
-  }
-
   function cuadro(ahora) {
     raf = 0;
     if (!vivo) return;
@@ -737,12 +303,12 @@ export function crearPila(opciones = {}) {
     // Si la página cambia de alto por encima de la pila, se vuelve a medir y se conserva la hoja
     if ((cuadros++ & 15) === 0) {
       const o = tramos.getBoundingClientRect().top + window.scrollY;
-      const pz = vara.offsetHeight || H;
+      const pz = vara.offsetHeight || window.innerHeight;
       if (Math.abs(o - origen) > 0.5 || Math.abs(pz - paso) > 0.5) {
         const hoja = hojaActual();
         origen = o;
         paso = pz;
-        if (modo === 'scroll' && !scrollAuto) {
+        if (!scrollAuto) {
           window.scrollTo(0, origen + hoja * paso);
           yPrevio = window.scrollY;
           pv = pvObj = hoja;
@@ -752,92 +318,30 @@ export function crearPila(opciones = {}) {
     }
 
     pvObj = limitar((window.scrollY - origen) / paso, 0, limite);
-    let sec = null;
-    let objEsquina = null;
+    if (quieto.matches) pv = Math.round(pvObj);
+    else {
+      pv += (pvObj - pv) * (1 - Math.exp(-dt * 11));
+      if (Math.abs(pvObj - pv) < 0.0005) pv = pvObj;
+    }
+    activar(limitar(Math.round(pv), 0, N - 1));
 
-    if (modo === 'scroll') {
-      if (quieto.matches) pv = Math.round(pvObj);
-      else {
-        pv += (pvObj - pv) * (1 - Math.exp(-dt * 9));
-        if (Math.abs(pvObj - pv) < 0.0005) pv = pvObj;
-      }
-      const k = Math.min(Math.floor(pv + 1e-6), N - 1);
-      const t = k >= N - 1 ? 0 : pv - k;
-      const obj = objetivo(k, t, ahora);
-      objEsquina = obj;
-      if (k !== kAct) { ponerHoja(k); P = obj.slice(); Pb = null; pbConvergido = true; }
-      if (quieto.matches) P = obj.slice();
-      else {
-        const l = 1 - Math.exp(-dt * 15);
-        P[0] += (obj[0] - P[0]) * l;
-        P[1] += (obj[1] - P[1]) * l;
-      }
-      activar(limitar(Math.round(pv), 0, N - 1));
-
-      // Imán: al quedar a medias, termina de pasar la hoja o la devuelve
-      if (!scrollAuto && !tocando && !quieto.matches && ahora - ultimoScroll > 170) {
-        const base = Math.floor(pvObj);
-        const f = pvObj - base;
-        if (f > 0.004 && f < 0.996) {
-          let dest = dirScroll > 0 ? (f > 0.08 ? base + 1 : base) : (f < 0.92 ? base : base + 1);
-          dest = Math.min(dest, limite);
-          autoScroll(origen + dest * paso, 380 + 640 * Math.abs(dest - pvObj), dest);
-        }
-      }
-      sec = asomar(k, t, dt);
-    } else if (modo === 'arrastre') {
-      const obj = arr.inverso
-        ? [Math.min(2 * Math.max(arr.x, 1) - W, W - 2), Math.min(2 * Math.max(arr.y, 1) - H, H - 2)]
-        : [Math.min(arr.x, W - 2), Math.min(arr.y, H - 2)];
-      const l = 1 - Math.exp(-dt * 28);
-      P[0] += (obj[0] - P[0]) * l;
-      P[1] += (obj[1] - P[1]) * l;
-    } else if (modo === 'soltando' && suelto.fijo) {
-      // estado fijado desde _despegar: no se mueve
-    } else if (modo === 'soltando') {
-      const s = suelto;
-      const alReposo = s.inverso ? s.completa : !s.completa;
-      const rig = alReposo ? (s.inverso ? 64 : 110) : 24;
-      const fre = alReposo ? (s.inverso ? 13.5 : 15) : 8.5;
-      for (let i = 0; i < 2; i++) {
-        const o = { x: P[i], v: s.v[i] };
-        muelle(o, s.obj[i], rig, fre, dt);
-        P[i] = o.x;
-        s.v[i] = o.v;
-      }
-      P[0] = Math.min(P[0], W - 1);
-      P[1] = Math.min(P[1], H - 1);
-      if (!alReposo) {
-        const geo = calcular(P);
-        if (!geo || area(geo.K) < 4) {
-          if (s.inverso) {                                 // la hoja anterior se vuelve a ir
-            suelto = null; modo = 'scroll'; Pb = null; pbConvergido = true; P = [W - 1, H - 1]; sucio = true;
-          } else terminar(s.k + 1, true);
-        }
-      } else if (Math.hypot(P[0] - s.obj[0], P[1] - s.obj[1]) < 0.7 && Math.hypot(s.v[0], s.v[1]) < 8) {
-        if (s.inverso) terminar(s.k, false);               // la hoja anterior queda puesta
-        else { modo = 'scroll'; suelto = null; }
+    // Imán: al quedar a medias, termina de pasar la hoja o la devuelve
+    if (!scrollAuto && !tocando && !quieto.matches && ahora - ultimoScroll > 170) {
+      const base = Math.floor(pvObj);
+      const f = pvObj - base;
+      if (f > 0.004 && f < 0.996) {
+        let dest = dirScroll > 0 ? (f > 0.08 ? base + 1 : base) : (f < 0.92 ? base : base + 1);
+        dest = Math.min(dest, limite);
+        autoScroll(origen + dest * paso, 380 + 640 * Math.abs(dest - pvObj), dest);
       }
     }
 
-    pintar(sec);
+    colocar();
     avisar();
 
-    const pulsoActivo = pulso > 0 && ahora < pulso + 2050;
     const frac = pvObj - Math.floor(pvObj);
-    const imanPendiente = modo === 'scroll' && !scrollAuto && !quieto.matches && frac > 0.004 && frac < 0.996;
-    const esquinaMoviendo = modo === 'scroll' && objEsquina && Math.hypot(P[0] - objEsquina[0], P[1] - objEsquina[1]) > 0.35;
-    const activoAhora =
-      modo === 'arrastre' ||
-      (modo === 'soltando' && !(suelto && suelto.fijo)) ||
-      !!scrollAuto ||
-      Math.abs(pv - pvObj) >= 0.0005 ||
-      pulsoActivo ||
-      imanPendiente ||
-      esquinaMoviendo ||
-      (!!Pb && !pbConvergido) ||
-      sucio;
-    if (activoAhora) pedir();
+    const imanPendiente = !scrollAuto && !quieto.matches && frac > 0.004 && frac < 0.996;
+    if (scrollAuto || Math.abs(pv - pvObj) >= 0.0005 || imanPendiente || sucio) pedir();
   }
 
   /* ---------- Entrada ---------- */
@@ -854,11 +358,11 @@ export function crearPila(opciones = {}) {
 
   window.addEventListener('wheel', () => {
     if (bloqueo === 'ambos') return;
-    scrollAuto = null; tocado = true; ultimoScroll = performance.now();
+    scrollAuto = null; ultimoScroll = performance.now();
     pedir();
   }, pasivo);
   window.addEventListener('touchstart', () => {
-    tocando = true; tocado = true;
+    tocando = true;
     if (bloqueo !== 'ambos') scrollAuto = null;
     pedir();
   }, pasivo);
@@ -866,114 +370,13 @@ export function crearPila(opciones = {}) {
   window.addEventListener('touchend', finToque, pasivo);
   window.addEventListener('touchcancel', finToque, pasivo);
 
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') {
-      raton = { x: e.clientX, y: e.clientY };
-      const cerca = (conEsquina && Math.hypot(W - e.clientX, H - e.clientY) < 345) || (!atras.hidden && Math.hypot(e.clientX, e.clientY) < 295);
-      if (cerca || ratonCerca || Pb || modo !== 'scroll') pedir();
-      ratonCerca = cerca;
-    }
-  }, pasivo);
-  document.addEventListener('pointerleave', () => {
-    const habia = ratonCerca || !!Pb;
-    raton = null;
-    ratonCerca = false;
-    if (habia) pedir();
-  }, pasivo);
-
-  function empezarArrastre(e, inverso) {
-    if (quieto.matches || modo === 'arrastre') return;
-    if (e.button !== undefined && e.button !== 0) return;
-    if (inverso ? kAct < 1 : (kAct >= N - 1 || kAct >= limite)) return;
-    const enAire = modo === 'soltando' && suelto && !suelto.fijo;
-    if (enAire && suelto.inverso !== inverso) return;       // hay una hoja en el aire en el otro sentido
-    const zona = inverso ? atras : esquina;
-    tocado = true;
-    scrollAuto = null;
-    try { zona.setPointerCapture(e.pointerId); } catch (err) { /* sin captura */ }
-    if (inverso && !enAire) {
-      P = Pb ? Pb.slice() : [-W - 28, -H - 28];
-      Pb = null;
-    }
-    suelto = null;
-    modo = 'arrastre';
-    arr = {
-      k: inverso ? kAct - 1 : kAct, inverso, id: e.pointerId,
-      x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY,
-      vx: 0, vy: 0, t: performance.now(), movido: false
-    };
-    sucio = true;
-    pedir();
-  }
-
-  function moverArrastre(e) {
-    if (!arr || e.pointerId !== arr.id) return;
-    const ahora = performance.now();
-    const dt = Math.max(1, ahora - arr.t);
-    arr.vx = mezcla(arr.vx, (e.clientX - arr.x) / dt, 0.5);
-    arr.vy = mezcla(arr.vy, (e.clientY - arr.y) / dt, 0.5);
-    arr.x = e.clientX;
-    arr.y = e.clientY;
-    arr.t = ahora;
-    if (Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) > 6) arr.movido = true;
-    pedir();
-  }
-
-  function soltarArrastre(e) {
-    if (!arr || (e && e.pointerId !== arr.id)) return;
-    const a = arr;
-    arr = null;
-    const diag = Math.hypot(W, H);
-    if (!a.movido) {                                       // un toque sin arrastrar pasa la hoja
-      modo = 'scroll';
-      if (a.inverso) { Pb = P.slice(); pbConvergido = false; P = [W - 1, H - 1]; irA(a.k); }
-      else irA(a.k + 1);
-      sucio = true;
-      pedir();
-      return;
-    }
-    const geo = calcular(P);
-    const quitado = geo ? area(geo.R) / (W * H) : (a.inverso ? 1 : 0);
-    const d = doblez();
-    if (a.inverso) {
-      const rapidez = (a.vx * W + a.vy * H) / diag;        // px/ms hacia abajo a la derecha
-      const vuelve = 1 - quitado > 0.3 || rapidez > 0.55;
-      suelto = { k: a.k, inverso: true, completa: vuelve, obj: vuelve ? [W - d, H - d] : lejos(P), v: [a.vx * 2000, a.vy * 2000] };
-    } else {
-      const rapidez = -(a.vx * W + a.vy * H) / diag;       // px/ms hacia arriba a la izquierda
-      const completa = quitado > 0.2 || rapidez > 0.55;
-      suelto = { k: a.k, inverso: false, completa, obj: completa ? lejos(P) : [W - d, H - d], v: [a.vx * 1000, a.vy * 1000] };
-    }
-    modo = 'soltando';
-    pedir();
-  }
-
-  esquina.addEventListener('pointerdown', (e) => empezarArrastre(e, false), activo);
-  atras.addEventListener('pointerdown', (e) => empezarArrastre(e, true), activo);
-  for (const zona of [esquina, atras]) {
-    zona.addEventListener('pointermove', moverArrastre, activo);
-    zona.addEventListener('pointerup', soltarArrastre, activo);
-    zona.addEventListener('pointercancel', soltarArrastre, activo);
-    zona.addEventListener('focus', () => { sucio = true; pedir(); }, activo);
-    zona.addEventListener('blur', () => { sucio = true; pedir(); }, activo);
-  }
-  // Teclado (Intro o espacio sobre la zona) y movimiento reducido
-  esquina.addEventListener('click', (e) => {
-    if ((e.detail === 0 || quieto.matches) && hojaActual() < limite) irA(hojaActual() + 1);
-  }, activo);
-  atras.addEventListener('click', (e) => {
-    if ((e.detail === 0 || quieto.matches) && hojaActual() > 0) irA(hojaActual() - 1);
-  }, activo);
-
   const SELECTOR_PROPIO = 'input, textarea, select, button, a, [contenteditable], [data-teclas-propias]';
   const TECLAS_SCROLL = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'PageDown', 'PageUp', 'Home', 'End'];
 
   window.addEventListener('keydown', (e) => {
     if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
     const el = e.target;
-    let propio = el && el.closest ? el.closest(SELECTOR_PROPIO) : null;
-    if (propio === esquina || propio === atras) propio = null;   // las zonas de esquina son del motor
-    if (propio) {
+    if (el && el.closest && el.closest(SELECTOR_PROPIO)) {
       // El foco está en un control o en una zona con teclas propias: el motor no pasa hoja.
       // Además se evita que el navegador desplace la página por su cuenta con teclas que
       // en ese control no hacen nada (Av Pág en un campo de texto, flechas en un botón…).
@@ -998,9 +401,7 @@ export function crearPila(opciones = {}) {
       case 'End':
         e.preventDefault(); teclaAvanza(N - 1); break;
       case ' ': case 'Spacebar':
-        // La barra espaciadora nunca pasa hoja por sí sola; sobre una zona de esquina la activa
-        if (el !== esquina && el !== atras) e.preventDefault();
-        break;
+        e.preventDefault(); break;                         // la barra espaciadora nunca pasa hoja
       default:
     }
   }, activo);
@@ -1008,12 +409,10 @@ export function crearPila(opciones = {}) {
   // Al cambiar el ancho se conserva la hoja; los cambios solo de alto (barra del navegador
   // en el móvil) no mueven el scroll
   window.addEventListener('resize', () => {
-    const anchoPrevio = W;
+    const anchoPrevio = ancho;
     const hoja = hojaActual();
     medir();
-    kAct = -1;
-    visDesde = visHasta = -2;
-    if (W !== anchoPrevio && modo === 'scroll') {
+    if (ancho !== anchoPrevio) {
       scrollAuto = null;
       window.scrollTo(0, origen + hoja * paso);
       pv = pvObj = hoja;
@@ -1027,10 +426,6 @@ export function crearPila(opciones = {}) {
   medir();
   yPrevio = window.scrollY;
   pv = pvObj = limitar((window.scrollY - origen) / paso, 0, limite);
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => { if (vivo) { medidas = []; sucio = true; pedir(); } }).catch(() => {});
-  }
-  if (pistaInicial && conEsquina) { pulso = performance.now() + 600; pulsoFuerza = 1; }
   pedir();
 
   /* ---------- API ---------- */
@@ -1038,22 +433,6 @@ export function crearPila(opciones = {}) {
     irA,
     siguiente() { irA(hojaActual() + 1); },
     anterior() { irA(hojaActual() - 1); },
-
-    fijarReverso(k, color) {
-      if (k < 0 || k >= N - 1) return;
-      colores[k] = resolverColor(color);
-      sucio = true;
-      pedir();
-    },
-
-    fijarRotulo(k, rotulo) {
-      if (k < 0 || k >= N - 1) return;
-      textos[k] = rotulo || {};
-      medidas[k] = null;
-      actualizarZonas();
-      sucio = true;
-      pedir();
-    },
 
     // fn({ activa, progreso, total }); devuelve una función para dejar de escuchar
     alCambiar(fn) {
@@ -1063,24 +442,14 @@ export function crearPila(opciones = {}) {
       return () => oyentes.delete(fn);
     },
 
-    // false: libre · 'adelante' (o true): no se avanza con scroll, esquina ni teclas ·
+    // false: libre · 'adelante' (o true): no se avanza con scroll ni teclas ·
     // 'ambos': el scroll, la rueda, el desplazamiento táctil y las teclas no mueven nada
     bloquear(valor) {
-      const nuevo = valor === true ? 'adelante' : (valor === 'adelante' || valor === 'ambos' ? valor : false);
-      const podia = kAct < limite;
-      bloqueo = nuevo;
+      bloqueo = valor === true ? 'adelante' : (valor === 'adelante' || valor === 'ambos' ? valor : false);
       raiz.classList.toggle('pm-fijo', bloqueo === 'ambos');
-      if (bloqueo === 'adelante') {
-        fijarLimite(Math.max(Math.round(pvObj), scrollAuto ? scrollAuto.hoja : 0));
-      } else {
-        fijarLimite(N - 1);
-        if (!podia && kAct >= 0 && kAct < limite && modo === 'scroll') darPista();
-      }
+      fijarLimite(bloqueo === 'adelante' ? Math.max(Math.round(pvObj), scrollAuto ? scrollAuto.hoja : 0) : N - 1);
       return bloqueo;
     },
-
-    // Levanta la esquina una vez, como invitación a pasar la hoja
-    pista() { if (kAct < limite) darPista(); },
 
     estado() {
       return { activa: Math.max(activa, 0), progreso: pv, total: N, bloqueo, tope: limite };
@@ -1092,7 +461,7 @@ export function crearPila(opciones = {}) {
       cancelAnimationFrame(raf);
       corte.abort();
       oyentes.clear();
-      [tramos, lienzo, esquina, atras, sonda].forEach((el) => el.remove());
+      tramos.remove();
       raiz.classList.remove('pm-activo', 'pm-fijo');
       hojas.forEach((h, i) => {
         const p = previos[i];
@@ -1102,40 +471,9 @@ export function crearPila(opciones = {}) {
         h.style.inset = p.inset;
         h.style.zIndex = p.zIndex;
         h.style.visibility = p.visibility;
-        h.style.clipPath = p.clipPath;
+        h.style.opacity = p.opacity;
         h.inert = p.inert;
       });
-    },
-
-    // Para capturas y pruebas: fija la hoja k despegada una fracción t, sin tocar el scroll
-    _despegar(k, t) {
-      k = limitar(k, 0, N - 2);
-      irA(k, { animado: false });
-      ponerHoja(k);
-      activar(k);
-      modo = 'soltando';
-      const p = trayectoria(limitar(t, 0, 0.999));
-      P = p.slice();
-      suelto = { k, inverso: false, completa: false, obj: p, v: [0, 0], fijo: true };
-      sucio = true;
-      pedir();
-    },
-
-    // Para capturas y pruebas: coloca la esquina de la hoja k en (x, y), como en un arrastre
-    _punto(k, x, y) {
-      k = limitar(k, 0, N - 2);
-      irA(k, { animado: false });
-      ponerHoja(k);
-      activar(k);
-      modo = 'soltando';
-      P = [Math.min(x, W - 2), Math.min(y, H - 2)];
-      suelto = { k, inverso: false, completa: false, obj: P.slice(), v: [0, 0], fijo: true };
-      sucio = true;
-      pedir();
-    },
-
-    _soltar() {
-      if (modo === 'soltando' && suelto && suelto.fijo) { modo = 'scroll'; suelto = null; kAct = -1; sucio = true; pedir(); }
     }
   };
 }
@@ -1639,7 +977,7 @@ export function crearEncuadernacion(opciones = {}) {
     v = {
       dir, de: pliego, a: destino, yc, modo,
       P: [pw, yc], vel: [0, 0], obj: [pw, yc],
-      completa: false, asoma: false, avance: 0,
+      completa: false, avance: 0,
       t0: performance.now(), dur: 760, res: []
     };
     for (let i = 0; i < porta.length; i++) papel(i, null);
@@ -1665,7 +1003,7 @@ export function crearEncuadernacion(opciones = {}) {
   }
 
   function pasoVuelta(dt, ahora) {
-    const C = [pw, v.yc], fin = [-pw, v.yc];
+    const fin = [-pw, v.yc];
     const dentro = v.yc > 0 ? -1 : 1;                      // hacia el interior de la página, en vertical
     if (v.modo === 'suelta') {
       const rig = v.completa ? 46 : 120, fre = v.completa ? 11.5 : 17;
@@ -1679,15 +1017,7 @@ export function crearEncuadernacion(opciones = {}) {
       return;
     }
     let obj, ritmo;
-    if (v.modo === 'asoma') {
-      obj = v.asoma ? [pw * 0.9, v.yc + dentro * ph * 0.08] : C;
-      ritmo = 13;
-      if (!v.asoma && Math.hypot(v.P[0] - C[0], v.P[1] - C[1]) < 0.7) { acabarVuelta(false); return; }
-      // Con el puntero quieto sobre el borde, la esquina levantada llega a su sitio y ahí se queda
-      const destino = sujetar(obj, v.yc);
-      v.reposo = v.asoma && Math.hypot(v.P[0] - destino[0], v.P[1] - destino[1]) < 0.08;
-      if (v.reposo) { v.P = destino; return; }
-    } else if (v.modo === 'arrastre') {
+    if (v.modo === 'arrastre') {
       obj = v.agarre;
       ritmo = 30;
     } else {
@@ -1887,8 +1217,8 @@ export function crearEncuadernacion(opciones = {}) {
     if (v) {
       // el canto de páginas pasa de un lado al otro con la hoja
       const reparto = (k) => (total > 1 ? k / (total - 1) : 0);
-      fBloque = mezcla(reparto(v.de), reparto(v.a), v.modo === 'asoma' ? 0 : v.avance);
-      if (!(v.modo === 'asoma' && v.reposo)) sigue = true;
+      fBloque = mezcla(reparto(v.de), reparto(v.a), v.avance);
+      sigue = true;
     }
     poner();
     if (v) pintarVuelta();
@@ -2058,16 +1388,6 @@ export function crearEncuadernacion(opciones = {}) {
     return [((e.clientX - r.left) / r.width) * 2 * bw - bw, ((e.clientY - r.top) / r.height) * bh - mv];
   }
 
-  function entrar(e, dir) {
-    if (e.pointerType !== 'mouse' || !interactiva() || quieto.matches || v || toque || !puedePasar(dir)) return;
-    const y = aLibro(e)[1];
-    empezarVuelta(dir, pliego + dir, 'asoma', y < ph / 2 ? 0 : ph).asoma = true;
-  }
-
-  function salir(e, dir) {
-    if (v && v.modo === 'asoma' && v.dir === dir) { v.asoma = false; pedir(); }
-  }
-
   function bajar(e, dir) {
     if (!interactiva() || (e.button !== undefined && e.button !== 0)) return;
     const zona = dir > 0 ? zonaDer : zonaIzq;
@@ -2075,11 +1395,10 @@ export function crearEncuadernacion(opciones = {}) {
     if (escena.focus) escena.focus({ preventScroll: true });
     toque = { dir, id: e.pointerId, x: e.clientX, y: e.clientY, movido: false };
     if (quieto.matches) return;
-    if (v && v.modo !== 'asoma') asentar();                // una hoja en el aire se asienta
-    if (!puedePasar(dir)) { if (v) acabarVuelta(false); return; }
+    asentar();                                             // una hoja en el aire se asienta
+    if (!puedePasar(dir)) return;
     const [x, y] = aLibro(e);
-    if (!v || v.dir !== dir) empezarVuelta(dir, pliego + dir, 'arrastre', y < ph / 2 ? 0 : ph);
-    v.modo = 'arrastre';
+    empezarVuelta(dir, pliego + dir, 'arrastre', y < ph / 2 ? 0 : ph);
     v.id = e.pointerId;
     v.s0 = [x * dir, y];
     v.P0 = v.P.slice();
@@ -2125,8 +1444,6 @@ export function crearEncuadernacion(opciones = {}) {
   const corte = new AbortController();
   const escucha = { signal: corte.signal };
   for (const [zona, dir] of [[zonaDer, 1], [zonaIzq, -1]]) {
-    zona.addEventListener('pointerenter', (e) => entrar(e, dir), escucha);
-    zona.addEventListener('pointerleave', (e) => salir(e, dir), escucha);
     zona.addEventListener('pointerdown', (e) => bajar(e, dir), escucha);
     zona.addEventListener('pointermove', (e) => mover(e, dir), escucha);
     zona.addEventListener('pointerup', (e) => soltar(e, dir, false), escucha);

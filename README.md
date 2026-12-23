@@ -32,7 +32,7 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 | `src/estilos/` | Hojas de estilo: base del sitio, hojas de papel, editor y página de inicio. |
 | `src/app/generativa/motivos.js` | Motor de portadas: dibujos, paletas y el lienzo que los anima. |
 | `src/app/anio/motor.js` | El año 2027 que baja de año a mes, semana y día, y las páginas fijas de la agenda. |
-| `src/app/tres-pasos/papel-motor.js` | Hojas que se despegan, encuadernación y agenda que se hojea. |
+| `src/app/tres-pasos/papel-motor.js` | Paso de una hoja a otra (un fundido, sin papel que se doble ni esquinas que se levanten), encuadernación y agenda que se hojea. |
 | `src/app/tres-pasos/editor.js` | Mesa de trabajo: plantillas, formas, textos, imágenes, capas y pliegos. |
 | `src/app/tres-pasos/mesa-luz.js`, `public/mesa/`, `motor/mesa/roble.py` | Superficie y luz de la mesa (WebGL). Se carga desde el paso 2 y se queda quieta cuando no hay movimiento. El roble es una imagen a escala real que genera `roble.py` (Python con numpy, scipy y pillow; semilla 34) y que aquí se ilumina según la hora; sin tarjeta gráfica queda de fondo. |
 | `src/app/tres-pasos/catalogo.js` | Familias y búsqueda de la bandeja de plantillas. |
