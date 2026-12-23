@@ -52,13 +52,15 @@ export function crearNombreCielo({ hoja, entrada, reducido }) {
       const asoma = /[ÁÉÍÓÚÑÜ]/.test(lineas[0]) ? 0.2 : /[bdfhijklíì]/.test(lineas[0]) ? 0.05 : 0;
       // Y lo que cuelga por debajo de la base, para que el libro no lo toque
       const cuelga = /[gjpqyQÇç,]/.test(lineas.at(-1)) ? 0.21 : 0.012;
-      const mide = CAP * lineas.length + ENTRE * (lineas.length - 1) + asoma + cuelga;
+      // Entre dos renglones caben también las colas del primero y las tildes del segundo
+      const entre = lineas.length < 2 ? 0 : ENTRE + (/[gjpqyQÇç]/.test(lineas[0]) ? 0.11 : 0) + (/[ÁÉÍÓÚÑÜ]/.test(lineas[1]) ? 0.1 : 0);
+      const mide = CAP * lineas.length + entre + asoma + cuelga;
       const tope = alto / mide;
       const largos = lineas.map(medir);
       for (const [k, a] of ANCHOS.entries()) {
         const tam = Math.min(tope, ancho / (Math.max(...largos.map((l) => l[k])) + 0.09)); // 0,09: el cursor
         const nota = tam * (0.35 + (0.65 * a) / 125) * (lineas.length > 1 ? 0.88 : 1);
-        if (!mejor || nota > mejor.nota) mejor = { lineas, a, tam, nota, cuelga, mide };
+        if (!mejor || nota > mejor.nota) mejor = { lineas, a, tam, nota, cuelga, mide, entre };
         if (tam >= tope) break;
       }
     }
@@ -72,6 +74,7 @@ export function crearNombreCielo({ hoja, entrada, reducido }) {
     s.setProperty('--ancho', r.a + '%');
     s.setProperty('--tr', apretado(r.a) + 'em');
     s.setProperty('--sube', r.sube.toFixed(2) + 'px');
+    s.setProperty('--entre', r.entre + 'em');
   }
 
   // ---------- Pintar ----------

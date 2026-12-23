@@ -93,7 +93,7 @@ html.sin-pila #h-nombre { height: 100svh; }
 
 /* Cada renglón mide justo una mayúscula (0,69 em): la base cae donde se pide */
 #h-nombre .renglon { display: flex; align-items: flex-end; height: 0.69em; line-height: 0.69em; }
-#h-nombre .renglon + .renglon { margin-top: 0.15em; }
+#h-nombre .renglon + .renglon { margin-top: var(--entre, 0.15em); }
 #h-nombre .renglon i { display: block; height: 0.69em; line-height: 0.69em; font-style: normal; }
 #h-nombre .renglon i.sube { animation: inicio-letra 760ms var(--amanece) both; animation-delay: var(--d, 0ms); }
 #h-nombre .nombre-cielo.fantasma i { opacity: 0.42; }
