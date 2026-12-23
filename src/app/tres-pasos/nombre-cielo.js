@@ -6,7 +6,6 @@
 const CAP = 0.69;
 const ENTRE = 0.15;
 const ANCHOS = [125, 118, 111, 104, 97, 90, 83, 76, 69, 62]; // de la letra más ancha a la más estrecha
-const PISA = 0.14; // parte de la mayúscula que tapa el libro
 const DESCANSO = 25000; // ms sin actividad hasta que paran las nubes
 const SALIDA = 'cubic-bezier(.16,1,.3,1)';
 
@@ -39,8 +38,8 @@ export function crearNombreCielo({ hoja, entrada, reducido }) {
     return medidas.get(texto);
   }
 
-  // Prueba el nombre en un renglón y, en vertical, también en dos (en apaisado el libro taparía el
-  // segundo). De cada reparto busca el ancho de letra que lo hace más grande sin apretarlo de más.
+  // Prueba el nombre en un renglón y, en vertical, también en dos (en apaisado no hay alto para
+  // el segundo). De cada reparto busca el ancho de letra que lo hace más grande sin apretarlo de más.
   function repartir(texto) {
     const ancho = innerWidth - 2 * textos.offsetLeft;
     const alto = cielo.clientHeight;
@@ -51,17 +50,20 @@ export function crearNombreCielo({ hoja, entrada, reducido }) {
     for (const lineas of casos) {
       // Lo que asoma por encima de la mayúscula: las tildes, o las astas de b, d, l, i…
       const asoma = /[ÁÉÍÓÚÑÜ]/.test(lineas[0]) ? 0.2 : /[bdfhijklíì]/.test(lineas[0]) ? 0.05 : 0;
-      const tope = ((1 - PISA) * alto) / (CAP * lineas.length + ENTRE * (lineas.length - 1) + asoma - PISA * CAP);
+      // Y lo que cuelga por debajo de la base, para que el libro no lo toque
+      const cuelga = /[gjpqyQÇç,]/.test(lineas.at(-1)) ? 0.21 : 0.012;
+      const mide = CAP * lineas.length + ENTRE * (lineas.length - 1) + asoma + cuelga;
+      const tope = alto / mide;
       const largos = lineas.map(medir);
       for (const [k, a] of ANCHOS.entries()) {
         const tam = Math.min(tope, ancho / (Math.max(...largos.map((l) => l[k])) + 0.09)); // 0,09: el cursor
         const nota = tam * (0.35 + (0.65 * a) / 125) * (lineas.length > 1 ? 0.88 : 1);
-        if (!mejor || nota > mejor.nota) mejor = { lineas, a, tam, nota };
+        if (!mejor || nota > mejor.nota) mejor = { lineas, a, tam, nota, cuelga, mide };
         if (tam >= tope) break;
       }
     }
-    // El libro pisa la base del nombre, pero nunca más de esa parte de la mayúscula
-    mejor.sube = Math.max(0, (alto - mejor.tam * CAP) * PISA);
+    // Si sobra alto, el nombre se queda más cerca del libro que de la barra
+    mejor.sube = mejor.tam * mejor.cuelga + (alto - mejor.tam * mejor.mide) * 0.36;
     return mejor;
   }
   function vestir(r) {

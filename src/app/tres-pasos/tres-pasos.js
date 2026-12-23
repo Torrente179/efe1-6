@@ -280,7 +280,7 @@ function alAplicarFondo(f) {
 const vistas = [];
 
 function nuevaVista(tipo, hoja, canvas, capas, extra = {}) {
-  const V = { tipo, hoja, capas, lienzo: new Lienzo(canvas), ry: -20, rx: -4, ...extra };
+  const V = { tipo, hoja, capas, lienzo: new Lienzo(canvas), ry: -20, rx: hoja === HOJA.nombre ? 0 : -4, ...extra };
   vistas.push(V);
   return V;
 }
@@ -1882,8 +1882,12 @@ function cuadro(ahora) {
       V.lienzo.uObj = forma.u;
       V.lienzo.vObj = forma.v;
       if (V.libro) {
-        V.ry += (objRy + giro.ry + Math.sin(tiempo * 0.6 + V.hoja) * 2.2 * flota - V.ry) * k;
-        V.rx += (objRx + giro.rx + Math.cos(tiempo * 0.5 + V.hoja) * 1.2 * flota - V.rx) * k;
+        // En la primera hoja el libro está de pie en la mesa: ni flota ni cabecea, solo gira un poco
+        const dePie = V.hoja === HOJA.nombre;
+        const quiereRy = dePie ? -20 + (objRy + 20) * 0.5 : objRy + Math.sin(tiempo * 0.6 + V.hoja) * 2.2 * flota;
+        const quiereRx = dePie ? 0 : objRx + Math.cos(tiempo * 0.5 + V.hoja) * 1.2 * flota;
+        V.ry += (quiereRy + giro.ry - V.ry) * k;
+        V.rx += (quiereRx + (dePie ? 0 : giro.rx) - V.rx) * k;
         V.libro.style.setProperty('--ry', V.ry.toFixed(2) + 'deg');
         V.libro.style.setProperty('--rx', V.rx.toFixed(2) + 'deg');
         V.libro.style.setProperty('--esc', (1 + empuje * 0.022).toFixed(4));
