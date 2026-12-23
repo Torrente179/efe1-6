@@ -14,7 +14,7 @@
 // «nombre · año») y `contra` (color de la contraportada: ficha de la paleta o #rrggbb; por defecto tono4).
 
 import { leerPedidoLocal, leerTodosArtesAvanzados } from '../avanzado/traspaso.js';
-import { pintarElementos, FORMAS, PALETAS, esperarGenerados } from '../tres-pasos/editor.js';
+import { pintarElementos, FORMAS, PALETAS, esperarGenerados, fijarCapas } from '../tres-pasos/editor.js';
 import { cargarMapaActivos, recolectarActivosDiseno } from '../tres-pasos/imagenes.js';
 import { instantanea } from '../anio/motor.js';
 import { componerAgenda } from './componer.js';
@@ -358,7 +358,7 @@ function ponerActivos(destino, elementos, activos) {
   elementos.forEach((el, i) => {
     const url = el && el.tipo === 'imagen' && el.assetId ? activos[el.assetId] : '';
     const relleno = url && capa.children[i] ? capa.children[i].firstElementChild : null;
-    if (relleno) relleno.style.backgroundImage = `url("${url}")`;
+    if (relleno) Object.assign(relleno.style, { backgroundImage: `url("${url}")`, backgroundColor: 'transparent' });
   });
 }
 
@@ -389,32 +389,50 @@ async function extender(fuente, marco, zona) {
   return imagenDe(await new Promise((r) => lienzo.toBlob(r, 'image/jpeg', 0.95)));
 }
 
+// Si una imagen deja ver lo de abajo (la sombra de una rama, un logo): se mira en una copia mínima. De una
+// imagen de otro sitio no se pueden leer los píxeles, pero esas son las obras del catálogo, todas opacas
+async function transparenta(nodo) {
+  const url = /url\("?((?:data:|blob:|\/)[^")]+)"?\)/.exec(nodo.querySelector('.ed-relleno')?.style.backgroundImage || '')?.[1];
+  if (!url) return false;
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const g = Object.assign(document.createElement('canvas'), { width: 32, height: 45 }).getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, 32, 45);
+    return g.getImageData(0, 0, 32, 45).data.some((v, i) => i % 4 === 3 && v < 250);
+  } catch { return false; }
+}
+
 // Las fotos, las obras y los dibujos que llegan a un borde de la página siguen más allá, repetidos en
 // espejo: la tapa es más grande que la página y el papel da la vuelta al cartón
-function alargarEnEspejo(corte, elementos, hasta) {
+async function alargarEnEspejo(corte, elementos, hasta) {
   const capa = corte.querySelector('.ed-capa');
   if (!capa) return;
   const nodos = [...capa.children];
-  elementos.forEach((el, i) => {
+  for (const [i, el] of elementos.entries()) {
     const nodo = nodos[i];
-    if (!nodo || !el || el.oculto || el.rot || el.h == null || el.radio || !(el.tipo === 'lienzo' || (el.tipo === 'imagen' && (!el.mascara || el.mascara === 'rect')))) return;
+    if (!nodo || !el || el.oculto || el.rot || el.h == null || el.radio || !(el.tipo === 'lienzo' || (el.tipo === 'imagen' && (!el.mascara || el.mascara === 'rect')))) continue;
     const w = el.w * ANCHO, h = el.h * ANCHO, cx = el.x * ANCHO, cy = el.y * ALTO;
     const xs = [0], ys = [0];
     if (cx - w / 2 <= 0.5) for (let x = cx - w / 2, k = -1; x > -hasta.izq; x -= w, k--) xs.push(k);
     if (cx + w / 2 >= ANCHO - 0.5) for (let x = cx + w / 2, k = 1; x < ANCHO + hasta.der; x += w, k++) xs.push(k);
     if (cy - h / 2 <= 0.5) for (let y = cy - h / 2, k = -1; y > -hasta.arriba; y -= h, k--) ys.push(k);
     if (cy + h / 2 >= ALTO - 0.5) for (let y = cy + h / 2, k = 1; y < ALTO + hasta.abajo; y += h, k++) ys.push(k);
-    for (const a of xs) for (const b of ys) {
+    // El navegador redondea el tamaño de la imagen a píxeles y puede dejar sin pintar su último filo:
+    // entre dos copias asomaría una raya. Por eso debajo va otra tanda metida 1,2 mm bajo su vecina. Los
+    // lienzos no se redondean así, y copiarlos dos veces a 300 ppp pesaría demasiado: van una vez. Lo que
+    // se transparenta también: dos capas se verían más oscuras que una.
+    const lienzos = nodo.querySelectorAll('canvas');
+    const deja = el.opacidad < 1 || !!el.mezcla || (el.tipo === 'imagen' && await transparenta(nodo));
+    for (const mete of deja ? [0] : lienzos.length ? [0.3] : [1.2, 0]) for (const a of xs) for (const b of ys) {
       if (!a && !b) continue;
       const copia = nodo.cloneNode(true);
-      const lienzos = nodo.querySelectorAll('canvas');
       copia.querySelectorAll('canvas').forEach((c, k) => c.getContext('2d').drawImage(lienzos[k], 0, 0));
-      // Cada copia se mete 0,6 mm bajo su vecina: el navegador deja sin pintar el último filo de la
-      // imagen y, sin eso, asoma una raya entre las dos
-      Object.assign(copia.style, { left: `${cx + a * (w - 0.6)}mm`, top: `${cy + b * (h - 0.6)}mm`, transform: `translate(-50%, -50%) scale(${(el.vx ? -1 : 1) * (a % 2 ? -1 : 1)}, ${(el.vy ? -1 : 1) * (b % 2 ? -1 : 1)})` });
+      Object.assign(copia.style, { left: `${cx + a * (w - mete)}mm`, top: `${cy + b * (h - mete)}mm`, transform: `translate(-50%, -50%) scale(${(el.vx ? -1 : 1) * (a % 2 ? -1 : 1)}, ${(el.vy ? -1 : 1) * (b % 2 ? -1 : 1)})` });
       nodo.before(copia);
     }
-  });
+  }
 }
 
 // Una hoja con la medida del pliego de tapa: el pliego centrado y, dentro, la zona donde van
@@ -689,7 +707,7 @@ async function componer(origen) {
     }
     if (deMesa) {
       pintar(pagina, listaTapa, ctxPortada);
-      sangrados.push([pagina, listaTapa, hastaElBorde(tapa, rectZona)]);
+      sangrados.push([pagina, listaTapa, hastaElBorde(tapa, rectZona), true]);
     }
     if (listaAtras.length) {
       const rectAtras = estampa ? caraDe(tapa, 'contra') : tapa.zonaAtras;
@@ -741,7 +759,7 @@ async function componer(origen) {
     corte.dataset.anchoMm = String(ANCHO);
     corte.classList.add('imp-con-sangre');
     pintar(corte, portada, contexto);
-    sangrados.push([corte, portada, TRES]);
+    sangrados.push([corte, portada, TRES, true]);
   }
 
   // ----- Interior -----
@@ -795,12 +813,12 @@ async function componer(origen) {
   // Las tipografías que faltaban repintan sus textos al llegar: se espera a que estén todas
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
   await new Promise((r) => setTimeout(r, 300));
-  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  if (!await fijarCapas(document)) alertas.push('Una letra del diseño no llegó y saldría con otra: recarga la página antes de imprimir.');
   for (const [destino, elementos] of conActivos) ponerActivos(destino, elementos, activos);
   enMilimetros();
   for (const [destino, elementos, hasta, conArte] of sangrados) {
     sangrarPortada(destino, elementos, hasta);
-    if (conArte) alargarEnEspejo(destino, elementos, hasta);
+    if (conArte) await alargarEnEspejo(destino, elementos, hasta);
   }
   lomos.forEach(ajustarLomo);
 
