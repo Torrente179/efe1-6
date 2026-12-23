@@ -21,7 +21,7 @@ const IMPRESAS = { mate: 'mate', terciopelo: 'terciopelo', lino: 'lino' };
 export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, sonido }) {
   let codigo = null, motor = null, vestido = null, lienzo = null;
   let modo = 'css', turno = 0, fis = {}, fisPuesto = '', artePuesto = null, tapaPuesta = null;
-  let lista = [], medidaTaco = 0, marcoPagina = null, enPantalla = false;
+  let caliente = false, lista = [], medidaTaco = 0, marcoPagina = null, enPantalla = false;
   const oyentes = new Set();
   const escena = contenedor.querySelector('.pm-enc');
   const sirve = () => fis.encuadernacion === 'libro' && conWebgl2();
@@ -87,10 +87,11 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
     }
     ajustar();
     await vestir(c);
+    if (!caliente) { caliente = true; await Promise.race([motor.calentar(), new Promise((r) => setTimeout(r, 2500))]); }
   }
   function desmontar() {
     vestido?.destruir(); motor?.destruir(); lienzo?.remove();
-    motor = vestido = lienzo = null; pedidas.length = 0;
+    motor = vestido = lienzo = null; pedidas.length = 0; caliente = false;
   }
 
   // ---------- con qué va vestida ----------

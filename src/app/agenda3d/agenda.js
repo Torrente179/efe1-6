@@ -917,6 +917,8 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     pausa(si) { detenido = si; if (si) { cancelAnimationFrame(cuadro); cuadro = 0; } else despertar(); },
     atender(si) { atiende = si; if (!si) { zona.style.cursor = ''; if (arrastre) soltar({ pointerId: arrastre.id }, true); } },
     get marco() { return { ...marco }; },
+    /** Deja listos los sombreadores antes de que haga falta pintar: la primera vez tardan */
+    calentar: () => est.calentar(),
     /** Pinta en este mismo cuadro: al cambiar de tamaño el lienzo queda en blanco */
     pintarYa() { formar(0); est.dibujar(true); vistaSucia = false; despertar(); },
     /** Papel de las contraguardas: un lienzo con su dibujo y el tono con que sigue en la bisagra */

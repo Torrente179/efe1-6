@@ -512,6 +512,15 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
   return {
     THREE, renderer, escena, camara, sol, suelo, taps, ladeo, mira, sinSombra, VENTANA,
     dibujar, revelar,
+    /** Compila los sombreadores de los dos modos sin trabar la página, y estrena todo con un dibujo */
+    async calentar() {
+      const vivo = renderer.compileAsync(escena, camara);
+      asegurarRt(); renderer.setRenderTarget(rtCuadro);
+      const foto = renderer.compileAsync(escena, camara);
+      renderer.setRenderTarget(null);
+      await Promise.all([vivo, foto]);
+      dibujar(true);
+    },
     /** Avisa cuando llega la madera de la mesa */
     set alLlegar(f) { alLlegar = f; },
     fotoLista: () => cuadros >= TOTAL && mostrado >= 1,
