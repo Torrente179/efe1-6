@@ -219,7 +219,7 @@ export function conAgenda3d(enc, { contenedor, hoja, paginas, portada, guarda, s
     actualizar(cambios = {}) {
       Object.assign(fis, cambios);
       enc.actualizar(cambios);
-      if (!es3d()) return;
+      if (!es3d()) { if (enc.estado().t >= 1) entrar(); return; }        // de argolla a libro, ya armada
       if (!sirve() || Math.abs(medidaTaco - fis.tacoMm) > 0.05) { salir(); entrar(); } else montar().catch(() => {});
     },
     abrir() { if (es3d()) motor.abrir(); else return enc.abrir(); },
