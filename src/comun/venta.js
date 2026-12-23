@@ -27,10 +27,10 @@ export function obrasSinVenta(elementos) {
   return [...salida];
 }
 
-/** Lo mismo para un diseño completo: portada, páginas y retoques. */
+/** Lo mismo para un diseño completo: portada, contraportada, páginas y retoques. */
 export function obrasSinVentaDiseno(diseno) {
   const m = (diseno && diseno.modelo) || {};
-  return obrasSinVenta([m.portada, m.paginas, m.mes, m.dia, m.notas, m.retoques]);
+  return obrasSinVenta([m.portada, m.contraportada, m.paginas, m.mes, m.dia, m.notas, m.retoques]);
 }
 
 export const esSinVenta = (id) => SIN_VENTA.has(id);

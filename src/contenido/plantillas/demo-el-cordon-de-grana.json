@@ -1,0 +1,80 @@
+{
+ "id": "demo-el-cordon-de-grana",
+ "nombre": "El cordón de grana",
+ "orden": 63,
+ "coleccion": "Tesoros de la Palabra",
+ "contra": "tono0",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 1
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-el-cordon-de-grana",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3405,
+   "y": 0.7964,
+   "w": 0.5135,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0703,
+   "espaciado": -0.012,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#2a231a",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5297,
+   "y": 0.8572,
+   "w": 0.8865,
+   "rot": 0,
+   "texto": "Tú atarás este cordón de grana\na la ventana",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.025,
+   "espaciado": 0,
+   "interlinea": 1.3,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#2a231a",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5297,
+   "y": 0.9032,
+   "w": 0.8865,
+   "rot": 0,
+   "texto": "Josué 2:18",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0189,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#2a231a",
+   "opacidad": 0.7
+  }
+ ]
+}

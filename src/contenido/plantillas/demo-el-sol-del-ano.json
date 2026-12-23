@@ -1,0 +1,79 @@
+{
+ "id": "demo-el-sol-del-ano",
+ "nombre": "El sol del año",
+ "orden": 94,
+ "coleccion": "Cuadros y cielos",
+ "contra": "tono0",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "terracota",
+  "liso": 1
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-el-sol-del-ano",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8491,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "gloock",
+   "peso": 400,
+   "tam": 0.0757,
+   "espaciado": -0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#3a1410",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.9006,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Desde el nacimiento del sol hasta donde se pone. Salmo 113:3",
+   "familia": "familjen-grotesk",
+   "peso": 450,
+   "tam": 0.0216,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#3a1410"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.929,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "El sol del mediodía en Bogotá, cada cinco días de 2027",
+   "familia": "familjen-grotesk",
+   "peso": 400,
+   "tam": 0.0169,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#3a1410",
+   "opacidad": 0.7
+  }
+ ]
+}

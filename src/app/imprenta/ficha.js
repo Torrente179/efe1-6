@@ -22,12 +22,13 @@ function pesos(valor, moneda) {
  *   tapa         resultado de geometriaTapa
  *   paleta       paleta del diseño ({ fondo, tonos, acento })
  *   lomo         texto del lomo ya resuelto
- *   contra       { ficha, hex } color de la contratapa
- *   lamina       { cobrada, lleva, elementos, arte, lomo, aviso } lo que va en lámina o estampado
+ *   contra       { ficha, hex } color de la contraportada
+ *   atras        { elementos, color } lo que se diseñó en la contraportada
+ *   lamina       { cobrada, lleva, elementos, enSeco, arte, lomo, aviso } lo que va en lámina o estampado
  *   paginas      resumen de componerAgenda
  *   importePedido  importe que guardó el servidor con el pedido, si lo hay
  */
-export function seccionesFicha({ materiales, tapa, paleta, lomo, contra, lamina, paginas, importePedido, portadaAvanzada }) {
+export function seccionesFicha({ materiales, tapa, paleta, lomo, contra, atras, lamina, paginas, importePedido, portadaAvanzada }) {
   const i = infoMateriales(materiales);
   const m = i.materiales;
   const g = tapa.geometria;
@@ -51,15 +52,16 @@ export function seccionesFicha({ materiales, tapa, paleta, lomo, contra, lamina,
     const tono = i.tonoCubiertaObj;
     cubierta.push(
       { etiqueta: 'Tono', valor: tono ? `${tono.nombre} (${tono.hex}), código «${tono.id}»` : 'Sin tono', color: tono ? tono.hex : null },
-      { etiqueta: 'Estampado', valor: i.estampadoObj.nombre, nota: 'Todo el diseño de la portada y el texto del lomo van estampados. No se imprime color sobre el material.' }
+      { etiqueta: 'Estampado', valor: i.estampadoObj.nombre, nota: `Todo el diseño de la portada y la contraportada y el texto del lomo van estampados${lamina.enSeco ? `; ${lamina.enSeco} ${lamina.enSeco === 1 ? 'elemento va' : 'elementos van'} en seco, con su propia plancha` : ''}. No se imprime color sobre el material.` }
     );
   } else {
     cubierta.push(
       { etiqueta: 'Tono', valor: 'No aplica: la tapa va impresa a todo color' },
       { etiqueta: 'Estampado', valor: lamina.lleva ? 'Lámina dorada, según la máscara' : 'No lleva', nota: lamina.sinCobrar ? 'Sin cobrar: el importe no incluye el suplemento de lámina dorada. No estampar sin revisarlo.' : null },
-      { etiqueta: 'Contratapa y lomo', valor: `${contra.hex} (${contra.ficha} de la paleta)`, color: contra.hex }
+      { etiqueta: 'Color de la contraportada y el lomo', valor: contra.ficha === contra.hex ? contra.hex : `${contra.hex} (${contra.ficha} de la paleta)`, color: contra.hex }
     );
   }
+  cubierta.push({ etiqueta: 'Contraportada', valor: atras && atras.elementos ? `Diseñada: ${atras.elementos} ${atras.elementos === 1 ? 'elemento' : 'elementos'}, en el pliego de tapa` : 'Lisa, sin nada impreso' });
   cubierta.push({ etiqueta: 'Texto del lomo', valor: tapa.conLomo ? `«${lomo}»` : 'No lleva: esta encuadernación no tiene lomo' });
   if (portadaAvanzada) cubierta.push({ etiqueta: 'Portada', valor: 'Hecha en el modo avanzado: llega como imagen y PDF propios' });
 
@@ -105,11 +107,12 @@ export function seccionesFicha({ materiales, tapa, paleta, lomo, contra, lamina,
   if (lamina.lleva) {
     const piezas = [];
     if (lamina.elementos) piezas.push(`${lamina.elementos} ${lamina.elementos === 1 ? 'elemento' : 'elementos'} de la portada`);
+    if (lamina.atras) piezas.push(`${lamina.atras} ${lamina.atras === 1 ? 'elemento' : 'elementos'} de la contraportada`);
     if (lamina.lomo) piezas.push('el texto del lomo');
     if (lamina.arte) piezas.push('el oro del arte del fondo');
     archivos.push({
       etiqueta: estampada ? 'Máscara de estampado' : 'Máscara de lámina',
-      valor: `PDF con la misma hoja que el pliego de tapa, solo en negro: ${piezas.join(', ') || 'sin piezas'}`,
+      valor: `PDF ${lamina.enSeco ? 'de dos hojas, la lámina y el golpe en seco, iguales al' : 'con la misma hoja que el'} pliego de tapa, solo en negro: ${piezas.join(', ') || 'sin piezas'}`,
       nota: [lamina.sinCobrar ? 'Lámina sin cobrar: no estampar sin revisarlo.' : '', lamina.aviso || ''].filter(Boolean).join(' ') || null
     });
   } else {

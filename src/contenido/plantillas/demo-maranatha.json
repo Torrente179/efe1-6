@@ -1,0 +1,62 @@
+{
+ "id": "demo-maranatha",
+ "nombre": "Maranatha",
+ "orden": 84,
+ "coleccion": "Escrito está",
+ "contra": "tono1",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 2
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-maranatha",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8838,
+   "y": 0.6514,
+   "w": 0.8378,
+   "rot": -90,
+   "texto": "Sara",
+   "familia": "big-shoulders",
+   "peso": 800,
+   "tam": 0.0622,
+   "espaciado": -0.005,
+   "interlinea": 1,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#ffd9cf",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.8946,
+   "y": 0.1867,
+   "w": 0.3784,
+   "rot": -90,
+   "texto": "1 Corintios 16:22",
+   "familia": "big-shoulders",
+   "peso": 600,
+   "tam": 0.0311,
+   "espaciado": 0,
+   "interlinea": 1,
+   "mayus": false,
+   "alin": "der",
+   "color": "#ffd9cf"
+  }
+ ]
+}

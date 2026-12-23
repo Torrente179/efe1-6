@@ -1,0 +1,94 @@
+{
+ "id": "demo-setenta-veces-siete",
+ "nombre": "Setenta veces siete",
+ "orden": 86,
+ "coleccion": "Escrito está",
+ "contra": "tono4",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "tinta",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-setenta-veces-siete",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5243,
+   "y": 0.0925,
+   "w": 0.8973,
+   "rot": 0,
+   "texto": "Hasta setenta\nveces siete",
+   "familia": "bricolage",
+   "peso": 640,
+   "tam": 0.0622,
+   "espaciado": -0.015,
+   "interlinea": 0.98,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#1c1408"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4757,
+   "y": 0.0653,
+   "w": 0.8973,
+   "rot": 0,
+   "texto": "Mateo 18:22",
+   "familia": "bricolage",
+   "peso": 460,
+   "tam": 0.0216,
+   "espaciado": 0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#1c1408"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4662,
+   "y": 0.9284,
+   "w": 0.7811,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "bricolage",
+   "peso": 640,
+   "tam": 0.0311,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#1c1408",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4757,
+   "y": 0.9282,
+   "w": 0.8973,
+   "rot": 0,
+   "texto": "490",
+   "familia": "bricolage",
+   "peso": 460,
+   "tam": 0.0216,
+   "espaciado": 0.02,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#1c1408"
+  }
+ ]
+}

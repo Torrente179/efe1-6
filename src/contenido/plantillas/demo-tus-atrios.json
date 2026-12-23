@@ -1,0 +1,78 @@
+{
+ "id": "demo-tus-atrios",
+ "nombre": "Tus atrios",
+ "orden": 55,
+ "coleccion": "Escenas de la Biblia",
+ "contra": "tono2",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "terracota",
+  "liso": 3
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-tus-atrios",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5027,
+   "y": 0.1085,
+   "w": 0.8378,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "gloock",
+   "peso": 400,
+   "tam": 0.1108,
+   "espaciado": -0.025,
+   "interlinea": 0.95,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#5a2110",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5297,
+   "y": 0.9255,
+   "w": 0.8865,
+   "rot": 0,
+   "texto": "Mejor es un día en tus atrios que mil fuera de ellos",
+   "familia": "newsreader",
+   "peso": 420,
+   "tam": 0.0243,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#5a2110"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4703,
+   "y": 0.9255,
+   "w": 0.8865,
+   "rot": 0,
+   "texto": "Salmo 84:10",
+   "familia": "newsreader",
+   "peso": 420,
+   "tam": 0.0243,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#5a2110"
+  }
+ ]
+}

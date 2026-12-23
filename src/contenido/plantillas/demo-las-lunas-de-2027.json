@@ -1,0 +1,79 @@
+{
+ "id": "demo-las-lunas-de-2027",
+ "nombre": "Las lunas de 2027",
+ "orden": 92,
+ "coleccion": "Cuadros y cielos",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-las-lunas-de-2027",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.3816,
+   "y": 0.072,
+   "w": 0.5942,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "fraunces",
+   "peso": 330,
+   "tam": 0.0622,
+   "espaciado": -0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#efe6d2",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4713,
+   "y": 0.0764,
+   "w": 0.8885,
+   "rot": 0,
+   "texto": "Las lunas de 2027",
+   "familia": "familjen-grotesk",
+   "peso": 400,
+   "tam": 0.023,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#efe6d2",
+   "opacidad": 0.8
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5297,
+   "y": 0.9457,
+   "w": 0.8865,
+   "rot": 0,
+   "texto": "Hizo la luna para los tiempos. Salmo 104:19",
+   "familia": "familjen-grotesk",
+   "peso": 400,
+   "tam": 0.0203,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#efe6d2",
+   "opacidad": 0.8
+  }
+ ]
+}

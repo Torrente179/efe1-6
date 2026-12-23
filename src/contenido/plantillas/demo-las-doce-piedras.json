@@ -1,0 +1,78 @@
+{
+ "id": "demo-las-doce-piedras",
+ "nombre": "Las doce piedras",
+ "orden": 66,
+ "coleccion": "Tesoros de la Palabra",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-las-doce-piedras",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.7629,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "marcellus",
+   "peso": 400,
+   "tam": 0.0811,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#ecd9ae",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8329,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Y serán aquellas piedras según los nombres\nde los hijos de Israel, doce",
+   "familia": "eb-garamond",
+   "peso": 400,
+   "tam": 0.0236,
+   "espaciado": 0,
+   "interlinea": 1.4,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#ecd9ae"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.873,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Éxodo 28:21",
+   "familia": "eb-garamond",
+   "peso": 400,
+   "tam": 0.0196,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#ecd9ae",
+   "opacidad": 0.75
+  }
+ ]
+}

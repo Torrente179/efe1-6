@@ -1,0 +1,80 @@
+{
+ "id": "demo-diversos-colores",
+ "nombre": "Diversos colores",
+ "orden": 64,
+ "coleccion": "Tesoros de la Palabra",
+ "contra": "tono0",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 1
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-diversos-colores",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.4486,
+   "w": 0.3784,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0622,
+   "espaciado": -0.01,
+   "interlinea": 1,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#2a1f16",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.4901,
+   "w": 0.4054,
+   "rot": 0,
+   "texto": "Una ropa de diversos colores",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0216,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#2a1f16",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.5176,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Génesis 37:3",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0169,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#2a1f16",
+   "opacidad": 0.8
+  }
+ ]
+}

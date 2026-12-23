@@ -5,7 +5,8 @@
 //   materiales  objeto normalizado del catálogo (src/comun/materiales.js):
 //               { encuadernacion, anillo, acabado, tonoCubierta, estampado, papel, cinta, elastico, tonoDetalle }
 //   lomo        texto del lomo; '' = automático («nombre · 2027»)
-//   contra      color de la contratapa, como ficha de la paleta: 'tono0'…'tono4', 'fondo' o 'acento'
+//   contra      color de la contraportada y del lomo: ficha de la paleta ('tono0'…'tono4', 'fondo' o
+//               'acento') o un color propio #rrggbb
 import {
   CATALOGO_MATERIALES, normalizarMateriales, calcularImporte, calcularGeometria, infoMateriales, esCubiertaEstampada
 } from '../../comun/materiales.js';
@@ -16,7 +17,7 @@ import ajustesAgenda from '../../contenido/agenda.json';
 const ALMACEN = 'paca-materia-v1';
 const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
 const limpiarLomo = (t) => String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
-const fichaContra = (v) => (FICHAS_CONTRA.includes(v) ? v : 'tono4');
+const fichaContra = (v) => (FICHAS_CONTRA.includes(v) ? v : typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : 'tono4');
 
 function leerGuardado() {
   try {
@@ -113,17 +114,18 @@ export const materia = {
 
   /**
    * Estampado vigente cuando la tapa es de tela o cuero, o null si la tapa va impresa:
-   * { tipo: 'oro'|'plata'|'blanco'|'relieve', base, plano, degradado? }. `base` es el color del material.
+   * { tipo: 'oro'|'plata'|'blanco'|'relieve', base, plano, degradado?, seco }. `base` es el color del material
+   * y `seco`, el que toma lo que va grabado en seco (los elementos con `seco: true`).
    * Todo el diseño de la portada toma ese color: sobre tela y cuero no se imprimen colores.
    */
   estampa() {
     if (!esCubiertaEstampada(estado.materiales)) return null;
     const base = infoMateriales(estado.materiales).colorCubiertaHex || '#1b263b';
-    const tipo = estado.materiales.estampado;
-    if (tipo === 'oro') return { tipo, base, plano: '#c9993a', degradado: ORO };
-    if (tipo === 'plata') return { tipo, base, plano: '#c4c9d1', degradado: PLATA };
-    if (tipo === 'blanco') return { tipo, base, plano: '#f5f2eb' };
-    return { tipo: 'relieve', base, plano: mezclarHex(base, '#000000', 0.36) };
+    const tipo = estado.materiales.estampado, seco = mezclarHex(base, '#000000', 0.36);
+    if (tipo === 'oro') return { tipo, base, plano: '#c9993a', degradado: ORO, seco };
+    if (tipo === 'plata') return { tipo, base, plano: '#c4c9d1', degradado: PLATA, seco };
+    if (tipo === 'blanco') return { tipo, base, plano: '#f5f2eb', seco };
+    return { tipo: 'relieve', base, plano: seco, seco };
   },
 
   /** Lo que el pedido debe llevar dentro del diseño. */

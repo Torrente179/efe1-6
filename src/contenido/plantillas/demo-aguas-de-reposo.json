@@ -1,0 +1,79 @@
+{
+ "id": "demo-aguas-de-reposo",
+ "nombre": "Aguas de reposo",
+ "orden": 53,
+ "coleccion": "Escenas de la Biblia",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "mar",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-aguas-de-reposo",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5027,
+   "y": 0.8095,
+   "w": 0.8351,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "newsreader",
+   "peso": 300,
+   "tam": 0.1014,
+   "espaciado": -0.035,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#12323e",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5311,
+   "y": 0.8737,
+   "w": 0.8838,
+   "rot": 0,
+   "texto": "Junto a aguas de reposo me pastoreará",
+   "familia": "newsreader",
+   "peso": 380,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#12323e",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5311,
+   "y": 0.9,
+   "w": 0.8838,
+   "rot": 0,
+   "texto": "Salmo 23:2",
+   "familia": "newsreader",
+   "peso": 380,
+   "tam": 0.0203,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#12323e",
+   "opacidad": 0.7
+  }
+ ]
+}

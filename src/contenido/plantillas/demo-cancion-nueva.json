@@ -1,0 +1,113 @@
+{
+ "id": "demo-cancion-nueva",
+ "nombre": "Canción nueva",
+ "orden": 87,
+ "coleccion": "Escrito está",
+ "contra": "tono1",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "salvia",
+  "liso": 2
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-cancion-nueva",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5236,
+   "y": 0.0895,
+   "w": 0.8986,
+   "rot": 0,
+   "texto": "Cantad a Jehová\ncanción nueva",
+   "familia": "ibarra-real-nova",
+   "peso": 560,
+   "tam": 0.0568,
+   "espaciado": -0.02,
+   "interlinea": 1,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#1f3a2d"
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4757,
+   "y": 0.0667,
+   "w": 0.8973,
+   "rot": 0,
+   "texto": "Salmo 98:1",
+   "familia": "ibarra-real-nova",
+   "peso": 500,
+   "tam": 0.0203,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#1f3a2d",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4973,
+   "y": 0.8581,
+   "w": 0.8459,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "ibarra-real-nova",
+   "peso": 560,
+   "tam": 0.1149,
+   "espaciado": -0.025,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#1f3a2d",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5257,
+   "y": 0.9295,
+   "w": 0.8946,
+   "rot": 0,
+   "texto": "La melodía del Salterio de Ginebra, 1551",
+   "familia": "ibarra-real-nova",
+   "peso": 500,
+   "tam": 0.0203,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "izq",
+   "color": "#1f3a2d",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.4743,
+   "y": 0.9295,
+   "w": 0.8946,
+   "rot": 0,
+   "texto": "2027",
+   "familia": "ibarra-real-nova",
+   "peso": 500,
+   "tam": 0.0203,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#1f3a2d",
+   "cursiva": true
+  }
+ ]
+}

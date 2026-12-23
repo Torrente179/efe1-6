@@ -34,7 +34,8 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 | `src/app/anio/motor.js` | El año 2027 que baja de año a mes, semana y día, y las páginas fijas de la agenda. |
 | `src/app/tres-pasos/papel-motor.js` | Paso de una hoja a otra (un fundido, sin papel que se doble ni esquinas que se levanten), encuadernación y agenda que se hojea. |
 | `src/app/tres-pasos/editor.js` | Mesa de trabajo: plantillas, formas, textos, imágenes, capas y pliegos. |
-| `src/app/tres-pasos/mesa-luz.js` | Superficie y luz de la mesa (WebGL). Se carga desde el paso 2 y se queda quieta cuando no hay movimiento. |
+| `src/app/tres-pasos/contraportada.js` | Diseños para empezar la contraportada, que se edita en la mesa como la portada. Su color es el de la tapa de atrás y el lomo. La sombra de olivo (`public/atras/`) la dibuja `motor/mesa/olivo.py`. |
+| `src/app/tres-pasos/mesa-luz.js`, `public/mesa/`, `motor/mesa/roble.py` | Superficie y luz de la mesa (WebGL). Se carga desde el paso 2 y se queda quieta cuando no hay movimiento. El roble es una imagen a escala real que genera `roble.py` (Python con numpy, scipy y pillow; semilla 34) y que aquí se ilumina según la hora; sin tarjeta gráfica queda de fondo. |
 | `src/app/tres-pasos/catalogo.js` | Familias y búsqueda de la bandeja de plantillas. |
 | `src/app/tres-pasos/tres-pasos.js` | Une todo lo anterior y guarda el estado del diseño. |
 | `src/pages/avanzado.astro` y `src/app/avanzado/` | Modo avanzado: lleva la portada de la mesa de trabajo a un editor de maquetación completo. |
@@ -55,4 +56,4 @@ PACA_MODO=prueba PACA_PANEL_CLAVE="una clave larga" npm run preview
 
 - Pedido y pago: funcionan en modo de prueba. Para vender faltan la pasarela, pegar la regla CORS en el bucket de R2 y poner sus variables en Vercel (ver `src/servidor/LEEME.md`; `npm run r2:cors` la comprueba), el correo, el precio definitivo y la política de datos.
 - PDF de imprenta: se generan desde el panel con el diálogo de impresión de Chrome. Falta ajustarlos a lo que pida la imprenta y, si hace falta, generarlos sin intervención.
-- Los textos bíblicos son de Reina-Valera 1909 y hay que cotejarlos con la fuente antes de publicar.
+- Los textos bíblicos de `versiculos.json` y de las plantillas son de Reina-Valera 1909 y hay que cotejarlos con la fuente antes de publicar. La Biblia completa de la mesa (`public/biblia/`) sale de fuentes publicadas: mira su `LEEME.md`.

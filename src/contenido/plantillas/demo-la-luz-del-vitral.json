@@ -1,0 +1,63 @@
+{
+ "id": "demo-la-luz-del-vitral",
+ "nombre": "La luz del vitral",
+ "orden": 72,
+ "coleccion": "Tesoros de la Palabra",
+ "contra": "tono3",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 4
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-la-luz-del-vitral",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.502,
+   "y": 0.8678,
+   "w": 0.8446,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "unna",
+   "peso": 400,
+   "tam": 0.0703,
+   "espaciado": -0.015,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f6e8cf",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.475,
+   "y": 0.911,
+   "w": 0.8959,
+   "rot": 0,
+   "texto": "Yo soy la luz del mundo. Juan 8:12",
+   "familia": "unna",
+   "peso": 400,
+   "tam": 0.0236,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "der",
+   "color": "#f6e8cf",
+   "opacidad": 0.85
+  }
+ ]
+}

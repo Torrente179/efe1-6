@@ -79,6 +79,8 @@ body { margin: 0; background: #e6e2d8; }
 .imp-pertenece .pp-verso { font-size: 5.62mm; line-height: 1.4; }
 .imp-pertenece .pp-ref { font-size: 4.44mm; color: #55544f; }
 .imp-pertenece .pp-pie { position: absolute; left: 16.28mm; right: 16.28mm; bottom: 13.32mm; display: flex; justify-content: space-between; font-size: 4.14mm; color: #55544f; }
+/* Créditos de las versiones de la Biblia: la Nueva Biblia Viva exige su aviso en esta página */
+.imp-pertenece .pp-biblias { position: absolute; left: 16.28mm; right: 16.28mm; bottom: 21mm; font-size: 2.2mm; line-height: 1.4; color: #55544f; }
 
 /* ---------- Pliego de tapa y máscara de lámina ---------- */
 /* El pliego (la cubierta extendida) va centrado en la hoja; alrededor queda el margen de las marcas */

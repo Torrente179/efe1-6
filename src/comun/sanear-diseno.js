@@ -9,7 +9,8 @@
 // cliente se guarda como imagen de píxeles), así que un elemento así se descarta sin mirarlo.
 // Todo el saneo es de coste lineal con el tamaño de lo que llega.
 // La parte física viaja con el diseño: `materiales` (objeto del catálogo), `lomo` (el texto del
-// lomo; '' = automático) y `contra` (color de la contratapa como ficha de la paleta).
+// lomo; '' = automático) y `contra` (color de la contraportada y del lomo: ficha de la paleta o
+// #rrggbb).
 
 import { normalizarMateriales } from './materiales.js';
 
@@ -23,8 +24,9 @@ const CLAVE_RETOQUE = /^(?:m(?:[0-9]|1[01])|s\d{4}-\d{2}-\d{2})$/;
 const CLAVE_AVANZADO = /^(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))$/;
 const FICHAS_CONTRA = ['tono0', 'tono1', 'tono2', 'tono3', 'tono4', 'fondo', 'acento'];
 const ARCHIVO_AVANZADO = /^avanzado-(?:portada|paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.(?:png|pdf|designcraft)$/;
-const SUPERFICIES = ['portada', 'paginas', 'mes', 'dia', 'notas'];
+const SUPERFICIES = ['portada', 'contraportada', 'paginas', 'mes', 'dia', 'notas'];
 const TIPOS = ['texto', 'forma', 'imagen', 'versiculo', 'modulo', 'lienzo', 'letras'];
+const PASAJE = /^[A-Z0-9]{3}\.\d{1,3}\.\d{1,3}(?:-\d{1,3})?$/;
 const MOTOR = /^[a-z]+(?:\.[a-z]+)?$/;
 const MAX_ELEMENTOS = 600;
 const MAX_CLAVES_RETOQUE = 80;
@@ -55,7 +57,7 @@ const NUMEROS = [
   ['mosaico', 0, 2], ['ancho', 25, 200]
 ];
 const NOMBRES = ['id', 'forma', 'estilo', 'familia', 'peso', 'modulo', 'alin', 'mascara', 'grupo', 'ligado'];
-const LOGICOS = ['mayus', 'vx', 'vy', 'oculto', 'bloqueado'];
+const LOGICOS = ['mayus', 'cursiva', 'seco', 'vx', 'vy', 'oculto', 'bloqueado'];
 
 const fracciones = (v, n) => (Array.isArray(v) && v.length === n && v.every((x) => typeof x === 'number' && Number.isFinite(x)) ? v.map((x) => Math.min(1, Math.max(0, x))) : undefined);
 const idArte = (v) => (typeof v === 'string' && ID_ARTE.test(v) ? v : undefined);
@@ -95,6 +97,10 @@ function elemento(e) {
   for (const k of LOGICOS) pon(k, logico(e[k]));
   pon('texto', texto(e.texto, 4000));
   pon('ref', texto(e.ref, 160));
+  if (e.tipo === 'versiculo') {
+    pon('version', nombre(e.version));
+    if (typeof e.pasaje === 'string' && PASAJE.test(e.pasaje)) s.pasaje = e.pasaje;
+  }
   pon('color', color(e.color));
   pon('color2', color(e.color2));
   // El peso de un texto de plantilla puede ser un número (100–1000)
@@ -125,13 +131,15 @@ function elemento(e) {
     if (!tieneAsset && !tieneSrc && !arte) return null;
     if (tieneAsset) s.assetId = e.assetId;
     if (tieneSrc) s.src = e.src;
-    if (arte) {
-      s.arte = arte;
+    if (arte) s.arte = arte;
+    // Las fotos del cliente también se reencuadran y se ajustan. Su recorte solo vale con la proporción
+    // de la foto entera (`ar`): sin ella no se sabe qué región es
+    if (arte || s.ar > 0) {
       pon('recorte', fracciones(e.recorte, 4));
       pon('encuadre', fracciones(e.encuadre, 2));
-      pon('filtro', filtro(e.filtro));
-      pon('ajustes', ajustes(e.ajustes));
     }
+    pon('filtro', filtro(e.filtro));
+    pon('ajustes', ajustes(e.ajustes));
   }
   return s;
 }
@@ -250,7 +258,7 @@ export function sanearDiseno(diseno) {
     materiales,
     // El texto del lomo viene suelto ('' = automático) o, en diseños anteriores, dentro del modelo
     lomo: typeof d.lomo === 'string' ? textoLinea(d.lomo, 60) : modelo.lomo,
-    contra: FICHAS_CONTRA.includes(d.contra) ? d.contra : 'tono4',
+    contra: FICHAS_CONTRA.includes(d.contra) ? d.contra : hex(d.contra) || 'tono4',
     estado: {
       nombre: texto(e.nombre, 60) || '',
       motivo: nombre(e.motivo) || '',

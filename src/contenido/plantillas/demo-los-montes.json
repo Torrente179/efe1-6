@@ -1,0 +1,62 @@
+{
+ "id": "demo-los-montes",
+ "nombre": "Los montes",
+ "orden": 15,
+ "coleccion": "Colección Efe1:6",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "arcilla",
+  "liso": 5
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "nm-113346",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0.008,
+    0.008,
+    0.8473,
+    0.984
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.6019,
+   "w": 0.8784,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "libre-caslon-display",
+   "peso": 400,
+   "tam": 0.1162,
+   "espaciado": -0.012,
+   "interlinea": 1,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f2ece0",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.6638,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Alzaré mis ojos a los montes",
+   "familia": "newsreader",
+   "peso": 400,
+   "tam": 0.027,
+   "espaciado": 0.005,
+   "interlinea": 1.3,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#ece6da",
+   "cursiva": true
+  }
+ ]
+}

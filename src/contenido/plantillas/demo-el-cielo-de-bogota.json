@@ -1,0 +1,78 @@
+{
+ "id": "demo-el-cielo-de-bogota",
+ "nombre": "El cielo de Bogotá",
+ "orden": 93,
+ "coleccion": "Cuadros y cielos",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-el-cielo-de-bogota",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.7909,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0797,
+   "espaciado": -0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f3e6c6",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8451,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Los cielos cuentan la gloria de Dios. Salmo 19:1",
+   "familia": "sorts-mill-goudy",
+   "peso": 400,
+   "tam": 0.0257,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f3e6c6",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8964,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "El cielo de Bogotá, 1 de enero de 2027, 00:00",
+   "familia": "fragment-mono",
+   "peso": 400,
+   "tam": 0.0162,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#a9c0d2"
+  }
+ ]
+}

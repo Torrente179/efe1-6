@@ -206,6 +206,6 @@
       { "id": "negro", "nombre": "Negro", "hex": "#222225" },
       { "id": "crudo", "nombre": "Crudo natural", "hex": "#dfd5c3" }
     ],
-    "laminaDorada": { "suplemento": 14000, "precio": 14000, "nombre": "Lámina dorada en portada" }
+    "laminaDorada": { "suplemento": 14000, "precio": 14000, "nombre": "Lámina dorada" }
   }
 }

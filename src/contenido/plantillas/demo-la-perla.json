@@ -1,0 +1,79 @@
+{
+ "id": "demo-la-perla",
+ "nombre": "La perla",
+ "orden": 60,
+ "coleccion": "Tesoros de la Palabra",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "bosque",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-la-perla",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8225,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "italiana",
+   "peso": 400,
+   "tam": 0.0757,
+   "espaciado": 0.005,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f1ebdc",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8726,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Una preciosa perla",
+   "familia": "newsreader",
+   "peso": 360,
+   "tam": 0.023,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f1ebdc",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.8953,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Mateo 13:46",
+   "familia": "newsreader",
+   "peso": 360,
+   "tam": 0.0182,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f1ebdc",
+   "opacidad": 0.72
+  }
+ ]
+}

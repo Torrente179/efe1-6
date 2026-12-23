@@ -1,0 +1,79 @@
+{
+ "id": "demo-el-ruedo-del-manto",
+ "nombre": "El ruedo del manto",
+ "orden": 74,
+ "coleccion": "Tesoros de la Palabra",
+ "fondo": {
+  "motivo": "liso",
+  "paleta": "noche",
+  "liso": 0
+ },
+ "elementos": [
+  {
+   "tipo": "imagen",
+   "arte": "efe-p-el-ruedo-del-manto",
+   "x": 0.5,
+   "y": 0.5,
+   "w": 1.0489,
+   "h": 1.4889,
+   "recorte": [
+    0,
+    0,
+    1,
+    1
+   ]
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.305,
+   "w": 0.8405,
+   "rot": 0,
+   "texto": "Sara",
+   "familia": "marcellus",
+   "peso": 400,
+   "tam": 0.0905,
+   "espaciado": -0.01,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f0ddb4",
+   "ligado": "nombre",
+   "ajustar": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.3633,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Una campanilla de oro y una granada",
+   "familia": "eb-garamond",
+   "peso": 400,
+   "tam": 0.0236,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f0ddb4",
+   "cursiva": true
+  },
+  {
+   "tipo": "texto",
+   "x": 0.5,
+   "y": 0.389,
+   "w": 0.9459,
+   "rot": 0,
+   "texto": "Éxodo 28:34",
+   "familia": "eb-garamond",
+   "peso": 400,
+   "tam": 0.0189,
+   "espaciado": 0,
+   "interlinea": 1.2,
+   "mayus": false,
+   "alin": "centro",
+   "color": "#f0ddb4",
+   "opacidad": 0.8
+  }
+ ]
+}

@@ -6,6 +6,7 @@
 
 import { pintarElementos, FORMAS, inicialesPliego, inicialesPaginas } from '../tres-pasos/editor.js';
 import { ANCHO_PT, ALTO_PT, mm } from './pagina.js';
+import { entreComillas } from '../../comun/biblia.js';
 import datosAgenda from '../../contenido/agenda.json';
 
 const ORO_PLANO = '#c9993a';
@@ -190,6 +191,25 @@ async function resolverMapaActivos(lista, ctxActivos) {
   return mapa;
 }
 
+// La región que el cliente dejó a la vista al acomodar su foto en el marco. En el modo avanzado la imagen
+// llega ya recortada; sin reencuadre pasa entera, como siempre
+async function recortarImagen(src, el) {
+  const r = el.recorte;
+  if (!src || !Array.isArray(r) || r.length !== 4 || !(el.ar > 0)) return src;
+  try {
+    const img = await imagenDeGuia(src);
+    const w = Math.max(1, Math.round(r[2] * img.naturalWidth));
+    const h = Math.max(1, Math.round(r[3] * img.naturalHeight));
+    const lienzo = document.createElement('canvas');
+    lienzo.width = w;
+    lienzo.height = h;
+    lienzo.getContext('2d').drawImage(img, r[0] * img.naturalWidth, r[1] * img.naturalHeight, w, h, 0, 0, w, h);
+    return /^data:image\/png/.test(src) ? lienzo.toDataURL('image/png') : lienzo.toDataURL('image/jpeg', 0.95);
+  } catch {
+    return src;
+  }
+}
+
 async function srcAImagenData(urlOSrc) {
   if (typeof urlOSrc !== 'string' || !urlOSrc) return '';
   if (urlOSrc.startsWith('data:image/')) return urlOSrc;
@@ -258,7 +278,7 @@ export async function describirSuperficie(elementos, contexto, opciones = {}) {
         salida.push({ tipo: 'forma', nombre: s.nombre, svg: s.svg, cx: n2(base.cx + dx), cy: n2(base.cy + dy), degradado: s.degradado, opacidad: base.opacidad, sombra: base.sombra });
       } else if (el.tipo === 'imagen') {
         const origen = (el.assetId && activos[el.assetId]) || el.src || '';
-        const dataSrc = await srcAImagenData(origen);
+        const dataSrc = await recortarImagen(await srcAImagenData(origen), el);
         if (!dataSrc) continue;
         const cs = nodo.firstElementChild ? getComputedStyle(nodo.firstElementChild) : { boxShadow: '' };
         const m = /(-?[\d.]+)px$/.exec(cs.boxShadow || '');
@@ -309,7 +329,7 @@ async function imagenDeGuia(src) {
 async function dibujarLibre(g, el, w, h, color) {
   if (el.tipo === 'imagen') {
     if (!SRC_IMAGEN.test(el.src || '')) { g.strokeRect(-w / 2, -h / 2, w, h); return; }
-    const img = await imagenDeGuia(el.src);
+    const img = await imagenDeGuia(await recortarImagen(el.src, el));
     const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
     const sw = w / k;
     const sh = h / k;
@@ -403,7 +423,7 @@ export async function generarGuiaCalendarioBlob(seccion, elementos, opciones = {
     }
 
     if (el.tipo === 'texto' || el.tipo === 'versiculo') {
-      let tx = el.tipo === 'versiculo' ? `«${el.texto || ''}»` : String(el.texto || '');
+      let tx = el.tipo === 'versiculo' ? entreComillas(el) : String(el.texto || '');
       if (el.ligado === 'agenda') tx = `Agenda de ${nombreCliente}`;
       else if (tx === 'Enero') tx = MESES[mesIdx];
       else if (tx === '2027') tx = String(anio);

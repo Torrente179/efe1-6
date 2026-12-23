@@ -9,7 +9,9 @@ falta tocar el código. Después, ejecuta `npm run build` (o `npm run dev` para 
 | `plantillas/<id>.json` | Una plantilla de portada por archivo. |
 | `plantillas/retiradas/` | Plantillas que ya no se ofrecen. El sitio solo lee `plantillas/*.json`, así que lo que está aquí no sale en la mesa; se guardan por si vuelven. |
 | `demos.json` | Las agendas terminadas del paso 2: plantilla de portada, materiales y pliegos de dentro de cada una. Cada `portada` tiene que ser una plantilla de `plantillas/`. |
-| `versiculos.json` | La lista de versículos. |
+| `versiculos.json` | Los versículos del módulo «Versículo del mes» y de las ideas de la contraportada. |
+| `biblia.json` | Los 66 libros en español y en inglés, con sus capítulos y las abreviaturas que entiende el buscador de la pestaña «Biblia». |
+| `biblia-versiones.json` | Las versiones de la Biblia que se ofrecen, con sus comillas, su licencia y el aviso que hay que imprimir. Los textos están en `public/biblia/`; para añadir una, mira su `LEEME.md`. |
 | `calendario-2027.json` | Festivos de Colombia de 2027 (fecha, nombre que se imprime y nombre oficial), fechas cristianas de la página del año y versículo de cada mes. |
 | `paletas.json` | Las paletas de color. |
 | `tipografias.json` | Las letras que se pueden elegir. |
@@ -94,6 +96,15 @@ Una imagen de una obra del catálogo (`arte/obras.json`) se escribe así:
 - `mosaico`: la región se repite como tesela de ese ancho (fracción del ancho de la portada).
 
 En un texto, `peso` puede ser un número (100–1000), `ancho` es el ancho de la letra en % (en las familias que lo admiten), `halo` es `{ "color", "r" }` (un resplandor de radio `r`) y `rellenoArte` (`{ "arte", "encuadre"?, "escala"? }`) rellena las letras con una obra.
+Con `"cursiva": true` sale la cursiva verdadera de la letra; la familia tiene que pedirla en `tipografias.json` (`google` con el eje `ital`).
+
+### Grabado en seco
+
+En una tapa de tela o cuero, un elemento con `"seco": true` se hunde en el material sin lámina: se ve por la sombra, no por el brillo. El resto del diseño sigue en lámina. Así están hechas `demo-herencia` y `demo-salmo-23`. En la página de imprenta la máscara sale en dos hojas, una para la lámina y otra para el golpe en seco, porque son dos planchas. En una tapa impresa `seco` no hace nada.
+
+### Imágenes que llegan al borde
+
+Una imagen sin girar que toca el borde de la portada se prolonga en espejo sobre la vuelta de la tapa. Conviene que sobresalga unos 3 mm (`"w": 1.0489, "h": 1.4889` centrada) y que el `recorte` no incluya el filo del cuadro.
 
 ## El catálogo de obras
 
@@ -114,7 +125,7 @@ Añade una línea al final de la lista de `versiculos.json`, con la referencia y
 { "ref": "Libro 0:0", "texto": "Texto del versículo." }
 ```
 
-- Añádelos al final.
+- Añádelos al final. En la mesa, el cliente escoge de la Biblia completa y no de esta lista.
 - El módulo «Versículo del mes» de las páginas busca por referencia el versículo de cada mes en `calendario-2027.json` (`versiculosPorMes`, de enero a diciembre). Para cambiar el de un mes, escribe ahí una referencia que exista en esta lista.
 - Las plantillas guardan su propio texto del versículo. Cambiarlo aquí no cambia las plantillas.
 
@@ -234,8 +245,16 @@ Para otro año hay que hacer un archivo nuevo con sus fechas y cambiar las impor
 
 ## Colección Efe1:6 y fotos en el propio sitio
 
-- Las portadas del paso 2 son las plantillas `demo-*.json`. Cinco van estampadas en oro sobre tela o cuero
-  (los `materiales` están en `demos.json`): sus dibujos son las formas `demo-*.svg`, del tamaño de la portada.
+- Las portadas del paso 2 son plantillas `demo-*.json`; cuál lleva cada agenda y con qué `materiales` está en `demos.json`.
+  Las que están pensadas para cuero (`demo-herencia`, `demo-salmo-23`) usan lámina y grabado en seco.
+- La familia Efe1:6 tiene cinco colecciones más: «Escenas de la Biblia», «Tesoros de la Palabra», «Escrito está» y
+  «Cuadros y cielos» (las 51 portadas del 23 de diciembre de 2026) y, al final, «Primeras portadas»: las `demo-*` más
+  antiguas (Cumbre, Olivo…), con sus dibujos `demo-*.svg` del tamaño de la portada. `demo-cumbre` es además la portada
+  de la primera pantalla.
+- Una plantilla puede llevar `"contra"`: el color del lomo y de la contratapa, como ficha de su paleta (`tono0` a
+  `tono4`, `fondo` o `acento`; sin él, `fondo`). En esas 51 sigue a la imagen: si la cambias, revisa paleta y `contra`.
+- `arte/taller.json` son las imágenes hechas para estas portadas: texturas, imágenes 3D propias y fotos CC0 o de dominio
+  público retocadas, cada una con su crédito. Van como obra local, con una maestra de 2100 × 2980.
 - Una forma con `"calada": true` es un dibujo de líneas: en tela y cuero se estampa aunque tenga un texto encima.
 - Una obra con `"fuente": { "tipo": "local" }` se sirve desde `public/arte-local/<id>/` (`mini.jpg`, `pantalla.jpg`,
   `maestra.jpg` y, con `"media": true`, `media.webp`), sin depender de ningún museo.

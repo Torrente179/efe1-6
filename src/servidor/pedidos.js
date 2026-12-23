@@ -57,7 +57,7 @@ const PATRON_ACTIVO_IMAGEN = /^activo-(img_[a-f0-9]{16,40})\.(jpg|png|webp)$/;
 // Artes de sección del interior. La portada del modo avanzado no va aquí: tiene sus nombres fijos.
 const PATRON_ARTE_AVANZADO = /^avanzado-(paginas|mes|dia|notas|m(?:[0-9]|1[01]))\.(png|pdf|designcraft)$/;
 const SHA256_BASE64 = /^[A-Za-z0-9+/]{43}=$/;
-const SUPERFICIES = ['portada', 'paginas', 'mes', 'dia', 'notas'];
+const SUPERFICIES = ['portada', 'contraportada', 'paginas', 'mes', 'dia', 'notas'];
 
 // Topes por pedido, para que una ficha no sirva para llenar el almacén
 const MAX_ACTIVOS = 200;

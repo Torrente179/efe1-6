@@ -10,6 +10,7 @@ import {
 } from '../avanzado/traspaso.js';
 import { materia, mezclarHex } from './materia.js';
 import { disenoLlevaOro, elementosDePliego } from '../../comun/materiales.js';
+import { muestraVersiculo, resumirCitas, versiculosDe } from '../../comun/biblia.js';
 import { componerAgenda } from '../imprenta/componer.js';
 import ajustesAgenda from '../../contenido/agenda.json';
 import DEMOS from '../../contenido/demos.json';
@@ -35,6 +36,7 @@ const MUESTRAS = [NOMBRE_MUESTRA, 'Mateo', 'Familia Rojas', 'Lucía', 'Daniel', 
 const HOJA = { nombre: 0, demos: 1, mesa: 2, agenda: 3 };
 const ALMACEN = 'paca-tres-pasos-v2';
 const PLIEGOS = ['mes', 'dia', 'notas'];
+const CON_LISTA = ['contraportada', 'paginas', ...PLIEGOS];   // lo que el modelo guarda además de la portada
 const sonido = crearSonido();
 
 const [mPapel, mAnio, mEditor] = await Promise.all([
@@ -164,6 +166,8 @@ const modelo = mEditor
   ? (leerModelo() || { portada: portadaInicial(), paginas: mEditor.inicialesPaginas() })
   : { portada: null, paginas: null };
 if (mEditor?.inicialesPliego) for (const id of PLIEGOS) if (!Array.isArray(modelo[id])) modelo[id] = mEditor.inicialesPliego(id);
+// La contraportada empieza lisa, del color que lleve el lomo
+if (!Array.isArray(modelo.contraportada)) modelo.contraportada = [];
 // Retoques por página (lo que se añade a un mes o a una semana concretos) y páginas donde la
 // plantilla común se oculta. Los escribe el editor y viajan con el modelo.
 const esObjeto = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -186,7 +190,7 @@ let antesPendiente = null;
 try { antesPendiente = JSON.parse(localStorage.getItem(ALMACEN_ANTES) || 'null'); } catch {}
 if (mEditor && esObjeto(antesPendiente) && esObjeto(antesPendiente.modelo)) {
   const A = antesPendiente;
-  for (const k of ['portada', 'paginas', ...PLIEGOS]) if (Array.isArray(A.modelo[k])) modelo[k] = A.modelo[k];
+  for (const k of ['portada', ...CON_LISTA]) if (Array.isArray(A.modelo[k])) modelo[k] = A.modelo[k];
   modelo.inicio = A.inicio;
   ponerFondo(A.fondo);
   paletaElegida = !!A.paletaElegida;
@@ -578,6 +582,7 @@ function asegurarEditor() {
   editor = mEditor.crearEditor({
     contenedor: $('#editor'),
     portada: { fondo: fondoEditor, elementos: modelo.portada },
+    contraportada: { elementos: modelo.contraportada },
     paginas: { elementos: modelo.paginas },
     pliegos: Object.fromEntries(PLIEGOS.filter((id) => modelo[id]).map((id) => [id, { elementos: modelo[id] }])),
     retoques: modelo.retoques,
@@ -593,7 +598,8 @@ function asegurarEditor() {
       if (superficie === 'portada') portadaPropia();
       guardarModelo();
       pintarEdicion();
-      if (superficie === 'portada') { pintarCapas(); pintarMateria(); }
+      if (superficie === 'portada') pintarCapas();
+      if (superficie === 'portada' || superficie === 'contraportada') pintarMateria();   // puede cambiar la lámina, y con ella el precio
     },
     alEditarLigado(claveLigada, texto) {
       if (claveLigada !== 'nombre') return;
@@ -1003,6 +1009,15 @@ async function precalentar() {
   if (activa === HOJA.agenda) fotoDelAnio();
 }
 
+// Dos planchas: la de la lámina y, si el diseño lleva algo grabado en seco, la del golpe en seco
+async function planchas(rasterizar, elementos, estampa, ctx) {
+  const enSeco = estampa.tipo === 'relieve' ? [] : elementos.filter((e) => e.seco);
+  return {
+    imagen: await rasterizar(enSeco.length ? elementos.filter((e) => !e.seco) : elementos, ctx),
+    seco: enSeco.length ? await rasterizar(enSeco, ctx) : null
+  };
+}
+
 // La portada como imagen: la estampa o la imprime la agenda 3D del paso «Tu agenda». En tela o
 // cuero va sola, sin fondo, y quien la recibe la convierte en estampado; impresa, va con su fondo.
 let fotoTapa = { firma: '', promesa: null };
@@ -1014,7 +1029,7 @@ function imagenPortada() {
     const promesa = (async () => {
       if (avanzada?.url) return { tipo: 'impresa', imagen: await (await fetch(avanzada.url)).blob() };
       const { rasterizarPortada } = await import('../agenda3d/rasterizar.js');
-      if (estampa) return { tipo: 'estampada', estampa, imagen: await rasterizarPortada(elementos, contexto(vistaTapa)) };
+      if (estampa) return { tipo: 'estampada', estampa, ...await planchas(rasterizarPortada, elementos, estampa, contexto(vistaTapa)) };
       const fondo = document.createElement('canvas');
       pintarFondo(fondo, {}, { ancho: 296, alto: 420, dpr: 4 });
       return { tipo: 'impresa', imagen: await rasterizarPortada(elementos, contexto(vistaTapa), fondo) };
@@ -1023,6 +1038,26 @@ function imagenPortada() {
     promesa.catch(() => { if (fotoTapa.promesa === promesa) fotoTapa = { firma: '', promesa: null }; });
   }
   return fotoTapa.promesa;
+}
+
+// La contraportada, igual: sola y sin fondo, para ponerla sobre su color o estamparla. null si va lisa
+let fotoAtras = { firma: '', promesa: null };
+function imagenContraportada() {
+  const elementos = (modelo.contraportada || []).filter((e) => !e.oculto);
+  if (!elementos.length) return Promise.resolve(null);
+  const estampa = avanzada?.url ? null : materia.estampa();
+  const sobre = fisicoDe(paletaDe(estado.paleta)).contra;
+  const firma = JSON.stringify([estampa, sobre, estado.paleta, nombreActivo(), contexto().cita, elementos]);
+  if (fotoAtras.firma !== firma) {
+    const promesa = import('../agenda3d/rasterizar.js').then(async ({ rasterizarPortada }) => {
+      const { estampa: _, ...ctx } = contexto(vistaTapa);
+      if (estampa) return { tipo: 'estampada', ...await planchas(rasterizarPortada, elementos, estampa, { ...ctx, sobre, estampa }) };
+      return { tipo: 'impresa', imagen: await rasterizarPortada(elementos, { ...ctx, sobre }) };
+    });
+    fotoAtras = { firma, promesa };
+    promesa.catch(() => { if (fotoAtras.promesa === promesa) fotoAtras = { firma: '', promesa: null }; });
+  }
+  return fotoAtras.promesa;
 }
 
 // Papel de las guardas como imagen, para la agenda 3D: el mismo dibujo tenue sobre un tono de la paleta
@@ -1050,7 +1085,7 @@ if (mPapel?.crearEncuadernacion) {
   if (enc.abrir) {
     const cajaFinal = $('#h-agenda .hoja-int');
     enc = conAgenda3d(enc, {
-      contenedor: $('#encuadernacion'), hoja: $('#h-agenda'), paginas: prepararPaginas, portada: imagenPortada, guarda: imagenGuarda, sonido, rotular: rotularAgenda, enTurno: () => activa === HOJA.agenda
+      contenedor: $('#encuadernacion'), hoja: $('#h-agenda'), paginas: prepararPaginas, portada: imagenPortada, contraportada: imagenContraportada, guarda: imagenGuarda, sonido, rotular: rotularAgenda, enTurno: () => activa === HOJA.agenda
     });
     $('#hojear').hidden = false;
     $('#hojear').addEventListener('click', () => enc.abrir());
@@ -1127,7 +1162,7 @@ function prepararVecinas() {
 // ¿Hay a la vista una portada que siga al puntero? (los libros de los pasos 1 y 2 y la agenda cerrada)
 const portadaALaVista = () => aLaVista(HOJA.nombre) || aLaVista(HOJA.demos) || (aLaVista(HOJA.agenda) && enc?.modo !== '3d' && !enc?.estado?.().abierta);
 
-// ---------- Parte física: materiales, lomo y contratapa ----------
+// ---------- Parte física: materiales, lomo y contraportada ----------
 // Los materiales se eligen en la mesa de trabajo y viven en materia.js. Aquí solo se reflejan:
 // en los libros de los pasos 1 y 2, en la agenda encuadernada, en el precio y en el resumen.
 const esHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
@@ -1137,15 +1172,16 @@ const html = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '
 // Ceja de la tapa sobre el bloque de hojas, en píxeles de pantalla: la pasta flexible va al ras
 const CEJA = { libro: 3.5, argolla: 2, flexible: 0 };
 
-// Color de una ficha de la paleta: 'tono0'…'tono4', 'fondo' o 'acento'
+// Color de una ficha de la paleta ('tono0'…'tono4', 'fondo' o 'acento') o uno propio, ya en #rrggbb
 function fichaHex(ficha, P) {
+  if (esHex(ficha)) return ficha;
   if (ficha === 'fondo') return P.hex.fondo;
   if (ficha === 'acento') return P.hex.acento;
   const m = /^tono([0-4])$/.exec(ficha || '');
   return P.hex.tonos[m ? Number(m[1]) : 4];
 }
 
-// ¿Lleva lámina dorada la portada? Lo decide la misma función que usa el pedido para el precio
+// ¿Lleva lámina dorada alguna de las dos tapas? Lo decide la misma función que usa el pedido para el precio
 function llevaOro() {
   return disenoLlevaOro({
     materiales: materia.materiales(), modelo, estado,
@@ -1155,8 +1191,8 @@ function llevaOro() {
 }
 
 // Lo que un libro enseña de la parte física, con los colores de una paleta. Sigue las reglas de
-// la mesa de trabajo (partes.js): el lomo y la contratapa van del color elegido para la
-// contratapa o, en tela y cuero, del color del material; la cinta y el elástico comparten tono.
+// la mesa de trabajo (partes.js): el lomo y la contraportada van del color elegido para la
+// contraportada o, en tela y cuero, del color del material; la cinta y el elástico comparten tono.
 function fisicoDe(P) {
   const info = materia.info();
   const estampa = materia.estampa();
@@ -1268,7 +1304,7 @@ function pintarPrecio(F, lamina) {
     <div class="bm-pie"><span class="bm-cuenta">${html(cuenta)}</span><button type="button" class="mini" data-ir="${HOJA.mesa}">Cambiar materiales</button></div>`;
 }
 
-// Pone al día todo lo que depende de los materiales, del lomo y del color de la contratapa.
+// Pone al día todo lo que depende de los materiales, del lomo y del color de la contraportada.
 // Se llama con cada cambio de estado; si nada de lo físico cambió, no toca nada.
 let firmaMateria = '';
 function pintarMateria() {
@@ -1305,7 +1341,7 @@ materia.alCambiar(() => {
 // «Crear mi propio diseño» lo devuelve. Al llegar a la mesa esa copia se olvida: no puede pisar
 // lo que se edite allí.
 const INTERIOR = new Map(datosInterior.map((T) => [T.id, T]));
-const SUPERFICIES_DEMO = ['portada', 'paginas', ...PLIEGOS];
+const SUPERFICIES_DEMO = ['portada', ...CON_LISTA];
 const clonarJson = (v) => JSON.parse(JSON.stringify(v));
 const listaDemos = $('#demos');
 for (const D of DEMOS) {
@@ -1342,7 +1378,8 @@ function elegirDemo(id) {
     });
   }
   editor.aplicarPlantilla(D.portada);
-  for (const [sup, def] of Object.entries(D.interior || {})) {
+  // La contraportada que hubiera es de otro diseño
+  for (const [sup, def] of Object.entries({ contraportada: [], ...D.interior })) {
     const els = SUPERFICIES_DEMO.includes(sup) ? elementosInterior(def) : null;
     if (!els) continue;
     modelo[sup] = els;
@@ -1453,7 +1490,7 @@ function aplicar(directo = false) {
   $('#r-nombre').textContent = estado.nombre || 'Nombre';
   const nf = estado.fechas.length;
   $('#res-nombre').textContent = nombre || 'Sin nombre todavía';
-  $('#res-vers').innerHTML = M.cita ? `${M.cita}<small>«${M.texto}»</small>` : 'Sin versículo en la portada';
+  pintarVersiculos();
   const resFecha = $('#res-fecha');
   resFecha.textContent = nf === 0 ? 'Sin fechas marcadas' : nf === 1 ? fechaLarga(estado.fechas[0].fecha) : `${nf} fechas marcadas`;
   if (nf) {
@@ -1491,13 +1528,29 @@ function aplicar(directo = false) {
   despertar();
 }
 
+function pintarVersiculos() {
+  const M = motivoDe(estado.motivo);
+  const vs = versiculosDe(avanzada ? { ...modelo, portada: null } : modelo, M.cita ? M : null);
+  const dd = $('#res-vers');
+  // Una plantilla puede llevar el suyo escrito como texto suelto: sin ninguno en la lista, la fila se quita en
+  // vez de decir que no hay
+  dd.parentElement.hidden = !vs.length;
+  dd.textContent = resumirCitas(vs) || (vs.length ? 'Con versículo' : '');
+  if (vs.length !== 1) return;
+  const texto = document.createElement('small');
+  texto.textContent = muestraVersiculo(vs[0]);
+  dd.append(texto);
+}
+
 function pintarEdicion() {
+  pintarVersiculos();
   const el = $('#res-edicion');
   if (!modelo.portada) { el.textContent = avanzada ? 'Portada del modo avanzado' : 'Plantilla inicial'; return; }
   const n = modelo.portada.length;
   const mods = modelo.paginas.filter((e) => e.tipo === 'modulo').length;
   if (avanzada) { el.textContent = `Portada del modo avanzado · ${mods} ${mods === 1 ? 'módulo' : 'módulos'} en la semana`; return; }
-  el.textContent = `${n} ${n === 1 ? 'elemento' : 'elementos'} en la portada · ${mods} ${mods === 1 ? 'módulo' : 'módulos'} en la semana`;
+  const atras = modelo.contraportada?.length || 0;
+  el.textContent = `${n} ${n === 1 ? 'elemento' : 'elementos'} en la portada${atras ? ` y ${atras} en la contraportada` : ''} · ${mods} ${mods === 1 ? 'módulo' : 'módulos'} en la semana`;
 }
 
 // ---------- Nombre: la demostración y el campo ----------
@@ -1607,6 +1660,8 @@ $('#en-blanco').addEventListener('click', () => {
     modelo.portada = mEditor.inicialesPortada();
     modelo.inicio = null;
     editor.fijar('portada', modelo.portada);
+    modelo.contraportada = [];
+    editor.fijar('contraportada', []);
     editor.credito?.(null);
     guardarModelo();
   }
@@ -1676,6 +1731,8 @@ $('#reiniciar').addEventListener('click', () => {
     modelo.inicio = INICIO;
     modelo.paginas = mEditor.inicialesPaginas();
     editor.fijar('portada', modelo.portada);
+    modelo.contraportada = [];
+    editor.fijar('contraportada', []);
     editor.credito?.(plantillaInicial ? PORTADA_INICIAL : null);
     editor.fijar('paginas', modelo.paginas);
     if (mEditor.inicialesPliego) for (const id of PLIEGOS) { modelo[id] = mEditor.inicialesPliego(id); editor.fijar(id, modelo[id]); }
@@ -1685,7 +1742,7 @@ $('#reiniciar').addEventListener('click', () => {
     delete modelo.baseOculta;
     guardarModelo();
   }
-  // Vuelven también los materiales de partida, el lomo automático y el color de la contratapa
+  // Vuelven también los materiales de partida, el lomo automático y el color de la contraportada
   materia.reponer(MATERIA_INICIAL, 'reinicio');
   // Empezar de nuevo también deja atrás la portada del modo avanzado
   if (avanzada) {
@@ -1776,7 +1833,7 @@ $('#ir-editor').addEventListener('click', async (ev) => {
       estado: { ...estado, fechas: estado.fechas.map((f) => ({ ...f })) },
       modelo: JSON.parse(JSON.stringify(modelo)),
       contexto: { paleta: ctx.paleta, nombre: ctx.nombre, cita: ctx.cita, fondo: fondoActual(), ...(!avanzada && materia.estampa() ? { estampa: materia.estampa() } : {}) },
-      // Materiales, texto del lomo y color de la contratapa. Los retoques por página
+      // Materiales, texto del lomo y color de la contraportada. Los retoques por página
       // (modelo.retoques y modelo.baseOculta) van dentro del modelo.
       ...materia.paraPedido(),
       ...(Object.keys(artesAvanzados).length ? { artesAvanzados } : {}),
@@ -1860,7 +1917,7 @@ if (fino) {
 }
 
 function imanes(ev) {
-  if (reducido) return;
+  if (reducido || ev.buttons) return;   // con algo en la mano (la mesa), ni se mide ni se mueve ningún botón
   for (const b of $$('.boton.iman')) {
     const r = b.getBoundingClientRect();
     if (!r.width) continue;
@@ -2026,7 +2083,7 @@ async function portadaParaImprenta() {
 // portada, un pliego de páginas (semana, mes, día o notas) o un mes concreto si está retocándolo
 function seccionDeLaMesa() {
   const e = editor?.estado?.();
-  if (!e || e.superficie === 'portada') return 'portada';
+  if (!e || e.superficie === 'portada' || e.superficie === 'contraportada') return 'portada';
   if (/^m([0-9]|1[01])$/.test(e.retoque || '')) return e.retoque;
   return ['paginas', 'mes', 'dia', 'notas'].includes(e.superficie) ? e.superficie : 'portada';
 }
@@ -2073,7 +2130,7 @@ function notaAvanzada(confirmando) {
     titulo: confirmando ? '¿Quitar la portada del modo avanzado?' : 'Portada del modo avanzado',
     texto: confirmando
       ? 'Tu agenda volverá a usar la portada de la mesa de trabajo. La del modo avanzado se borra y no se puede recuperar.'
-      : 'Esta portada la terminaste en el modo avanzado y es la que lleva tu agenda. Para cambiarla, sigue allí. Las páginas se editan aquí, en Páginas.',
+      : 'Esta portada la terminaste en el modo avanzado y es la que lleva tu agenda. Para cambiarla, sigue allí. La contraportada y las páginas se editan aquí.',
     acciones: confirmando
       ? [{ id: 'conservar', texto: 'Conservarla', principal: true }, { id: 'borrar', texto: 'Quitarla' }]
       : [{ id: 'seguir', texto: 'Seguir en el modo avanzado', principal: true }, { id: 'quitar', texto: 'Volver a la portada de la mesa' }],

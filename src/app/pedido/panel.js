@@ -152,7 +152,7 @@ async function abrirPedido(id) {
       `${p.diseno.fechas} fechas marcadas`,
       p.diseno.resumenMateriales ? `Materiales: ${p.diseno.resumenMateriales}` : '',
       p.diseno.lomo ? `Texto del lomo: «${p.diseno.lomo}»` : '',
-      p.diseno.llevaOro ? 'Lleva lámina dorada en la portada' : ''
+      p.diseno.llevaOro ? 'Lleva lámina dorada en la tapa' : ''
     ),
     archivos
   );
