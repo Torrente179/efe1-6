@@ -7,8 +7,8 @@
 //    copiada en un canvas 2D quieto, detrás de todo;
 //  - las sombras van en un canvas de baja resolución que solo se mueve mientras hay aire: al llegar
 //    a la mesa y al pasar el puntero. Después la rama se queda quieta y no se pinta nada.
-// Sin WebGL, o si el navegador lo hace por software, no se carga nada de esto y queda el fondo de
-// editor.css.
+// Sin WebGL, o si el navegador lo hace por software, no se pinta nada de esto y queda el fondo de
+// editor.css. Se carga al acercarse a la mesa (ponerLuz en tres-pasos.js), nunca al abrir la página.
 
 const CLAVE = 'paca-mesa-luz';
 const PISOS = [['piedra', 'Piedra'], ['roble', 'Roble'], ['lino', 'Lino']];
@@ -50,7 +50,7 @@ float nubes(vec2 p){
 
 const SUPERFICIE = `#version 300 es
 precision highp float;
-uniform vec2 uR; uniform float uE; uniform int uPiso; uniform vec3 uSol; uniform vec3 uTinte; uniform float uNoche;
+uniform vec2 uR; uniform float uE; uniform int uPiso; uniform vec3 uSol; uniform vec3 uTinte; uniform float uNoche; uniform float uPie;
 out vec4 sal;
 ${RUIDO}
 // Cada material devuelve el color en rgb y la altura en a (la altura se ilumina aparte)
@@ -150,7 +150,7 @@ vec4 lino(vec2 p){
 }
 vec4 piso(vec2 p){ return uPiso == 0 ? piedra(p) : uPiso == 1 ? roble(p) : lino(p); }
 void main(){
-  vec2 p = vec2(gl_FragCoord.x, uR.y * uE - gl_FragCoord.y) / uE;
+  vec2 p = vec2(gl_FragCoord.x, uPie - gl_FragCoord.y) / uE;   // uPie: dónde acaba la franja que se pinta
   vec4 m = piso(p);
   float e = .8;
   vec2 g = vec2(piso(p + vec2(e, 0.)).a, piso(p + vec2(0., e)).a) - m.a;
@@ -168,7 +168,7 @@ void main(){
   c *= mix(mix(1.075, .90, smoothstep(-.1, .95, lejos)), 1., uNoche);
   // De noche, una lámpara: círculo cálido y el resto en penumbra
   float d = length((p - vec2(.46, .40) * uR) / max(uR.y, 700.));
-  c *= mix(1., mix(1.03, .60, smoothstep(.12, 1.15, d)), uNoche);
+  c *= mix(1., mix(1.04, .66, smoothstep(.12, 1.15, d)), uNoche);
   c *= uTinte;
   c += (azar(gl_FragCoord.xy) - .5) / 255.;
   sal = vec4(c, 1.);
@@ -238,7 +238,7 @@ function solDe(hora) {
     largo: mezclar(1.5, 0.98, suave(0, 0.8, alto)),
     dia, noche,
     // Tinte general de la mesa y color del rayo
-    tinte: [mezclar(1.0, 1.01, calor) * mezclar(1, 0.93, noche), mezclar(1.0, 0.955, calor) * mezclar(1, 0.90, noche), mezclar(1.0, 0.885, calor) * mezclar(1, 0.86, noche)],
+    tinte: [mezclar(1.0, 1.01, calor) * mezclar(1, 0.985, noche), mezclar(1.0, 0.955, calor) * mezclar(1, 0.955, noche), mezclar(1.0, 0.885, calor) * mezclar(1, 0.93, noche)],
     rayo: [1, mezclar(0.985, 0.80, calor), mezclar(0.94, 0.52, calor)]
   };
 }
@@ -260,6 +260,9 @@ export function crearMesaLuz({ paso, raiz, escenario, libro, antesDe }) {
   const sombras = document.createElement('canvas');
   const gl = sombras.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
+  // Algunos navegadores dan WebGL aunque lo hagan con el procesador: ahí no compensa
+  const quien = gl.getExtension('WEBGL_debug_renderer_info');
+  if (quien && !window.__mesaSinGpu && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(quien.UNMASKED_RENDERER_WEBGL))) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return null; }
   const programa = (fragmento) => {
     const p = gl.createProgram();
     for (const [tipo, texto] of [[gl.VERTEX_SHADER, VERTICE], [gl.FRAGMENT_SHADER, fragmento]]) {
@@ -352,25 +355,37 @@ export function crearMesaLuz({ paso, raiz, escenario, libro, antesDe }) {
     gl.uniform1f(P.u('uE'), e);
     gl.uniform3f(P.u('uSol'), sol.x, sol.largo, sol.dia);
   };
-  function dibujarPiso(piso, w, h, e, W, H) {
+  function dibujarPiso(piso, w, h, e, W, H, pie = h) {
     comun(pSuperficie, w, h, e);
     gl.uniform2f(pSuperficie.u('uR'), W, H);
+    gl.uniform1f(pSuperficie.u('uPie'), pie);
     gl.uniform1i(pSuperficie.u('uPiso'), PISOS.findIndex(([k]) => k === piso));
     gl.uniform3fv(pSuperficie.u('uTinte'), sol.tinte);
     gl.uniform1f(pSuperficie.u('uNoche'), sol.noche);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  // fina: al soltar el deslizador; mientras se mueve se pinta a un tercio
+  // fina: al soltar el deslizador; mientras se mueve se pinta a menos de la mitad. La fina va por franjas,
+  // una por cuadro, para que ningún cuadro cargue con toda la mesa
+  let franja = 0;
   function pintarSuperficie(fina = true) {
     if (!E.listo || !E.W) return;
+    cancelAnimationFrame(franja);
     const e = fina ? Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (E.W * E.H))) : 0.4;
     const w = Math.round(E.W * e), h = Math.round(E.H * e);
-    sombras.width = w; sombras.height = h;
-    dibujarPiso(E.piso, w, h, e, E.W, E.H);
-    if (superficie.width !== w || superficie.height !== h) { superficie.width = w; superficie.height = h; }
-    ctx.drawImage(sombras, 0, 0);
-    superficie.classList.add('puesta');
-    pintarSombras();
+    const alto = fina ? Math.max(120, Math.ceil(6e5 / w)) : h;
+    let y = 0;
+    const pintar = () => {
+      if (!E.listo) return;
+      const n = Math.min(alto, h - y);
+      sombras.width = w; sombras.height = n;
+      dibujarPiso(E.piso, w, n, e, E.W, E.H, y + n);
+      if (!y && (superficie.width !== w || superficie.height !== h)) { superficie.width = w; superficie.height = h; }
+      ctx.drawImage(sombras, 0, y);
+      y += n;
+      pintarSombras();
+      if (y < h) franja = requestAnimationFrame(pintar); else superficie.classList.add('puesta');
+    };
+    pintar();
   }
   function pintarSombras() {
     if (!E.listo || !E.W) return;
@@ -546,7 +561,7 @@ export function crearMesaLuz({ paso, raiz, escenario, libro, antesDe }) {
 
   function destruir() {
     E.vivo = E.listo = false;
-    clearInterval(reloj); clearTimeout(espera); cancelAnimationFrame(cuadro); cancelAnimationFrame(oro.cuadro); ro.disconnect();
+    clearInterval(reloj); clearTimeout(espera); cancelAnimationFrame(cuadro); cancelAnimationFrame(oro.cuadro); cancelAnimationFrame(franja); ro.disconnect();
     document.removeEventListener('pointerdown', fuera, true);
     removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar);
     for (const n of [superficie, sombras, caja]) n.remove();

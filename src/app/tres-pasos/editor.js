@@ -1093,13 +1093,18 @@ function vestirTexto(t, el, ctx, enEdicion, lista) {
   s.textAlign = el.alin === 'centro' ? 'center' : el.alin === 'der' ? 'right' : 'left';
   s.textTransform = el.mayus ? 'uppercase' : 'none';
   t.toggleAttribute('data-dorado', !!r.mixto && !el.color2);
+  const conArte = !ctx.estampa ? rellenoArteDe(el, ctx) : '';
+  // Un relleno recortado a la letra solo pinta dentro de su caja: se le da aire arriba y abajo para que
+  // no corte tildes ni el rabo de la g o la j. El margen lo descuenta y nada cambia de sitio
+  const recortada = !!conArte || (!f.contorno && r.mixto);
+  s.padding = recortada ? '0.14em 0 0.3em' : '';
+  s.margin = recortada ? '-0.14em 0 -0.3em' : '';
   s.background = '';
   s.webkitBackgroundClip = '';
   s.backgroundClip = '';
   s.webkitTextStroke = '';
   s.paintOrder = '';
   s.textShadow = hayObjeto(el.halo) && hayNumero(el.halo.r) ? `0 0 ${(limitar(el.halo.r, 0, 0.5) * 100).toFixed(3)}cqw ${color(el.halo.color, ctx).plano}` : '';
-  const conArte = !ctx.estampa ? rellenoArteDe(el, ctx) : '';
   if (conArte) {
     s.background = conArte;
     s.webkitBackgroundClip = 'text';
@@ -3228,6 +3233,8 @@ export function crearEditor(op) {
     if (!ps.some((p) => p.id === S.pestana[cp])) S.pestana[cp] = ps[0].id;
     pestanasEl.innerHTML = ps.map((p) => `<button type="button" role="tab" data-pestana="${p.id}" aria-selected="${p.id === S.pestana[cp]}" title="${p.titulo}">${icono(ICONOS['t-' + p.id] ? 't-' + p.id : 't-piezas')}<span>${p.titulo}</span></button>`).join('');
     const actual = ps.find((p) => p.id === S.pestana[cp]);
+    // En pantalla estrecha las herramientas van en una fila que se desliza: la elegida queda a la vista
+    if (S.estrecho) { const b = pestanasEl.querySelector('[aria-selected="true"]'); pestanasEl.scrollLeft = b.offsetLeft - (pestanasEl.clientWidth - b.offsetWidth) / 2; }
     panel.className = 'ed-panel ed-panel-' + (actual.contenido ? 'extra' : actual.id);
     const enPlantillas = actual.id === 'plantillas';
     catalogo.hidden = !enPlantillas;
@@ -3338,7 +3345,13 @@ export function crearEditor(op) {
     t.setAttribute('aria-label', `Versiones de ${P.nombre}`);
     t.innerHTML = [P, ...P.variantes].map((_, k) => `<button type="button" class="ed-version" data-version="${P.id}" data-k="${k}" aria-label="Versión ${k + 1}" aria-pressed="false">${miniPlantilla(P.id, k)}</button>`).join('');
     caja.after(t);
-    t.querySelectorAll('[data-mini]').forEach(pintarMini);
+    t.querySelectorAll('[data-mini]').forEach((m) => colaMinis.add(m));
+    pintarCola();
+    // Si la tira queda fuera de la bandeja, la lista corre lo justo para que se vea con su plantilla
+    const suave = { behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' };
+    const p = panel.getBoundingClientRect(), a = caja.getBoundingClientRect(), z = t.getBoundingClientRect();
+    if (S.estrecho) { if (z.right > p.right) panel.scrollBy({ left: Math.min(z.right - p.right + 14, a.left - p.left - 14), ...suave }); }
+    else if (z.bottom > p.bottom) panel.scrollBy({ top: Math.min(z.bottom - p.bottom + 16, a.top - p.top - 46), ...suave });
   }
   // La plantilla que está sobre la mesa queda señalada en la lista, con la versión elegida
   function marcarPlantilla() {
@@ -3393,12 +3406,33 @@ export function crearEditor(op) {
     pintarSeguro(mini.querySelector('canvas'), V.fondo);
     pintarElementos(mini, V.elementos, { paleta: PALETAS[V.fondo.paleta], nombre: ctx.nombre, cita: ctx.cita, fondo: V.fondo, calidadArte: 'mini' });
   }
+  // Por turnos y sin parar la página: algunas portadas se dibujan con pincel y tardan. Si mientras espera
+  // su turno la plantilla deja de verse (otra familia, otra búsqueda), vuelve a la vigía
+  const colaMinis = new Set();
+  let turnoMinis = 0;
+  function pintarCola() {
+    if (turnoMinis || !colaMinis.size) return;
+    turnoMinis = setTimeout(() => {
+      turnoMinis = 0;
+      const t = performance.now();
+      for (const mini of colaMinis) {
+        colaMinis.delete(mini);
+        if (!S.vivo || !mini.isConnected) continue;
+        if (!mini.offsetParent) { vigiaMinis.observe(mini); continue; }
+        pintarMini(mini);
+        if (performance.now() - t > 7) break;
+      }
+      pintarCola();
+    }, 0);
+  }
   function pintarMinisPlantilla() {
     if (vigiaMinis) vigiaMinis.disconnect();
+    colaMinis.clear();
     const minis = [...panel.querySelectorAll('[data-mini]')];
     if (typeof IntersectionObserver === 'undefined') { minis.forEach(pintarMini); return; }
     vigiaMinis = new IntersectionObserver((vistas) => {
-      for (const v of vistas) if (v.isIntersecting) { vigiaMinis.unobserve(v.target); pintarMini(v.target); }
+      for (const v of vistas) if (v.isIntersecting) { vigiaMinis.unobserve(v.target); colaMinis.add(v.target); }
+      pintarCola();
     }, { root: panel, rootMargin: '300px' });
     minis.forEach((m) => vigiaMinis.observe(m));
     if (vigiaObras) vigiaObras.disconnect();

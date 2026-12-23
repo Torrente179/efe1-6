@@ -1607,9 +1607,11 @@
 .ed-estrecho .ed-buscar { display: none; }
 .ed-estrecho .ed-temas { padding: 0 12px; }
 .ed-estrecho .ed-panel-plantillas { display: flex; gap: 14px; height: 176px; padding: 8px 14px 8px; }
+.ed-estrecho .ed-panel-extra { height: 176px; }
 .ed-estrecho .ed-panel-plantillas .ed-rotulo { position: static; display: block; margin: 0; padding: 0 0 7px; background: none; font-size: 12px; line-height: 16px; white-space: nowrap; }
 .ed-estrecho .ed-panel-plantillas .ed-rotulo span { position: sticky; left: 0; }
 .ed-estrecho .ed-panel-plantillas .ed-rotulo small { display: none; }
+.ed-estrecho .ed-fila-bt { margin: 4px 6px 0; border-radius: 18px; background: rgba(253, 252, 249, 0.94); box-shadow: 0 0 0 0.5px rgba(74, 60, 36, 0.16), 0 2px 6px -2px rgba(var(--fis-sombra), 0.28); }
 .ed-estrecho .ed-grupo { flex: none; }
 .ed-estrecho .ed-grupo:not([hidden]) ~ .ed-grupo { margin: 0; padding-left: 14px; box-shadow: inset 1px 0 0 rgba(74, 60, 36, 0.14); }
 .ed-estrecho .ed-rejilla { display: flex; gap: 14px; padding: 0; }

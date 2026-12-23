@@ -36,22 +36,23 @@
   },
   {
    "tipo": "texto",
-   "x": 0.5034,
+   "x": 0.112,
    "y": 0.29,
-   "w": 0.8332,
+   "w": 0.56,
    "texto": "SARA",
    "peso": 560,
    "tam": 0.034,
    "ancho": 112,
    "espaciado": 0.2,
    "interlinea": 1,
-   "alin": "izq",
+   "alin": "centro",
    "ligado": "nombre",
    "mayus": true,
    "ajustar": true,
    "color": "#2a2318",
    "grupo": "placa-2",
-   "familia": "mona-sans"
+   "familia": "mona-sans",
+   "rot": -90
   }
  ],
  "variantes": [
@@ -89,22 +90,23 @@
     },
     {
      "tipo": "texto",
-     "x": 0.8914,
+     "x": 0.888,
      "y": 0.29,
-     "w": 0.0572,
+     "w": 0.56,
      "texto": "SARA",
      "peso": 560,
      "tam": 0.034,
      "ancho": 112,
      "espaciado": 0.2,
      "interlinea": 1,
-     "alin": "izq",
+     "alin": "centro",
      "ligado": "nombre",
      "mayus": true,
      "ajustar": true,
      "color": "#2a2318",
      "grupo": "placa-2",
-     "familia": "mona-sans"
+     "familia": "mona-sans",
+     "rot": -90
     }
    ]
   },
@@ -142,22 +144,23 @@
     },
     {
      "tipo": "texto",
-     "x": 0.5034,
+     "x": 0.112,
      "y": 0.29,
-     "w": 0.8332,
+     "w": 0.56,
      "texto": "SARA",
      "peso": 560,
      "tam": 0.034,
      "ancho": 112,
      "espaciado": 0.2,
      "interlinea": 1,
-     "alin": "izq",
+     "alin": "centro",
      "ligado": "nombre",
      "mayus": true,
      "ajustar": true,
      "color": "#2a2318",
      "grupo": "placa-2",
-     "familia": "mona-sans"
+     "familia": "mona-sans",
+     "rot": -90
     }
    ]
   }

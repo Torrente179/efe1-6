@@ -630,13 +630,17 @@ function asegurarEditor() {
   });
   if (avanzada) editor.portadaExterna?.(notaAvanzada(false));
   editorPendiente = false;
-  ponerLuz();
+  if (activa >= HOJA.demos) ponerLuz();
   return editor;
 }
-// La superficie y la luz de la mesa (mesa-luz.js) llegan después, sin hacer esperar a la mesa
+// La superficie y la luz de la mesa (mesa-luz.js). Se piden desde el paso 2, en un rato libre: en el
+// primer paso no se ven y no deben quitarle nada a la carga
 let luzMesa = null;
+let luzPedida = false;
 function ponerLuz() {
-  import('./mesa-luz.js').then(({ crearMesaLuz }) => {
+  if (luzPedida || !editor) return;
+  luzPedida = true;
+  Promise.all([import('./mesa-luz.js'), activa === HOJA.mesa ? null : new Promise((r) => (window.requestIdleCallback || setTimeout)(r))]).then(([{ crearMesaLuz }]) => {
     const raiz = $('#editor .ed-raiz');
     luzMesa = raiz && crearMesaLuz({ paso: $('#h-mesa'), raiz, escenario: raiz.querySelector('.ed-escenario'), libro: raiz.querySelector('.ed-caja-sup'), antesDe: raiz.querySelector('.ed-historial') });
     luzMesa?.ver(activa === HOJA.mesa);
@@ -675,6 +679,7 @@ function alActivar() {
   // Volver al paso 1 sin elegirla devuelve el diseño propio: en el paso 2 las demos solo se miran.
   if (activa >= HOJA.mesa) confirmarDemo();
   else if (activa < HOJA.demos && antesDeDemos) restaurarDiseno();
+  if (activa >= HOJA.demos) ponerLuz();
   luzMesa?.ver(activa === HOJA.mesa);
   if (activa === HOJA.demos) entrarDemos();
   if (activa === HOJA.agenda && enc) {
