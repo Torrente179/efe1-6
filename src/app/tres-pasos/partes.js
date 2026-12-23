@@ -44,7 +44,7 @@ export function crearPartes(e) {
 
   const alto = crear('div', 'ed-fis-alto', `
     <button type="button" class="ed-parte ed-parte-lomo" data-parte="lomo" aria-label="Lomo"></button>
-    <button type="button" class="ed-parte ed-parte-elastico" data-parte="elastico" aria-label="Cierre elástico"><i></i></button>
+    <button type="button" class="ed-parte ed-parte-elastico" data-parte="elastico" aria-label="Cierre elástico"><i></i><i></i></button>
     <button type="button" class="ed-parte ed-parte-anillos" data-parte="anillos" aria-label="Anillos">${'<i></i>'.repeat(17)}</button>
     <button type="button" class="ed-parte ed-parte-papel" data-parte="papel" aria-label="Hojas"></button>
     <button type="button" class="ed-parte ed-parte-contra" data-parte="contra" aria-label="Contratapa"></button>
@@ -422,7 +422,6 @@ export function crearPartes(e) {
   // Dentro de la cápsula las teclas son del campo, no atajos del editor
   oir(capsula, 'keydown', (ev) => { if (ev.key === 'Escape') { seleccionar(null); raiz.focus({ preventScroll: true }); } ev.stopPropagation(); });
   oir(capsula, 'pointerdown', (ev) => ev.stopPropagation());
-  oir(alto, 'pointerdown', (ev) => { if (ev.target.closest('[data-parte]')) ev.stopPropagation(); });
   oir(alto, 'click', (ev) => {
     const b = ev.target.closest('[data-parte]');
     if (!b) return;

@@ -982,9 +982,9 @@ export async function esperarGenerados() {
 function pxPorAncho(n, el, ctx) {
   if (ctx.calidadArte === 'maestra' || ctx.calidadArte === 'impresion') return 1800;
   if (ctx.calidadArte === 'mini') return 300;
-  const r = n.getBoundingClientRect();
+  const ancho = n.offsetWidth;     // sin contar el zoom ni la animación que lleve encima
   const dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
-  return limitar(((r.width || 300) / Math.max(0.05, el.w)) * dpr, 600, 1600 / Math.max(1, (el.h || el.w) / 1));
+  return limitar(((ancho || 300) / Math.max(0.05, el.w)) * dpr, 600, 1600 / Math.max(1, (el.h || el.w) / 1));
 }
 // Las letras de Google que nombra una receta (o que un motor usa por defecto) se piden antes de pintar;
 // al llegar, alCargarFuente repinta las capas
@@ -1444,11 +1444,13 @@ export function crearEditor(op) {
       portada: clonar((op.portada && op.portada.elementos) || inicialesPortada()),
       paginas: clonar((op.paginas && op.paginas.elementos) || inicialesPaginas())
     },
-    sel: [], editando: null, hist: [], hi: -1, W: 0, H: 0, base: 0, zoom: 1, pan: [0, 0],
+    sel: [], editando: null, hist: [], hi: -1, W: 0, H: 0, base: 0, pan: [0, 0],
+    // zoom: el que se ve; zl: el que está escrito en la página (mientras se acerca, la diferencia la pone un transform)
+    zoom: 1, zl: 1, hueco: [0, 0],
     pestana: { portada: 'plantillas', pliego: 'modulos' },
     estrecho: false, portapapeles: null, estilo: null, vivo: true, ajustes: false, pop: null,
     fondoPropio: { motivo: 'liso', paleta: 'arcilla', liso: 0, lamina: true },
-    imagenes: [], espacio: false, pellizco: null, saltando: false, giroGrupo: 0,
+    imagenes: [], espacio: false, saltando: false,
     // Bandeja de plantillas: familia y búsqueda activas, plantilla con las versiones a la vista y altura
     familia: FAMILIA_TODAS, busqueda: '', abierta: null, altura: 0,
     // Retoque abierto (clave) o null; retoques por clave; páginas donde se oculta la plantilla
@@ -1543,6 +1545,9 @@ export function crearEditor(op) {
       <aside class="ed-ajustes" aria-label="Ajustes y capas" hidden></aside>
       <div class="ed-ficha-ayuda" hidden></div>
       <div class="ed-menu" role="menu" hidden></div>
+      <div class="ed-quitar" hidden>Suelta aquí para quitar</div>
+      <div class="ed-aviso" role="status" aria-live="polite"></div>
+      <p class="ed-voz" role="status" aria-live="polite"></p>
     </div>`;
   contenedor.append(raiz);
 
@@ -1571,6 +1576,9 @@ export function crearEditor(op) {
   const panelAj = q('.ed-ajustes');
   const fichaAyuda = q('.ed-ficha-ayuda');
   const menu = q('.ed-menu');
+  const avisoEl = q('.ed-aviso');
+  const voz = q('.ed-voz');
+  const zonaFuera = q('.ed-quitar');
   const capaBase = document.createElement('div');
   capaBase.className = 'ed-base-retoque';
   capaBase.hidden = true;
@@ -1614,8 +1622,8 @@ export function crearEditor(op) {
   const retoqueNota = q('.ed-retoque-nota');
 
   // La parte física: piezas tocables, bandeja de materiales y medidas (partes.js)
-  let anotaMateria = 0;
-  let anotaColor = 0;
+  let manos = null;      // gestos y cámara (mesa-manos.js), que llegan con la mesa
+  let reloj = 0;         // cambio hecho y todavía sin anotar en el historial
   const fis = crearPartes({
     raiz, escenario, mesa, cajaSup, superficieEl, barraSup: q('.ed-barra-sup'),
     superficie: () => S.sup,
@@ -1635,14 +1643,19 @@ export function crearEditor(op) {
       ctx = ctxVivo();
       render();
       medir();
-      if (S.saltando) return;
-      clearTimeout(anotaMateria);
-      anotaMateria = setTimeout(() => { anotaMateria = 0; if (S.vivo) confirmar(); }, 450);
+      if (!S.saltando) anotar(450);
     }
   });
-  // Antes de deshacer o rehacer se anota lo que estuviera esperando: si no, se retrocederían dos pasos
-  const asentar = () => { if (anotaMateria) { clearTimeout(anotaMateria); anotaMateria = 0; confirmar(); } };
-  const retroceder = (d) => { asentar(); saltar(S.hi + d); };
+  // Un gesto se anota en el historial cuando se asienta, no mientras se mueve. Antes de deshacer, guardar o
+  // cambiar de superficie se termina lo que esté en el aire y se anota lo que espere: si no, se perdería o
+  // se retrocederían dos pasos
+  function anotar(ms) {
+    clearTimeout(reloj);
+    if (ms > 0) reloj = setTimeout(anotarYa, ms); else { reloj = 1; anotarYa(); }
+  }
+  function anotarYa() { if (!reloj) return; clearTimeout(reloj); reloj = 0; if (S.vivo) confirmar(); }
+  const asentar = () => { if (manos) manos.terminar(); anotarYa(); };
+  const retroceder = (d) => { asentar(); saltar(S.hi + d, true); };
 
   // Portada externa: una imagen terminada fuera del editor (en el modo avanzado) ocupa el lugar
   // de la portada. Mientras está puesta, la superficie Portada no tiene herramientas: se ve la
@@ -1773,9 +1786,29 @@ export function crearEditor(op) {
     return true;
   }
 
-  function saltar(i) {
+  // Deshacer se ve: si solo cambió el sitio, el tamaño o el giro de unas pocas piezas, viajan hasta donde estaban
+  const SITIO = new Set(['x', 'y', 'w', 'h', 'rot', 'tam', 'radio', 'trazo', 'sombra', 'borde', 'halo', 'z']);
+  function loQueViaja(viejas) {
+    const m = new Map();
+    const nuevas = lista();
+    if (viejas.length !== nuevas.length) return m;
+    for (const v of viejas) {
+      const n = porId(v.id);
+      if (!n) return new Map();
+      const claves = [...new Set([...Object.keys(v), ...Object.keys(n)])].filter((k) => v[k] !== n[k] && JSON.stringify(v[k]) !== JSON.stringify(n[k]));
+      if (!claves.length) continue;
+      if (claves.some((k) => !SITIO.has(k))) return new Map();
+      const esc = v.w / n.w;
+      const parejo = v.h == null || Math.abs(v.h / n.h / esc - 1) < 0.01;
+      m.set(v.id, { x: v.x * S.W, y: v.y * S.H, esc: parejo && (v.tam == null || Math.abs(v.tam / n.tam / esc - 1) < 0.01) ? esc : 1, rot: v.rot || 0 });
+    }
+    return m.size > 12 ? new Map() : m;
+  }
+
+  function saltar(i, viendo) {
     if (i < 0 || i >= S.hist.length) return;
     terminarEdicion(true);
+    const viejas = viendo && manos && !document.hidden ? lista() : null;
     const antes = foto();
     S.hi = i;
     const e = S.hist[i];
@@ -1795,6 +1828,7 @@ export function crearEditor(op) {
     ctx = ctxVivo();
     S.sel = S.sel.filter((id) => porId(id));
     render();
+    if (viejas) manos.viajar(loQueViaja(viejas));
     pintarHistorial();
     pintarTira();
     fis.pintarPrecio();
@@ -1808,6 +1842,8 @@ export function crearEditor(op) {
   }
 
   // ----- pintado -----
+  // Escribe el sitio de una pieza. Si está en el aire, lo que se ve no salta: sigue su viaje hasta aquí
+  function poner(n, el, i) { colocar(n, el, i); if (manos) manos.rebasar(el); }
   function render() {
     if (S.sel.length && fis.seleccion()) fis.deseleccionar();
     pintarArteSeccion();
@@ -1822,12 +1858,12 @@ export function crearEditor(op) {
         nodos.set(el.id, n);
         capaEl.append(n);
       }
-      colocar(n, el, i);
+      poner(n, el, i);
       contenido(n, el, ctx, 0, lista());
       n.classList.toggle('ed-bloqueado', !!el.bloqueado);
       vistos.add(el.id);
     });
-    for (const [id, n] of nodos) if (!vistos.has(id)) { n.remove(); nodos.delete(id); }
+    for (const [id, n] of nodos) if (!vistos.has(id)) { if (manos) manos.olvidar(id); n.remove(); nodos.delete(id); }
     superficieEl.classList.toggle('ed-con-sel', S.sel.length > 0);
     pintarMarco();
     pintarBarra();
@@ -1854,19 +1890,26 @@ export function crearEditor(op) {
     // La cartela del crédito va al lado de la agenda, que cede hasta un 10 % de su tamaño para hacerle
     // sitio. Donde ni así cabe (pantalla estrecha, agenda ampliada) pasa a una línea al pie
     S.cartela = !cartela.dataset.vacia && S.sup === 'portada' && !externa ? 'pie' : '';
-    if (S.cartela && !estrecho && S.zoom <= 1) {
+    let lado = false;
+    if (S.cartela && !estrecho) {
       const tope = mesa.clientWidth - 304;
-      if (tope >= S.base * 0.9) { S.cartela = 'lado'; S.base = Math.min(S.base, tope); }
+      if (tope >= S.base * 0.9) { lado = true; S.base = Math.min(S.base, tope); }
     }
-    // En pantalla estrecha ocupa el hueco de la barra del elemento elegido, que ya está reservado
+    if (lado && S.zoom <= 1) S.cartela = 'lado';
+    // En pantalla estrecha tiene su propia línea, que ya está reservada. Ampliada, va sobre la mesa y la
+    // agenda no se mueve por ella: el tamaño de partida es el mismo con cualquier zoom
     if (S.cartela === 'pie' && !estrecho) {
       colocarCartela();
       const pie = cartela.offsetHeight;
       raiz.style.setProperty('--pie', pie + 'px');
-      hueco.abajo += pie + 4;
-      ah -= pie + 4;
-      S.base = Math.max(40, Math.min(aw, ah * p));
+      if (!lado) {
+        hueco.abajo += pie + 4;
+        ah -= pie + 4;
+        S.base = Math.max(40, Math.min(aw, ah * p));
+      }
     }
+    if (manos && (Math.abs(S.base * S.zoom - S.W) > 0.6 || S.zoom !== S.zl)) S.cambiaTam = true;
+    S.zl = S.zoom;
     const w = S.base * S.zoom;
     S.W = Math.round(w);
     S.H = Math.round(w / p);
@@ -1878,15 +1921,17 @@ export function crearEditor(op) {
       for (const n of nodos.values()) n._firma = null;
       requestAnimationFrame(() => S.vivo && render());
     } else if (!S.anchoPintado) S.anchoPintado = anchoMesa;
-    const mx = Math.max(0, (S.W - aw) / 2 + 60);
-    const my = Math.max(0, (S.H - ah) / 2 + 60);
-    S.pan = S.zoom <= 1 ? [0, 0] : [limitar(S.pan[0], -mx, mx), limitar(S.pan[1], -my, my)];
+    S.hueco = [aw, ah];
+    const [mx, my] = limitesPan(S.zoom);
+    S.pan = [limitar(S.pan[0], -mx, mx), limitar(S.pan[1], -my, my)];
     cajaSup.style.width = S.W + 'px';
     cajaSup.style.height = S.H + 'px';
-    cajaSup.style.translate = `${S.pan[0]}px ${S.pan[1]}px`;
+    cajaSup.style.transform = S.pan[0] || S.pan[1] ? `translate(${S.pan[0]}px, ${S.pan[1]}px)` : '';
     cajaSup.style.marginBottom = hueco.abajo + 'px';
+    raiz.style.setProperty('--z', S.zoom.toFixed(3));
     raiz.classList.toggle('ed-ampliada', S.zoom > 1);
-    q('.ed-zoom-n').textContent = Math.round(S.zoom * 100) + ' %';
+    rotuloZoom();
+    if (S.cambiaTam) { S.cambiaTam = false; manos.alMedir(); }
     pintarMarco();
     colocarBarra();
     fis.medir(S.W, S.H);
@@ -1894,15 +1939,18 @@ export function crearEditor(op) {
     raiz.dispatchEvent(new CustomEvent('ed-medida'));   // la luz de la mesa sigue a la agenda (mesa-luz.js)
   }
 
-  function zoomEn(k, cx, cy) {
-    const z = limitar(S.zoom * k, 0.5, 6);
-    const real = z / S.zoom;
-    if (real === 1) return;
-    const r = mesa.getBoundingClientRect();
-    const px = (cx == null ? r.left + r.width / 2 : cx) - (r.left + r.width / 2);
-    const py = (cy == null ? r.top + r.height / 2 : cy) - (r.top + r.height / 2);
-    S.pan = [px - (px - S.pan[0]) * real, py - (py - S.pan[1]) * real];
-    S.zoom = z;
+  // Hasta dónde se puede mover la agenda ampliada
+  function limitesPan(z) {
+    if (z <= 1) return [0, 0];
+    const w = S.base * z;
+    return [Math.max(0, (w - S.hueco[0]) / 2 + 60), Math.max(0, (w / prop(S.sup) - S.hueco[1]) / 2 + 60)];
+  }
+  let zoomEscrito = '';
+  function rotuloZoom() { const t = Math.round(S.zoom * 100) + ' %'; if (t !== zoomEscrito) { zoomEscrito = t; q('.ed-zoom-n').textContent = t; } }
+  function irAZoom(z) {
+    if (manos) { manos.irA(z); return; }
+    S.zoom = limitar(z, 0.5, 6);
+    if (S.zoom <= 1) S.pan = [0, 0];
     medir();
   }
 
@@ -1919,7 +1967,6 @@ export function crearEditor(op) {
     } else {
       const b = aabbDe(els);
       cx = (b.x0 + b.x1) / 2; cy = (b.y0 + b.y1) / 2; wp = b.x1 - b.x0; hp = b.y1 - b.y0;
-      rot = S.giroGrupo || 0;
     }
     const s = marco.style;
     s.left = cx + 'px';
@@ -1957,12 +2004,7 @@ export function crearEditor(op) {
 
   const miembros = (el) => (el.grupo ? lista().filter((e) => e.grupo === el.grupo).map((e) => e.id) : [el.id]);
 
-  // ----- coordenadas y gestos -----
-  const punto = (ev) => {
-    const r = superficieEl.getBoundingClientRect();
-    return [ev.clientX - r.left, ev.clientY - r.top];
-  };
-
+  // ----- gestos sencillos (capas, bandeja); los de la mesa están en mesa-manos.js -----
   function gesto(ev, alMover, alSoltar) {
     const mover = (e) => { if (e.pointerId === ev.pointerId) alMover(e); };
     const fin = (e) => {
@@ -1977,287 +2019,174 @@ export function crearEditor(op) {
     window.addEventListener('pointercancel', fin);
   }
 
+  // Líneas a las que se encaja una pieza: { v: sitio, peso: px que pierde frente a otra, nombre }. A igual
+  // distancia ganan el centro y los márgenes de la tapa sobre los bordes de las demás piezas
+  const margenPx = () => margen(S.sup) * S.W;
   function lineas(excluir, conRejilla) {
     const W = S.W;
     const H = S.H;
-    const m = margen(S.sup) * W;
-    const vx = [0, W / 2, W, m, W - m];
-    const hy = [0, H / 2, H, m, H - m];
+    const m = margenPx();
+    const l = (v, peso, nombre = '') => ({ v, peso, nombre });
+    const vx = [l(W / 2, 0, 'Centro'), l(m, 1, 'Margen'), l(W - m, 1, 'Margen'), l(0, 2), l(W, 2)];
+    const hy = [l(H / 2, 0, 'Centro'), l(m, 1, 'Margen'), l(H - m, 1, 'Margen'), l(0, 2), l(H, 2)];
     if (S.sup !== 'portada') {
-      vx.push(W / 4, (3 * W) / 4, W / 2 - m, W / 2 + m);
+      vx[0].nombre = '';
+      vx.push(l(W / 4, 1, 'Centro'), l((3 * W) / 4, 1, 'Centro'), l(W / 2 - m, 1, 'Margen'), l(W / 2 + m, 1, 'Margen'));
       if (conRejilla) {
         const paso = (W / 2 - 2 * m) / 12;
-        for (const p of [0, W / 2]) for (let k = 1; k < 12; k++) vx.push(p + m + k * paso);
+        for (const p of [0, W / 2]) for (let k = 1; k < 12; k++) vx.push(l(p + m + k * paso, 3));
       }
     }
     for (const e of lista()) {
-      if (excluir.has(e.id) || e.oculto) continue;
+      if (excluir.has(e.id) || e.oculto || esASangre(e)) continue;
       const b = aabb(e);
-      vx.push(b.x0, (b.x0 + b.x1) / 2, b.x1);
-      hy.push(b.y0, (b.y0 + b.y1) / 2, b.y1);
+      vx.push(l(b.x0, 3), l((b.x0 + b.x1) / 2, 2), l(b.x1, 3));
+      hy.push(l(b.y0, 3), l((b.y0 + b.y1) / 2, 2), l(b.y1, 3));
     }
     return { vx, hy };
-  }
-
-  function encaje(valores, candidatos, umbral) {
-    let mejor = null;
-    for (const v of valores) {
-      for (const c of candidatos) {
-        const d = c - v;
-        if (Math.abs(d) <= umbral && (!mejor || Math.abs(d) < Math.abs(mejor.d))) mejor = { d, linea: c };
-      }
-    }
-    return mejor;
-  }
-
-  function guias(x, y) {
-    guiaV.hidden = x == null;
-    guiaH.hidden = y == null;
-    if (x != null) guiaV.style.left = x + 'px';
-    if (y != null) guiaH.style.top = y + 'px';
   }
 
   function recolocar(els) {
     for (const el of els) {
       const n = nodos.get(el.id);
-      if (n) { colocar(n, el); if (el.tipo !== 'forma' && el.tipo !== 'imagen') contenido(n, el, ctx, 0, lista()); }
+      if (n) { poner(n, el); contenido(n, el, ctx, 0, lista()); }
     }
     pintarMarco();
     sincronizarAjustes();
   }
 
-  // Mover
-  function iniciarMover(ev) {
-    const els = seleccion().filter((e) => !e.bloqueado);
-    if (!els.length) return;
-    const [x0, y0] = punto(ev);
-    const ini = els.map((e) => ({ e, x: e.x, y: e.y }));
-    const b0 = aabbDe(els);
-    const excluir = new Set(els.map((e) => e.id));
-    const L = lineas(excluir, els.some((e) => e.tipo === 'modulo'));
-    const umbral = ev.pointerType === 'touch' ? 9 : 6;
-    let movido = false;
-    let muerto = false;
-    gesto(ev, (e) => {
-      if (S.pellizco) muerto = true;
-      if (muerto) return;
-      const [x, y] = punto(e);
-      let dx = x - x0;
-      let dy = y - y0;
-      if (!movido && Math.hypot(dx, dy) < 3) return;
-      if (!movido) {
-        movido = true; raiz.classList.add('ed-moviendo'); barra.hidden = true; cerrarMenu();
-        // Mientras se arrastra, cada elemento va en su propia capa y solo cambia su desplazamiento:
-        // así el navegador no repinta el resto de la superficie en cada cuadro
-        for (const i of ini) { const n = nodos.get(i.e.id); if (n) n.style.willChange = 'translate'; }
-      }
-      let gx = null;
-      let gy = null;
-      if (!(e.ctrlKey || e.metaKey)) {
-        const sx = encaje([b0.x0 + dx, (b0.x0 + b0.x1) / 2 + dx, b0.x1 + dx], L.vx, umbral);
-        const sy = encaje([b0.y0 + dy, (b0.y0 + b0.y1) / 2 + dy, b0.y1 + dy], L.hy, umbral);
-        if (sx) { dx += sx.d; gx = sx.linea; }
-        if (sy) { dy += sy.d; gy = sy.linea; }
-      }
-      guias(gx, gy);
-      for (const i of ini) {
-        i.e.x = limitar(i.x + dx / S.W, -0.2, 1.2);
-        i.e.y = limitar(i.y + dy / S.H, -0.2, 1.2);
-        const n = nodos.get(i.e.id);
-        if (n) n.style.translate = `${((i.e.x - i.x) * S.W).toFixed(2)}px ${((i.e.y - i.y) * S.H).toFixed(2)}px`;
-      }
-      pintarMarco();
-      sincronizarAjustes();
-    }, () => {
-      guias(null, null);
-      raiz.classList.remove('ed-moviendo');
-      for (const i of ini) { const n = nodos.get(i.e.id); if (n) { n.style.translate = ''; n.style.willChange = ''; } }
-      recolocar(els);
-      if (movido && !muerto) confirmar();
-      pintarBarra();
-    });
-  }
-
-  // Escala y giro comunes a asas y pellizco: transforma respecto a un punto fijo
+  // Escala y giro comunes a las asas y a los dos dedos: todo respecto a un punto fijo A, más un traslado
   function instantaneaDe(els) {
-    return els.map((e) => ({ e, px: e.x * S.W, py: e.y * S.H, w: e.w, h: e.h, tam: e.tam, radio: e.radio, trazo: e.trazo, rot: e.rot || 0 }));
+    return els.map((e) => ({ e, copia: clonar(e), px: e.x * S.W, py: e.y * S.H, w: e.w, h: e.h, tam: e.tam, radio: e.radio, trazo: e.trazo, sombra: e.sombra, borde: e.borde ? e.borde.g : 0, halo: e.halo ? e.halo.r : 0, rot: e.rot || 0 }));
+  }
+  function restaurar(ini) {
+    for (const { e, copia } of ini) {
+      for (const k of Object.keys(e)) if (!(k in copia)) delete e[k];
+      Object.assign(e, clonar(copia));
+    }
   }
 
-  function transformar(ini, A, s, giro) {
+  function transformar(ini, A, s, giro, mov = [0, 0]) {
     const r = (giro * Math.PI) / 180;
     const co = Math.cos(r);
     const si = Math.sin(r);
     for (const i of ini) {
       const dx = (i.px - A[0]) * s;
       const dy = (i.py - A[1]) * s;
-      i.e.x = (A[0] + dx * co - dy * si) / S.W;
-      i.e.y = (A[1] + dx * si + dy * co) / S.H;
+      i.e.x = (A[0] + mov[0] + dx * co - dy * si) / S.W;
+      i.e.y = (A[1] + mov[1] + dx * si + dy * co) / S.H;
       i.e.w = i.w * s;
       if (i.h != null) i.e.h = i.h * s;
       if (i.tam != null) i.e.tam = i.tam * s;
       if (i.radio) i.e.radio = i.radio * s;
+      if (i.trazo) i.e.trazo = i.trazo * s;
+      if (i.sombra) i.e.sombra = i.sombra * s;
+      if (i.borde) i.e.borde.g = i.borde * s;
+      if (i.halo) i.e.halo.r = i.halo * s;
       if (giro) i.e.rot = Math.round((((i.rot + giro + 540) % 360) - 180) * 10) / 10;
     }
   }
 
-  function iniciarEscalar(ev, sx, sy) {
-    const els = seleccion().filter((e) => !e.bloqueado);
-    if (!els.length) return;
-    let c; let wp; let hp; let rot;
-    if (els.length === 1) {
-      const k = cajaPx(els[0]);
-      c = [k.cx, k.cy]; wp = k.wp; hp = k.hp; rot = k.rot;
-    } else {
-      const b = aabbDe(els);
-      c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]; wp = b.x1 - b.x0; hp = b.y1 - b.y0; rot = 0;
+  // Cubre toda la tapa (o el pliego): se elige con un clic, pero no se arrastra. Es solo geometría: si se
+  // encoge con un asa, queda suelta como cualquier otra pieza
+  const esASangre = (el) => el.w >= 0.98 && (el.h != null ? el.h : 0) >= 1 / prop(S.sup) - 0.02 && Math.abs(el.x - 0.5) < 0.03 && Math.abs(el.y - 0.5) < 0.03 && !el.rot && !el.oculto;
+
+  // La imagen entera de una foto u obra, para reencuadrarla: { ar, url, pxAncho } o null si no se puede
+  const medidasFoto = new Map();
+  function fotoDe(el) {
+    if (el.tipo !== 'imagen' || ctx.estampa || el.mosaico > 0) return null;
+    if (el.arte) {
+      const obra = OBRAS[el.arte];
+      if (!obra) return null;
+      const url = ['pantalla', 'media', 'mini'].map((c) => urlArte(obra.id, c)).find((u) => artesCargadas.has(u)) || urlArte(obra.id, 'mini');
+      return { ar: obra.px[0] / obra.px[1], url, pxAncho: obra.px[0] };
     }
-    const u = [Math.cos(rot), Math.sin(rot)];
-    const v = [-Math.sin(rot), Math.cos(rot)];
-    const A = [c[0] - sx * (wp / 2) * u[0] - sy * (hp / 2) * v[0], c[1] - sx * (wp / 2) * u[1] - sy * (hp / 2) * v[1]];
-    const diag = [sx * wp * u[0] + sy * hp * v[0], sx * wp * u[1] + sy * hp * v[1]];
-    const d2 = diag[0] * diag[0] + diag[1] * diag[1] || 1;
-    const ini = instantaneaDe(els);
-    const minimo = Math.max(...ini.map((i) => 0.02 / i.w));
-    barra.hidden = true;
-    gesto(ev, (e) => {
-      const [x, y] = punto(e);
-      transformar(ini, A, limitar(((x - A[0]) * diag[0] + (y - A[1]) * diag[1]) / d2, minimo, 30), 0);
-      recolocar(els);
-    }, () => { confirmar(); pintarBarra(); });
+    if (!srcValido(el.src)) return null;
+    let ar = el.px && el.px[0] > 0 && el.px[1] > 0 ? el.px[0] / el.px[1] : el.ar || medidasFoto.get(el.src);
+    if (!ar) {
+      const im = S.imagenes.find((x) => x.src === el.src);
+      if (im && im.ar) ar = im.ar;
+      else {
+        // Diseño guardado de antes: se mide la foto y sirve desde el siguiente gesto
+        const img = new Image();
+        img.onload = () => { if (img.naturalWidth) medidasFoto.set(el.src, img.naturalWidth / img.naturalHeight); };
+        img.src = el.src;
+        return null;
+      }
+    }
+    return { ar, url: el.src, pxAncho: el.px ? el.px[0] : 0 };
   }
 
-  function iniciarLado(ev, eje, signo) {
-    const el = seleccion()[0];
-    if (!el || el.bloqueado) return;
-    const k = cajaPx(el);
-    const dir = eje === 'x' ? [Math.cos(k.rot), Math.sin(k.rot)] : [-Math.sin(k.rot), Math.cos(k.rot)];
-    const medio = (eje === 'x' ? k.wp : k.hp) / 2;
-    const A = [k.cx - signo * medio * dir[0], k.cy - signo * medio * dir[1]];
-    const recto = Math.abs(Math.sin(k.rot)) < 0.02;
-    const L = recto ? lineas(new Set([el.id]), el.tipo === 'modulo') : null;
-    const minimo = (eje === 'x' ? 0.03 : 0.004) * S.W;
-    barra.hidden = true;
-    gesto(ev, (e) => {
-      const [x, y] = punto(e);
-      let largo = Math.max(minimo, ((x - A[0]) * dir[0] + (y - A[1]) * dir[1]) * signo);
-      let g = null;
-      if (L && !(e.ctrlKey || e.metaKey)) {
-        const borde = (eje === 'x' ? A[0] : A[1]) + signo * largo * Math.cos(k.rot);
-        const s = encaje([borde], eje === 'x' ? L.vx : L.hy, 6);
-        if (s) { largo = Math.max(minimo, largo + signo * s.d * Math.cos(k.rot)); g = s.linea; }
-      }
-      guias(eje === 'x' ? g : null, eje === 'y' ? g : null);
-      el.x = (A[0] + signo * (largo / 2) * dir[0]) / S.W;
-      el.y = (A[1] + signo * (largo / 2) * dir[1]) / S.H;
-      if (eje === 'x') el.w = largo / S.W; else el.h = largo / S.W;
-      recolocar([el]);
-    }, () => { guias(null, null); confirmar(); pintarBarra(); });
+  // ----- avisos -----
+  let relojAviso = 0;
+  /** Aviso breve al pie de la mesa, con «Deshacer» si el cambio se puede arrepentir. */
+  function avisoBreve(texto, conDeshacer, ms = 6000) {
+    clearTimeout(relojAviso);
+    avisoEl.innerHTML = `<div><span>${esc(texto)}</span>${conDeshacer ? '<button type="button" data-accion="aviso-deshacer">Deshacer</button>' : ''}</div>`;
+    relojAviso = setTimeout(cerrarAviso, ms);
   }
+  function cerrarAviso() { clearTimeout(relojAviso); avisoEl.innerHTML = ''; }
+  let pistaDicha = '';
+  function pista(texto) { if (pistaDicha === texto && avisoEl.firstChild) return; pistaDicha = texto; avisoBreve(texto, false, 2200); }
+  const decir = (t) => { voz.textContent = ''; requestAnimationFrame(() => { voz.textContent = t; }); };
 
-  function iniciarGirar(ev) {
-    const els = seleccion().filter((e) => !e.bloqueado);
-    if (!els.length) return;
-    let c;
-    if (els.length === 1) { const k = cajaPx(els[0]); c = [k.cx, k.cy]; } else { const b = aabbDe(els); c = [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2]; }
-    const [x0, y0] = punto(ev);
-    const a0 = Math.atan2(y0 - c[1], x0 - c[0]);
-    const ini = instantaneaDe(els);
-    const base = els.length === 1 ? ini[0].rot : 0;
-    barra.hidden = true;
-    grados.hidden = false;
-    gesto(ev, (e) => {
-      const [x, y] = punto(e);
-      let total = base + ((Math.atan2(y - c[1], x - c[0]) - a0) * 180) / Math.PI;
-      total = ((total + 540) % 360) - 180;
-      if (!(e.ctrlKey || e.metaKey)) {
-        const cerca = Math.round(total / 45) * 45;
-        if (Math.abs(cerca - total) < 4) total = cerca;
-      }
-      if (total === -180) total = 180;
-      const delta = total - base;
-      transformar(ini, c, 1, delta || 0.0001);
-      S.giroGrupo = els.length > 1 ? delta : 0;
-      grados.textContent = Math.round(total) + '°';
-      grados.style.transform = `translate(-50%, 0) rotate(${-(els.length === 1 ? total : delta)}deg)`;
-      recolocar(els);
-    }, () => {
-      S.giroGrupo = 0;
-      grados.hidden = true;
-      confirmar();
-      pintarMarco();
-      pintarBarra();
+  // ----- gestos -----
+  // La mano, la cámara y su física viven en mesa-manos.js. No hacen falta hasta que la mesa está a la vista,
+  // así que no pesan en la primera página
+  const importarManos = () => import('./mesa-manos.js').then(({ crearManos }) => {
+    if (!S.vivo || manos) return;
+    manos = crearManos({
+      S, raiz, escenario, mesa, cajaSup, superficieEl, capaEl, marco, grados, guiaV, guiaH, lazo, roce, nodos,
+      lista, porId, seleccion, seleccionar, miembros, cajaPx, aabb, aabbDe, lineas, margenPx, esASangre, fotoDe,
+      ctx: () => ctx, anchoMM: () => anchoMM(S.sup), bloqueada, limitesPan, rotuloZoom, medir, render, pintarMarco, recolocar,
+      colocar, vestir: (el) => { const n = nodos.get(el.id); if (n) contenido(n, el, ctx, 0, lista()); },
+      instantanea: instantaneaDe, transformar, restaurar, asentar, anotar, decir, pista, enfocar, terminarEdicion, cerrarMenu: () => cerrarMenu(), abrirMenu, abrir,
+      antesDeMover() { roce.hidden = true; cerrarMenu(); S.pop = null; anotarYa(); },
+      alReposar() { pintarMarco(); if (S.sel.length) { pintarBarra(); sincronizarAjustes(); } anotarYa(); },
+      colocarBarra,
+      dejarCopia(els) {
+        // Alt: el original se queda y la mano se lleva la copia
+        const nuevos = copias(els, 0);
+        nuevos.forEach((c, i) => { c.x = els[i].x; c.y = els[i].y; });
+        lista().push(...nuevos);
+        S.sel = nuevos.map((c) => c.id);
+        render();
+        return nuevos;
+      },
+      quitar(ids) {
+        const fuera = new Set(ids);
+        const quien = ids.length > 1 ? `${ids.length} piezas quitadas` : `${nombreCorto(porId(ids[0]))} fuera de la agenda`;
+        ponerLista(lista().filter((x) => !fuera.has(x.id)));
+        S.sel = [];
+        render();
+        anotar(0);
+        avisoBreve(quien, true);
+      },
+      quitarParte(id) {
+        asentar();
+        materia.fijar({ materiales: { [id]: false } }, 'mesa');
+        anotarYa();
+        avisoBreve(id === 'cinta' ? 'Cinta quitada' : 'Elástico quitado', true);
+      },
+      zonaQuitar(els) {
+        zonaFuera.hidden = false;
+        zonaFuera.textContent = els.length > 1 ? `Suelta aquí para quitar ${els.length}` : 'Suelta aquí para quitar';
+        const r = zonaFuera.getBoundingClientRect();
+        return {
+          contiene: (x, y) => y > r.top - 6 && y < r.bottom + 40 && x > r.left - 10 && x < r.right + 10,
+          armar: (si) => zonaFuera.classList.toggle('ed-lista', si),
+          quitar: () => { zonaFuera.hidden = true; zonaFuera.classList.remove('ed-lista'); }
+        };
+      },
+      alClicFuera(enTapa, limpio) {
+        if (enTapa && S.sup === 'portada' && limpio && fis.seleccion() !== 'tapa') fis.seleccionar('tapa'); else fis.deseleccionar();
+      },
+      alCerrarEncuadre() { pintarMarco(); pintarBarra(); }
     });
-  }
-
-  // Desplazar la superficie cuando hay zoom
-  function iniciarPan(ev) {
-    const x0 = ev.clientX;
-    const y0 = ev.clientY;
-    const p0 = S.pan.slice();
-    raiz.classList.add('ed-arrastrando-mesa');
-    gesto(ev, (e) => { S.pan = [p0[0] + e.clientX - x0, p0[1] + e.clientY - y0]; medir(); }, () => raiz.classList.remove('ed-arrastrando-mesa'));
-  }
-
-  // ----- táctil: dos dedos -----
-  const toques = new Map();
-  let largo = 0;
-  function alToque(ev) {
-    if (ev.pointerType !== 'touch') return;
-    toques.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    if (toques.size !== 2 || S.editando) return;
-    // Dos dedos sobre algo que no estaba seleccionado mueven y acercan la mesa, no el elemento
-    if (S.selCambio && performance.now() - S.selCambio.t < 900) seleccionar(S.selCambio.antes);
-    S.selCambio = null;
-    clearTimeout(largo);
-    const [a, b] = [...toques.values()];
-    const els = seleccion().filter((e) => !e.bloqueado);
-    const r = superficieEl.getBoundingClientRect();
-    const d0 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const a0 = Math.atan2(b[1] - a[1], b[0] - a[0]);
-    const medio = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-    if (els.length) {
-      const caja = aabbDe(els);
-      S.pellizco = { modo: 'sel', els, ini: instantaneaDe(els), c: [(caja.x0 + caja.x1) / 2, (caja.y0 + caja.y1) / 2], d0, a0, min: Math.max(...els.map((e) => 0.02 / e.w)) };
-      barra.hidden = true;
-    } else {
-      S.pellizco = { modo: 'mesa', d0, z0: S.zoom, medio, pan0: S.pan.slice(), r };
-    }
-  }
-
-  function alMoverToque(ev) {
-    if (ev.pointerType !== 'touch' || !toques.has(ev.pointerId)) return;
-    toques.set(ev.pointerId, [ev.clientX, ev.clientY]);
-    const P = S.pellizco;
-    if (!P || toques.size < 2) return;
-    const [a, b] = [...toques.values()];
-    const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    if (P.modo === 'sel') {
-      let giro = ((Math.atan2(b[1] - a[1], b[0] - a[0]) - P.a0) * 180) / Math.PI;
-      giro = ((giro + 540) % 360) - 180;
-      if (Math.abs(giro) < 4) giro = 0;
-      transformar(P.ini, P.c, limitar(d / P.d0, P.min, 30), giro);
-      recolocar(P.els);
-    } else {
-      const medio = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-      const z = limitar(P.z0 * (d / P.d0), 0.5, 6);
-      S.zoom = z;
-      S.pan = [P.pan0[0] + medio[0] - P.medio[0], P.pan0[1] + medio[1] - P.medio[1]];
-      medir();
-    }
-  }
-
-  function alSoltarToque(ev) {
-    if (!toques.delete(ev.pointerId)) return;
-    const P = S.pellizco;
-    if (!P) return;
-    S.pellizco = null;
-    if (P.modo === 'sel') { confirmar(); pintarBarra(); }
-  }
-
-  oir(mesa, 'pointerdown', alToque, true);
-  oir(window, 'pointermove', alMoverToque);
-  oir(window, 'pointerup', alSoltarToque);
-  oir(window, 'pointercancel', alSoltarToque);
+    if (S.zoom !== 1) medir();
+  });
+  importarManos().catch(() => setTimeout(() => { if (S.vivo && !manos) importarManos().catch(() => {}); }, 1500));
+  const nombreCorto = (el) => { if (!el) return 'Pieza'; if (el.ligado === 'nombre') return 'Nombre'; return esTexto(el) ? `«${nombreDe(el)}»` : nombreDe(el); };
 
   // ----- crear, duplicar, borrar -----
   function nuevoDesde(clase, clave, donde) {
@@ -2553,6 +2482,7 @@ export function crearEditor(op) {
     const P = PLANTILLAS.find((p) => p.id === id);
     if (!P) return;
     const V = versionPlantilla(P, k);
+    asentar();
     terminarEdicion();
     confirmar(true);
     const grupos = new Map();
@@ -2950,9 +2880,10 @@ export function crearEditor(op) {
         q('.ed-historial [data-accion="ayuda"]').setAttribute('aria-pressed', String(abrir));
         break;
       }
-      case 'zoom-mas': zoomEn(1.25); break;
-      case 'zoom-menos': zoomEn(0.8); break;
-      case 'zoom-ajustar': S.zoom = 1; S.pan = [0, 0]; medir(); break;
+      case 'zoom-mas': irAZoom(S.zoom * 1.25); break;
+      case 'zoom-menos': irAZoom(S.zoom / 1.25); break;
+      case 'zoom-ajustar': irAZoom(1); break;
+      case 'aviso-deshacer': cerrarAviso(); retroceder(-1); break;
       case 'subir': archivo.click(); break;
       case 'ver-todas': buscador.value = ''; S.busqueda = ''; elegirFamilia(FAMILIA_TODAS); break;
       default:
@@ -3022,16 +2953,11 @@ export function crearEditor(op) {
     }
     const gota = barra.querySelector('.ed-gota');
     if (gota) gota.style.background = c.value;
-    clearTimeout(anotaColor);
-    anotaColor = setTimeout(() => { anotaColor = 0; if (S.vivo) confirmar(); }, 400);
+    anotar(400);
   });
-  oir(barra, 'change', (ev) => { if (ev.target.closest('[data-color-libre]')) { clearTimeout(anotaColor); anotaColor = 0; render(); confirmar(); } });
+  oir(barra, 'change', (ev) => { if (ev.target.closest('[data-color-libre]')) { render(); anotar(0); } });
 
   // ----- punteros sobre la superficie -----
-  let toque = { id: null, t: 0 };
-  let clicLimpio = false;
-  let huboLazo = false;
-
   oir(capaEl, 'pointermove', (ev) => {
     if (ev.pointerType !== 'mouse' || ev.buttons) return;
     const n = ev.target.closest('.ed-el');
@@ -3039,117 +2965,10 @@ export function crearEditor(op) {
   });
   oir(capaEl, 'pointerleave', () => rozar(null));
 
-  oir(capaEl, 'pointerdown', (ev) => {
-    const n = ev.target.closest('.ed-el');
-    if (!n || ev.button > 0 || S.espacio) return;
-    roce.hidden = true;
-    cerrarMenu();
-    if (S.editando) {
-      if (S.editando === n.dataset.id) return;
-      terminarEdicion();
-    }
-    if (ev.pointerType === 'touch' && toques.size > 1) return;
-    ev.preventDefault();
-    enfocar();
-    const el = porId(n.dataset.id);
-    if (!el) return;
-    const ids = miembros(el);
-    if (ev.shiftKey) {
-      const dentro = ids.every((id) => S.sel.includes(id));
-      seleccionar(dentro ? S.sel.filter((id) => !ids.includes(id)) : [...new Set([...S.sel, ...ids])]);
-    } else if (!S.sel.includes(el.id)) {
-      // Si este dedo resulta ser el primero de un pellizco, la selección vuelve a como estaba
-      if (ev.pointerType === 'touch') S.selCambio = { antes: S.sel.slice(), t: performance.now() };
-      seleccionar(ids);
-    }
-    const ahora = performance.now();
-    const doble = toque.id === el.id && ahora - toque.t < 380;
-    toque = { id: el.id, t: ahora };
-    if (doble && ev.pointerType !== 'mouse') { abrir(el); return; }
-    if (ev.pointerType === 'touch') {
-      // Pulsación larga sin moverse: menú del elemento
-      const x0 = ev.clientX;
-      const y0 = ev.clientY;
-      clearTimeout(largo);
-      largo = setTimeout(() => { if (toques.size === 1 && !raiz.classList.contains('ed-moviendo')) abrirMenu(x0, y0); }, 560);
-      const quitar = () => { clearTimeout(largo); window.removeEventListener('pointerup', quitar); window.removeEventListener('pointercancel', quitar); };
-      window.addEventListener('pointerup', quitar);
-      window.addEventListener('pointercancel', quitar);
-    }
-    if (!ev.shiftKey) iniciarMover(ev);
-  });
-
   function abrir(el) {
     if (el.tipo === 'texto') editar(el.id);
     else seleccionar([el.id]);
   }
-
-  oir(capaEl, 'dblclick', (ev) => {
-    const n = ev.target.closest('.ed-el');
-    if (!n || S.editando === n.dataset.id) return;
-    const el = porId(n.dataset.id);
-    if (el) abrir(el);
-  });
-
-  oir(marco, 'pointerdown', (ev) => {
-    const a = ev.target.closest('[data-asa]');
-    if (!a || ev.button > 0) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-    enfocar();
-    const k = a.dataset.asa;
-    if (k === 'giro') iniciarGirar(ev);
-    else if (k.length === 2) iniciarEscalar(ev, k[1] === 'e' ? 1 : -1, k[0] === 's' ? 1 : -1);
-    else iniciarLado(ev, k === 'e' || k === 'w' ? 'x' : 'y', k === 'e' || k === 's' ? 1 : -1);
-  });
-
-  // Fondo de la superficie o de la mesa: deseleccionar, lazo con ratón, o mover la mesa
-  oir(mesa, 'pointerdown', (ev) => {
-    if (ev.target.closest('.ed-zoom')) return;
-    const medio = ev.button === 1;
-    if ((S.espacio && ev.button === 0) || medio) { ev.preventDefault(); iniciarPan(ev); return; }
-    if (bloqueada()) return;
-    if (ev.target.closest('.ed-el') || ev.target.closest('.ed-marco') || ev.button > 0) return;
-    cerrarMenu();
-    clicLimpio = !S.sel.length && !S.editando;
-    huboLazo = false;
-    terminarEdicion();
-    if (!ev.shiftKey && !(ev.pointerType === 'touch' && toques.size > 1)) seleccionar([]);
-    if (ev.pointerType !== 'mouse') return;
-    enfocar();
-    const [x0, y0] = punto(ev);
-    const previa = S.sel.slice();
-    let activo = false;
-    gesto(ev, (e) => {
-      const [x, y] = punto(e);
-      if (!activo && Math.hypot(x - x0, y - y0) < 5) return;
-      activo = true;
-      huboLazo = true;
-      const r = { x0: Math.min(x0, x), x1: Math.max(x0, x), y0: Math.min(y0, y), y1: Math.max(y0, y) };
-      lazo.hidden = false;
-      Object.assign(lazo.style, { left: r.x0 + 'px', top: r.y0 + 'px', width: r.x1 - r.x0 + 'px', height: r.y1 - r.y0 + 'px' });
-      const dentro = lista().filter((el) => { if (el.oculto) return false; const b = aabb(el); return b.x1 > r.x0 && b.x0 < r.x1 && b.y1 > r.y0 && b.y0 < r.y1; });
-      const ids = new Set(previa);
-      dentro.forEach((el) => miembros(el).forEach((id) => ids.add(id)));
-      S.sel = [...ids];
-      pintarMarco();
-    }, () => { lazo.hidden = true; if (activo) seleccionar(S.sel); });
-  });
-
-  // Un clic limpio sobre la tapa vacía elige la tapa; en cualquier otro hueco se suelta la parte elegida
-  oir(mesa, 'click', (ev) => {
-    if (bloqueada() || S.editando || S.espacio) return;
-    if (ev.target.closest('.ed-el, .ed-marco, .ed-zoom, .ed-partes-lista, .ed-fis-alto')) return;
-    if (huboLazo) { huboLazo = false; return; }
-    const enTapa = S.sup === 'portada' && superficieEl.contains(ev.target);
-    if (enTapa && clicLimpio && fis.seleccion() !== 'tapa') fis.seleccionar('tapa'); else fis.deseleccionar();
-  });
-
-  oir(mesa, 'wheel', (ev) => {
-    if (!(ev.ctrlKey || ev.metaKey)) return;
-    ev.preventDefault();
-    zoomEn(Math.exp(-ev.deltaY * 0.0024), ev.clientX, ev.clientY);
-  }, { passive: false });
 
   // ----- teclado -----
   oir(raiz, 'keydown', (ev) => {
@@ -3172,7 +2991,7 @@ export function crearEditor(op) {
       const i = us.findIndex((u) => u.some((e) => S.sel.includes(e.id)));
       const j = i < 0 ? (ev.shiftKey ? us.length - 1 : 0) : i + (ev.shiftKey ? -1 : 1);
       if (j < 0 || j >= us.length) { if (hay) seleccionar([]); hecho = false; } else seleccionar(us[j].map((e) => e.id));
-    } else if (mod && (k === 'z' || k === 'Z')) saltar(ev.shiftKey ? S.hi + 1 : S.hi - 1);
+    } else if (mod && (k === 'z' || k === 'Z')) retroceder(ev.shiftKey ? 1 : -1);
     else if (mod && (k === 'y' || k === 'Y')) retroceder(1);
     else if (mod && (k === 'd' || k === 'D') && hay) duplicar();
     else if (mod && (k === 'a' || k === 'A')) seleccionar(lista().filter((e) => !e.oculto).map((e) => e.id));
@@ -3186,17 +3005,21 @@ export function crearEditor(op) {
       confirmar();
     } else if (mod && (k === 'g' || k === 'G') && hay) accion(ev.shiftKey ? 'desagrupar' : 'agrupar');
     else if (mod && (k === '0')) accion('zoom-ajustar');
-    else if (mod && (k === '+' || k === '=')) zoomEn(1.25);
-    else if (mod && k === '-') zoomEn(0.8);
+    else if (mod && (k === '+' || k === '=')) irAZoom(S.zoom * 1.25);
+    else if (mod && k === '-') irAZoom(S.zoom / 1.25);
     else if ((k === 'Delete' || k === 'Backspace') && hay) borrar();
     else if (k === 'Escape' && hay) seleccionar([]);
     else if (k === 'Escape' && fis.seleccion()) fis.deseleccionar();
     else if (k === 'Enter' && S.sel.length === 1 && porId(S.sel[0]).tipo === 'texto') editar(S.sel[0]);
     else if (k.startsWith('Arrow') && hay) {
-      const d = ev.shiftKey ? 0.02 : 0.004;
+      // 0,6 mm por toque; con Mayús, 3 mm. Los toques seguidos se deshacen de una vez
+      const d = (ev.shiftKey ? 3 : 0.6) / anchoMM(S.sup);
       const dx = k === 'ArrowLeft' ? -d : k === 'ArrowRight' ? d : 0;
       const dy = (k === 'ArrowUp' ? -d : k === 'ArrowDown' ? d : 0) * (S.W / S.H);
-      aplicar((e) => { e.x = limitar(e.x + dx, -0.2, 1.2); e.y = limitar(e.y + dy, -0.2, 1.2); });
+      const els = seleccion().filter((e) => !e.bloqueado && !esASangre(e));
+      if (manos) manos.motor.terminar();
+      for (const e of els) { e.x = limitar(e.x + dx, -0.2, 1.2); e.y = limitar(e.y + dy, -0.2, 1.2); }
+      if (els.length) { recolocar(els); colocarBarra(); anotar(500); }
     } else hecho = false;
     if (hecho) ev.preventDefault();
     // Dentro del editor las teclas son del editor: no llegan a los atajos de la página
@@ -3590,6 +3413,7 @@ export function crearEditor(op) {
 
   function cambiarSuperficie(s) {
     if (!SUPERFICIES.includes(s) || s === S.sup) return;
+    asentar();
     terminarEdicion();
     if (S.retoque && S.retoques[S.retoque] && !S.retoques[S.retoque].length) delete S.retoques[S.retoque];
     S.retoque = null;
@@ -3764,7 +3588,7 @@ export function crearEditor(op) {
     seleccionar: (ids) => seleccionar(ids || []),
     anadir,
     anadirImagen,
-    zoom(z) { S.zoom = limitar(z || 1, 0.5, 6); if (S.zoom === 1) S.pan = [0, 0]; medir(); },
+    zoom(z) { asentar(); S.zoom = limitar(z || 1, 0.5, 6); if (S.zoom <= 1) S.pan = [0, 0]; medir(); },
     ajustes(abierto) { if (!!abierto !== S.ajustes) accion('ajustes'); },
     estado: () => {
       const e = { superficie: S.sup, seleccion: S.sel.slice(), ancho: S.W, alto: S.H, zoom: S.zoom, fondo: leerFondo(), retoque: S.retoque, retoques: clonar(retoquesLimpios()), baseOculta: { ...S.baseOculta } };
@@ -3788,8 +3612,9 @@ export function crearEditor(op) {
     partes: fis,
     destruir() {
       S.vivo = false;
-      clearTimeout(anotaMateria);
-      clearTimeout(anotaColor);
+      clearTimeout(reloj);
+      clearTimeout(relojAviso);
+      if (manos) manos.destruir();
       for (const a of artes.values()) URL.revokeObjectURL(a.url);
       fis.destruir();
       ro.disconnect();
