@@ -1053,12 +1053,14 @@
    cada parte física se toca y se cambia (partes.js). Va al final para ganar a lo anterior.
    ===================================================================================== */
 #h-mesa {
-  /* El tono del roble: se ve hasta que llega la superficie de mesa-luz.js, o siempre si no hay WebGL */
-  background-color: #dcc3a0;
-  background-image:
-    radial-gradient(70% 80% at 22% 6%, rgba(255, 243, 222, 0.8), rgba(255, 243, 222, 0) 70%),
-    radial-gradient(60% 70% at 100% 100%, rgba(134, 98, 58, 0.24), rgba(134, 98, 58, 0) 72%),
-    linear-gradient(180deg, #e3cdac 0%, #d8bd98 100%);
+  /* El tono del roble: se ve hasta que llega la superficie de mesa-luz.js */
+  --mesa-luz-quieta: radial-gradient(70% 80% at 22% 0%, rgba(255, 240, 214, 0.3), rgba(255, 240, 214, 0) 70%), radial-gradient(70% 80% at 100% 100%, rgba(84, 54, 26, 0.26), rgba(84, 54, 26, 0) 74%);
+  background: var(--mesa-luz-quieta), #c09a6f;
+}
+/* Sin tarjeta gráfica: el mismo roble, sin sombras que se muevan */
+#h-mesa.mesa-quieta { background: var(--mesa-luz-quieta), url(/mesa/roble.webp) 50% 50% / cover, #c09a6f; }
+@media (max-width: 599px) and (orientation: portrait) {
+  #h-mesa.mesa-quieta { background-image: var(--mesa-luz-quieta), url(/mesa/roble-vertical.webp); background-size: auto, auto, cover; }
 }
 
 .ed-raiz {
@@ -1527,6 +1529,9 @@
 .mesa-sombras { z-index: 1; max-width: none; }
 .ed-caja-sup { z-index: 0; }
 #h-mesa .trabajo-cab { position: relative; z-index: 2; }
+/* Lo que va escrito sobre la madera lleva un resplandor claro: la veta no se mete entre las letras */
+#h-mesa .trabajo-cab :is(h2, p, small, b, strong) { text-shadow: 0 0 2px rgba(255, 236, 205, 0.55), 0 0 9px rgba(255, 236, 205, 0.6), 0 0 18px rgba(255, 236, 205, 0.4); }
+#h-mesa .trabajo-cab :is(a, button) :is(b, small, strong) { text-shadow: none; }
 
 .ed-barra-sup { position: relative; z-index: 6; gap: 8px; padding: 2px 4px 0; }
 .ed-superficies, .ed-historial, .ed-medidas-bt, .ed-luz-bt { background: rgba(253, 252, 249, 0.94); box-shadow: 0 0 0 0.5px rgba(74, 60, 36, 0.16), 0 2px 6px -2px rgba(var(--fis-sombra), 0.28); }
@@ -1825,8 +1830,16 @@
 .ed-estrecho .ed-historial { align-items: center; }
 .ed-estrecho .ed-menu button { min-height: 44px; }
 .ed-estrecho .ed-menu kbd { display: none; }
-.ed-estrecho .ed-historial .ed-bt[data-accion="deshacer"], .ed-estrecho .ed-historial .ed-bt[data-accion="rehacer"] { width: 42px; height: 40px; }
+/* Todo en una fila, también con el botón de la luz: una segunda le quitaría alto a la agenda */
+.ed-estrecho .ed-barra-sup { gap: 5px; }
+.ed-estrecho .ed-historial .ed-bt { width: 34px; height: 40px; }
+.ed-estrecho .ed-historial .ed-bt[data-accion="deshacer"], .ed-estrecho .ed-historial .ed-bt[data-accion="rehacer"] { width: 38px; }
 .ed-estrecho .ed-superficies button { padding: 0 9px; }
+@container barra (max-width: 350px) {
+  .ed-estrecho .ed-superficies button { padding: 0 7px; }
+  .ed-estrecho .ed-historial .ed-bt, .ed-estrecho .ed-historial .ed-bt[data-accion="deshacer"], .ed-estrecho .ed-historial .ed-bt[data-accion="rehacer"] { width: 33px; }
+  .ed-estrecho .ed-medidas-bt { display: none; }
+}
 .ed-estrecho .ed-tira { order: 5; }
 .ed-estrecho .ed-partes-lista, .ed-estrecho .ed-zoom { bottom: -48px; }
 .ed-estrecho .ed-partes-lista { max-width: calc(100% - 112px); border-radius: 22px; }
