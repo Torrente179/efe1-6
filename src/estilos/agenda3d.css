@@ -43,6 +43,10 @@ button { font: inherit; color: inherit; }
 .pastilla:hover, .redondo:hover { border-color: rgba(21, 21, 23, 0.3); }
 .pastilla[aria-pressed="true"], .pastilla.tinta { background: var(--tinta); border-color: var(--tinta); color: #fff; }
 .pastilla.tinta { min-width: 96px; }
+#voltear { min-width: 148px; }
+#sonido { padding-bottom: 0; }
+#sonido .onda { opacity: 0.25; }
+#sonido[aria-pressed="true"] .onda { opacity: 1; }
 button:disabled { opacity: 0.35; cursor: default; }
 
 .panel {

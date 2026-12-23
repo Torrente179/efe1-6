@@ -17,12 +17,13 @@ const LADO = 540, FONDO = 1300;                                      // caja de 
 const TAN_VENTANA = 0.2;                                             // medio ancho aparente de la ventana
 const RADIO_SOL = (TAN_VENTANA * FONDO) / LADO;
 const COLOR_SOL = new THREE.Color(1, 0.945, 0.865);
-const HOR = [0.300, 0.288, 0.276], CEN = [0.365, 0.372, 0.392], SUELO = [0.440, 0.372, 0.290];
+const HOR = [0.385, 0.366, 0.342], CEN = [0.350, 0.356, 0.374], SUELO = [0.520, 0.446, 0.356];
+const DISPAR = 0.3;                                                   // cuánto más claro es el lado de la ventana
 const mezcla = (a, b, t) => a + (b - a) * t;
 const escalon = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // Luz del cuarto (sin la ventana) que llega desde la dirección d
 function cuarto(d, out) {
-  const lado = 1 + 0.42 * (-0.77 * d.x - 0.64 * d.z);
+  const lado = 1 + DISPAR * (-0.77 * d.x - 0.64 * d.z);
   for (let c = 0; c < 3; c++) {
     out[c] = (d.y >= 0 ? mezcla(HOR[c], CEN[c], escalon(0, 1, d.y)) : mezcla(HOR[c] * 0.8, SUELO[c], escalon(0, 0.5, -d.y))) * lado;
   }
@@ -31,7 +32,7 @@ function cuarto(d, out) {
 const CUARTO_GLSL = /* glsl */`
 vec3 cuarto( vec3 d ) {
   vec3 hor = vec3(${HOR.join(',')}), cen = vec3(${CEN.join(',')}), sue = vec3(${SUELO.join(',')});
-  float lado = 1.0 + 0.42 * ( -0.77 * d.x - 0.64 * d.z );
+  float lado = 1.0 + ${DISPAR} * ( -0.77 * d.x - 0.64 * d.z );
   vec3 c = d.y >= 0.0 ? mix( hor, cen, smoothstep( 0.0, 1.0, d.y ) ) : mix( hor * 0.8, sue, smoothstep( 0.0, 0.5, -d.y ) );
   return c * lado;
 }`;
@@ -147,7 +148,11 @@ uniform float modoFoto;
 ` + C.lights_pars_begin;
   C.lights_fragment_maps += /* glsl */`
 #if defined( RE_IndirectDiffuse )
-	irradiance *= mix( OCULTA, 1.0, modoFoto );
+	{
+		// lo que el hueco no recibe del cuarto le llega rebotado del papel y la tela de enfrente
+		float cielo = OCULTA, rebotado = cielo / ( 1.0 - 0.66 * ( 1.0 - cielo ) );
+		irradiance = mix( irradiance * rebotado * mix( vec3( 1.06, 0.99, 0.9 ), vec3( 1.0 ), cielo ), irradiance + vec3( 1.13, 1.06, 0.97 ) * ( rebotado - cielo + 0.05 ), modoFoto );
+	}
 	#ifdef STANDARD
 	iblIrradiance = irradiance;
 	irradiance = vec3( 0.0 );
@@ -272,7 +277,8 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
   techo.shadow.mapSize.set(1024, 1024);
   sol.shadow.bias = -0.00035; techo.shadow.bias = -0.0007;
   sol.shadow.normalBias = 0.12; techo.shadow.normalBias = 0.3;
-  techo.shadow.radius = -1.6;
+  sol.shadow.intensity = 0.93;                             // lo que rebota y lo que deja pasar el papel
+  techo.shadow.radius = (0.15 * FONDO) / LADO;             // cada punto del techo vale por un trozo de cielo
   COMUNES.celosia.value ||= dibujarCelosia();
   COMUNES.celosiaFuerza.value = mesa ? 0.42 : 0;
 
@@ -338,17 +344,28 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
   // ---------- mesa ----------
   // luz que recibe un punto de la mesa sin nada encima
   const luzPlena = { value: shTodo.getIrradianceAt(new THREE.Vector3(0, 1, 0), new THREE.Vector3()).x + SOL * VENTANA.y };
+  const madera = { value: new THREE.DataTexture(new Uint8Array([214, 190, 158, 255]), 1, 1) };
+  madera.value.colorSpace = THREE.SRGBColorSpace; madera.value.needsUpdate = true;
+  let alLlegar = () => {};
+  if (mesa) {
+    new THREE.TextureLoader().load('/agenda3d/mesa/roble.webp', (t) => {
+      t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      renderer.initTexture(t); madera.value.dispose(); madera.value = t; alLlegar();
+    });
+  }
   const centroMesa = { value: new THREE.Vector2(30, 0) };
   let suelo;
   if (mesa) {
-    const mat = conLuces(new THREE.MeshStandardMaterial({ color: 0xcdb594, roughness: 0.62, transparent: true }), taps);
+    const mat = conLuces(new THREE.MeshStandardMaterial({ roughness: 0.55, transparent: true }), taps);
     const previo = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
       previo(sh, r);
-      sh.uniforms.centroMesa = centroMesa;
+      sh.uniforms.centroMesa = centroMesa; sh.uniforms.madera = madera;
       // la mesa se funde con el fondo de la página a lo lejos
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMesa = position.xz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa; uniform vec2 centroMesa;')
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMesa; uniform vec2 centroMesa; uniform sampler2D madera;')
+        .replace('#include <map_fragment>', 'vec3 roble = texture2D( madera, vec2( vMesa.x * 0.985 - vMesa.y * 0.174, vMesa.x * 0.174 + vMesa.y * 0.985 ) / 1200.0 + vec2( 0.13, 0.055 ) ).rgb;\nroble = mix( vec3( dot( roble, vec3( 0.3, 0.59, 0.11 ) ) ), roble, 0.78 ) * vec3( 1.02, 1.03, 1.05 );\ndiffuseColor.rgb = roble;')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness + ( 0.62 - roble.g ) * 0.5;')
         .replace('#include <opaque_fragment>', 'diffuseColor.a *= 1.0 - smoothstep( 520.0, 1250.0, length( ( vMesa - centroMesa ) * vec2( 0.86, 1.0 ) ) );\n#include <opaque_fragment>');
     };
     suelo = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000).rotateX(-Math.PI / 2), mat);
@@ -485,6 +502,8 @@ export function crearEstudio({ lienzo, mesa = true, tactil = false, dprMax = 2 }
   return {
     THREE, renderer, escena, camara, sol, suelo, taps, ladeo, mira, sinSombra, VENTANA,
     dibujar, revelar,
+    /** Avisa cuando llega la madera de la mesa */
+    set alLlegar(f) { alLlegar = f; },
     fotoLista: () => cuadros >= TOTAL && mostrado >= 1,
     // para capturas: la foto entera de una vez
     foto(n = TOTAL) { cuadros = 0; while (cuadros < n) sumarCuadro(); renderer.clear(); mostrado = 1; mostrarSuma(1); },

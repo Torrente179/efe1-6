@@ -461,12 +461,12 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
   // ---------- encuadre ----------
   const controles = new OrbitControls(camara, lienzo);
   Object.assign(controles, { enableDamping: true, dampingFactor: 0.075, enablePan: false, enableZoom: orbita, enableRotate: orbita, minDistance: 150, maxDistance: 1500, minPolarAngle: 0.02, maxPolarAngle: THREE.MathUtils.degToRad(86), rotateSpeed: 0.65, zoomSpeed: 0.8 });
-  let aspecto = 1, eC = 0, cx = 0;
+  let libreV = 1, libreH = 1, eC = 0, cx = 0;     // parte de la vista que no tapan los mandos
   const holgura = encuadre.holgura || 1;
   function distancia(e) {
     // la esfera que contiene la agenda, algo achatada: vista desde arriba no necesita tanto
-    const r = lerp(142, 196, e), vf = THREE.MathUtils.degToRad(camara.fov) / 2, hf = Math.atan(Math.tan(vf) * aspecto);
-    return (r / Math.sin(Math.min(vf * 1.06, hf))) * 0.94 * holgura;
+    const r = lerp(142, 196, e), t = Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2);
+    return (r / Math.sin(Math.min(Math.atan(t * libreV) * 1.06, Math.atan(t * libreH)))) * 0.94 * holgura;
   }
   function escalar(k) {
     if (!isFinite(k) || Math.abs(k - 1) < 1e-6) return;
@@ -654,10 +654,15 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
       const haciaAbrir = base > 0 ? av < 0 : av > 0;
       if (toque) manoTapa(A.inicio < PI / 2);
       else if (gesto) manoTapa(haciaAbrir);
-      else { tapa.w = w || (tapa.beta < PI / 2 ? -0.01 : 0.01); const p = tapa.beta + w * 0.14; if ((tapa.beta < PI / 2) !== (p < PI / 2) && Math.abs(w) > 1.5) manoTapa(p > PI / 2); }
+      else {
+        // con un tercio del camino hecho ya se entiende la intención: la mano termina el gesto
+        const abria = A.inicio < PI / 2, hecho = abria ? tapa.beta : PI - tapa.beta, p = tapa.beta + w * 0.14;
+        if (Math.abs(w) > 1.5 ? (p > PI / 2) !== (tapa.beta > PI / 2) || w > 0 === abria && hecho > PI * 0.2 : hecho > PI * 0.36) manoTapa(Math.abs(w) > 1.5 ? w > 0 : abria);
+        else tapa.w = w || (tapa.beta < PI / 2 ? -0.01 : 0.01);
+      }
     } else if (a.tipo === 'hoja') {
       const h = a.h; h.agarrada = null; h.fis.agarre = null;
-      const s = h.signo, sola = (haciaIzq) => { h.signo = haciaIzq ? 1 : -1; const t = haciaIzq ? h.av : 1 - h.av; h.auto = { t: 0, dur: 0.62 * (1 - 0.6 * t), f: NF - 1, z: M.H / 2 - M.H / NF, desde: Math.min(0.78, t) }; };
+      const sola = (haciaIzq) => { h.signo = haciaIzq ? 1 : -1; const t = haciaIzq ? h.av : 1 - h.av; h.auto = { t: 0, dur: 0.62 * (1 - 0.6 * t), f: NF - 1, z: M.H / 2 - M.H / NF, desde: Math.min(0.78, t) }; };
       const inicioDer = a.signo ? a.signo > 0 : h.av < 0.5;
       if (toque) { if (a.signo) { sola(inicioDer); alSonar('hoja', 1); } }
       else {
@@ -665,9 +670,12 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
         const ancho = Math.abs(aPantalla(_v.set(X + M.W, M.C, 0))[0] - aPantalla(_v2.set(X, M.C, 0))[0]) || 300;
         const pr = h.av - (vx / ancho) * 0.1;
         if ((gesto && (av < 0) === inicioDer) || (pr > 0.5) !== (h.av > 0.5)) { sola(gesto ? av < 0 : pr > 0.5); alSonar('hoja', 0.8); }
-        else if (h.av > 0.3 && h.av < 0.7) sola(h.av > 0.5);
-        else alSonar('hoja', 0.4);
-        void s;
+        else {
+          // la misma idea en el papel: pasada una cuarta parte, sigue hacia donde iba
+          const hecho = inicioDer ? h.av : 1 - h.av, atras_ = inicioDer ? vx > 60 : vx < -60;
+          if (hecho > 0.24 && !atras_ && hecho < 0.94) sola(inicioDer); else if (h.av > 0.3 && h.av < 0.7) sola(!inicioDer);
+          alSonar('hoja', 0.5);
+        }
       }
     } else if (libre) {
       const L = libre, m = L.mano; L.mano = null;
@@ -743,7 +751,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     camara.aspect = W / Hh;
     if (derecha || abajo || arriba) camara.setViewOffset(W, Hh, derecha, abajo, w, h); else camara.clearViewOffset();
     camara.updateProjectionMatrix();
-    aspecto = (w - derecha) / (h - abajo - arriba) ;
+    libreV = (h - abajo - arriba) / Hh; libreH = (w - derecha) / Hh;
     if (primerAjuste) {
       primerAjuste = false; cx = centroX(0); controles.target.set(cx, encuadre.y ?? 8, encuadre.z ?? 0);
       est.seguir(cx - 40, 0); vista(encuadre.az ?? -16, encuadre.pol ?? 42);
@@ -761,6 +769,7 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
     return { abierta: tapa.beta > PI / 2, cerrada: tapa.beta < 0.02, base, pasadas: izq + enAire(), hojas: N, moviendo: movia, enMano: !!libre };
   }
 
+  est.alLlegar = () => { vistaSucia = true; despertar(); };
   // ---------- vestido ----------
   colocarLibro();
   const api = {
@@ -775,6 +784,12 @@ export function crearAgenda({ lienzo, mesa = true, medidas: med = {}, hojas: N =
       if (!lista) version++;
       for (const [n, p] of [...paginas]) if (!lista || lista.includes(n)) { p.tex?.dispose(); paginas.delete(n); }
       vestirHojas(); vistaSucia = formaSucia = true; despertar();
+    },
+    /** Inclina la luz (−1…1 en cada eje): el celular la mueve con el giroscopio */
+    luz(x, z) {
+      x = clamp(x, -1, 1); z = clamp(z, -1, 1);
+      if (Math.hypot(x - est.ladeo.x, z - est.ladeo.z) < 0.03) return;
+      est.ladeo.x += (x - est.ladeo.x) * 0.35; est.ladeo.z += (z - est.ladeo.z) * 0.35; est.moverLuz(); vistaSucia = true; despertar();
     },
     cambiado() { vistaSucia = formaSucia = sombra = true; despertar(); },
     pausa(si) { detenido = si; if (si) { cancelAnimationFrame(cuadro); cuadro = 0; } else despertar(); },

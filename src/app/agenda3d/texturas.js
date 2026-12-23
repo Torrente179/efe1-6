@@ -445,15 +445,28 @@ export function dibujarPagina(tipo, { nombre, papel, tinta = '#2b2a27', linea = 
   return cv;
 }
 
-// Las páginas de la demo: pliegos (izquierda, derecha)
-export function pliegosDemo() {
-  const lunes1 = new Date(ANIO, 0, 4), lunes2 = new Date(ANIO, 0, 11);
-  return [
-    { izq: { t: 'guarda', lado: 'izq' }, der: { t: 'portadilla', lado: 'der' } },
-    { izq: { t: 'anio', lado: 'izq', meses: [0, 1, 2, 3, 4, 5], num: 2 }, der: { t: 'anio', lado: 'der', meses: [6, 7, 8, 9, 10, 11], num: 3 } },
-    { izq: { t: 'mes', lado: 'izq', mes: 0, num: 4 }, der: { t: 'notas', lado: 'der', titulo: 'Enero · notas', num: 5 } },
-    { izq: { t: 'semana', lado: 'izq', numero: 1, inicio: lunes1, dias: [0, 1, 2], num: 6 }, der: { t: 'semana', lado: 'der', numero: 1, inicio: lunes1, dias: [3, 4, 5, 6], notas: false, num: 7 } },
-    { izq: { t: 'semana', lado: 'izq', numero: 2, inicio: lunes2, dias: [0, 1, 2], num: 8 }, der: { t: 'semana', lado: 'der', numero: 2, inicio: lunes2, dias: [3, 4, 5, 6], notas: false, num: 9 } },
-    { izq: { t: 'mes', lado: 'izq', mes: 1, num: 10 }, der: { t: 'notas', lado: 'der', titulo: 'Febrero · notas', num: 11 } },
-  ];
+/**
+ * Las 144 páginas de una agenda de muestra: portadilla, el año, y cada mes con su calendario, sus
+ * notas y sus semanas. La página 1 va a la derecha, como en el libro impreso.
+ */
+export function paginasAgenda(total = 144) {
+  const p = [{ t: 'portadilla' }, { t: 'anio', meses: [0, 1, 2, 3, 4, 5] }, { t: 'anio', meses: [6, 7, 8, 9, 10, 11] }];
+  const lunes = new Date(ANIO, 0, 1);
+  lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7));
+  let numero = 1;
+  for (let mes = 0; mes < 12; mes++) {
+    p.push({ t: 'mes', mes }, { t: 'notas', titulo: `${may(MESES[mes])} · notas` });
+    // la semana va en el mes en que cae su domingo
+    for (;;) {
+      const domingo = new Date(lunes); domingo.setDate(domingo.getDate() + 6);
+      if (domingo.getFullYear() > ANIO || domingo.getMonth() !== mes) break;
+      p.push({ t: 'semana', numero, inicio: new Date(lunes), dias: [0, 1, 2] }, { t: 'semana', numero, inicio: new Date(lunes), dias: [3, 4, 5, 6] });
+      lunes.setDate(lunes.getDate() + 7); numero++;
+    }
+  }
+  while (p.length < total) p.push({ t: 'notas', titulo: 'Notas' });
+  p.length = total;
+  p.forEach((q, i) => { q.lado = i % 2 ? 'izq' : 'der'; if (i) q.num = i + 1; });
+  p.anio = ANIO;
+  return p;
 }

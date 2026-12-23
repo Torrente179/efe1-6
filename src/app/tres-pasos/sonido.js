@@ -55,6 +55,21 @@ export function crearSonido() {
     o.stop(t + dur + 0.02);
   }
 
+  // Golpe sordo de una tapa o de la agenda sobre la madera
+  function golpe(fuerza = 1) {
+    if (!activo || !ctx) return;
+    const t = ctx.currentTime, v = Math.max(0.05, Math.min(1, fuerza));
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(62, t + 0.09);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3 * v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+    o.connect(g).connect(maestro); o.start(t); o.stop(t + 0.2);
+    const s = ctx.createBufferSource(); s.buffer = ruido;
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 750;
+    const h = ctx.createGain(); h.gain.setValueAtTime(0.16 * v, t); h.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    s.connect(f).connect(h).connect(maestro); s.start(t, Math.random() * 0.5, 0.1);
+  }
+
   return {
     get activo() { return activo; },
     alternar() {
@@ -64,6 +79,9 @@ export function crearSonido() {
     },
     tecla() { tono(520 + Math.random() * 160, 0.07, 0.025, 'triangle'); },
     hoja(fuerza = 1) { papel(fuerza, 0.26); },
+    golpe,
+    roce(fuerza = 1) { papel(0.5 * fuerza, 0.16); },
+    chasquido(fuerza = 1) { tono(196, 0.09, 0.06 * fuerza, 'triangle'); },
     elegir() { tono(587.33, 0.16, 0.04); setTimeout(() => tono(880, 0.2, 0.035), 70); },
     listo() { [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => tono(f, 0.5, 0.035), i * 110)); }
   };

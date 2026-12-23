@@ -40,6 +40,7 @@ export class Cinta {
     this.a.set(u[0], u[1], u[2]).applyMatrix4(grupo.matrixWorld);
     this.b.set(u[0] + (u[0] - v[0]) * 0.2, u[1], u[2] + 2.4).applyMatrix4(grupo.matrixWorld);
     const { p, q, n, paso } = this;
+    let dx = this.b.x - this.a.x, dz = this.b.z - this.a.z; { const l = Math.hypot(dx, dz); if (l > 0.5) { dx /= l; dz /= l; } else { dx = 0; dz = 1; } }
     if (!this.puesta) {
       for (let k = 0; k < n; k++) { p[k].copy(this.b); p[k].z += k * paso; p[k].x += Math.sin(k * 0.24) * 3; q[k].copy(p[k]); }
       this.puesta = true;
@@ -52,6 +53,9 @@ export class Cinta {
         const vx = (p[k].x - q[k].x) * 0.985, vy = (p[k].y - q[k].y) * 0.985, vz = (p[k].z - q[k].z) * 0.985;
         q[k].copy(p[k]);
         p[k].x += vx; p[k].y += vy - 5200 * h * h; p[k].z += vz;
+        // el raso planchado tiende a quedar tendido, en una curva suave
+        const s_ = k * paso, e = p[k].y < 4 ? 0.006 : 0.0015;
+        p[k].x += (this.b.x + dx * s_ + 5 * Math.sin(s_ / 17) - p[k].x) * e; p[k].z += (this.b.z + dz * s_ * 0.96 - p[k].z) * e;
       }
       for (let it = 0; it < 5; it++) {
         for (let k = 1; k < n - 1; k++) {
@@ -60,7 +64,7 @@ export class Cinta {
         }
         // el raso tiene cuerpo: no hace esquinas
         for (let k = 0; k < n - 2; k++) {
-          const d = _w.subVectors(p[k + 2], p[k]), l = d.length() || 1e-6, min = paso * 1.86;
+          const d = _w.subVectors(p[k + 2], p[k]), l = d.length() || 1e-6, min = paso * 1.93;
           if (l < min) { const e = (l - min) / l; if (k > 1) p[k].addScaledVector(d, e * 0.35); p[k + 2].addScaledVector(d, -e * 0.35); }
         }
         for (let k = 2; k < n; k++) this.#chocar(p[k], q[k], grupo.matrixWorld, inv, dT);
@@ -79,6 +83,15 @@ export class Cinta {
       const e = pr[0] * tx + pr[1] * ty + pr[2] * tz;
       const x = pr[0] - tx * e, y = pr[1] - ty * e, z = pr[2] - tz * e, m = Math.hypot(x, y, z) || 1;
       an[0] = x / m; an[1] = y / m; an[2] = z / m;
+      // sobre la mesa se acuesta: el ancho queda paralelo a la madera
+      const e2 = Math.min(1, Math.max(0, (6 - p[k].y) / 5));
+      if (e2 > 0) {
+        _w.set(an[0], an[1], an[2]).transformDirection(grupo.matrixWorld);
+        const gx = p[Math.min(n - 1, k + 1)].x - p[Math.max(0, k - 1)].x, gz = p[Math.min(n - 1, k + 1)].z - p[Math.max(0, k - 1)].z, gl = Math.hypot(gx, gz) || 1;
+        let hx = gz / gl, hz = -gx / gl; if (hx * _w.x + hz * _w.z < 0) { hx = -hx; hz = -hz; }
+        _w.set(lerp(_w.x, hx, e2), lerp(_w.y, 0, e2), lerp(_w.z, hz, e2)).normalize().transformDirection(inv);
+        an[0] = _w.x; an[1] = _w.y; an[2] = _w.z;
+      }
     }
 
     return mov > 2.5;

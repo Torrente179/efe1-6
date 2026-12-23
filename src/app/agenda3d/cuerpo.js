@@ -47,7 +47,7 @@ uniform vec2 techo;      // ángulo de lo que tapa y su largo
 uniform float valle;     // lo hundido que está el canal del lomo
 float cieloLibre( float s ) {
   float a = techo.x > 3.13 ? 1.0 : 0.5 - 0.5 * cos( atan( sin( techo.x ) * techo.y, cos( techo.x ) * techo.y - s ) );
-  return mix( 0.16, 1.0, a ) * ( 1.0 - valle * exp( - s / 7.5 ) );
+  return mix( 0.3, 1.0, a ) * ( 1.0 - valle * exp( - s / 7.5 ) );
 }`;
 
 function armar(material, { u, vertice = '', trazoV = '', cabeza = '', color = '', rugosidad = '', metal = '', normal = '', fisico = '' }) {
@@ -206,7 +206,7 @@ float cc = hc / 8.0, fc = fwidth( cc );
 cuadN = azar1( floor( cc ) + 61.0 );
 float juntaC = smoothstep( 1.0 - max( 0.16, fc * 1.6 ), 1.0, abs( fract( cc ) - 0.5 ) * 2.0 ) * ( 1.0 - smoothstep( 0.3, 0.9, fc ) );
 float largoR = ruido2( vec2( hc * 0.34, vDuv.y / 19.0 ) );
-float t = 1.0 + ( hojaN - 0.5 ) * 0.2 * hojaV - junta * 0.46 * hojaV - 0.13 * ( 1.0 - hojaV );
+float t = 1.0 + ( hojaN - 0.5 ) * 0.2 * hojaV - junta * 0.4 * hojaV - 0.08 * ( 1.0 - hojaV );
 t *= 1.0 + ( cuadN - 0.5 ) * 0.07 - juntaC * 0.2 + ( largoR - 0.5 ) * 0.14 + ( ruido2( vec2( hc * 1.4, 3.0 ) ) - 0.5 ) * 0.12 * ( 1.0 - smoothstep( 0.6, 2.2, fw ) );
 diffuseColor.rgb = colorCanto * t;`,
       normal: /* glsl */`{
@@ -246,7 +246,7 @@ diffuseColor.rgb = colorCanto * t;`,
   const cabezada = (a, b) => {
     const m = new THREE.MeshStandardMaterial({ roughness: 0.7 });
     armar(m, { u: { ca: { value: new THREE.Color(a) }, cb: { value: new THREE.Color(b) } }, cabeza: 'uniform vec3 ca, cb;',
-      color: 'float r = fract( vDuv.x / 1.5 ), w = fwidth( vDuv.x / 1.5 );\ndiffuseColor.rgb = mix( ca, cb, smoothstep( 0.5 - w, 0.5 + w, r ) * ( 1.0 - smoothstep( 1.0 - w, 1.0, r ) ) ) * ( 0.8 + 0.2 * sin( vDuv.x * 13.0 ) );', normal: '' });
+      color: 'float r = fract( vDuv.x / 1.1 ), w = fwidth( vDuv.x / 1.1 );\ndiffuseColor.rgb = mix( ca, cb, smoothstep( 0.5 - w, 0.5 + w, r ) * ( 1.0 - smoothstep( 1.0 - w, 1.0, r ) ) ) * ( 0.8 + 0.2 * sin( vDuv.x * 13.0 ) );', normal: '' });
     m.customProgramCacheKey = () => 'cabezada';
     return guardar(conLuces(m, taps));
   };
@@ -307,7 +307,8 @@ function geoCarton(M, fuera) {
   const n = pos.length / 3, uv = new Float32Array(n * 2), duv = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) {
     const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
-    uv[i * 2] = clamp(x / w); uv[i * 2 + 1] = clamp(0.5 - z / h);
+    // la contraportada se mira del otro lado: su izquierda es el canto, no el lomo
+    uv[i * 2] = clamp(fuera > 0 ? x / w : 1 - x / w); uv[i * 2 + 1] = clamp(0.5 - z / h);
     // la tela da la vuelta al filo: su medida sigue corriendo
     duv[i * 2] = x + (nor[i * 3] * (c - fuera * y)); duv[i * 2 + 1] = z + (nor[i * 3 + 2] * (c - fuera * y));
   }
@@ -367,7 +368,7 @@ export function crearCuerpo(M, mats) {
   const tras = malla(geoCarton(M, -1), [matContra, matVuelta]);
   tras.position.set(M.XQ, M.C / 2, 0);
   const matCgT = mats.guarda(), matCgD = mats.guarda();
-  const cgTras = malla(geoContraguarda(M, true), matCgT); cgTras.position.set(M.XQ, M.C + 0.16, 0); cgTras.castShadow = false;
+  const cgTras = malla(geoContraguarda(M, true), matCgT); cgTras.position.set(M.XQ, M.C + 0.14, 0); cgTras.castShadow = false;
   const giro = new THREE.Group();
   const portada = malla(geoCarton(M, 1), [matPortada, matVuelta]);
   const cgDel = malla(geoContraguarda(M, false), matCgD); cgDel.position.y = -M.C / 2 - 0.16; cgDel.castShadow = false;
@@ -413,14 +414,16 @@ export function crearCuerpo(M, mats) {
     }
     // el recorrido va de la contratapa al lomo y a la tapa: su izquierda es la cara de fuera
     const f = pts.map(([p, o], i) => [p[0] + nx[i] * o, p[1] + ny[i] * o]);
-    const g = pts.map(([p, o], i) => [f[i][0] - nx[i] * esp, f[i][1] - ny[i] * esp]);
+    // donde la tela ya va pegada al cartón, su espesor y su borde se pierden en él
+    const pegada = (i) => clamp((Math.max(1 - i / NB, (i - NB - NS + 1) / NB) - 0.72) / 0.12);
+    const g = pts.map(([p, o], i) => { const e = lerp(esp, 0.02, pegada(i)); return [f[i][0] - nx[i] * e, f[i][1] - ny[i] * e]; });
     const medio = (s[NB] + s[NB + NS - 1]) / 2;
     const tira = (geo, A, B, za, zb, signo, plano) => {
       const P = geo.attributes.position.array, N = geo.attributes.normal.array, U = geo.attributes.uv.array, V = geo.attributes.duv.array;
       for (let i = 0; i < n; i++) {
         const a = A[Math.max(0, i - 1)], b = A[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
         for (let j = 0; j < 2; j++) {
-          const k = i * 2 + j, q = j ? B[i] : A[i], z = j ? zb : za;
+          const k = i * 2 + j, q = j ? B[i] : A[i], z0_ = j ? zb : za, z = z0_ - Math.sign(z0_) * 0.75 * pegada(i);
           P[k * 3] = q[0]; P[k * 3 + 1] = q[1]; P[k * 3 + 2] = z;
           if (plano) { N[k * 3] = 0; N[k * 3 + 1] = 0; N[k * 3 + 2] = plano; } else { N[k * 3] = -(b[1] - a[1]) / l * signo; N[k * 3 + 1] = (b[0] - a[0]) / l * signo; N[k * 3 + 2] = 0; }
           U[k * 2] = plano || signo < 0 ? 0.003 : clamp(0.5 + (s[i] - medio) / 60); U[k * 2 + 1] = plano || signo < 0 ? 0.5 : 0.5 - z / M.HB;
@@ -483,7 +486,7 @@ export function crearCuerpo(M, mats) {
   // canto cosido: la tira de tela encolada que se ve por el hueco del lomo, y las cabezadas
   const gCola = geoTira(2), matCola = mats.liso('#d9cfba', 0.95), cola = malla(gCola, matCola, true);
   grupo.add(cola);
-  const matCab = mats.cabezada('#efe6d2', '#8a2f2a');
+  const matCab = mats.cabezada('#efe6d2', '#b9a68a');
   const NC = 14, NR = 7;
   const gHb = [0, 1].map(() => {
     const g = new THREE.BufferGeometry();
@@ -497,9 +500,12 @@ export function crearCuerpo(M, mats) {
   });
   function actualizarCosido(B) {
     const [cx, cy] = B.centro, u = B.u, n = B.n, m = M.T / 2;
+    // las hojas de la pila delgada salen juntas del corte: el canto que se ve termina ahí
+    const corte = m * (1 - (2 * B.pasadas) / M.N), hacia = (F) => clamp(-(n[0] * F.d[0] + n[1] * F.d[1]) * 2.5);
+    const s1 = lerp(m, corte, hacia(B.izq)), s0 = lerp(-m, corte, hacia(B.der));
     const P = gCola.attributes.position.array, N = gCola.attributes.normal.array;
     for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
-      const k = (i * 2 + j) * 3, s = i ? m : -m;
+      const k = (i * 2 + j) * 3, s = i ? s1 : s0;
       P[k] = cx + u[0] * s - n[0] * 0.15; P[k + 1] = cy + u[1] * s - n[1] * 0.15; P[k + 2] = (j ? 1 : -1) * M.H / 2;
       N[k] = -n[0]; N[k + 1] = -n[1]; N[k + 2] = 0;
     }
@@ -507,7 +513,7 @@ export function crearCuerpo(M, mats) {
     gHb.forEach((g, e) => {
       const z = (e ? 1 : -1) * (M.H / 2 + 0.35), Q = g.attributes.position.array, R = g.attributes.normal.array, V = g.attributes.duv.array;
       for (let i = 0; i < NC; i++) {
-        const s = lerp(-m + 0.2, m - 0.2, i / (NC - 1));
+        const s = lerp(s0 + 0.2, s1 - 0.2, i / (NC - 1));
         for (let r = 0; r <= NR; r++) {
           const a = (r / NR) * Math.PI * 2, k = i * (NR + 1) + r, c = Math.cos(a), q = Math.sin(a);
           Q[k * 3] = cx + u[0] * s + n[0] * (0.7 + c * 0.95); Q[k * 3 + 1] = cy + u[1] * s + n[1] * (0.7 + c * 0.95); Q[k * 3 + 2] = z + q * 0.85;
@@ -522,10 +528,10 @@ export function crearCuerpo(M, mats) {
   // pliegues de las guardas: el papel que une cada tapa con el taco
   const NG = 20, matPl = mats.guarda(true);
   const plD = malla(geoTira(NG), matPl, true), plT = malla(geoTira(NG), matPl, true);
-  plD.userData.parte = 'tapa'; grupo.add(plD, plT);
+  plD.userData.parte = 'tapa'; plD.castShadow = plT.castShadow = false; grupo.add(plD, plT);
   function actualizarPliegue(o, F, inicio, dirIni) {
     // de la cara interior de la tapa (F: marco de la pila) al arranque de la primera hoja
-    const A = [F.O[0] + F.d[0] * (M.XQ + 2.5) + F.ni[0] * 0.2, F.O[1] + F.d[1] * (M.XQ + 2.5) + F.ni[1] * 0.2];
+    const A = [F.O[0] + F.d[0] * (M.XQ + 6) + F.ni[0] * 0.02, F.O[1] + F.d[1] * (M.XQ + 6) + F.ni[1] * 0.02];
     const L = Math.hypot(A[0] - inicio[0], A[1] - inicio[1]);
     const c1 = [A[0] - F.d[0] * L * 0.45, A[1] - F.d[1] * L * 0.45], c2 = [inicio[0] + dirIni[0] * L * 0.22, inicio[1] + dirIni[1] * L * 0.22];
     const g = o.geometry, P = g.attributes.position.array, N = g.attributes.normal.array, V = g.attributes.duv.array, U = g.attributes.uv.array;
@@ -541,9 +547,9 @@ export function crearCuerpo(M, mats) {
       }
     }
     // la normal tiene que mirar hacia fuera del pliegue (hacia donde está quien lo ve)
-    const signo = F === null ? 1 : Math.sign(N[3] * F.ni[0] + N[4] * F.ni[1]) || 1;
+    const signo = Math.sign(N[3] * F.ni[0] + N[4] * F.ni[1]) || 1;
     if (signo < 0) for (let i = 0; i < N.length; i++) N[i] = -N[i];
-    g.setIndex(signo * (F.d[0] >= 0 ? 1 : -1) > 0 ? IDX_B : IDX_A);
+    g.setIndex(signo > 0 ? IDX_A : IDX_B);
     tocar(g, 'position', 'normal', 'duv', 'uv');
   }
   const IDX_A = [], IDX_B = [];
@@ -694,8 +700,9 @@ export function crearCuerpo(M, mats) {
       actualizarLomo(T); actualizarCosido(B);
       actualizarPila(der, 1, B, desdeDer, T); actualizarPila(izq, -1, B, hastaIzq, T);
       const e = M.T / 2, arr = [B.centro[0] + B.u[0] * e, B.centro[1] + B.u[1] * e], aba = [B.centro[0] - B.u[0] * e, B.centro[1] - B.u[1] * e];
-      actualizarPliegue(plD, B.izq, arr, B.n);
-      actualizarPliegue(plT, B.der, aba, B.n);
+      // cada pliegue es la misma hoja que la guarda: pasa por encima del canto y sigue un poco sobre ella
+      actualizarPliegue(plD, B.izq, [arr[0] + B.n[0] * 1.6 + B.u[0] * 0.03, arr[1] + B.n[1] * 1.6 + B.u[1] * 0.03], B.n);
+      actualizarPliegue(plT, B.der, [aba[0] + B.n[0] * 1.6 - B.u[0] * 0.03, aba[1] + B.n[1] * 1.6 - B.u[1] * 0.03], B.n);
       return { T, B };
     }
   };
