@@ -179,3 +179,103 @@ export async function rasterizarPortada(elementos, contexto, fondo = null) {
     caja.remove();
   }
 }
+
+// ---------- páginas de dentro ----------
+// Son muchas y se piden mientras se hojea: en vez de copiar los ~400 estilos de cada nodo se copian
+// solo los que cambian respecto a un nodo vacío (o al padre, en los que se heredan).
+const HEREDADAS = /^(color|cursor|direction|fill|fill-|font|hyphen|letter-spacing|line-|list-|orphans|overflow-wrap|paint-order|quotes|stroke|tab-size|text-(align|anchor|indent|rendering|shadow|transform|size|wrap|combine|emphasis|orientation|underline-offset|underline-position|autospace|spacing)|visibility|white-space|widows|word-|writing-mode|-webkit-(font|text|line|print|hyphen|rtl|user))/;
+const SOBRAN = /^(transition|animation|cursor|will-change|pointer-events|user-select|-webkit-user|perspective-origin|inline-size|block-size|(min|max)-(inline|block)|(margin|padding|border|inset|overflow|overscroll|scroll|contain-intrinsic|corner)-(block|inline|start|end)|timeline|view-|app-region|interactivity|speak|anchor|position-(anchor|area|try|visibility)|offset|shape-|column-(rule|span|fill)|page|break-|ruby|math|touch|resize|zoom|caret|accent|appearance|field-sizing|forced-color|print-color|color-(scheme|interpolation|rendering)|contain|content-visibility|image-orientation|initial-letter|marker|flood|lighting|stop|vector|dominant|alignment|baseline-s|clip-rule|cx$|cy$|r$|rx$|ry$|x$|y$|d$|buffered|dynamic|reading|scrollbar|orphans|widows|hyphenate|object-view|backface|transform-(style|box)|-webkit-(locale|tap|user|rtl|app|print|border-image|box-reflect|mask-box))/;
+const memoria = new Map();
+const heredada = (p) => { let h = memoria.get(p); if (h === undefined) { h = HEREDADAS.test(p); memoria.set(p, h); } return h; };
+let hojaPag = null, nombres = null, limpio = null; const bases = new Map();
+function hojaDePaginas() {
+  if (hojaPag) return hojaPag;
+  hojaPag = document.createElement('div');
+  hojaPag.setAttribute('aria-hidden', 'true');
+  // el papel lo pone la escena: aquí solo cuenta la tinta
+  hojaPag.style.cssText = 'position:fixed;left:-40000px;top:0;width:592px;height:840px;pointer-events:none;overflow:hidden;contain:strict;--pm-papel:transparent;--papel-int:transparent';
+  document.body.append(hojaPag);
+  return hojaPag;
+}
+function propias(cs) {
+  nombres ||= [...cs].filter((p) => !SOBRAN.test(p) && !p.startsWith('--'));
+  const m = new Map(); for (const p of nombres) m.set(p, cs.getPropertyValue(p));
+  return m;
+}
+function baseDe(etiqueta) {
+  let b = bases.get(etiqueta);
+  if (!b) {
+    // en un documento limpio: dentro del SVG tampoco están los estilos generales del sitio
+    if (!limpio) {
+      const m = document.createElement('iframe'); m.tabIndex = -1; m.style.cssText = 'position:absolute;width:592px;height:840px;border:0'; hojaPag.append(m);
+      limpio = m.contentDocument; limpio.open(); limpio.write('<!doctype html><body style="margin:0">'); limpio.close();
+    }
+    const n = limpio.createElement(etiqueta); limpio.body.append(n); b = propias(limpio.defaultView.getComputedStyle(n)); n.remove(); bases.set(etiqueta, b);
+  }
+  return b;
+}
+function diferencia(actual, etiqueta, padre) {
+  const base = baseDe(etiqueta), llana = baseDe('div'); let t = '';
+  for (const [p, v] of actual) {
+    // lo heredado se omite si es lo mismo que en el padre, salvo que la etiqueta traiga lo suyo (b, i…)
+    if (heredada(p) ? padre && padre.get(p) === v && base.get(p) === llana.get(p) : base.get(p) === v) continue;
+    t += `${p}:${v};`;
+  }
+  return t;
+}
+function clonarCorto(nodo, padre) {
+  if (nodo.nodeType === Node.TEXT_NODE) return document.createTextNode(nodo.textContent);
+  if (nodo.nodeType !== Node.ELEMENT_NODE) return null;
+  if (nodo instanceof SVGElement) return clonar(nodo);
+  const cs = getComputedStyle(nodo), et = nodo.tagName.toLowerCase();
+  if (cs.display === 'none') return null;
+  const mio = propias(cs), copia = document.createElement(et === 'canvas' ? 'img' : et);
+  copia.setAttribute('style', diferencia(mio, et === 'canvas' ? 'img' : et, padre));
+  if (et === 'canvas') { try { copia.setAttribute('src', nodo.toDataURL('image/png')); } catch { return null; } return copia; }
+  if (et === 'img') copia.setAttribute('src', nodo.currentSrc || nodo.src);
+  for (const hijo of nodo.childNodes) { const h = clonarCorto(hijo, mio); if (h) copia.append(h); }
+  for (const ps of ['::before', '::after']) {
+    const c2 = getComputedStyle(nodo, ps), c = c2.content;
+    if (!c || c === 'none' || c === 'normal') continue;
+    const s = document.createElement('span'), texto = /^["'](.*)["']$/.exec(c);
+    s.setAttribute('style', diferencia(propias(c2), 'span', mio));
+    if (texto) s.textContent = texto[1];
+    if (ps === '::before') copia.prepend(s); else copia.append(s);
+  }
+  return copia;
+}
+const letrasPorFamilias = new Map(), cede = () => new Promise((r) => setTimeout(r));
+/**
+ * Pinta una página de la agenda (las de `prepararPaginas`: saben pintarse y vaciarse) y la devuelve
+ * en un lienzo blanco de 148 × 210 mm a `esc` puntos por milímetro.
+ */
+export async function rasterizarPagina(d, esc = 8) {
+  const hoja = hojaDePaginas();
+  hoja.append(d);
+  try {
+    d._pintada = true; d._pintar?.();
+    if (d._espera) await d._espera;
+    await esperarGenerados();
+    if (document.fonts?.status !== 'loaded') { await document.fonts.ready; d._pintar?.(); }
+    await cede();                                  // pintarla y copiarla, en dos turnos: así cabe entre dos cuadros
+    const familias = familiasDe(d), clave = [...familias].sort().join('|');
+    const copia = clonarCorto(d, null);
+    copia.style.background = 'none';
+    await incrustarImagenes(copia);
+    if (!letrasPorFamilias.has(clave)) letrasPorFamilias.set(clave, letrasIncrustadas(familias));
+    const letras = await letrasPorFamilias.get(clave), cuerpo = new XMLSerializer().serializeToString(copia);
+    const w = Math.round(148 * esc), h = Math.round(210 * esc);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 592 840"><foreignObject x="0" y="0" width="592" height="840"><div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:592px;height:840px;margin:0">${letras ? `<style>${letras.replace(/</g, '\\3c ')}</style>` : ''}${cuerpo}</div></foreignObject></svg>`);
+    await img.decode();
+    const lienzo = document.createElement('canvas');
+    lienzo.width = w; lienzo.height = h;
+    const g = lienzo.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    g.drawImage(img, 0, 0, w, h);
+    return lienzo;
+  } finally {
+    d._vaciar?.(); d._pintada = false; d.remove();
+  }
+}
