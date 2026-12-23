@@ -515,10 +515,20 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
   }
   // Con todo quieto: suma cuadros y va revelando la foto encima del dibujo en vivo.
   // Devuelve true mientras quede algo por hacer.
-  const ARRANQUE = 14;
+  const ARRANQUE = 14, gl = renderer.getContext();
+  // Cada cuadro de la foto le cuesta a la tarjeta gráfica. No se le pide otro hasta que termina: si se
+  // acumulan, el siguiente gesto espera a que salgan todos
+  let valla = null;
+  function desocupada() {
+    if (valla && gl.getSyncParameter(valla, gl.SYNC_STATUS) !== gl.SIGNALED && !gl.isContextLost()) return false;
+    if (valla) { gl.deleteSync(valla); valla = null; }
+    return true;
+  }
   function revelar(porCuadro = 1) {
     if (cuadros >= TOTAL && mostrado >= 1) return false;
+    if (!desocupada()) return true;
     for (let k = 0; k < porCuadro && cuadros < TOTAL; k++) sumarCuadro();
+    valla = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
     if (cuadros < ARRANQUE) return true;
     mostrado = Math.min(1, mostrado + 1 / 16);
     if (mostrado < 1) { sombraVieja = true; sol.shadow.needsUpdate = true; renderer.shadowMap.needsUpdate = true; renderer.render(escena, camara); }
@@ -538,11 +548,11 @@ export function crearEstudio({ lienzo, tactil = false, dprMax = 2 }) {
      * vista lo que aún no ha salido (la mesa, las hojas) y devuelve cómo guardarlo.
      */
     async calentar(sacar = () => () => {}) {
-      const vivo = renderer.compileAsync(escena, camara);
+      const suelta = (m) => renderer.compileAsync(new THREE.Mesh(cuadroPleno.geometry, m), camPlena), van = [renderer.compileAsync(escena, camara), suelta(matMuestra)];
       asegurarRt(); renderer.setRenderTarget(rtCuadro);
-      const foto = renderer.compileAsync(escena, camara);
+      van.push(renderer.compileAsync(escena, camara), ...[matSuma, matProf, blurH, blurV].map(suelta));
       renderer.setRenderTarget(null);
-      await Promise.all([vivo, foto]);
+      await Promise.all(van);
       const r0 = recorte, a0 = ambiente, guardar = sacar();
       recorte = { x: 0, y: 0, w: 2, h: 2 }; medirOrilla();
       ambiente = 0.5; vestirSuelo();                       // la mesa y la página, las dos
