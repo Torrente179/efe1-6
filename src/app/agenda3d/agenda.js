@@ -29,8 +29,8 @@ const BLANCA = null;
  *        encuadre { az, pol } cerrada a encuadre { azAbierta, polAbierta } abierta
  * @param {object} [o.medidas]     tacoMm, cartonMm… (forma.js)
  * @param {number} [o.hojas]       hojas físicas, con la primera y la última en blanco
- * @param {(n: number) => (HTMLCanvasElement|ImageBitmap|null|Promise<HTMLCanvasElement|null>)} o.pagina
- *        cara n: 2i es el frente de la hoja i y 2i + 1 su dorso. null: en blanco
+ * @param {(n: number, urge: boolean) => (HTMLCanvasElement|ImageBitmap|null|Promise<HTMLCanvasElement|null>)} o.pagina
+ *        cara n: 2i es el frente de la hoja i y 2i + 1 su dorso. null: en blanco. urge: ya está a la vista
  * @param {(e: object) => void} [o.alCambiar]  estado visible: abierta, pasadas, base
  * @param {(tipo: string, fuerza: number) => void} [o.alSonar]
  */
@@ -94,7 +94,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   // Texturas de las páginas: se piden cuando hacen falta y se guardan las últimas
   const paginas = new Map(); let turno = 0, version = 0;
   const TOPE = tactil ? 14 : 22;
-  function textura(n) {
+  function textura(n, urge = true) {
     if (n < 0 || n >= 2 * N) return BLANCA;
     let p = paginas.get(n);
     if (!p) {
@@ -107,7 +107,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
         renderer.initTexture(t);
         p.tex = t; vestirHojas(); despertar();
       };
-      const r = pagina?.(n);
+      const r = pagina?.(n, urge);
       if (r && typeof r.then === 'function') r.then(poner, () => {}); else poner(r);
       if (paginas.size > TOPE) {
         const viejas = [...paginas].sort((a, b) => a[1].uso - b[1].uso);
@@ -133,11 +133,11 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     for (const h of vuelo) vestir(h.malla, h.i, h.i + h.grupo - 1, !!h.rapida);
   }
   let previo = 0;
-  function anticipar(iz = izq, d = izq + enAire()) {
+  function anticipar(iz = izq, d = izq + enAire(), urge = false) {
     // las vecinas se preparan con el hilo libre, de a una
     clearTimeout(previo);
     const lista = [2 * d, 2 * d + 1, 2 * d + 2, 2 * d + 3, 2 * iz - 1, 2 * iz - 2, 2 * iz - 3, 2 * d + 4].filter((n) => n >= 0 && n < 2 * N && !paginas.has(n));
-    const una = () => { const n = lista.shift(); if (n === undefined) return; textura(n); previo = setTimeout(una, 40); };
+    const una = () => { const n = lista.shift(); if (n === undefined) return; textura(n, urge); previo = setTimeout(una, 40); };
     previo = setTimeout(una, 60);
   }
 
@@ -244,7 +244,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     let queda = total;
     const pasos = [];
     for (const n of [2, 3, 4, 5]) deMano(n);
-    anticipar(n, n);                                       // el pliego de llegada, mientras corren
+    anticipar(n, n, true);                                       // el pliego de llegada, mientras corren
     for (let k = 0; k < cuantas; k++) { const g = Math.ceil(queda / (cuantas - k)); pasos.push(g); queda -= g; }
     pasos.sort((a, b) => b - a);
     rafaga = { signo, pasos, t: 0, cada: cuantas > 1 ? 0.075 : 0, dur: T };
@@ -293,7 +293,7 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
     c.mano = { p: c.p.clone(), q: c.q.clone(), wp: 26, wq: 26 };
     Object.assign(libre, { auto: null, posar: null, mano: null, ro: 0, sono: false, llega: null, espera: true });
     elast = 0; primera = formaSucia = vistaSucia = true;
-    colocarLibro(); formar(0); for (let k = 0; k < 50; k++) moverCinta(1 / 60);
+    colocarLibro(); formar(0); cinta.puesta = false; for (let k = 0; k < 50; k++) moverCinta(1 / 60);
     est.dibujar(true); despertar();
   }
   /** De la mano a la página: baja, se endereza y se suelta a un par de milímetros */
@@ -521,6 +521,8 @@ export function crearAgenda({ lienzo, zona = lienzo, mesa = true, medidas: med =
   function distancia(e) {
     // la esfera que contiene la agenda, algo achatada: vista desde arriba no necesita tanto
     const r = lerp(142, 196, e), t = Math.tan(THREE.MathUtils.degToRad(camara.fov) / 2);
+    // con la cámara fija se sabe cómo se ve: se ajusta a su silueta y aprovecha el sitio
+    if (!orbita) { const k = suave(e); return (Math.max(lerp(104, 160, k) / (t * libreH), lerp(126, 118, k) / (t * libreV)) + 60) * holgura; }
     return (r / Math.sin(Math.min(Math.atan(t * libreV) * 1.06, Math.atan(t * libreH)))) * 0.94 * holgura;
   }
   function escalar(k) {

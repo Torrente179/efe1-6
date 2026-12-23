@@ -16,6 +16,7 @@ import DEMOS from '../../contenido/demos.json';
 import datosInterior from '../../contenido/plantillas-interior.json';
 import { crearVelo } from '../velo/nubes.js';
 import { PORTADA_INICIAL } from '../../comun/portada-inicial.js';
+import { conAgenda3d } from '../agenda3d/puente.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -674,6 +675,7 @@ function alActivar() {
   }
   if (activa === HOJA.nombre) reanudarDemo(); else if (iniciado) dormirDemo();
   if (activa === HOJA.agenda) { adelantarPagina('/pedido'); adelantarPagina('/agenda-3d'); }
+  if (activa === HOJA.mesa) adelantarAgenda();
   despertar();
 }
 
@@ -695,6 +697,17 @@ async function adelantarPagina(ruta) {
       document.head.append(l);
     }
   } catch { /* es solo un adelanto */ }
+}
+
+// El motor 3D de «Tu agenda» se baja desde la mesa, con la página quieta, para no hacer esperar allá
+let agendaAdelantada = false;
+async function adelantarAgenda() {
+  const red = navigator.connection;
+  if (agendaAdelantada || (red && (red.saveData || /2g|3g/.test(red.effectiveType || '')))) return;
+  agendaAdelantada = true;
+  await esperar(3000);
+  await ocioso();
+  enc?.preparar?.();
 }
 
 function bloquear() {
@@ -833,7 +846,7 @@ function fotoDelAnio() {
 function pintarAnio(d) {
   if (!mAnio?.instantanea) return;
   const foto = fotoDelAnio();
-  foto.promesa.then((lienzo) => {
+  d._espera = foto.promesa.then((lienzo) => {
     if (lienzo && d._pintada && foto === fotoAnio && lienzo.parentNode !== d) d.replaceChildren(lienzo);
   });
 }
@@ -1003,6 +1016,43 @@ async function precalentar() {
   if (activa === HOJA.agenda) fotoDelAnio();
 }
 
+// La portada como imagen: la estampan o la imprimen el paso «Tu agenda» y el visor 3D. En tela o
+// cuero va sola, sin fondo, y quien la recibe la convierte en estampado; impresa, va con su fondo.
+let fotoTapa = { firma: '', promesa: null };
+function imagenPortada() {
+  const estampa = avanzada?.url ? null : materia.estampa();
+  const elementos = modelo.portada || mEditor?.inicialesPortada() || [];
+  const firma = JSON.stringify([avanzada?.url || '', estampa, clave(), estado.paleta, estado.liso, nombreActivo(), avanzada?.url ? 0 : elementos]);
+  if (fotoTapa.firma !== firma) {
+    const promesa = (async () => {
+      if (avanzada?.url) return { tipo: 'impresa', imagen: await (await fetch(avanzada.url)).blob() };
+      const { rasterizarPortada } = await import('../agenda3d/rasterizar.js');
+      if (estampa) return { tipo: 'estampada', estampa, imagen: await rasterizarPortada(elementos, contexto(vistaTapa)) };
+      const fondo = document.createElement('canvas');
+      pintarFondo(fondo, {}, { ancho: 296, alto: 420, dpr: 4 });
+      return { tipo: 'impresa', imagen: await rasterizarPortada(elementos, contexto(vistaTapa), fondo) };
+    })();
+    fotoTapa = { firma, promesa };
+    promesa.catch(() => { if (fotoTapa.promesa === promesa) fotoTapa = { firma: '', promesa: null }; });
+  }
+  return fotoTapa.promesa;
+}
+
+// Papel de las guardas como imagen, para la agenda 3D: el mismo dibujo tenue sobre un tono de la paleta
+function imagenGuarda() {
+  const P = paletaDe(estado.paleta), dibujo = document.createElement('canvas'), imagen = document.createElement('canvas');
+  pintarFondo(dibujo, { lamina: false }, { ancho: 296, alto: 420, dpr: 2 });
+  imagen.width = dibujo.width; imagen.height = dibujo.height;
+  const g = imagen.getContext('2d');
+  g.fillStyle = P.hex.tonos[1]; g.fillRect(0, 0, imagen.width, imagen.height);
+  g.globalAlpha = 0.5; g.globalCompositeOperation = 'multiply'; g.drawImage(dibujo, 0, 0);
+  // el tono medio del borde, para que la bisagra siga del mismo papel
+  const uno = document.createElement('canvas'); uno.width = uno.height = 1;
+  const u = uno.getContext('2d', { willReadFrequently: true }); u.drawImage(imagen, 0, 0, 24, imagen.height, 0, 0, 1, 1);
+  const [a, b, c] = u.getImageData(0, 0, 1, 1).data;
+  return { imagen, tono: `rgb(${a}, ${b}, ${c})` };
+}
+
 if (mPapel?.crearEncuadernacion) {
   enc = mPapel.crearEncuadernacion({
     contenedor: $('#encuadernacion'), tapa, color: masOscuro(paletaDe(estado.paleta)),
@@ -1012,6 +1062,9 @@ if (mPapel?.crearEncuadernacion) {
   });
   if (enc.abrir) {
     const cajaFinal = $('#h-agenda .hoja-int');
+    enc = conAgenda3d(enc, {
+      contenedor: $('#encuadernacion'), hoja: $('#h-agenda'), paginas: prepararPaginas, portada: imagenPortada, guarda: imagenGuarda, sonido
+    });
     $('#hojear').hidden = false;
     $('#hojear').addEventListener('click', () => enc.abrir());
     $('#hojeo-cerrar').addEventListener('click', () => enc.cerrar());
@@ -1024,15 +1077,16 @@ if (mPapel?.crearEncuadernacion) {
       marcarSalto(sec.pliego);
       enc.irAPliego(sec.pliego);
     });
-    enc.alHojear?.(({ abierta, pliego, total }) => {
+    enc.alHojear?.(({ abierta, pliego, total, primero = pliego <= 0, ultimo = pliego >= total - 1, enBlanco = false }) => {
       cajaFinal.classList.toggle('hojeando', !!abierta);
       $('#hojeo').hidden = !abierta;
       salto.hidden = !abierta || secciones.length < 2;
-      $('#hojeo-pos').textContent = abierta ? textoPosicion(pliego) : '';
-      $('#hojeo-ant').disabled = pliego <= 0;
-      $('#hojeo-sig').disabled = pliego >= total - 1;
-      $('#encuadernacion').dataset.cursor = abierta ? 'Arrastra la página' : 'Abre la agenda';
-      if (abierta) { marcarSalto(pliego); sonido.hoja(0.8); }
+      $('#hojeo-pos').textContent = abierta ? (enBlanco ? 'Hoja en blanco' : textoPosicion(pliego)) : '';
+      $('#hojeo-ant').disabled = primero;
+      $('#hojeo-sig').disabled = ultimo;
+      $('#encuadernacion').dataset.cursor = abierta ? 'Arrastra la página' : enc.modo === '3d' ? 'Tómala' : 'Abre la agenda';
+      // la agenda 3D suena sola, con cada hoja que se mueve
+      if (abierta) { marcarSalto(Math.max(0, pliego)); if (enc.modo !== '3d') sonido.hoja(0.8); }
     });
   }
 } else {
@@ -1067,7 +1121,7 @@ function prepararVecinas() {
 }
 
 // ¿Hay a la vista una portada que siga al puntero? (los libros de los pasos 1 y 2 y la agenda cerrada)
-const portadaALaVista = () => aLaVista(HOJA.nombre) || aLaVista(HOJA.demos) || (aLaVista(HOJA.agenda) && !enc?.estado?.().abierta);
+const portadaALaVista = () => aLaVista(HOJA.nombre) || aLaVista(HOJA.demos) || (aLaVista(HOJA.agenda) && enc?.modo !== '3d' && !enc?.estado?.().abierta);
 
 // ---------- Parte física: materiales, lomo y contratapa ----------
 // Los materiales se eligen en la mesa de trabajo y viven en materia.js. Aquí solo se reflejan:
@@ -1166,6 +1220,8 @@ function vestirEncuadernacion(F, lamina) {
     papelHex: F.info.papelObj.hexPantalla,
     cantoHex: F.info.papelObj.cantoHex,
     fibra: !!F.info.papelObj.fibra,
+    gramaje: F.info.papelObj.gramaje,
+    calibre: F.info.papelObj.calibreMm,
     tacoMm: F.geo.tacoMm,
     cejaMm: F.geo.cejaMm,
     radioMm: F.geo.radioMm
@@ -2063,8 +2119,7 @@ async function abrirModoAvanzado() {
 $('#modo-avanzado')?.addEventListener('click', abrirModoAvanzado);
 
 // «Verla en 3D»: la portada de la mesa viaja al visor (/agenda-3d) como imagen, junto con la parte
-// física que ya calcula la página (grosor del taco, lomo, contratapa, cinta y papel). En tela o
-// cuero viaja sola, sin fondo, y el visor la convierte en estampado; impresa, viaja con su fondo.
+// física que ya calcula la página (grosor del taco, lomo, contratapa, cinta y papel).
 $('#ver-3d')?.addEventListener('click', async (ev) => {
   ev.preventDefault();
   const enlace = ev.currentTarget;
@@ -2085,24 +2140,7 @@ $('#ver-3d')?.addEventListener('click', async (ev) => {
         papel: { id: papel.id, hex: papel.hexPantalla, canto: papel.cantoHex, calibre: papel.calibreMm, gramaje: papel.gramaje }
       }
     };
-    if (avanzada && avanzada.url) {
-      datos.tipo = 'impresa';
-      datos.imagen = await (await fetch(avanzada.url)).blob();
-    } else {
-      const { rasterizarPortada } = await import('../agenda3d/rasterizar.js');
-      const elementos = modelo.portada || mEditor?.inicialesPortada() || [];
-      const estampa = materia.estampa();
-      if (estampa) {
-        datos.tipo = 'estampada';
-        datos.estampa = estampa;
-        datos.imagen = await rasterizarPortada(elementos, contexto(vistaTapa));
-      } else {
-        const fondo = document.createElement('canvas');
-        pintarFondo(fondo, {}, { ancho: 296, alto: 420, dpr: 4 });
-        datos.tipo = 'impresa';
-        datos.imagen = await rasterizarPortada(elementos, contexto(vistaTapa), fondo);
-      }
-    }
+    Object.assign(datos, await imagenPortada());
     await guardarVista3d(datos);
   } catch (e) {
     // Sin la imagen, el visor enseña la agenda con el nombre estampado

@@ -6,6 +6,7 @@ import { leerVista3d } from '../avanzado/traspaso.js';
 import { crearSonido } from '../tres-pasos/sonido.js';
 import { crearAgenda } from './agenda.js';
 import { crearVestido, IMPRESOS } from './vestido.js';
+import { ajustarFuente, colocarDiseno, textoLomo } from './disenos.js';
 import { dibujarPagina, paginasAgenda, siluetaEstampado } from './texturas.js';
 
 // ---------- catálogo ----------
@@ -82,20 +83,9 @@ const vestido = crearVestido(agenda, { tactil: TACTIL });
 const { M } = agenda;
 
 // ---------- lo que va en la tapa ----------
-function ajustarFuente(g, texto, peso, tam, max) {
-  let t = tam;
-  g.font = `${peso} ${t}px Archivo`;
-  while (g.measureText(texto).width > max && t > 8) { t *= 0.94; g.font = `${peso} ${t}px Archivo`; }
-}
-// La portada de la mesa sobre la tapa: 148 × 210 mm centrados en el cartón, cubriéndolo entero como
-// hace el papel impreso que da la vuelta
-function colocarDiseno(g, w, h, img) {
-  const mm = w / M.WB, k = Math.max(M.WB / 148, M.HB / 210), dw = 148 * k * mm, dh = 210 * k * mm;
-  g.drawImage(img, (w - dw) / 2, (h - dh) / 2, dw, dh);
-}
 function dibujarTapa(g, w, h) {
-  if (modoImpresa()) { g.fillStyle = tonoHex(); g.fillRect(0, 0, w, h); colocarDiseno(g, w, h, portadaCliente); return; }
-  if (silueta) { colocarDiseno(g, w, h, silueta); return; }
+  if (modoImpresa()) { g.fillStyle = tonoHex(); g.fillRect(0, 0, w, h); colocarDiseno(g, w, h, portadaCliente, M); return; }
+  if (silueta) { colocarDiseno(g, w, h, silueta, M); return; }
   const mm = w / M.WB, nombre = estado.nombre.trim() || ' ', cx = w / 2 + 1.5 * mm;
   g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   g.letterSpacing = `${0.35 * mm}px`;
@@ -109,11 +99,8 @@ function dibujarLomo(g, w, h) {
   if (modoImpresa()) { g.fillStyle = tonoHex(); g.fillRect(0, 0, w, h); g.fillStyle = vista?.fisico?.tintaLomo || '#151517'; }
   const mm = w / 60, cx = w / 2 + 2 * mm;
   g.save(); g.textBaseline = 'alphabetic';
-  if (vista?.fisico?.lomo) {
-    // el texto del lomo que eligió el cliente en la mesa, centrado a lo largo
-    g.translate(cx, h / 2); g.rotate(Math.PI / 2); g.textAlign = 'center'; g.letterSpacing = `${0.3 * mm}px`;
-    ajustarFuente(g, vista.fisico.lomo, 600, 5.6 * mm, 170 * mm); g.fillText(vista.fisico.lomo, 0, 0);
-  } else {
+  if (vista?.fisico?.lomo) textoLomo(g, w, h, vista.fisico.lomo);
+  else {
     const nombre = estado.nombre.trim() || ' ';
     g.save(); g.translate(cx, 22 * mm); g.rotate(Math.PI / 2); g.textAlign = 'left'; g.letterSpacing = `${0.3 * mm}px`;
     ajustarFuente(g, nombre, 600, 5.6 * mm, 120 * mm); g.fillText(nombre, 0, 0); g.restore();

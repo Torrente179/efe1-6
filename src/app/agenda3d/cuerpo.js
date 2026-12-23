@@ -223,7 +223,7 @@ diffuseColor.rgb = colorCanto * t;`,
   const tejido = (tipo) => {
     const u = { tinta: { value: new THREE.Color('#c99f49') }, razon: { value: 1 } };
     const raso = tipo === 'raso';
-    const m = new THREE.MeshPhysicalMaterial({ roughness: raso ? 0.36 : 0.72, side: THREE.DoubleSide, sheen: 0.6, sheenRoughness: 0.4, ...(raso ? { anisotropy: 0.75 } : {}) });
+    const m = new THREE.MeshPhysicalMaterial({ roughness: raso ? 0.36 : 0.72, side: THREE.DoubleSide, sheen: 0.45, sheenRoughness: 0.4, specularIntensity: raso ? 0.62 : 0.8, ...(raso ? { anisotropy: 0.75 } : {}) });
     m.userData.u = u;
     armar(m, {
       u, cabeza: 'uniform vec3 tinta;',
