@@ -98,7 +98,7 @@ export function ideasContraportada({ paleta, base, nombre, cita, estampada, port
   const tinta = luz(base) > 0.5 ? '#151517' : '#f4f1ea';
   const legibles = [['acento', paleta.acento], ...paleta.tonos.map((h, k) => ['tono' + k, h]), ['fondo', paleta.fondo]].filter(([, h]) => Math.abs(luz(h) - luz(base)) > 0.17);
   const colorInicial = legibles[0]?.[0] || 'auto';
-  const colorDomingo = legibles.map(([k, h], n) => [k, Math.min(lejos(h, base), lejos(h, tinta)) - n * 0.01]).sort((a, b) => b[1] - a[1])[0]?.[0] || 'auto';
+  const colorDomingo = legibles.map(([k, h], n) => [k, Math.min(Math.abs(luz(h) - luz(base)) * 1.2, lejos(h, base), lejos(h, tinta)) - n * 0.01]).sort((a, b) => b[1] - a[1])[0]?.[0] || 'auto';
 
   // La inicial se sale por abajo y por el canto, nunca por el lomo. La M, que es muy ancha, va un poco más
   // pequeña, y la que lleva tilde también, para que la tilde no pise el nombre
