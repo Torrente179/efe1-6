@@ -1,4 +1,4 @@
-// La mesa de trabajo como mesa de verdad: una superficie (piedra, roble o lino) y la luz de una
+// La mesa de trabajo como mesa de verdad: una superficie (roble, piedra o lino) y la luz de una
 // ventana con una rama de olivo delante. La hora mueve el sol, y con él las sombras de la agenda y
 // de las bandejas.
 //
@@ -11,7 +11,8 @@
 // editor.css. Se carga al acercarse a la mesa (ponerLuz en tres-pasos.js), nunca al abrir la página.
 
 const CLAVE = 'paca-mesa-luz';
-const PISOS = [['piedra', 'Piedra'], ['roble', 'Roble'], ['lino', 'Lino']];
+// El orden es el número que recibe piso() en el sombreador; el primero es la mesa de entrada
+const PISOS = [['roble', 'Roble'], ['piedra', 'Piedra'], ['lino', 'Lino']];
 const HORA_MIN = 6;
 const HORA_MAX = 21;
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,7 +149,7 @@ vec4 lino(vec2 p){
   c *= mix(.86, 1.02, smoothstep(.25, 1., h));
   return vec4(c, h * .42);
 }
-vec4 piso(vec2 p){ return uPiso == 0 ? piedra(p) : uPiso == 1 ? roble(p) : lino(p); }
+vec4 piso(vec2 p){ return uPiso == 0 ? roble(p) : uPiso == 1 ? piedra(p) : lino(p); }
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uPie - gl_FragCoord.y) / uE;   // uPie: dónde acaba la franja que se pinta
   vec4 m = piso(p);
@@ -248,8 +249,8 @@ const textoHora = (h) => new Date(2000, 0, 1, Math.floor(h), Math.round((h % 1) 
 function leer() {
   try {
     const g = JSON.parse(localStorage.getItem(CLAVE)) || {};
-    return { piso: PISOS.some(([k]) => k === g.piso) ? g.piso : 'piedra', hora: Number.isFinite(g.hora) ? limitar(g.hora, HORA_MIN, HORA_MAX) : null };
-  } catch { return { piso: 'piedra', hora: null }; }
+    return { piso: PISOS.some(([k]) => k === g.piso) ? g.piso : PISOS[0][0], hora: Number.isFinite(g.hora) ? limitar(g.hora, HORA_MIN, HORA_MAX) : null };
+  } catch { return { piso: PISOS[0][0], hora: null }; }
 }
 
 /**

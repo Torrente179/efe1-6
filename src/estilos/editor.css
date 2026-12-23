@@ -1060,11 +1060,12 @@
    cada parte física se toca y se cambia (partes.js). Va al final para ganar a lo anterior.
    ===================================================================================== */
 #h-mesa {
-  background-color: #e6e0d4;
+  /* El tono del roble: se ve hasta que llega la superficie de mesa-luz.js, o siempre si no hay WebGL */
+  background-color: #dcc3a0;
   background-image:
-    radial-gradient(70% 80% at 22% 6%, rgba(255, 252, 244, 0.95), rgba(255, 252, 244, 0) 70%),
-    radial-gradient(60% 70% at 100% 100%, rgba(150, 138, 118, 0.26), rgba(150, 138, 118, 0) 72%),
-    linear-gradient(180deg, #ede8dd 0%, #e4ddd0 100%);
+    radial-gradient(70% 80% at 22% 6%, rgba(255, 243, 222, 0.8), rgba(255, 243, 222, 0) 70%),
+    radial-gradient(60% 70% at 100% 100%, rgba(134, 98, 58, 0.24), rgba(134, 98, 58, 0) 72%),
+    linear-gradient(180deg, #e3cdac 0%, #d8bd98 100%);
 }
 
 .ed-raiz {
@@ -1561,9 +1562,8 @@
 .ed-cartela a { justify-self: start; margin-top: 3px; color: inherit; text-underline-offset: 2px; }
 .ed-cartela .ed-sin-venta { font-weight: 600; color: var(--tinta, #151517); }
 .ed-cartela .ed-pendiente { padding: 4px 7px; border-radius: 4px; background: #c43a28; color: #fff; }
-.ed-cartela-pie { left: 8px; right: 8px; bottom: 3px; display: block; padding: 0; background: none; box-shadow: none; line-height: 1.3; text-align: center; color: #38352e; }
+.ed-cartela-pie { left: 8px; right: 8px; bottom: 3px; display: block; width: fit-content; margin: 0 auto; padding: 4px 12px; border-radius: 12px; background: rgba(253, 252, 249, 0.94); box-shadow: none; line-height: 1.3; text-align: center; color: #38352e; }
 .ed-con-pie:not(.ed-estrecho) .ed-partes-lista, .ed-con-pie:not(.ed-estrecho) .ed-zoom { bottom: calc(var(--pie, 20px) + 12px); }
-.ed-ampliada .ed-cartela-pie { width: fit-content; margin: 0 auto; padding: 4px 12px; border-radius: 12px; background: rgba(253, 252, 249, 0.94); }
 .ed-raiz:not(.ed-estrecho) .ed-cartela-pie b { display: none; }
 .ed-cartela-pie b { font-size: inherit; }
 .ed-cartela-pie b::after, .ed-cartela-pie span::after { content: " · "; font-weight: 400; }
@@ -1594,8 +1594,8 @@
 #h-mesa .hoja-int.trabajo { padding: 66px clamp(14px, 2vw, 28px) 20px; row-gap: 12px; }
 #h-mesa .trabajo-cab { flex-wrap: nowrap; gap: 6px 20px; padding: 0 4px; }
 #h-mesa .trabajo-cab .paso-t { flex: none; font-size: clamp(22px, 1.9vw, 28px); }
-#h-mesa .trabajo-cab .guia { color: #2b2822; font-size: 14.5px; font-weight: 500; line-height: 1.35; }
-#h-mesa .trabajo-precio small { color: #2b2822; }
+#h-mesa .trabajo-cab .guia { color: #17140e; font-size: 14.5px; font-weight: 500; line-height: 1.35; }
+#h-mesa .trabajo-precio small { color: #17140e; }
 #h-mesa .trabajo-cab .mini { background: rgba(253, 252, 249, 0.94); }
 
 /* ----- Pantalla estrecha ----- */
@@ -1630,7 +1630,7 @@
 .ed-estrecho .ed-historial .ed-bt { min-width: 32px; width: 32px; padding: 0; }
 .ed-estrecho .ed-retoque { order: 9; }
 .ed-estrecho .ed-fis-cinta { height: 24px; }
-.ed-estrecho .ed-cartela-pie { left: 6px; right: 6px; bottom: 0; display: grid; place-content: center; grid-auto-flow: row; height: 46px; font-size: 11px; line-height: 1.25; }
+.ed-estrecho .ed-cartela-pie { left: 6px; right: 6px; bottom: 0; display: grid; place-content: center; grid-auto-flow: row; height: 47px; padding: 0 12px; font-size: 11px; line-height: 1.25; }
 .ed-estrecho .ed-cartela-pie b, .ed-estrecho .ed-cartela-pie b::after { display: none; }
 .ed-estrecho .ed-cartela-pie span::after { content: none; }
 .ed-estrecho .ed-cartela-pie a { justify-self: center; margin: 0; }
